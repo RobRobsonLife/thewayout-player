@@ -1,0 +1,304 @@
+[
+ {
+  "file": "sports-01.jpg",
+  "label": "Porsche 911",
+  "vehicle": "Porsche 911 (Carrera / GTS / Turbo S)",
+  "why": "the benchmark every sports car is measured against",
+  "tags": [
+   "porsche",
+   "benchmark",
+   "icon"
+  ],
+  "source": ""
+ },
+ {
+  "file": "sports-02.jpg",
+  "label": "Corvette Stingray",
+  "vehicle": "Chevrolet Corvette Stingray (C8)",
+  "why": "supercar speed at a working family's price; the attainable hero",
+  "tags": [
+   "corvette",
+   "attainable",
+   "hero"
+  ],
+  "source": "https://www.carthrottle.com/about-us/authors/70923?page=53"
+ },
+ {
+  "file": "sports-03.jpg",
+  "label": "Corvette Z06",
+  "vehicle": "Chevrolet Corvette Z06",
+  "why": "the step-up: 670 hp of flat-plane-crank thunder",
+  "tags": [
+   "corvette",
+   "track",
+   "v8"
+  ],
+  "source": ""
+ },
+ {
+  "file": "sports-04.jpg",
+  "label": "Cayman GT4 RS",
+  "vehicle": "Porsche 718 Cayman GT4 RS",
+  "why": "the sharpest scalpel Porsche makes",
+  "tags": [
+   "porsche",
+   "track",
+   "precision"
+  ],
+  "source": "https://dailydriver.pl/nowosci/premiery/porsche-718-cayman-gt4-rs-to-niska-masa-wielka-moc-i-pakiet-weissach/"
+ },
+ {
+  "file": "sports-05.jpg",
+  "label": "BMW M2",
+  "vehicle": "BMW M2",
+  "why": "the last old-school compact M car, manual and rear-drive",
+  "tags": [
+   "bmw",
+   "manual",
+   "compact"
+  ],
+  "source": "https://Www.motortrend.com/news/2020-bmw-m2-cs-specs-photos-details/photos"
+ },
+ {
+  "file": "sports-06.jpg",
+  "label": "BMW M4 Competition",
+  "vehicle": "BMW M4 Competition",
+  "why": "everyday supercar pace with a back seat",
+  "tags": [
+   "bmw",
+   "daily",
+   "pace"
+  ],
+  "source": "https://jita.cvmusicstudio.com/specs-bmw-m4-competition.html"
+ },
+ {
+  "file": "sports-07.jpg",
+  "label": "AMG GT 63",
+  "vehicle": "Mercedes-AMG GT 63 Coupe",
+  "why": "German muscle with a luxury accent",
+  "tags": [
+   "mercedes",
+   "amg",
+   "luxury"
+  ],
+  "source": "https://sizka.ru/mercedes/benz/amg-gt-2024/"
+ },
+ {
+  "file": "sports-08.jpg",
+  "label": "Aston Martin Vantage",
+  "vehicle": "Aston Martin Vantage",
+  "why": "the British gentleman's sports car",
+  "tags": [
+   "aston martin",
+   "british",
+   "gentleman"
+  ],
+  "source": "https://www.autouncle.de/pl/d/225203896-nowy-2025-aston-martin-vantage-663-km"
+ },
+ {
+  "file": "sports-09.jpg",
+  "label": "Ferrari 296 GTB",
+  "vehicle": "Ferrari 296 GTB",
+  "why": "Ferrari's hybrid V6 future, still unmistakably Ferrari",
+  "tags": [
+   "ferrari",
+   "hybrid",
+   "v6"
+  ],
+  "source": "https://prestigeimports.aandemo.com/blog/key-highlights-of-the-ferrari-296-gtb/"
+ },
+ {
+  "file": "sports-10.jpg",
+  "label": "Lamborghini Hurac\u00e1n",
+  "vehicle": "Lamborghini Hurac\u00e1n / Temerario",
+  "why": "the poster car, new generation",
+  "tags": [
+   "lamborghini",
+   "poster car",
+   "v10"
+  ],
+  "source": "https://www.motortrend.com/news/2016-lamborghini-huracan-adds-cylinder-deactivation/"
+ },
+ {
+  "file": "sports-11.jpg",
+  "label": "Lamborghini Revuelto",
+  "vehicle": "Lamborghini Revuelto",
+  "why": "V12 flagship drama",
+  "tags": [
+   "lamborghini",
+   "v12",
+   "flagship"
+  ],
+  "source": "https://wallpapercave.com/lamborghini-and-ferrari-wallpapers"
+ },
+ {
+  "file": "sports-12.jpg",
+  "label": "McLaren 750S",
+  "vehicle": "McLaren 750S",
+  "why": "featherweight, telepathic, ferocious",
+  "tags": [
+   "mclaren",
+   "lightweight",
+   "supercar"
+  ],
+  "source": "https://www.hdcarwallpapers.com/mclaren_750s_spider-wallpapers"
+ },
+ {
+  "file": "sports-13.jpg",
+  "label": "Audi R8",
+  "vehicle": "Audi R8 V10 Performance",
+  "why": "the everyday supercar, gone but not forgotten",
+  "tags": [
+   "audi",
+   "v10",
+   "everyday supercar"
+  ],
+  "source": ""
+ },
+ {
+  "file": "sports-14.jpg",
+  "label": "Nissan GT-R",
+  "vehicle": "Nissan GT-R",
+  "why": "Godzilla: giant-killer for two decades",
+  "tags": [
+   "nissan",
+   "godzilla",
+   "awd"
+  ],
+  "source": "https://www.autoblog.com/tag/nissan/page/7"
+ },
+ {
+  "file": "sports-15.jpg",
+  "label": "Toyota GR Supra",
+  "vehicle": "Toyota GR Supra",
+  "why": "the attainable track toy with a famous name",
+  "tags": [
+   "toyota",
+   "track",
+   "attainable"
+  ],
+  "source": "https://www.hdcarwallpapers.com/toyota_gr_supra_2_0_fuji_speedway_edition_2021_5k_2-wallpapers"
+ },
+ {
+  "file": "sports-16.jpg",
+  "label": "Nissan Z NISMO",
+  "vehicle": "Nissan Z NISMO",
+  "why": "retro lines, serious speed, real price",
+  "tags": [
+   "nissan",
+   "retro",
+   "nismo"
+  ],
+  "source": "https://www.topspeed.sk/novinky/novy-nissan-z-nismo-ma-vyssi-vykon-prepracovany-podvozok-a-dve-zasadne-chyby/23560"
+ },
+ {
+  "file": "sports-17.jpg",
+  "label": "Lotus Emira",
+  "vehicle": "Lotus Emira",
+  "why": "the last analog-feeling Lotus",
+  "tags": [
+   "lotus",
+   "analog",
+   "lightweight"
+  ],
+  "source": "https://www.thelotusforums.com/latest-news/lotus-cars-news/lotus-emira-first-edition-featuring-the-worlds-most-powerful-four-cylinder-engine/"
+ },
+ {
+  "file": "sports-18.jpg",
+  "label": "Maserati MC20",
+  "vehicle": "Maserati MC20",
+  "why": "Italian exotic without the Ferrari queue",
+  "tags": [
+   "maserati",
+   "italian",
+   "exotic"
+  ],
+  "source": "https://www.maseratiofpittsburgh.com/2024-maserati-mc20"
+ },
+ {
+  "file": "sports-19.jpg",
+  "label": "Lexus LC 500",
+  "vehicle": "Lexus LC 500",
+  "why": "a concept car you can actually buy, with a V8 soundtrack",
+  "tags": [
+   "lexus",
+   "v8",
+   "grand tourer"
+  ],
+  "source": "https://www.cargurus.com/research/articles/best-cheap-supercars-under-100000"
+ },
+ {
+  "file": "sports-20.jpg",
+  "label": "Dodge Viper",
+  "vehicle": "Dodge Viper",
+  "why": "America's rawest sports car ever; no nannies, all nerve",
+  "tags": [
+   "dodge",
+   "raw",
+   "american"
+  ],
+  "source": "https://my350z.com/forum/2003-2009-nissan-350z/240188-2007-nissan-350z-info-from-carscoop.html"
+ },
+ {
+  "file": "assets/dreamboard/ride/convertibles/convertibles-03.jpg",
+  "label": "Mazda MX-5 Miata",
+  "vehicle": "Mazda MX-5 Miata",
+  "why": "proof that fun is about lightness, not price",
+  "tags": [
+   "mazda",
+   "roadster",
+   "lightweight"
+  ],
+  "source": "",
+  "shared": true
+ },
+ {
+  "file": "sports-22.jpg",
+  "label": "Toyota GR86",
+  "vehicle": "Toyota GR86",
+  "why": "the most fun per dollar in the whole list (Subaru BRZ is its twin)",
+  "tags": [
+   "toyota",
+   "value",
+   "fun"
+  ],
+  "source": "https://www.cargurus.com/research/articles/2024-toyota-gr86-pricing-specs-release-date"
+ },
+ {
+  "file": "sports-23.jpg",
+  "label": "Acura NSX",
+  "vehicle": "Acura NSX",
+  "why": "the hybrid supercar that made exotic livable",
+  "tags": [
+   "acura",
+   "hybrid",
+   "supercar"
+  ],
+  "source": ""
+ },
+ {
+  "file": "assets/dreamboard/ride/muscle/muscle-16.jpg",
+  "label": "Mustang Dark Horse",
+  "vehicle": "Ford Mustang Dark Horse",
+  "why": "500 hp, a manual, and a name everyone knows",
+  "tags": [
+   "ford",
+   "mustang",
+   "manual"
+  ],
+  "source": "",
+  "shared": true
+ },
+ {
+  "file": "sports-25.jpg",
+  "label": "Bugatti Tourbillon",
+  "vehicle": "Bugatti Tourbillon",
+  "why": "the stretch slot: the most extreme car on Earth right now",
+  "tags": [
+   "bugatti",
+   "halo",
+   "stretch"
+  ],
+  "source": "https://topgearmag.in/news/launches/bugatti-unleashes-v16-hybrid-tourbillon-producing-1800-hp"
+ }
+]

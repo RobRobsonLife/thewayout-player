@@ -1,0 +1,313 @@
+[
+ {
+  "file": "family-01.jpg",
+  "label": "Grand Highlander Hybrid",
+  "vehicle": "Toyota Grand Highlander Hybrid",
+  "why": "the three-row families actually cross-shop first",
+  "tags": [
+   "toyota",
+   "three-row",
+   "hybrid"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-02.jpg",
+  "label": "Palisade",
+  "vehicle": "Hyundai Palisade",
+  "why": "near-luxury room and calm for family money",
+  "tags": [
+   "hyundai",
+   "three-row",
+   "suv"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-03.jpg",
+  "label": "Telluride",
+  "vehicle": "Kia Telluride",
+  "why": "the three-row that wins every comparison test",
+  "tags": [
+   "kia",
+   "three-row",
+   "suv"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-04.jpg",
+  "label": "Sienna Platinum",
+  "vehicle": "Toyota Sienna Hybrid Platinum",
+  "why": "the minivan as a lounge on wheels",
+  "tags": [
+   "toyota",
+   "minivan",
+   "hybrid"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-05.jpg",
+  "label": "Odyssey Elite",
+  "vehicle": "Honda Odyssey Touring / Elite",
+  "why": "the family-hauling benchmark for 25 years",
+  "tags": [
+   "honda",
+   "minivan",
+   "family"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-06.jpg",
+  "label": "Carnival Hybrid",
+  "vehicle": "Kia Carnival Hybrid",
+  "why": "the minivan disguised as an SUV",
+  "tags": [
+   "kia",
+   "minivan",
+   "hybrid"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-07.jpg",
+  "label": "Pacifica Pinnacle",
+  "vehicle": "Chrysler Pacifica Pinnacle",
+  "why": "Stow 'n Go magic, top-trim luxury",
+  "tags": [
+   "chrysler",
+   "minivan",
+   "luxury"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-08.jpg",
+  "label": "Tahoe High Country",
+  "vehicle": "Chevrolet Tahoe High Country",
+  "why": "the full-size family standard",
+  "tags": [
+   "chevrolet",
+   "full-size",
+   "suv"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-09.jpg",
+  "label": "Suburban",
+  "vehicle": "Chevrolet Suburban",
+  "why": "the biggest family hauler in America",
+  "tags": [
+   "chevrolet",
+   "full-size",
+   "suv"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-10.jpg",
+  "label": "Yukon Denali",
+  "vehicle": "GMC Yukon Denali / Yukon XL",
+  "why": "the Tahoe's dressed-up sibling",
+  "tags": [
+   "gmc",
+   "full-size",
+   "luxury"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-11.jpg",
+  "label": "Expedition Platinum",
+  "vehicle": "Ford Expedition Platinum / MAX",
+  "why": "three rows and real towing",
+  "tags": [
+   "ford",
+   "full-size",
+   "towing"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-12.jpg",
+  "label": "Sequoia Capstone",
+  "vehicle": "Toyota Sequoia Capstone",
+  "why": "hybrid power, luxury trim, Toyota bones",
+  "tags": [
+   "toyota",
+   "full-size",
+   "hybrid"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-13.jpg",
+  "label": "Pilot TrailSport",
+  "vehicle": "Honda Pilot Elite / TrailSport",
+  "why": "the sensible family's adventure SUV",
+  "tags": [
+   "honda",
+   "three-row",
+   "adventure"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-14.jpg",
+  "label": "CX-90",
+  "vehicle": "Mazda CX-90",
+  "why": "the driver's three-row",
+  "tags": [
+   "mazda",
+   "three-row",
+   "suv"
+  ],
+  "source": ""
+ },
+ {
+  "file": "family-15.jpg",
+  "label": "Ascent",
+  "vehicle": "Subaru Ascent",
+  "why": "the adventure family's three-row",
+  "tags": [
+   "subaru",
+   "three-row",
+   "adventure"
+  ],
+  "source": "https://www.valleysubaru.com/blog/new-2021-subaru-ascent-boulder-co-overview"
+ },
+ {
+  "file": "family-16.jpg",
+  "label": "Atlas",
+  "vehicle": "Volkswagen Atlas",
+  "why": "the roomiest cabin in its class",
+  "tags": [
+   "volkswagen",
+   "three-row",
+   "suv"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-17.jpg",
+  "label": "Traverse RS",
+  "vehicle": "Chevrolet Traverse Z71 / RS",
+  "why": "big, honest, family-priced",
+  "tags": [
+   "chevrolet",
+   "three-row",
+   "suv"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-18.jpg",
+  "label": "Grand Cherokee L",
+  "vehicle": "Jeep Grand Cherokee L",
+  "why": "Jeep style with a third row",
+  "tags": [
+   "jeep",
+   "three-row",
+   "suv"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-19.jpg",
+  "label": "Grand Wagoneer",
+  "vehicle": "Jeep Wagoneer / Grand Wagoneer",
+  "why": "the full-size luxury family wagon",
+  "tags": [
+   "jeep",
+   "full-size",
+   "luxury"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-20.jpg",
+  "label": "RAV4 Hybrid",
+  "vehicle": "Toyota RAV4 Hybrid",
+  "why": "the best-selling family crossover, electrified",
+  "tags": [
+   "toyota",
+   "crossover",
+   "hybrid"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-21.jpg",
+  "label": "CR-V Hybrid",
+  "vehicle": "Honda CR-V Hybrid",
+  "why": "the default family answer, done right",
+  "tags": [
+   "honda",
+   "crossover",
+   "hybrid"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-22.jpg",
+  "label": "Outback",
+  "vehicle": "Subaru Outback",
+  "why": "the wagon that does family and trailhead alike",
+  "tags": [
+   "subaru",
+   "wagon",
+   "adventure"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-23.jpg",
+  "label": "XC90",
+  "vehicle": "Volvo XC90",
+  "why": "safety-first Scandinavian family luxury",
+  "tags": [
+   "volvo",
+   "luxury",
+   "safety"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-24.jpg",
+  "label": "TX 500h",
+  "vehicle": "Lexus TX 500h",
+  "why": "the Lexus three-row families asked for",
+  "tags": [
+   "lexus",
+   "three-row",
+   "luxury"
+  ],
+  "source": "",
+  "placeholder": true
+ },
+ {
+  "file": "family-25.jpg",
+  "label": "ID. Buzz",
+  "vehicle": "Volkswagen ID. Buzz",
+  "why": "the electric bus that makes the whole family smile",
+  "tags": [
+   "volkswagen",
+   "electric",
+   "van"
+  ],
+  "source": "",
+  "placeholder": true
+ }
+]

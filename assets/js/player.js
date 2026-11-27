@@ -1,0 +1,2132 @@
+/* The Way Out — interactive player v1 (foundation)
+ *
+ * Manifest-driven HTML5 player: chains section MP4s, pauses at manifest
+ * interaction points, renders cards, captures answers, validates, resumes.
+ * All state is LOCAL (localStorage). There are NO network calls in this file
+ * except loading manifest.json / media from the same folder — and, ONLY when
+ * an event endpoint is configured in the manifest (presentation.eventEndpoint,
+ * shipped null), delivering the queued §3 viewing events to the CRM. See the
+ * event-emission block below.
+ */
+(function () {
+  "use strict";
+
+  var LOG_KEY = "twayout.player.log.v1";
+  var STATE_KEY = "twayout.player.state.v1";
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function fmtMoney(n) {
+    return "$" + Math.round(n).toLocaleString("en-US");
+  }
+  /* Display-rounding rule (22 Nov 2026, Rob's math-sync ruling): wherever a
+     monthly/yearly pair is displayed, the displayed yearly is derived from
+     the DISPLAYED monthly (displayed monthly x 12), so a shown pair always
+     multiplies out. Stored values are untouched. */
+  function fmtYearlyFromMonthly(n) {
+    return "$" + (Math.round(n) * 12).toLocaleString("en-US");
+  }
+
+  /* ---------------- session / state ---------------- */
+
+  var params = new URLSearchParams(window.location.search);
+  var viewer = {
+    ref: (params.get("ref") || "").trim(),
+    name: (params.get("name") || "").trim(),
+    city: (params.get("city") || "").trim()
+  };
+
+  var S = {
+    manifest: null,
+    sessionId: "s-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
+    startedAt: new Date().toISOString(),
+    answers: {},        // capture key -> answer value
+    answerMeta: {},     // interaction id -> {section, value}
+    prospectKey: null,  // phone or email once a capture posts (spec §3 envelope)
+    capture: null,      // last capture fields (spec §4 shape)
+    enrollClickedAt: null,
+    events: [],
+    sectionIndex: 0,
+    fired: {},          // interaction id -> true
+    finished: false,
+    currentCard: null
+  };
+
+  function persist() {
+    try {
+      var log = { sessions: [] };
+      var raw = window.localStorage.getItem(LOG_KEY);
+      if (raw) { try { log = JSON.parse(raw); } catch (e) { log = { sessions: [] }; } }
+      if (!log.sessions) log.sessions = [];
+      var mine = null;
+      for (var i = 0; i < log.sessions.length; i++) {
+        if (log.sessions[i].id === S.sessionId) { mine = log.sessions[i]; break; }
+      }
+      if (!mine) {
+        mine = { id: S.sessionId, startedAt: S.startedAt, viewer: viewer, events: [] };
+        log.sessions.push(mine);
+      }
+      mine.events = S.events;
+      mine.answers = S.answers;
+      mine.demoPassage = resolveDemoPassage();
+      mine.finished = S.finished;
+      window.localStorage.setItem(LOG_KEY, JSON.stringify(log));
+      window.localStorage.setItem(STATE_KEY, JSON.stringify({
+        sessionId: S.sessionId, answers: S.answers, answerMeta: S.answerMeta, finished: S.finished
+      }));
+    } catch (e) { /* storage unavailable — session continues in memory */ }
+    if (!$("debug-panel").hidden) renderDebug();
+  }
+
+  function logEvent(type, data) {
+    var ev = { t: new Date().toISOString(), type: type };
+    if (data) { for (var k in data) ev[k] = data[k]; }
+    S.events.push(ev);
+    persist();
+  }
+
+  function recordAnswer(it, value) {
+    if (it.capture) S.answers[it.capture] = value;
+    S.answerMeta[it.id] = { section: currentSection().id, value: value };
+    logEvent("interaction_answered", { interaction: it.id, capture: it.capture || null, value: value });
+    var tapName = TAP_NAMES[it.id];
+    if (tapName) emitEvent("tap_answered", { tap: tapName, value: value });
+  }
+
+  /* ---------------- event emission (spec §3) ----------------
+   * The nine player events of the CRM <-> GHL integration spec §3. Every
+   * event is queued in a local outbox (localStorage) carrying the spec's
+   * envelope: link_id, ref, session_id, prospect_key (null until a capture
+   * posts), ts (UTC ISO), player_version.
+   *
+   * CONFIG — the one wiring point: manifest.presentation.eventEndpoint.
+   * It ships null: Kevin's CRM ingestion endpoint does not exist yet, so
+   * the transport is a no-op, the player makes NO network calls, and
+   * events accumulate in the outbox (visible in the ?debug=1 panel and
+   * via TWPlayer.outbox()). When the CRM endpoint lands, set that one
+   * value, re-run tools/sync-manifest.py, and queued events flush on
+   * enqueue, on reconnect ('online'), and on page hide (sendBeacon).
+   * The player NEVER posts to GoHighLevel — the CRM forwards
+   * capture_submitted / enroll_clicked to GHL (spec §4). */
+
+  var OUTBOX_KEY = "twayout.player.outbox.v1";
+  var PLAYER_VERSION = "v1";
+  var TAP_NAMES = {
+    "I-01": "belief", "I-04": "jar_lids", "I-07": "tap1",
+    "I-09": "calculator", "I-10": "dreamboard", "I-11": "fork"
+  };
+
+  function eventEndpoint() {
+    return (S.manifest && S.manifest.presentation && S.manifest.presentation.eventEndpoint) || null;
+  }
+  function linkId() {
+    if (!viewer.ref) return null;
+    try {
+      var base = String(window.location.href || "").split(/[?#]/)[0];
+      return (base || "") + "?ref=" + encodeURIComponent(viewer.ref);
+    } catch (e) { return viewer.ref; }
+  }
+  function uaClass() {
+    var ua = "";
+    try { ua = (window.navigator && window.navigator.userAgent) || ""; } catch (e) { /* no navigator */ }
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? "phone" : "desktop";
+  }
+  function loadOutbox() {
+    try {
+      var raw = window.localStorage.getItem(OUTBOX_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveOutbox(arr) {
+    try { window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr)); } catch (e) { /* storage full/blocked */ }
+  }
+  function emitEvent(type, data) {
+    var ev = {
+      event: type,
+      link_id: linkId(),
+      ref: viewer.ref || null,
+      session_id: S.sessionId,
+      prospect_key: S.prospectKey || null,
+      ts: new Date().toISOString(),
+      player_version: PLAYER_VERSION
+    };
+    if (data) { for (var k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) ev[k] = data[k]; } }
+    var box = loadOutbox();
+    box.push(ev);
+    if (box.length > 500) box = box.slice(box.length - 500);
+    saveOutbox(box);
+    flushOutbox();
+    return ev;
+  }
+  var flushTimer = null;
+  function flushOutbox() {
+    var url = eventEndpoint();
+    if (!url) return;                              // no-op transport (default)
+    if (typeof window.fetch !== "function") return;
+    if (flushTimer) return;
+    flushTimer = setTimeout(function () {
+      flushTimer = null;
+      var box = loadOutbox();
+      if (!box.length) return;
+      try {
+        window.fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(box),
+          keepalive: true
+        }).then(function (r) {
+          if (r && r.ok) {
+            var now = loadOutbox();
+            saveOutbox(now.slice(box.length));     // drop exactly what was sent
+          }
+        }).catch(function () { /* stays queued; retried on the next flush trigger */ });
+      } catch (e) { /* stays queued */ }
+    }, 250);
+  }
+  function flushOutboxBeacon() {
+    var url = eventEndpoint();
+    if (!url) return;
+    var box = loadOutbox();
+    if (!box.length) return;
+    try {
+      if (window.navigator && typeof window.navigator.sendBeacon === "function") {
+        if (window.navigator.sendBeacon(url, JSON.stringify(box))) saveOutbox([]);
+      }
+    } catch (e) { /* stays queued */ }
+  }
+
+  /* Capture (spec §3 capture_submitted; payload in the §4 shape). The
+   * player has no capture form of its own in v1 — the CRM's capture
+   * surface calls TWPlayer.capture(fields) when its form posts. Sets
+   * prospect_key for every later event in this session. */
+  function submitCapture(fields) {
+    fields = fields || {};
+    var cap = {
+      first_name: fields.first_name || fields.firstName || "",
+      last_name: fields.last_name || fields.lastName || "",
+      email: fields.email || "",
+      phone: fields.phone || fields.mobile || ""
+    };
+    S.capture = cap;
+    S.prospectKey = cap.phone || cap.email || null;
+    var calc = S.answers.calculator_spend;
+    var mo = calc ? (calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly) : null;
+    var belief = S.answerMeta["I-01"] ? S.answerMeta["I-01"].value : null;
+    var lids = S.answerMeta["I-04"] ? S.answerMeta["I-04"].value : null;
+    var tap1 = S.answerMeta["I-07"] ? S.answerMeta["I-07"].value : null;
+    var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
+    var catOrder = ["ride", "home", "escape", "calendar", "legacy"];
+    try {
+      S.manifest.sections.forEach(function (sec) {
+        sec.interactions.forEach(function (it) {
+          if (it.id === "I-10" && it.categories) catOrder = it.categories.map(function (c) { return c.id; });
+        });
+      });
+    } catch (e) { /* default order stands */ }
+    var topCat = "";
+    for (var ci = 0; ci < catOrder.length; ci++) {
+      var entry = board[catOrder[ci]];
+      if (entry && (entry.photo || entry.upload || entry.text)) { topCat = catOrder[ci]; break; }
+    }
+    var fork = S.answers.fork_choice;
+    emitEvent("capture_submitted", {
+      first_name: cap.first_name,
+      last_name: cap.last_name,
+      email: cap.email,
+      phone: cap.phone,
+      referred_by: viewer.ref || "",
+      calculator_monthly: mo != null ? mo : 0,
+      calculator_annual: mo != null ? Math.round(mo * 12 * 100) / 100 : 0,
+      calculator_branch: calculatorBranch(mo),
+      belief_answer: belief ? (belief.label || belief.option || "") : "",
+      jar_lids: lids && lids.labels ? lids.labels.join(", ") : "",
+      tap1_priority: tap1 ? (tap1.label || "") : "",
+      dreamboard_top_category: topCat,
+      fork_choice: fork ? fork.option : "none",
+      enroll_clicked_at: S.enrollClickedAt,
+      session_id: S.sessionId
+    });
+    persist();
+  }
+
+  /* Calculator branch flag (spec §3 calculator_completed.branch; close
+   * redraft Addendum 4). Derived from the SAME computation the I-09
+   * readback uses: the readback's "small" band is the low-spend branch.
+   * Threshold in force: I-09 resultReadback.thresholds.smallBelowMonthly
+   * ($30/mo on the top-rate result) — Rob re-sets at markup; no new
+   * threshold is invented here. No positive result = "skipped". */
+  function calculatorBranch(monthly) {
+    if (!(monthly > 0)) return "skipped";
+    var small = 30;
+    try {
+      S.manifest.sections.forEach(function (sec) {
+        sec.interactions.forEach(function (it) {
+          if (it.id === "I-09" && it.resultReadback && it.resultReadback.thresholds) {
+            small = it.resultReadback.thresholds.smallBelowMonthly;
+          }
+        });
+      });
+    } catch (e) { /* default stands */ }
+    return monthly < small ? "low" : "standard";
+  }
+
+  /* Demo personalization (word map §10.1) — the player's text layer for
+   * the demo beat. {name} = the prospect's name from the share link
+   * (?name=); {inviter} = the inviter as the link carries it (?ref=, the
+   * same value the start screen shows as "Invited by"). Blank name uses
+   * the §10.1 recorded fallback opening; the inviter sentence is omitted
+   * only when there is no inviter at all (§10.1 does not cover that case;
+   * no wording invented). The film media itself is not touched. */
+  function resolveDemoPassage() {
+    var p = (S.manifest && S.manifest.personalization && S.manifest.personalization.demoPassage) || null;
+    if (!p) return "";
+    var open = viewer.name ? p.namedOpening.replace("{name}", viewer.name) : p.blankNameOpening;
+    var parts = [open];
+    if (viewer.ref) parts.push(p.inviterSentence.replace(/\{inviter\}/g, viewer.ref));
+    parts.push(p.rest);
+    return parts.join(" ");
+  }
+
+  /* ---------------- manifest ---------------- */
+
+  function loadManifest() {
+    function use(m) {
+      if (!m || !m.sections || !m.sections.length) throw new Error("bad manifest");
+      S.manifest = m;
+      boot();
+    }
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      fetch("manifest.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("manifest http " + r.status); return r.json(); })
+        .then(use)
+        .catch(function () { use(window.PLAYER_MANIFEST); });
+    } else {
+      use(window.PLAYER_MANIFEST);
+    }
+  }
+
+  /* ---------------- player transport ---------------- */
+
+  var video, preloadVideo;
+
+  /* Playback watchdog state (22 Nov 2026, stall-hardening pass). The flow
+     previously depended entirely on timeupdate crossing an interaction's
+     trigger point or on the video 'ended' event. If the media pipeline
+     stalls (decoder/compositor hiccup, occluded-window throttling), neither
+     is guaranteed: the film just sits there and no card ever opens — the
+     dead-end Rob hit on his Mac. The watchdog below guarantees the flow can
+     always move: a stalled tail still delivers its pending interaction, and
+     a mid-section stall gets nudged, then reloaded once, instead of hanging
+     forever with no visible state. */
+  var playIntent = false;   // true between playVideo() and pauseVideo()
+  var wdLastCT = -1, wdStallTicks = 0, wdRecoveries = 0;
+
+  function currentSection() { return S.manifest.sections[S.sectionIndex]; }
+  function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
+
+  function showScreen(id) {
+    ["screen-start", "screen-player", "screen-end", "screen-enroll"].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+
+  function loadSection(idx) {
+    S.sectionIndex = idx;
+    wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
+    var sec = currentSection();
+    video.src = mediaUrl(sec);
+    video.load();
+    var total = S.manifest.sections.length;
+    $("section-label").textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
+    updateProgress();
+    var next = S.manifest.sections[idx + 1];
+    if (next) { preloadVideo.src = mediaUrl(next); preloadVideo.load(); }
+    logEvent("section_started", { section: sec.id, n: sec.n });
+  }
+
+  function updateProgress() {
+    var total = S.manifest.sections.length;
+    var pct = total ? (S.sectionIndex / total) * 100 : 0;
+    if (video.duration && video.currentTime) {
+      pct = ((S.sectionIndex + video.currentTime / video.duration) / total) * 100;
+    }
+    $("progress-fill").style.width = Math.min(100, pct) + "%";
+  }
+
+  function completeSection() {
+    var sec = currentSection();
+    logEvent("section_completed", { section: sec.id, n: sec.n });
+    emitEvent("section_completed", { section: sec.n });
+    if (S.sectionIndex >= S.manifest.sections.length - 1) { finish(); return; }
+    loadSection(S.sectionIndex + 1);
+    playVideo();
+  }
+
+  function playVideo() {
+    playIntent = true;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
+    $("btn-playpause").textContent = "⏸ Pause";
+  }
+
+  function pauseVideo() {
+    playIntent = false;
+    video.pause();
+    $("btn-playpause").textContent = "▶ Play";
+  }
+
+  function checkTriggers() {
+    if (!$("overlay").hidden || S.finished) return;
+    var sec = currentSection();
+    if (!sec || !video.duration) return;
+    for (var i = 0; i < sec.interactions.length; i++) {
+      var it = sec.interactions[i];
+      if (S.fired[it.id]) continue;
+      var due = false;
+      if (it.timing.mode === "at") due = video.currentTime >= it.timing.atSeconds;
+      else if (it.timing.mode === "endMinus") due = (video.duration - video.currentTime) <= it.timing.secondsBeforeEnd;
+      if (due) { fireInteraction(it); break; }
+    }
+  }
+
+  function onEnded() {
+    // Safety net: an unfired interaction at a section boundary fires before advancing.
+    var sec = currentSection();
+    for (var i = 0; i < sec.interactions.length; i++) {
+      if (!S.fired[sec.interactions[i].id]) { fireInteraction(sec.interactions[i]); return; }
+    }
+    completeSection();
+  }
+
+  /* Watchdog tick (1s): only acts while the player screen is up, no card is
+     open, and the film is supposed to be playing. A healthy film advances
+     currentTime every tick and resets the stall counter. */
+  function watchdogTick() {
+    if (!video || !S.manifest || S.finished) return;
+    if ($("screen-player").hidden || !$("overlay").hidden) { wdLastCT = -1; wdStallTicks = 0; return; }
+    if (!playIntent || video.ended) return;
+    var dur = video.duration, ct = video.currentTime;
+    if (!dur || isNaN(dur)) return;
+    if (wdLastCT >= 0 && ct - wdLastCT >= 0.2) { wdLastCT = ct; wdStallTicks = 0; return; }
+    wdLastCT = ct;
+    wdStallTicks++;
+    // Stalled inside the trigger window: 'ended' may never arrive after a
+    // stalled tail, so deliver the boundary outcome directly.
+    if (dur - ct <= 1.5 && wdStallTicks >= 2) { wdStallTicks = 0; onEnded(); return; }
+    // Mid-section stall: nudge play once, reload the section media once
+    // (restoring position), then keep nudging — never a silent dead-end.
+    if (wdStallTicks >= 4) {
+      wdStallTicks = 0;
+      wdRecoveries++;
+      logEvent("playback_stall_recovery", { section: currentSection().id, at: Math.round(ct * 10) / 10, attempt: wdRecoveries });
+      if (wdRecoveries === 2) {
+        try {
+          var t = ct, restored = false;
+          video.addEventListener("loadedmetadata", function () {
+            if (restored) return; restored = true;
+            try { video.currentTime = t; } catch (e) { /* position restore is best-effort */ }
+          });
+          video.load();
+        } catch (e) { /* reload is best-effort; the play nudge below still applies */ }
+      }
+      playVideo();
+    }
+  }
+
+  /* ---------------- interaction framework ---------------- */
+
+  function fireInteraction(it) {
+    S.fired[it.id] = true;
+    pauseVideo();
+    logEvent("interaction_shown", { interaction: it.id, section: currentSection().id });
+    var render = RENDERERS[it.type];
+    if (!render) { completeSection(); return; }
+    render(it);
+  }
+
+  function openCard(it) {
+    var overlay = $("overlay");
+    overlay.replaceChildren();
+    overlay.hidden = false;
+    var card = el("div", "card");
+    overlay.appendChild(card);
+    /* Escape hatch (Rob, live test 26 Nov): the transport controls are dead
+       while a card is up, so a viewer who wants to re-watch the section had
+       no way out. Every card carries a rewatch link at its top. */
+    var rwRow = el("div", "rewatch-row");
+    var rw = el("button", "btn btn-ghost small", "\u21BA Watch this section again");
+    rw.addEventListener("click", function () { rewatchSection(it); });
+    rwRow.appendChild(rw);
+    card.appendChild(rwRow);
+    return { overlay: overlay, card: card };
+  }
+
+  function rewatchSection(it) {
+    stopNarration();
+    $("overlay").hidden = true;
+    $("overlay").replaceChildren();
+    S.currentCard = null;
+    var sec = currentSection();
+    sec.interactions.forEach(function (x) { delete S.fired[x.id]; });
+    var v = $("video-main");
+    try { v.currentTime = 0; } catch (e) { /* shim */ }
+    playVideo();
+  }
+
+  /* Narration clips (per-interaction recorded audio, same-folder assets —
+     the only media the player loads besides its own sections). One shared
+     element; fully guarded so headless or no-audio environments skip it. */
+  var narrationAudio = null;
+  function playNarration(src) {
+    stopNarration();
+    if (!src || typeof window.Audio !== "function") return;
+    try {
+      narrationAudio = new window.Audio(src);
+      var p = narrationAudio.play();
+      if (p && p.catch) p.catch(function () { /* autoplay policy — text is on screen regardless */ });
+    } catch (e) { narrationAudio = null; }
+  }
+  function stopNarration() {
+    if (narrationAudio) {
+      try { narrationAudio.pause(); } catch (e) { /* already gone */ }
+      narrationAudio = null;
+    }
+  }
+
+  /* Play clips back-to-back (e.g. a Tap 1 readback, then the Twist). */
+  function playNarrationChain(srcs) {
+    var list = (srcs || []).filter(Boolean);
+    if (!list.length) return;
+    playNarration(list[0]);
+    if (list.length > 1 && narrationAudio) {
+      var rest = list.slice(1);
+      narrationAudio.addEventListener("ended", function () { playNarrationChain(rest); }, { once: true });
+    }
+  }
+
+  function closeCardAndProceed(it) {
+    stopNarration();
+    $("overlay").hidden = true;
+    $("overlay").replaceChildren();
+    S.currentCard = null;
+    if (it.timing.mode === "at") { playVideo(); }  // mid-section card: resume the film
+    else { completeSection(); }                     // boundary card: the section is done
+  }
+
+  function addQuestion(card, it, kickerText) {
+    if (kickerText) card.appendChild(el("div", "card-kicker", kickerText));
+    if (it.question) card.appendChild(el("div", "card-question", it.question));
+    if (it.instruction) card.appendChild(el("div", "card-instruction", it.instruction));
+  }
+
+  function addValidation(card) {
+    var box = el("div", "validation");
+    box.hidden = true;
+    card.appendChild(box);
+    return box;
+  }
+
+  function showValidation(box, it, buildFn, onContinue) {
+    box.replaceChildren();
+    buildFn(box);
+    box.hidden = false;
+    box.scrollIntoView({ block: "nearest" });
+    if (it.autoContinue) {
+      /* Rob, 23 Nov 2026: no Continue button after a validation — the flow
+         auto-continues once the spoken validation finishes. */
+      armAutoContinue(it);
+      return null;
+    }
+    var btn = el("button", "btn btn-primary", "Continue ▶");
+    btn.addEventListener("click", function () { closeCardAndProceed(it); if (onContinue) onContinue(); });
+    box.appendChild(btn);
+    return btn;
+  }
+
+  /* Auto-continue watcher: proceed ~0.8s after the validation narration
+     (including chained clips) has ended. Fallbacks: if no narration ever
+     plays (autoplay blocked / headless), proceed after ~5s; hard cap 55s
+     so a stuck clip can never trap the viewer. */
+  function armAutoContinue(it) {
+    var started = Date.now();
+    var seenPlaying = false, endPolls = 0;
+    function poll() {
+      if (!S.currentCard || S.currentCard.interaction !== it) return;
+      var a = narrationAudio;
+      var playing = !!(a && !a.paused && !a.ended && a.currentTime > 0);
+      if (playing) { seenPlaying = true; endPolls = 0; }
+      else if (seenPlaying) {
+        endPolls++;
+        if (endPolls >= 2) { closeCardAndProceed(it); return; }
+      }
+      var elapsed = Date.now() - started;
+      if (!seenPlaying && elapsed > 5000) { closeCardAndProceed(it); return; }
+      if (elapsed > 55000) { closeCardAndProceed(it); return; }
+      setTimeout(poll, 400);
+    }
+    setTimeout(poll, 400);
+  }
+
+  function textValidation(box, text, isTodo) {
+    var p = el("div", "validation-text");
+    if (isTodo) { var b = el("span", "todo-badge", "TODO"); p.appendChild(b); p.appendChild(document.createTextNode(" ")); }
+    p.appendChild(document.createTextNode(text));
+    box.appendChild(p);
+  }
+
+  // Rob, 23 Nov 2026 (revised interaction rule): answer options are NOT read
+  // aloud and do NOT light up one by one — they appear together. The question
+  // clip speaks the question only. spotlight() is therefore a no-op; the
+  // calls remain so renderers keep their shape.
+  function spotlight(buttons, cardState) {
+    buttons.forEach(function (b) { b.classList.remove("spotlight"); });
+  }
+
+  /* ---------------- renderers ---------------- */
+
+  var RENDERERS = {
+
+    /* Binary — wanted/affirmative answer on the RIGHT (manifest order is left, right). */
+    binary: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      if (it.audio && it.audio.question) playNarration(it.audio.question);
+      var row = el("div", "opt-row");
+      card.appendChild(row);
+      var box = addValidation(card);
+      var state = { done: false };
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn center" + (opt.accent === "green" ? " green" : ""), opt.label);
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.done = true;
+          buttons.forEach(function (x) { x.classList.add("dim"); });
+          b.classList.remove("dim"); b.classList.add("picked");
+          recordAnswer(it, { option: opt.id, label: opt.label });
+          showValidation(box, it, function (bx) { textValidation(bx, it.validations[opt.id] || ""); });
+          if (it.audio && it.audio.responses) playNarration(it.audio.responses[opt.id]);
+        });
+        row.appendChild(b);
+        return b;
+      });
+      S.currentCard = { interaction: it, answer: function (id) {
+        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
+      }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
+      spotlight(buttons, state);
+    },
+
+    /* Ranking — tap in order; each tap assigns the next rank. I-02 reveals the
+       accredited figure per tap and the true order at the end; I-08 (variant
+       "personal") ranks the viewer's own spending, no figures. */
+    ranking: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      var grid = el("div", "opt-grid");
+      card.appendChild(grid);
+      var box = addValidation(card);
+      var state = { done: false };
+      var picks = [];
+      var byId = {};
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn");
+        var badge = el("span", "rank-badge empty", "");
+        var main = el("span", "opt-main", opt.label);
+        b.appendChild(badge); b.appendChild(main);
+        b.addEventListener("click", function () {
+          if (state.done || picks.indexOf(opt.id) >= 0) return;
+          picks.push(opt.id);
+          badge.classList.remove("empty");
+          badge.textContent = String(picks.length);
+          b.classList.add("picked");
+          if (opt.figure) {
+            var fig = el("span", "fig", opt.figure);
+            b.appendChild(fig);
+          }
+          if (picks.length === it.options.length) {
+            state.done = true;
+            var value = { order: picks.slice() };
+            if (it.variant !== "personal") value.topPick = picks[0];
+            recordAnswer(it, value);
+            showValidation(box, it, function (bx) {
+              if (it.variant === "personal") {
+                bx.appendChild(el("div", "validation-headline", it.validationHeadline || ""));
+                textValidation(bx, it.validationBody || "");
+              } else {
+                textValidation(bx, it.validationIntro || "");
+                var list = el("ul", "reveal-list");
+                it.options.slice().sort(function (a, b2) { return a.trueRank - b2.trueRank; }).forEach(function (o) {
+                  var li = el("li");
+                  li.appendChild(el("span", null, o.trueRank + ". " + o.label));
+                  var amt = el("span", "amt", o.figure + (o.figureNote ? " — " + o.figureNote : ""));
+                  li.appendChild(amt);
+                  list.appendChild(li);
+                });
+                bx.appendChild(list);
+                textValidation(bx, it.validationClose || "");
+              }
+            });
+          }
+        });
+        byId[opt.id] = b;
+        grid.appendChild(b);
+        return b;
+      });
+      var reset = el("button", "skip-link", "Start over");
+      reset.addEventListener("click", function () {
+        if (state.done) return;
+        picks = [];
+        buttons.forEach(function (b) {
+          b.classList.remove("picked");
+          var badge = b.querySelector(".rank-badge");
+          badge.classList.add("empty"); badge.textContent = "";
+          var fig = b.querySelector(".fig"); if (fig) fig.remove();
+        });
+      });
+      card.appendChild(reset);
+      S.currentCard = { interaction: it, answer: function (orderIds) {
+        orderIds.forEach(function (id) { if (byId[id]) byId[id].click(); });
+      }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } };
+      spotlight(buttons, state);
+    },
+
+    /* Best-Year rows (I-03) — tap each career year to reveal the published
+       median, then place your own household on the same line. */
+    bestyear: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      card.appendChild(el("div", "card-title", it.title));
+      card.appendChild(el("div", "card-instruction", it.needLine));
+      var rowsWrap = el("div", "rows-reveal");
+      card.appendChild(rowsWrap);
+      var revealed = 0;
+      var bandWrap = null, box = null;
+      var exploreCareerFn = null;
+      it.rows.forEach(function (r) {
+        var row = el("button", "opt-btn");
+        row.appendChild(el("span", "opt-main", r.label));
+        row.appendChild(el("span", "fig", "Tap to reveal"));
+        row.addEventListener("click", function () {
+          if (row.dataset.done) return;
+          row.dataset.done = "1";
+          row.querySelector(".fig").textContent = (r.approx ? "≈" : "") + fmtMoney(r.amount);
+          row.classList.add("picked");
+          revealed++;
+          if (revealed === it.rows.length) finishRows();
+        });
+        rowsWrap.appendChild(row);
+      });
+      function finishRows() {
+        var short = el("div", "ry-row short");
+        short.appendChild(el("span", null, "Still short of the $133,000 a family needs"));
+        short.appendChild(el("span", "amt", fmtMoney(it.shortfall)));
+        var wrap = el("div", "rows-reveal");
+        wrap.appendChild(short);
+        card.insertBefore(wrap, rowsWrap.nextSibling);
+        card.appendChild(el("p", "credit-line", it.credit));
+        card.appendChild(el("div", "validation-text", it.closeLine));
+        /* Occupation Explorer — the careers themselves, on the same need
+           line. Only published BLS medians are shown; degree cost/time
+           render only when the data exists (see manifest careersTodo). */
+        if (it.careers && it.careers.length) {
+          card.appendChild(el("div", "card-question", it.explorerTitle || "Now look at the careers themselves."));
+          var sel = document.createElement("select");
+          sel.className = "career-select";
+          sel.setAttribute("aria-label", "Pick a career");
+          var ph = document.createElement("option");
+          ph.value = "";
+          ph.textContent = it.explorerPrompt || "Pick a career…";
+          sel.appendChild(ph);
+          it.careers.forEach(function (c) {
+            var o = document.createElement("option");
+            o.value = c.id;
+            o.textContent = c.label;
+            sel.appendChild(o);
+          });
+          card.appendChild(sel);
+          var panel = el("div", "career-panel");
+          panel.hidden = true;
+          card.appendChild(panel);
+          var renderCareer = function (c) {
+            panel.replaceChildren();
+            panel.appendChild(el("div", "career-name", c.label));
+            var med = el("div", "career-row");
+            med.appendChild(el("span", null, "Median pay"));
+            med.appendChild(el("span", "amt", fmtMoney(c.median) + " / yr"));
+            panel.appendChild(med);
+            var gap = (it.need || 133000) - c.median;
+            var cmp = el("div", "career-row " + (gap > 0 ? "short" : "clear"));
+            if (gap > 0) {
+              cmp.appendChild(el("span", null, "Short of the $133,000 a family needs"));
+              cmp.appendChild(el("span", "amt", fmtMoney(gap)));
+            } else {
+              cmp.appendChild(el("span", null, "Above the $133,000 a family needs"));
+              cmp.appendChild(el("span", "amt", fmtMoney(-gap)));
+            }
+            panel.appendChild(cmp);
+            if (c.degreeTime || c.degreeCost) {
+              var deg = el("div", "career-row");
+              deg.appendChild(el("span", null, "The degree"));
+              deg.appendChild(el("span", "amt", [c.degreeTime, c.degreeCost].filter(Boolean).join(" · ")));
+              panel.appendChild(deg);
+            }
+            if (c.source) panel.appendChild(el("p", "credit-line", c.source));
+            panel.hidden = false;
+            panel.scrollIntoView({ block: "nearest" });
+          };
+          exploreCareerFn = function (careerId) {
+            var found = null;
+            it.careers.forEach(function (x) { if (x.id === careerId) found = x; });
+            if (!found) return;
+            sel.value = careerId;
+            renderCareer(found);
+          };
+          sel.addEventListener("change", function () { if (sel.value) exploreCareerFn(sel.value); });
+          if (it.explorerCredit) card.appendChild(el("p", "credit-line", it.explorerCredit));
+        }
+        card.appendChild(el("div", "card-question", it.personalPrompt));
+        bandWrap = el("div", "opt-grid two-col");
+        card.appendChild(bandWrap);
+        box = addValidation(card);
+        it.bands.forEach(function (band) {
+          var b = el("button", "opt-btn center", band.label);
+          b.addEventListener("click", function () {
+            bandWrap.querySelectorAll(".opt-btn").forEach(function (x) { x.classList.add("dim"); });
+            b.classList.remove("dim"); b.classList.add("picked");
+            recordAnswer(it, { band: band.id, label: band.label });
+            var v = it.validations[band.id] || "";
+            showValidation(box, it, function (bx) { textValidation(bx, v, v.indexOf("TODO") === 0); });
+          });
+          bandWrap.appendChild(b);
+        });
+        bandWrap.scrollIntoView({ block: "nearest" });
+      }
+      S.currentCard = { interaction: it, answer: function (bandId) {
+        rowsWrap.querySelectorAll(".opt-btn").forEach(function (r) { r.click(); });
+        if (bandWrap) bandWrap.querySelectorAll(".opt-btn").forEach(function (b, i) { if (it.bands[i].id === bandId) b.click(); });
+      }, explore: function (careerId) { if (exploreCareerFn) exploreCareerFn(careerId); },
+      continue: function () { if (box) { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } } };
+    },
+
+    /* Multi-select (I-04 Jar scarcity) — pick any of the three lids, or none.
+       The moment Done is tapped, the tailored response for the pick pattern
+       (one lid / more than one / none) shows AND plays aloud — before
+       Continue, so it lands before the three-steps beat that opens the next
+       section (Rob's ordering rule). Response lines + audio are Rob's
+       approved revised set (see the manifest's validationNote/audioNote). */
+    multiselect: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      if (it.audio && it.audio.question) playNarration(it.audio.question);
+      var grid = el("div", "opt-grid");
+      card.appendChild(grid);
+      var selected = {};
+      var answered = false;
+      var doneBtn = el("button", "btn btn-primary", "Done");
+      var box = addValidation(card);
+      it.options.forEach(function (opt, i) {
+        var b = el("div", "opt-btn"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0");
+        var main = el("span", "opt-main");
+        main.appendChild(el("strong", null, (i + 1) + ". " + opt.title));
+        main.appendChild(document.createElement("br"));
+        if (opt.bullets && opt.bullets.length) {
+          var lidList = el("ul", "lid-bullets");
+          opt.bullets.forEach(function (b) { lidList.appendChild(el("li", null, b)); });
+          main.appendChild(lidList);
+        } else if (opt.quote) {
+          main.appendChild(document.createTextNode("“" + opt.quote + "”"));
+        }
+        main.appendChild(document.createElement("br"));
+        var step = el("span", null, opt.step);
+        step.style.color = "#9DBEFF"; step.style.fontSize = ".85em";
+        main.appendChild(step);
+        b.appendChild(main);
+        b.addEventListener("click", function () {
+          if (answered) return;
+          if (selected[opt.id]) { delete selected[opt.id]; b.classList.remove("picked"); }
+          else { selected[opt.id] = true; b.classList.add("picked"); }
+        });
+        grid.appendChild(b);
+      });
+      doneBtn.addEventListener("click", function () {
+        if (answered) return;
+        answered = true;
+        var chosen = it.options.filter(function (o) { return selected[o.id]; });
+        var key = chosen.length === 0 ? "none" : (chosen.length === 1 ? chosen[0].id : "multiple");
+        recordAnswer(it, { selected: chosen.map(function (o) { return o.id; }), labels: chosen.map(function (o) { return o.title; }), response: key });
+        doneBtn.hidden = true;
+        grid.hidden = true;
+        showValidation(box, it, function (bx) { textValidation(bx, (it.validations && it.validations[key]) || ""); });
+        if (it.audio && it.audio.responses) playNarration(it.audio.responses[key]);
+      });
+      card.appendChild(doneBtn);
+      S.currentCard = { interaction: it, answer: function (ids) {
+        grid.querySelectorAll(".opt-btn").forEach(function (b, i) { if (ids.indexOf(it.options[i].id) >= 0) b.click(); });
+        doneBtn.click();
+      }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
+    },
+
+    /* Guess games (I-05 / I-06) — the NEXT hearing clip is the reveal, so there
+       is deliberately no answer card: pick, lock in, film resumes. */
+    quiz: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      var grid = el("div", "opt-grid two-col");
+      card.appendChild(grid);
+      var state = { done: false };
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn");
+        b.appendChild(el("span", "opt-letter", opt.label));
+        b.appendChild(el("span", "opt-main", opt.text));
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.done = true;
+          buttons.forEach(function (x, i) {
+            if (it.options[i].id === it.answer) x.classList.add("correct");
+            else if (x !== b) x.classList.add("dim");
+          });
+          b.classList.add("picked");
+          recordAnswer(it, { option: opt.id, text: opt.text, correct: opt.id === it.answer });
+          setTimeout(function () { closeCardAndProceed(it); }, 1100);
+        });
+        grid.appendChild(b);
+        return b;
+      });
+      S.currentCard = { interaction: it, answer: function (id) {
+        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
+      }, continue: function () {} };
+      spotlight(buttons, state);
+    },
+
+    /* Tap 1 (I-07) — pick a benefit, then the response card validates all three.
+       The picked benefit's spoken readback plays first, then the Twist. */
+    choice_response: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      if (it.audio && it.audio.question) playNarration(it.audio.question);
+      var grid = el("div", "opt-grid");
+      card.appendChild(grid);
+      var state = { done: false };
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn center", opt.label);
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.done = true;
+          recordAnswer(it, { option: opt.id, label: opt.label });
+          if (it.audio && it.audio.responses) playNarrationChain([it.audio.responses[opt.id], it.audio.twist]);
+          card.replaceChildren();
+          card.appendChild(el("div", "validation-headline", it.response.headline));
+          var rows = el("div", "response-rows");
+          it.response.rows.forEach(function (r) {
+            var row = el("div", "response-row" + (r.optionId === opt.id ? " picked" : ""));
+            row.appendChild(el("h3", null, r.title));
+            row.appendChild(el("p", null, r.text));
+            rows.appendChild(row);
+          });
+          card.appendChild(rows);
+          var box = addValidation(card);
+          box.className = "";
+          showValidation(box, it, function () {});
+        });
+        grid.appendChild(b);
+        return b;
+      });
+      S.currentCard = { interaction: it, answer: function (id) {
+        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
+      }, continue: function () { var btn = card.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
+      spotlight(buttons, state);
+    },
+
+    /* Royal Calculator (I-09) — the viewer's own numbers only. Categories that
+       match their Tap 2 ranking come first, in their order (carry-forward). */
+    calculator: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      card.classList.add("card-calc");
+      card.appendChild(el("div", "card-title", it.title));
+      addQuestion(card, it);
+      var cats = it.categories.slice();
+      var ranked = (S.answers.tap2_spending_ranking && S.answers.tap2_spending_ranking.order) || [];
+      cats.sort(function (a, b) {
+        var ai = ranked.indexOf(a.id), bi = ranked.indexOf(b.id);
+        if (ai >= 0 && bi >= 0) return ai - bi;
+        if (ai >= 0) return -1;
+        if (bi >= 0) return 1;
+        return 0;
+      });
+      var wrap = el("div", "calc-rows");
+      card.appendChild(wrap);
+      var inputs = {};
+      cats.forEach(function (c) {
+        var row = el("div", "calc-row");
+        var lab = el("label", null, c.label);
+        if (c.rateNote) {
+          /* Compact rate display (25 Nov 2026): the row shows the RANGE only
+             ("2.5% to 22%") — Rob's re-confirmed design displays the range;
+             the full note with the typical/median stays in the manifest data
+             (rateData) and in the Utilities floor wording. */
+          var rn = c.rateNote.replace(/^Cash back /, "").replace(/ — typical .*$/, "");
+          lab.appendChild(el("span", "calc-rate", " — " + rn));
+        }
+        row.appendChild(lab);
+        var money = el("span", "money", "$");
+        var inp = document.createElement("input");
+        inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal";
+        inp.placeholder = "0"; inp.setAttribute("aria-label", c.label + " monthly spend");
+        /* Item 28 (Rob, 24 Nov): pre-fill with the typical household numbers
+           that sum to the film's $2,520/mo example. */
+        if (c.default != null) inp.value = String(c.default);
+        money.appendChild(inp);
+        row.appendChild(money);
+        inp.addEventListener("focus", function () { try { inp.select(); } catch (e) { /* no-op */ } });
+        var stepper = el("span", "calc-stepper");
+        [["\u2212", -10], ["+", 10]].forEach(function (sb) {
+          var b = el("button", "step-btn", sb[0]);
+          b.setAttribute("aria-label", (sb[1] < 0 ? "Decrease " : "Increase ") + c.label + " by $10");
+          b.addEventListener("click", function () {
+            var v = (parseFloat(inp.value) || 0) + sb[1];
+            if (v < 0) v = 0;
+            inp.value = String(v);
+            updateResult();
+          });
+          stepper.appendChild(b);
+        });
+        row.appendChild(stepper);
+        if (c.reminders) {
+          row.appendChild(el("div", "calc-reminders", "Things like: " + c.reminders));
+        }
+        wrap.appendChild(row);
+        inputs[c.id] = inp;
+        inp.addEventListener("input", updateResult);
+      });
+      var result = el("div", "calc-result");
+      result.hidden = true;
+      card.appendChild(result);
+      /* Result math (Rob, re-confirmed 25 Nov 2026): each category is figured
+         at that category's TOP cash-back rate (rateData.maxPct — the highest
+         classified merchant rate in the category), summed across categories.
+         2.5% is the floor only: it is the rate used for a category with no
+         higher classified rate (Utilities) and is never presented as "the
+         rate". floorBack is still computed and recorded for reference. */
+      function catTopRate(c) {
+        return (c.rateData && c.rateData.maxPct != null ? c.rateData.maxPct : it.floorRate * 100) / 100;
+      }
+      function totals() {
+        var amounts = {}, total = 0, back = 0;
+        cats.forEach(function (c) {
+          var v = parseFloat(inputs[c.id].value) || 0;
+          amounts[c.id] = v; total += v; back += v * catTopRate(c);
+        });
+        return { amounts: amounts, total: total, back: back, floorBack: total * it.floorRate };
+      }
+      function updateResult() {
+        var t = totals();
+        if (t.total <= 0) { result.hidden = true; return; }
+        var mo = t.back;
+        result.replaceChildren();
+        result.appendChild(el("div", null, it.resultLabel || it.resultFloorLabel));
+        result.appendChild(el("div", "big", fmtMoney(mo) + "/mo · " + fmtYearlyFromMonthly(mo) + "/yr"));
+        result.appendChild(el("p", null, it.resultNote));
+        result.hidden = false;
+      }
+      updateResult();
+      var doneBtn = el("button", "btn btn-primary", "That's my number ▶");
+      doneBtn.addEventListener("click", function () {
+        var t = totals();
+        var backMo = Math.round(t.back * 100) / 100;
+        var floorMo = Math.round(t.floorBack * 100) / 100;
+        var calcBranch = calculatorBranch(backMo);
+        recordAnswer(it, { amounts: t.amounts, totalMonthly: t.total, backMonthly: backMo, floorBackMonthly: floorMo, branch: calcBranch });
+        emitEvent("calculator_completed", { monthly: backMo, annual: Math.round(backMo * 12 * 100) / 100, branch: calcBranch });
+        var rb = it.resultReadback;
+        if (!rb) { closeCardAndProceed(it); return; }
+        /* Result readback (Batch 3 draft lines): the opener plays aloud; the
+           variant line is personalized TEXT — recorded audio cannot speak the
+           viewer's own figures. Variant by the top-rate result (thresholds are
+           Muse's draft suggestion, flagged in the manifest). */
+        var key = backMo < rb.thresholds.smallBelowMonthly ? "small"
+          : (backMo <= rb.thresholds.midUpToMonthly ? "mid" : "large");
+        card.replaceChildren();
+        card.appendChild(el("div", "validation-headline", rb.opener));
+        if (t.total > 0 && rb.variants[key]) {
+          var vtext = rb.variants[key]
+            .replace("{monthly}", fmtMoney(backMo))
+            .replace("{yearly}", fmtYearlyFromMonthly(backMo));
+          card.appendChild(el("p", "validation-text", vtext));
+        }
+        if (rb.bridge) card.appendChild(el("p", "validation-text", rb.bridge));
+        var cont = el("button", "btn btn-primary result-continue", "Continue ▶");
+        cont.addEventListener("click", function () { closeCardAndProceed(it); });
+        card.appendChild(cont);
+        /* Rob, live test 26 Nov: the result must READ the response aloud,
+           not just show it. The exact figures stay on screen (recorded audio
+           cannot speak the viewer's own numbers); the voice reads the full
+           response around them: opener, the branch variant, the bridge. */
+        var chain = [];
+        if (rb.openerAudio) chain.push(rb.openerAudio);
+        if (rb.variantAudio && rb.variantAudio[key]) chain.push(rb.variantAudio[key]);
+        if (rb.bridgeAudio) chain.push(rb.bridgeAudio);
+        if (chain.length) playNarrationChain(chain);
+      });
+      card.appendChild(doneBtn);
+      S.currentCard = { interaction: it, answer: function (amounts) {
+        cats.forEach(function (c) { if (amounts[c.id] != null) { inputs[c.id].value = String(amounts[c.id]); } });
+        updateResult();
+        doneBtn.click();
+      }, continue: function () { var btn = card.querySelector("button.result-continue"); if (btn) btn.click(); } };
+    },
+
+    /* Dream Board (I-10) — one category at a time: gallery pick, own-photo
+       upload, or type-your-own; then the collage board + image exports.
+       Uploaded photos never leave the device: the image bytes live only in
+       this card's runtime state (the persisted answer records labels and
+       flags, never the data URL), and exports render entirely client-side. */
+    dreamboard: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      var step = 0;                       // 0..n-1 categories, n = board
+      var entries = {};                   // catId -> {photo, upload, text}
+      var lastExport = null;
+      var recorded = false;
+      var audioPlayed = {};             // catId -> kind whose readback already played
+      var refreshStep = null;
+      var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
+      it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
+
+      function catById(id) {
+        for (var i = 0; i < it.categories.length; i++) if (it.categories[i].id === id) return it.categories[i];
+        return null;
+      }
+      /* Subcategories (Ride Top-25 lists): a category may split its gallery
+         into named sub-lists. cat.gallery stays the flattened union of all
+         sub-lists, so picks, restore-by-index, and "More like this" keep
+         working across the whole library; the picker only changes which
+         sub-list the grid shows. */
+      function subcatOf(cat, subId) {
+        var subs = cat.subcategories || [];
+        for (var i = 0; i < subs.length; i++) if (subs[i].id === subId) return subs[i];
+        return subs[0] || null;
+      }
+      function activeSubcat(cat) {
+        if (!cat.subcategories || !cat.subcategories.length) return null;
+        if (!activeSub[cat.id]) {
+          var e = entries[cat.id], chosen = null;
+          if (e && e.photo) {
+            cat.subcategories.forEach(function (s) {
+              (s.gallery || []).forEach(function (item) { if (item.file === e.photo.file) chosen = s; });
+            });
+          }
+          activeSub[cat.id] = (chosen || cat.subcategories[0]).id;
+        }
+        return subcatOf(cat, activeSub[cat.id]);
+      }
+      function visibleItems(cat) {
+        var s = activeSubcat(cat);
+        return s ? (s.gallery || []) : (cat.gallery || []);
+      }
+      function setSubcategory(cat, subId) {
+        if (!cat.subcategories || !subcatOf(cat, subId)) return;
+        activeSub[cat.id] = subId;
+        if (isCurrent(cat)) renderStep();
+      }
+      function entryLabel(cat) {
+        var e = entries[cat.id];
+        if (e.upload) return "My own photo";
+        if (e.photo) return e.photo.label;
+        if (e.text) return e.text;
+        return null;
+      }
+      function isCurrent(cat) { return step < it.categories.length && it.categories[step].id === cat.id; }
+      function pickPhoto(cat, item) {
+        entries[cat.id].photo = item;
+        entries[cat.id].upload = null;
+        if (isCurrent(cat) && refreshStep) refreshStep();
+      }
+      function setUpload(cat, dataUrl) {
+        entries[cat.id].upload = { dataUrl: dataUrl };
+        entries[cat.id].photo = null;
+        if (isCurrent(cat) && refreshStep) refreshStep();
+      }
+      function setText(cat, text) { entries[cat.id].text = (text || "").trim(); }
+      function similarItems(cat, photo) {
+        if (!photo || !photo.tags) return [];
+        return (cat.gallery || []).filter(function (item) {
+          if (item.file === photo.file) return false;
+          return (item.tags || []).some(function (t) { return photo.tags.indexOf(t) >= 0; });
+        }).slice(0, 6);
+      }
+
+      /* Read a picked file and downscale it client-side to a sane board
+         resolution (max 1200px long edge, JPEG) so state and the collage
+         render stay light. Falls back to the raw data URL when any step is
+         unavailable. */
+      function readAndDownscale(file, cb) {
+        if (!window.FileReader) { cb(null); return; }
+        var reader = new window.FileReader();
+        reader.onload = function () {
+          var url = String(reader.result || "");
+          if (!url) { cb(null); return; }
+          if (!window.Image) { cb(url); return; }
+          var img = new window.Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+              var scale = Math.min(1, 1200 / Math.max(w, h || 1));
+              if (!w || scale >= 1) { cb(url); return; }
+              var c = document.createElement("canvas");
+              c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+              var g = c.getContext && c.getContext("2d");
+              if (!g) { cb(url); return; }
+              g.drawImage(img, 0, 0, c.width, c.height);
+              cb(c.toDataURL("image/jpeg", 0.85));
+            } catch (err) { cb(url); }
+          };
+          img.onerror = function () { cb(url); };
+          img.src = url;
+        };
+        reader.onerror = function () { cb(null); };
+        reader.readAsDataURL(file);
+      }
+
+      function renderStep() {
+        card.replaceChildren();
+        if (step >= it.categories.length) { renderBoard(); return; }
+        var cat = it.categories[step];
+        var e = entries[cat.id];
+
+        card.appendChild(el("div", "card-kicker", "Your dream board — " + (step + 1) + " of " + it.categories.length));
+        card.appendChild(el("div", "card-title", cat.title));
+        var instr = cat.descriptor + ". " + (step === 0 && it.intro ? it.intro + " " : "") + (it.instruction || "");
+        card.appendChild(el("div", "card-instruction", instr));
+
+        if (cat.subcategories && cat.subcategories.length) {
+          var strip = el("div", "subcat-strip");
+          var active = activeSubcat(cat);
+          cat.subcategories.forEach(function (s) {
+            var chip = el("button", "subcat-chip" + (active && s.id === active.id ? " active" : ""), s.title);
+            chip.addEventListener("click", function () { setSubcategory(cat, s.id); });
+            strip.appendChild(chip);
+          });
+          card.appendChild(strip);
+        }
+
+        var grid = el("div", "gallery-grid");
+        var itemBtns = [];
+        visibleItems(cat).forEach(function (item) {
+          var b = el("button", "gallery-item");
+          var img = document.createElement("img");
+          img.src = item.file; img.alt = item.label; img.loading = "lazy";
+          b.appendChild(img);
+          b.appendChild(el("span", "g-label", item.label));
+          b.addEventListener("click", function () { pickPhoto(cat, item); });
+          grid.appendChild(b);
+          itemBtns.push({ item: item, btn: b });
+        });
+        card.appendChild(grid);
+
+        var similar = el("div", "similar-row");
+        similar.hidden = true;
+        card.appendChild(similar);
+
+        var own = el("div", "own-row");
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = "Or type your own…";
+        inp.value = e.text || "";
+        inp.setAttribute("aria-label", cat.title + " — your own words");
+        inp.addEventListener("input", function () { setText(cat, inp.value); if (refreshStep) refreshStep(); });
+        own.appendChild(inp);
+        var upBtn = el("button", "btn btn-ghost small", "Upload your own");
+        var fileInp = document.createElement("input");
+        fileInp.type = "file"; fileInp.accept = "image/*"; fileInp.hidden = true;
+        fileInp.setAttribute("aria-label", cat.title + " — upload your own photo");
+        upBtn.addEventListener("click", function () { fileInp.click(); });
+        fileInp.addEventListener("change", function () {
+          var f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          readAndDownscale(f, function (dataUrl) { if (dataUrl) setUpload(cat, dataUrl); });
+        });
+        own.appendChild(upBtn);
+        own.appendChild(fileInp);
+        card.appendChild(own);
+
+        var status = el("div", "pick-status");
+        card.appendChild(status);
+
+        var vbox = el("div", "validation");
+        vbox.hidden = true;
+        card.appendChild(vbox);
+
+        var nav = el("div", "step-nav");
+        var skip = el("button", "skip-link", "Skip for now");
+        skip.addEventListener("click", function () {
+          entries[cat.id] = { photo: null, upload: null, text: "" };
+          step++; renderStep();
+        });
+        var next = el("button", "btn btn-primary",
+          step === it.categories.length - 1 ? "See my board ▶" : "Next dream ▶");
+        next.addEventListener("click", function () { step++; renderStep(); });
+        nav.appendChild(skip);
+        nav.appendChild(next);
+        card.appendChild(nav);
+
+        refreshStep = function () {
+          var en = entries[cat.id];
+          itemBtns.forEach(function (r) {
+            if (en.photo && en.photo.file === r.item.file) r.btn.classList.add("picked");
+            else r.btn.classList.remove("picked");
+          });
+          var label = entryLabel(cat);
+          status.textContent = label ? "Your pick: " + label : "";
+          similar.replaceChildren();
+          var sims = similarItems(cat, en.photo);
+          if (sims.length) {
+            similar.appendChild(el("span", "similar-label", "More like this:"));
+            sims.forEach(function (item) {
+              var sb = el("button", "similar-item");
+              var im = document.createElement("img");
+              im.src = item.file; im.alt = item.label;
+              sb.appendChild(im);
+              sb.addEventListener("click", function () { pickPhoto(cat, item); });
+              similar.appendChild(sb);
+            });
+            similar.hidden = false;
+          } else { similar.hidden = true; }
+          vbox.replaceChildren();
+          var vtext = null;
+          if (en.photo || en.upload) vtext = cat.validation;
+          else if (en.text) vtext = it.typedValidation;
+          if (vtext) { textValidation(vbox, vtext); vbox.hidden = false; }
+          else vbox.hidden = true;
+          /* Read the line aloud the first time it appears for this category. */
+          if (it.audio && it.audio.responses) {
+            var kind = (en.photo || en.upload) ? cat.id : (en.text ? "typed" : null);
+            if (kind && audioPlayed[cat.id] !== kind && it.audio.responses[kind]) {
+              audioPlayed[cat.id] = kind;
+              playNarration(it.audio.responses[kind]);
+            }
+          }
+        };
+        refreshStep();
+      }
+
+      function titleNodes(text, blueWord) {
+        var nodes = [];
+        String(text || "").split(" ").forEach(function (w, i) {
+          if (i) nodes.push(document.createTextNode(" "));
+          if (w === blueWord) nodes.push(el("span", "blue", w));
+          else nodes.push(document.createTextNode(w));
+        });
+        return nodes;
+      }
+
+      function tileEl(cat, i) {
+        var e = entries[cat.id];
+        var t = el("div", "tile s" + i);
+        var src = e.upload ? e.upload.dataUrl : (e.photo ? e.photo.file : null);
+        if (src) {
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = entryLabel(cat) || cat.title;
+          t.appendChild(img);
+        } else if (e.text) {
+          t.classList.add("text-tile");
+          t.appendChild(el("div", "tile-text", "“" + e.text + "”"));
+        } else {
+          t.classList.add("empty-tile");
+          t.appendChild(el("div", "tile-text muted", cat.descriptor));
+        }
+        var lab = el("div", "tile-label");
+        lab.appendChild(el("span", "tile-cat", cat.title));
+        if (src && e.photo) lab.appendChild(el("span", "tile-pick", e.photo.label));
+        if (src && e.upload) lab.appendChild(el("span", "tile-pick", "My own photo"));
+        if (src && e.text) lab.appendChild(el("span", "tile-words", "“" + e.text + "”"));
+        t.appendChild(lab);
+        return t;
+      }
+
+      function sanitizedBoard() {
+        var out = {};
+        it.categories.forEach(function (cat) {
+          var e = entries[cat.id];
+          out[cat.id] = {
+            label: entryLabel(cat),
+            photo: e.photo ? e.photo.file : null,
+            uploaded: !!e.upload,
+            text: e.text || ""
+          };
+        });
+        return out;
+      }
+
+      function renderBoard() {
+        refreshStep = null;
+        card.replaceChildren();
+        var title = el("div", "card-title board-title");
+        titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });
+        card.appendChild(title);
+        card.appendChild(el("div", "card-instruction",
+          viewer.name ? viewer.name + " — " + it.subtitle : it.subtitle));
+        var collage = el("div", "board-collage");
+        it.categories.forEach(function (cat, i) { collage.appendChild(tileEl(cat, i)); });
+        var words = el("div", "tile words-tile s5");
+        var wp = el("div", "words-text");
+        wp.appendChild(document.createTextNode("HOLD THAT "));
+        wp.appendChild(el("span", "blue", "PICTURE"));
+        words.appendChild(wp);
+        collage.appendChild(words);
+        card.appendChild(collage);
+
+        var close = el("div", "validation");
+        textValidation(close, it.completeLine);
+        card.appendChild(close);
+        if (it.audio && it.audio.boardComplete) playNarration(it.audio.boardComplete);
+
+        var actions = el("div", "board-actions");
+        var saveBtn = el("button", "btn btn-ghost", "Save my board");
+        saveBtn.addEventListener("click", function () { exportBoard("standard"); });
+        var wallBtn = el("button", "btn btn-ghost", "Save as phone wallpaper");
+        wallBtn.addEventListener("click", function () { exportBoard("wallpaper"); });
+        var textBtn = el("button", "btn btn-ghost", "Text it to me");
+        var cont = el("button", "btn btn-primary board-continue", "Continue ▶");
+        cont.addEventListener("click", function () {
+          var picks = {};
+          it.categories.forEach(function (cat) {
+            var e = entries[cat.id] || {};
+            picks[cat.id] = e.photo ? e.photo.file : (e.upload ? "upload" : (e.text ? "text" : null));
+          });
+          emitEvent("dreamboard_completed", { picks: picks });
+          closeCardAndProceed(it);
+        });
+        actions.appendChild(saveBtn);
+        actions.appendChild(wallBtn);
+        actions.appendChild(textBtn);
+        actions.appendChild(cont);
+        card.appendChild(actions);
+
+        var note = el("div", "textback-note");
+        note.hidden = true;
+        textBtn.addEventListener("click", function () {
+          logEvent("dreamboard_text_requested", { interaction: it.id });
+          note.replaceChildren();
+          note.appendChild(el("span", "todo-badge", "TODO"));
+          note.appendChild(document.createTextNode(" " +
+            (it.textBackTodo || "Text-back arrives with launch — for now, save the board image above.")));
+          note.hidden = false;
+        });
+        card.appendChild(note);
+
+        if (!recorded) {
+          recorded = true;
+          recordAnswer(it, { board: sanitizedBoard() });
+        }
+      }
+
+      /* -------- board export: pure layout spec + canvas render -------- */
+
+      var EXPORT_SIZES = {
+        standard: { width: 1200, height: 1500 },
+        wallpaper: { width: 1179, height: 2556 }
+      };
+
+      function boardLayout(W, H) {
+        var pad = Math.round(W * 0.045);
+        var headerH = Math.round(H * 0.12);
+        var footerH = Math.round(H * 0.045);
+        var gap = Math.round(W * 0.016);
+        var gridX = pad, gridY = pad + headerH;
+        var gridW = W - pad * 2;
+        var gridH = H - gridY - footerH - pad;
+        var cols = 4, rows = 3;
+        var cellW = (gridW - gap * (cols - 1)) / cols;
+        var cellH = (gridH - gap * (rows - 1)) / rows;
+        var spans = [[2, 2], [2, 1], [1, 1], [1, 1], [2, 1], [2, 1]];
+        var origins = [[0, 0], [2, 0], [2, 1], [3, 1], [0, 2], [2, 2]];
+        var tiles = spans.map(function (sp, i) {
+          return {
+            index: i,
+            x: Math.round(gridX + origins[i][0] * (cellW + gap)),
+            y: Math.round(gridY + origins[i][1] * (cellH + gap)),
+            w: Math.round(cellW * sp[0] + gap * (sp[0] - 1)),
+            h: Math.round(cellH * sp[1] + gap * (sp[1] - 1))
+          };
+        });
+        return {
+          width: W, height: H, pad: pad,
+          header: { x: pad, y: pad, w: gridW, h: headerH },
+          tiles: tiles,
+          footer: { x: pad, y: H - pad - footerH, w: gridW, h: footerH }
+        };
+      }
+
+      function exportBoard(kind) {
+        var size = EXPORT_SIZES[kind] || EXPORT_SIZES.standard;
+        var spec = boardLayout(size.width, size.height);
+        spec.kind = kind;
+        lastExport = spec;
+        logEvent("dreamboard_export", { interaction: it.id, kind: kind, width: spec.width, height: spec.height });
+        drawExport(spec);
+        return spec;
+      }
+
+      function roundRectPath(g, x, y, w, h, r) {
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.arcTo(x + w, y, x + w, y + h, r);
+        g.arcTo(x + w, y + h, x, y + h, r);
+        g.arcTo(x, y + h, x, y, r);
+        g.arcTo(x, y, x + w, y, r);
+        g.closePath();
+      }
+
+      function fitFont(g, text, maxW, basePx, weightStyle) {
+        var px = basePx;
+        g.font = weightStyle + " " + px + "px Montserrat, sans-serif";
+        while (px > 12 && g.measureText(text).width > maxW) {
+          px -= 2;
+          g.font = weightStyle + " " + px + "px Montserrat, sans-serif";
+        }
+        return px;
+      }
+
+      function drawCover(g, img, r) {
+        var iw = img.naturalWidth, ih = img.naturalHeight;
+        if (!iw || !ih) return;
+        var scale = Math.max(r.w / iw, r.h / ih);
+        var sw = r.w / scale, sh = r.h / scale;
+        g.save();
+        roundRectPath(g, r.x, r.y, r.w, r.h, 18);
+        g.clip();
+        g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, r.x, r.y, r.w, r.h);
+        g.restore();
+      }
+
+      function drawTileLabel(g, tile, cat, e, spec) {
+        var label = cat ? entryLabel(cat) : null;
+        g.save();
+        roundRectPath(g, tile.x, tile.y, tile.w, tile.h, 18);
+        g.clip();
+        var bandH = Math.round(spec.height * 0.028) + 34;
+        var grad = g.createLinearGradient(0, tile.y + tile.h - bandH, 0, tile.y + tile.h);
+        grad.addColorStop(0, "rgba(11,21,38,0)");
+        grad.addColorStop(1, "rgba(11,21,38,0.88)");
+        g.fillStyle = grad;
+        g.fillRect(tile.x, tile.y + tile.h - bandH, tile.w, bandH);
+        g.fillStyle = "#9DBEFF";
+        g.font = "800 " + Math.round(spec.width * 0.016 + 8) + "px Montserrat, sans-serif";
+        g.fillText(cat.title, tile.x + 14, tile.y + tile.h - 34);
+        if (label) {
+          g.fillStyle = "#F5F6F8";
+          fitFont(g, label, tile.w - 28, Math.round(spec.width * 0.02 + 10), "800");
+          g.fillText(label, tile.x + 14, tile.y + tile.h - 12);
+        }
+        g.restore();
+      }
+
+      function drawExport(spec) {
+        var c = document.createElement("canvas");
+        if (!c.getContext) return;      // headless shim: the spec is the product
+        c.width = spec.width; c.height = spec.height;
+        var g = c.getContext("2d");
+        if (!g) return;
+        try {
+          var bg = g.createLinearGradient(0, 0, spec.width, spec.height);
+          bg.addColorStop(0, "#0F2D5F"); bg.addColorStop(1, "#1B2C3E");
+          g.fillStyle = bg;
+          g.fillRect(0, 0, spec.width, spec.height);
+
+          // header: title with the blue word, then the name/subtitle line
+          var titlePx = fitFont(g, it.title, spec.header.w, Math.round(spec.width * 0.062), "italic 900");
+          g.font = "italic 900 " + titlePx + "px Montserrat, sans-serif";
+          var words = String(it.title).split(" ");
+          var totalW = words.reduce(function (acc, w, i) {
+            return acc + g.measureText(w).width + (i ? g.measureText(" ").width : 0);
+          }, 0);
+          var tx = spec.header.x + Math.max(0, (spec.header.w - totalW) / 2);
+          var ty = spec.header.y + titlePx;
+          words.forEach(function (w, i) {
+            if (i) { tx += g.measureText(" ").width; }
+            g.fillStyle = w === it.titleBlueWord ? "#3377F4" : "#F5F6F8";
+            g.fillText(w, tx, ty);
+            tx += g.measureText(w).width;
+          });
+          g.globalAlpha = 0.85;
+          g.fillStyle = "#F5F6F8";
+          var sub = (viewer.name ? viewer.name + " — " : "") + it.subtitle;
+          fitFont(g, sub, spec.header.w, Math.round(spec.width * 0.024), "700");
+          g.textAlign = "center";
+          g.fillText(sub, spec.width / 2, ty + Math.round(spec.width * 0.045));
+          g.textAlign = "left";
+          g.globalAlpha = 1;
+
+          // tiles without photos first (text / empty), placeholders for photos
+          var jobs = spec.tiles.slice(0, it.categories.length).map(function (tile, i) {
+            var cat = it.categories[i], e = entries[cat.id];
+            var src = e.upload ? e.upload.dataUrl : (e.photo ? e.photo.file : null);
+            return { tile: tile, cat: cat, e: e, src: src };
+          });
+          jobs.forEach(function (j) {
+            g.save();
+            roundRectPath(g, j.tile.x, j.tile.y, j.tile.w, j.tile.h, 18);
+            g.clip();
+            if (!j.src && j.e.text) {
+              var tg = g.createLinearGradient(j.tile.x, j.tile.y, j.tile.x + j.tile.w, j.tile.y + j.tile.h);
+              tg.addColorStop(0, "#3377F4"); tg.addColorStop(1, "#2456D8");
+              g.fillStyle = tg;
+              g.fillRect(j.tile.x, j.tile.y, j.tile.w, j.tile.h);
+              g.fillStyle = "#F5F6F8";
+              g.textAlign = "center";
+              fitFont(g, "“" + j.e.text + "”", j.tile.w - 36, Math.round(spec.width * 0.03), "italic 900");
+              g.fillText("“" + j.e.text + "”", j.tile.x + j.tile.w / 2, j.tile.y + j.tile.h / 2);
+              g.textAlign = "left";
+            } else {
+              g.fillStyle = "#394553";
+              g.fillRect(j.tile.x, j.tile.y, j.tile.w, j.tile.h);
+              if (!j.src) {
+                g.fillStyle = "rgba(245,246,248,0.6)";
+                g.textAlign = "center";
+                fitFont(g, j.cat.descriptor, j.tile.w - 30, Math.round(spec.width * 0.02), "italic 700");
+                g.fillText(j.cat.descriptor, j.tile.x + j.tile.w / 2, j.tile.y + j.tile.h / 2);
+                g.textAlign = "left";
+              }
+            }
+            g.restore();
+            if (!j.src) drawTileLabel(g, j.tile, j.cat, j.e, spec);
+          });
+
+          // words tile
+          var wt = spec.tiles[5];
+          g.save();
+          roundRectPath(g, wt.x, wt.y, wt.w, wt.h, 18);
+          g.fillStyle = "#1B2C3E";
+          g.fill();
+          g.strokeStyle = "rgba(51,119,244,0.5)";
+          g.stroke();
+          g.textAlign = "center";
+          var wpx = fitFont(g, "HOLD THAT PICTURE", wt.w - 30, Math.round(spec.width * 0.032), "italic 900");
+          g.font = "italic 900 " + wpx + "px Montserrat, sans-serif";
+          var seg1 = "HOLD THAT ", seg2 = "PICTURE";
+          var w1 = g.measureText(seg1).width, w2 = g.measureText(seg2).width;
+          var wx = wt.x + (wt.w - w1 - w2) / 2;
+          g.fillStyle = "#F5F6F8";
+          g.fillText(seg1, wx + w1 / 2, wt.y + wt.h / 2 + wpx * 0.35);
+          g.fillStyle = "#3377F4";
+          g.fillText(seg2, wx + w1 + w2 / 2, wt.y + wt.h / 2 + wpx * 0.35);
+          g.textAlign = "left";
+          g.restore();
+
+          var pending = jobs.filter(function (j) { return j.src; });
+          function finish() {
+            jobs.forEach(function (j) { if (j.src) drawTileLabel(g, j.tile, j.cat, j.e, spec); });
+            g.globalAlpha = 0.75;
+            g.fillStyle = "#F5F6F8";
+            var foot = (viewer.name ? viewer.name + "'s dream board" : "My dream board") +
+              " · " + new Date().toISOString().slice(0, 10);
+            fitFont(g, foot, spec.footer.w, Math.round(spec.width * 0.018), "700");
+            g.textAlign = "center";
+            g.fillText(foot, spec.width / 2, spec.footer.y + spec.footer.h * 0.7);
+            g.textAlign = "left";
+            g.globalAlpha = 1;
+            try {
+              if (c.toBlob) {
+                c.toBlob(function (blob) {
+                  if (!blob) return;
+                  var a = document.createElement("a");
+                  a.href = window.URL.createObjectURL(blob);
+                  a.download = spec.kind === "wallpaper" ? "my-dream-board-wallpaper.jpg" : "my-dream-board.jpg";
+                  a.click();
+                  setTimeout(function () { window.URL.revokeObjectURL(a.href); }, 2000);
+                }, "image/jpeg", 0.92);
+              }
+            } catch (err) { /* tainted canvas (file://) — export is best-effort in v1 */ }
+          }
+          if (!pending.length) { finish(); return; }
+          var done = 0;
+          pending.forEach(function (j) {
+            var img = new window.Image();
+            img.onload = function () { drawCover(g, img, j.tile); if (++done === pending.length) finish(); };
+            img.onerror = function () { if (++done === pending.length) finish(); };
+            img.src = j.src;
+          });
+        } catch (err) { /* export is best-effort; the board on screen is the product */ }
+      }
+
+      S.currentCard = {
+        interaction: it,
+        answer: function (spec) {
+          it.categories.forEach(function (cat) {
+            var s = spec && spec[cat.id];
+            if (!s) return;
+            if (s.photo != null && cat.gallery && cat.gallery[s.photo]) {
+              entries[cat.id].photo = cat.gallery[s.photo];
+              entries[cat.id].upload = null;
+            }
+            if (s.upload) { entries[cat.id].upload = { dataUrl: s.upload }; entries[cat.id].photo = null; }
+            if (s.text) entries[cat.id].text = s.text;
+          });
+          step = it.categories.length;
+          renderStep();
+        },
+        pickPhoto: function (catId, index) {
+          var cat = catById(catId);
+          if (cat && cat.gallery && cat.gallery[index]) pickPhoto(cat, cat.gallery[index]);
+        },
+        selectSubcategory: function (catId, subId) {
+          var cat = catById(catId);
+          if (cat) setSubcategory(cat, subId);
+        },
+        getSubcategory: function (catId) {
+          var cat = catById(catId);
+          var s = cat ? activeSubcat(cat) : null;
+          return s ? s.id : null;
+        },
+        typeText: function (catId, text) {
+          var cat = catById(catId);
+          if (cat) { setText(cat, text); if (isCurrent(cat) && refreshStep) refreshStep(); }
+        },
+        upload: function (dataUrl) {
+          var cat = it.categories[step];
+          if (cat) setUpload(cat, dataUrl);
+        },
+        next: function () { if (step < it.categories.length) { step++; renderStep(); } },
+        exportBoard: function (kind) { return exportBoard(kind); },
+        getEntry: function (catId) { return entries[catId]; },
+        getLastExport: function () { return lastExport; },
+        continue: function () {
+          var btn = card.querySelector("button.board-continue");
+          if (btn) btn.click();
+        }
+      };
+      renderStep();
+    },
+
+    /* The Fork (I-11) — the film's final beat and only ask. The film itself
+       speaks the question; the card opens in the film's decision hold.
+       RED: resume the film — its closing tail IS the red response — and the
+       enrollment screen follows. BLUE: the blue readback plays, then the
+       recap end screen (the film tail is NOT played). */
+    fork: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it);
+      var row = el("div", "opt-row");
+      card.appendChild(row);
+      var box = addValidation(card);
+      var state = { done: false };
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn center pill-" + opt.id);
+        b.appendChild(el("span", "opt-main", opt.label));
+        if (opt.sub) { b.appendChild(document.createElement("br")); b.appendChild(el("span", "opt-sub", opt.sub)); }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.done = true;
+          recordAnswer(it, { option: opt.id, label: opt.label });
+          emitEvent("fork_chosen", { choice: opt.id });
+          if (opt.id === "red") {
+            stopNarration();
+            $("overlay").hidden = true;
+            $("overlay").replaceChildren();
+            S.currentCard = null;
+            playVideo();
+            return;
+          }
+          buttons.forEach(function (x) { x.classList.add("dim"); });
+          b.classList.remove("dim"); b.classList.add("picked");
+          showValidation(box, it, function (bx) { textValidation(bx, it.blueValidation || ""); });
+          if (it.blueAudio) playNarration(it.blueAudio);
+          /* The blue path's Continue ends the experience on the recap screen
+             instead of resuming the film — rebind it away from the default
+             closeCardAndProceed (which would resume the red tail). */
+          var cont = box.querySelector("button.btn-primary");
+          if (cont) {
+            var fresh = cont.cloneNode(true);
+            cont.replaceWith(fresh);
+            fresh.addEventListener("click", function () {
+              stopNarration();
+              $("overlay").hidden = true;
+              $("overlay").replaceChildren();
+              S.currentCard = null;
+              finish();
+            });
+          }
+        });
+        row.appendChild(b);
+        return b;
+      });
+      S.currentCard = { interaction: it, answer: function (id) {
+        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
+      }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } };
+      spotlight(buttons, state);
+    }
+  };
+
+  /* ---------------- enrollment screen (RED branch) ---------------- */
+
+  function renderEnrollment() {
+    emitEvent("enrollment_viewed", {});
+    var M = S.manifest, en = M.enrollmentScreen;
+    $("enroll-heading").textContent = en.heading;
+    // Personalization: the viewer's own Dream Board picture (their Ride pick).
+    var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
+    var pic = null;
+    ["ride", "home", "escape", "calendar", "legacy"].forEach(function (k) {
+      if (!pic && board[k] && board[k].photo) pic = board[k].photo;
+    });
+    var img = $("enroll-dream-img");
+    if (pic) { img.src = pic; img.hidden = false; } else { img.hidden = true; }
+    /* Dream line (recap beat 3): with a picture, the built dream line; with
+       NO picture selected, Rob's approved beat-3 alternate (22 Nov 2026) —
+       the line must not point at a picture that doesn't exist. */
+    var rb3 = (M.endScreen && M.endScreen.recapBeats && M.endScreen.recapBeats.beat3_picture) || {};
+    $("enroll-dream-line").textContent = pic ? en.dreamLine
+      : (rb3.noPicture ? rb3.noPicture.text : en.dreamLine);
+    var calc = S.answers.calculator_spend;
+    var cl = $("enroll-calc-line");
+    var calcMo = calc ? (calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly) : null;
+    if (calc && calcMo != null) {
+      cl.textContent = en.calcLineTemplate
+        .replace("{monthly}", fmtMoney(calcMo))
+        .replace("{yearly}", fmtYearlyFromMonthly(calcMo));
+      cl.hidden = false;
+    } else { cl.hidden = true; }
+    $("enroll-due-title").textContent = en.dueTodayTitle;
+    var due = $("enroll-due"); due.replaceChildren();
+    en.dueToday.forEach(function (line) { due.appendChild(el("li", null, line)); });
+    $("enroll-renew-title").textContent = en.renewalsTitle;
+    var ren = $("enroll-renew"); ren.replaceChildren();
+    en.renewals.forEach(function (line) { ren.appendChild(el("li", null, line)); });
+    var pn = $("enroll-programs-note");
+    if (pn && en.programsNote) pn.textContent = en.programsNote;
+    $("enroll-refund").textContent = en.refund;
+    $("enroll-ids").textContent = en.idsNote;
+    var ids = $("enroll-ids-link");
+    ids.href = en.idsUrl; ids.textContent = en.idsLabel;
+    var btn = $("enroll-button");
+    btn.href = viewer.ref ? M.cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : M.cta.fallbackUrl;
+    btn.textContent = en.buttonLabel;
+    btn.addEventListener("click", function () {
+      logEvent("enroll_clicked", { href: btn.href, ref: viewer.ref || null });
+      S.enrollClickedAt = new Date().toISOString();
+      emitEvent("enroll_clicked", { via: "enrollment_screen" });
+    });
+    $("enroll-note").textContent = viewer.ref
+      ? M.cta.noteWithRef.replace("{ref}", viewer.ref)
+      : M.cta.noteGeneric;
+  }
+
+  /* ---------------- end screen: answer recap + CTA ---------------- */
+
+  function summarizeAnswer(it, value) {
+    if (value == null) return null;
+    switch (it.type) {
+      case "binary":
+      case "choice_response":
+      case "fork":
+        return value.label || null;
+      case "quiz":
+        return value.text + (value.correct ? " — right" : "");
+      case "ranking": {
+        var top = it.options.filter(function (o) { return o.id === value.order[0]; })[0];
+        if (!top) return null;
+        return it.variant === "personal"
+          ? top.label + " is where the most money goes"
+          : top.label + " was your #1";
+      }
+      case "multiselect":
+        if (value.response === "none" || !(value.labels && value.labels.length)) return "none of them";
+        return (value.labels || []).join(" · ");
+      case "bestyear":
+        return value.label + " a year";
+      case "calculator":
+        return fmtMoney(value.totalMonthly || 0) + " a month";
+      case "dreamboard": {
+        var labels = [];
+        (it.categories || []).forEach(function (c) {
+          var e = (value.board || {})[c.id];
+          if (e && e.label) labels.push(e.label);
+        });
+        return labels.length ? "you pictured the life: " + labels.join(" · ") : "you started your board";
+      }
+    }
+    return null;
+  }
+
+  function finish() {
+    S.finished = true;
+    pauseVideo();
+    logEvent("finished", { answers: S.answers });
+    var M = S.manifest, end = M.endScreen;
+
+    // RED fork branch: the personalized enrollment screen replaces the recap.
+    if (M.enrollmentScreen && S.answers.fork_choice && S.answers.fork_choice.option === "red") {
+      renderEnrollment();
+      showScreen("screen-enroll");
+      persist();
+      return;
+    }
+
+    // Motto beat — one word in blue per line.
+    var motto = $("motto");
+    motto.replaceChildren();
+    end.motto.forEach(function (line) {
+      var div = el("div");
+      var words = line.split(" ");
+      words.forEach(function (w, i) {
+        if (i) div.appendChild(document.createTextNode(" "));
+        if (i === words.length - 1) { var s = el("span", "blue", w); div.appendChild(s); }
+        else div.appendChild(document.createTextNode(w));
+      });
+      motto.appendChild(div);
+    });
+
+    $("recap-title").textContent = viewer.name ? viewer.name + " — " + end.recapTitle : end.recapTitle;
+
+    var list = $("recap-list");
+    list.replaceChildren();
+    M.sections.forEach(function (sec) {
+      sec.interactions.forEach(function (it) {
+        if (!it.recap) return;
+        var meta = S.answerMeta[it.id];
+        if (!meta) return;
+        var said = summarizeAnswer(it, meta.value);
+        if (!said) return;
+        var item = el("div", "recap-item");
+        var text = end.recapPattern
+          .replace("{question}", it.recap.questionShort)
+          .replace("{answer}", said);
+        item.appendChild(document.createTextNode(text));
+        list.appendChild(item);
+      });
+    });
+
+    /* Conditional recap — the close recap's THREE beats, composed
+       independently (22 Nov 2026 war-room fix pass, restructured to three
+       beats in Rob's 22 Nov follow-up; PLAYER layer only, the film is
+       unchanged). The film's close presumes all three states for everyone —
+       it says "You said yes," leans on a personalized number, and points at
+       a Dream Board picture; the player's recap must only say what is true
+       for THIS viewer. Per beat (see manifest endScreen.recapBeats):
+       beat 1 (belief): 'not_anymore' -> Rob's approved line; no I-01 answer
+       at all -> the retained generic fallback (safety net, still DRAFT);
+       otherwise the standard callback. Beat 2 (rewards number): a
+       calculator result -> the personalized sentence; none -> Rob's
+       approved no-result line. Beat 3 (picture/pivot): a picture selected
+       -> the film's locked pivot sentence; none -> Rob's approved
+       no-picture line. Alternate beats carry approved audio, chained in
+       beat order; standard beats are text-only, as before. */
+    var beats = end.recapBeats || {};
+    var beliefMeta = S.answerMeta["I-01"];
+    var beliefOpt = beliefMeta && beliefMeta.value ? beliefMeta.value.option : null;
+    var calcAns = S.answers.calculator_spend;
+    var calcResultMo = calcAns ? (calcAns.backMonthly != null ? calcAns.backMonthly : calcAns.floorBackMonthly) : null;
+    var hasCalcResult = !!(calcAns && calcResultMo > 0);
+    var boardAns = S.answers.dream_board && S.answers.dream_board.board;
+    var hasBoardEntry = false, hasPicture = false;
+    if (boardAns) {
+      for (var bk in boardAns) {
+        var be = boardAns[bk];
+        if (be && (be.photo || be.upload || be.text || be.label)) hasBoardEntry = true;
+        if (be && (be.photo || be.upload)) hasPicture = true;
+      }
+    }
+    var beatAudio = [];
+    // Beat 1 — belief callback (#belief-callback).
+    var b1 = beats.beat1_belief || {};
+    var cbText = end.beliefCallback, cbAudio = null, cbBranch = "standard";
+    if (beliefOpt === "not_anymore" && b1.notAnymore) {
+      cbText = b1.notAnymore.text; cbAudio = b1.notAnymore.audio; cbBranch = "not_anymore";
+    } else if (!beliefOpt && b1.noAnswerFallback) {
+      cbText = b1.noAnswerFallback.text; cbAudio = b1.noAnswerFallback.audio; cbBranch = "fallback";
+    }
+    var bc = $("belief-callback");
+    bc.textContent = cbText;
+    bc.hidden = false;
+    if (cbAudio) beatAudio.push(cbAudio);
+    logEvent("belief_callback_branch", {
+      branch: cbBranch, belief: beliefOpt,
+      hasCalcResult: hasCalcResult, hasBoardEntry: hasBoardEntry
+    });
+    // Beat 2 — rewards number (#recap-rewards).
+    var b2 = beats.beat2_rewards || {};
+    var rwText = null, rwBranch = "standard";
+    if (hasCalcResult && b2.standardTemplate) {
+      rwText = b2.standardTemplate
+        .replace("{monthly}", fmtMoney(calcResultMo))
+        .replace("{yearly}", fmtYearlyFromMonthly(calcResultMo));
+    } else if (b2.noResult) {
+      rwText = b2.noResult.text; rwBranch = "no_result";
+      if (b2.noResult.audio) beatAudio.push(b2.noResult.audio);
+    }
+    var rw = $("recap-rewards");
+    if (rw && rwText != null) { rw.textContent = rwText; rw.hidden = false; }
+    // Beat 3 — picture / pivot (#recap-pivot).
+    var b3 = beats.beat3_picture || {};
+    var pvText = null, pvBranch = "standard";
+    if (hasPicture && b3.standard) {
+      pvText = b3.standard;
+    } else if (b3.noPicture) {
+      pvText = b3.noPicture.text; pvBranch = "no_picture";
+      if (b3.noPicture.audio) beatAudio.push(b3.noPicture.audio);
+    }
+    var pv = $("recap-pivot");
+    if (pv && pvText != null) { pv.textContent = pvText; pv.hidden = false; }
+    // Beat 4 — Best Case (#recap-bestcase): the three-branch readback keyed
+    // to the calculator branch flag (close redraft Addendum 4). Standard
+    // carries the viewer's own yearly figure once, with the $52.80 average
+    // pivot; low and skipped are the Addendum 4 scripts verbatim (they
+    // carry no figure). Blue path only — the red path's enrollment screen
+    // is the "informs" surface.
+    var bcBranch = calculatorBranch(calcResultMo);
+    var bcEl = $("recap-bestcase");
+    if (bcEl && end.bestCase && end.bestCase[bcBranch]) {
+      bcEl.textContent = end.bestCase[bcBranch].replace("{yearly}", fmtYearlyFromMonthly(calcResultMo || 0));
+      bcEl.hidden = false;
+    }
+    if (beatAudio.length) playNarrationChain(beatAudio);
+    logEvent("recap_beats", {
+      beat1: cbBranch, beat2: rwBranch, beat3: pvBranch, bestCase: bcBranch,
+      belief: beliefOpt, hasCalcResult: hasCalcResult, hasPicture: hasPicture
+    });
+    var j = $("joneses");
+    j.textContent = end.jonesesLine;
+    j.hidden = false;
+
+    var cta = $("cta-button");
+    var href = viewer.ref ? M.cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : M.cta.fallbackUrl;
+    cta.href = href;
+    cta.textContent = M.cta.buttonLabel;
+    cta.addEventListener("click", function () {
+      logEvent("cta_clicked", { href: href, ref: viewer.ref || null });
+      S.enrollClickedAt = new Date().toISOString();
+      emitEvent("enroll_clicked", { via: "end_screen" });
+    });
+    $("cta-note").textContent = viewer.ref
+      ? M.cta.noteWithRef.replace("{ref}", viewer.ref)
+      : M.cta.noteGeneric;
+
+    showScreen("screen-end");
+    persist();
+  }
+
+  /* ---------------- debug panel ---------------- */
+
+  function renderDebug() {
+    $("debug-content").textContent = JSON.stringify({
+      sessionId: S.sessionId, viewer: viewer, demoPassage: resolveDemoPassage(),
+      answers: S.answers, events: S.events, outbox: loadOutbox()
+    }, null, 1);
+  }
+
+  function toggleDebug(force) {
+    var p = $("debug-panel");
+    p.hidden = force != null ? !force : !p.hidden;
+    if (!p.hidden) renderDebug();
+  }
+
+  /* ---------------- boot ---------------- */
+
+  function boot() {
+    video = $("video-main");
+    preloadVideo = $("video-preload");
+
+    if (viewer.name) {
+      var g = $("greeting");
+      g.textContent = "Hi, " + viewer.name + (viewer.city ? " · " + viewer.city : "");
+      g.hidden = false;
+    }
+    if (viewer.ref) {
+      var ib = $("invited-by");
+      ib.textContent = "Invited by " + viewer.ref;
+      ib.hidden = false;
+      $("sharer-credit").textContent = "Shared by " + viewer.ref;
+    }
+
+    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); });
+    video.addEventListener("ended", onEnded);
+    video.addEventListener("waiting", function () { $("spinner").hidden = false; });
+    video.addEventListener("playing", function () { $("spinner").hidden = true; });
+    video.addEventListener("canplay", function () { $("spinner").hidden = true; });
+    video.addEventListener("error", function () {
+      // A media error used to dead-end the viewing silently. Log it and let
+      // the watchdog's reload step make its one recovery attempt.
+      logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
+      wdStallTicks = Math.max(wdStallTicks, 3);
+    });
+    if (typeof setInterval === "function") {
+      var wd = setInterval(watchdogTick, 1000);
+      if (wd && typeof wd.unref === "function") wd.unref(); // Node test rigs: never hold the process open
+    }
+
+    $("btn-start").addEventListener("click", function () {
+      logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
+      showScreen("screen-player");
+      loadSection(0);
+      playVideo();
+    });
+
+    $("btn-playpause").addEventListener("click", function () {
+      if (!$("overlay").hidden) return;
+      if (video.paused) playVideo(); else pauseVideo();
+    });
+    $("btn-restart-section").addEventListener("click", function () {
+      if (!$("overlay").hidden) return;
+      var sec = currentSection();
+      sec.interactions.forEach(function (it) { if (it.timing.mode === "at") delete S.fired[it.id]; });
+      video.currentTime = 0;
+      playVideo();
+    });
+
+    $("btn-download-log").addEventListener("click", function () {
+      var blob = new window.Blob([$("debug-content").textContent], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = window.URL.createObjectURL(blob);
+      a.download = "thewayout-player-log.json";
+      a.click();
+      setTimeout(function () { window.URL.revokeObjectURL(a.href); }, 2000);
+    });
+    $("btn-clear-log").addEventListener("click", function () {
+      try { window.localStorage.removeItem(LOG_KEY); window.localStorage.removeItem(STATE_KEY); } catch (e) {}
+      S.events = []; S.answers = {}; S.answerMeta = {};
+      renderDebug();
+    });
+    $("btn-close-debug").addEventListener("click", function () { toggleDebug(false); });
+
+    var lPresses = 0, lTimer = null;
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "l" || ev.key === "L") {
+        lPresses++;
+        clearTimeout(lTimer);
+        lTimer = setTimeout(function () { lPresses = 0; }, 900);
+        if (lPresses >= 3) { lPresses = 0; toggleDebug(); }
+      }
+    });
+    if (params.get("debug") === "1") toggleDebug(true);
+
+    // Event layer: flush triggers (no-ops until an endpoint is configured)
+    // and the session opener — spec §3 requires a ref, so generic loads
+    // (no inviter) do not open a tracked session.
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("online", flushOutbox);
+      window.addEventListener("pagehide", flushOutboxBeacon);
+    }
+    if (viewer.ref) emitEvent("session_started", { ua_class: uaClass() });
+
+    showScreen("screen-start");
+  }
+
+  /* Test/automation hook — drives the exact same handlers the buttons call. */
+  window.TWPlayer = {
+    get manifest() { return S.manifest; },
+    get session() { return S; },
+    get viewer() { return viewer; },
+    start: function () { $("btn-start").click(); },
+    currentCard: function () { return S.currentCard; },
+    video: function () { return video; },
+    finish: finish,
+    /* Event layer + personalization (spec §3; word map §10.1). */
+    demoPassage: function () { return resolveDemoPassage(); },
+    capture: function (fields) { submitCapture(fields); },
+    outbox: function () { return loadOutbox(); }
+  };
+
+  loadManifest();
+})();

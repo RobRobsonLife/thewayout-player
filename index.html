@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Way Out — Presentation</title>
+<link rel="stylesheet" href="assets/css/player.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="screen-start" class="screen">
+    <div class="start-inner">
+      <img class="brand-logo" src="assets/brand/starfish-logo-white.png" alt="STARFISH">
+      <h1 class="headline">THE <span class="blue">WAY</span> OUT</h1>
+      <p class="tagline">A better way to pay and <strong>GET</strong> paid</p>
+      <p id="greeting" class="greeting" hidden></p>
+      <p id="invited-by" class="invited-by" hidden></p>
+      <button id="btn-start" class="btn btn-primary btn-big">▶&ensp;Watch the presentation</button>
+      <p class="start-note">About 23 minutes · Sound on 🔊</p>
+    </div>
+  </section>
+
+  <!-- ============ PLAYER SCREEN ============ -->
+  <section id="screen-player" class="screen" hidden>
+    <header class="player-top">
+      <img class="brand-icon" src="assets/brand/starfish-icon-white.png" alt="">
+      <div class="progress-wrap">
+        <div class="progress-meta"><span id="section-label">Section 1 of 7</span><span id="sharer-credit" class="sharer-credit"></span></div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+      </div>
+    </header>
+
+    <div class="stage">
+      <video id="video-main" playsinline webkit-playsinline preload="auto"></video>
+      <video id="video-preload" playsinline webkit-playsinline preload="auto" muted hidden></video>
+      <div id="spinner" class="spinner" hidden></div>
+
+      <!-- interaction overlay (cards render here) -->
+      <div id="overlay" class="overlay" hidden></div>
+    </div>
+
+    <footer class="player-controls">
+      <button id="btn-playpause" class="btn btn-ghost">⏸ Pause</button>
+      <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
+    </footer>
+  </section>
+
+  <!-- ============ END SCREEN ============ -->
+  <section id="screen-end" class="screen" hidden>
+    <div class="end-inner">
+      <img class="brand-logo small" src="assets/brand/starfish-logo-white.png" alt="STARFISH">
+      <div id="motto" class="motto"></div>
+      <h2 id="recap-title" class="headline small"></h2>
+      <div id="recap-list" class="recap-list"></div>
+      <p id="belief-callback" class="belief-callback" hidden></p>
+      <p id="recap-rewards" class="belief-callback" hidden></p>
+      <p id="recap-pivot" class="belief-callback" hidden></p>
+      <p id="recap-bestcase" class="belief-callback" hidden></p>
+      <p id="joneses" class="joneses" hidden></p>
+      <a id="cta-button" class="btn btn-primary btn-big" href="#" target="_blank" rel="noopener"></a>
+      <p id="cta-note" class="cta-note"></p>
+      <p class="tagline end-tagline">A better way to pay and <strong>GET</strong> paid</p>
+    </div>
+  </section>
+
+  <!-- ============ ENROLLMENT SCREEN (red fork branch) ============ -->
+  <section id="screen-enroll" class="screen" hidden>
+    <div class="end-inner">
+      <img class="brand-logo small" src="assets/brand/starfish-logo-white.png" alt="STARFISH">
+      <h2 id="enroll-heading" class="headline small"></h2>
+      <img id="enroll-dream-img" class="enroll-dream" alt="Your dream board picture" hidden>
+      <p id="enroll-dream-line" class="enroll-line"></p>
+      <p id="enroll-calc-line" class="enroll-line"></p>
+      <h3 id="enroll-due-title" class="enroll-h"></h3>
+      <ul id="enroll-due" class="enroll-list"></ul>
+      <h3 id="enroll-renew-title" class="enroll-h"></h3>
+      <ul id="enroll-renew" class="enroll-list"></ul>
+      <p id="enroll-programs-note" class="enroll-line"></p>
+      <p id="enroll-refund" class="enroll-line"></p>
+      <p id="enroll-ids" class="enroll-line"></p>
+      <p><a id="enroll-ids-link" href="#" target="_blank" rel="noopener"></a></p>
+      <a id="enroll-button" class="btn btn-primary btn-big" href="#" target="_blank" rel="noopener"></a>
+      <p id="enroll-note" class="cta-note"></p>
+      <p class="tagline end-tagline">A better way to pay and <strong>GET</strong> paid</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Debug / event-log panel: visible only with ?debug=1 (or press L three times). -->
+<div id="debug-panel" hidden>
+  <div class="debug-head">
+    <strong>Event log (local only — no network calls)</strong>
+    <span>
+      <button id="btn-download-log" class="btn btn-ghost small">Download JSON</button>
+      <button id="btn-clear-log" class="btn btn-ghost small">Clear</button>
+      <button id="btn-close-debug" class="btn btn-ghost small">Close</button>
+    </span>
+  </div>
+  <pre id="debug-content"></pre>
+</div>
+
+<script src="assets/js/manifest-fallback.js"></script>
+<script src="assets/js/player.js"></script>
+</body>
+</html>
