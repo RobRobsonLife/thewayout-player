@@ -87,6 +87,22 @@ body {
 .brand-logo.small { width: min(210px, 52vw); }
 .brand-icon { width: 38px; height: 38px; flex: none; }
 
+/* ---------- The Way Out surface identity (27 Nov 2026 rebrand) ----------
+   The player chrome is branded THE WAY OUT only: jar mark + typographic
+   lockup in the blue system. Corporate lockups stay inside the film. */
+.wo-mark { width: 92px; height: 92px; }
+.wo-mark.small { width: 44px; height: 44px; }
+.wo-kicker {
+  font-size: .82rem; font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: #9DBEFF;
+}
+.wo-lockup { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.wo-lockup-text {
+  font-weight: 900; font-style: italic; text-transform: uppercase;
+  letter-spacing: .01em; line-height: 1.05; font-size: 1.35rem;
+}
+.wo-lockup-text .blue { color: var(--brand); }
+
 /* ---------- start screen ---------- */
 
 #screen-start { align-items: center; justify-content: center; padding: 32px 22px; }
