@@ -13,7 +13,7 @@
     "title": "The Way Out",
     "filmVersion": "assembly-v2-fixpass2",
     "forwardLimitNote": "All caught up — this is the furthest you've watched. We can't fast-forward past the parts you haven't seen… we'd hate to spoil the ending.",
-    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass (presentation-assembly-v2-fixpass-20261127.mp4, 21:36.7) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the music-pass scored videos (Orrin re-house re-capped to <=21 MB for the push, duration identical).",
+    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass 2 (presentation-assembly-v2-fixpass2-20261128.mp4, 21:36.7; the fix pass plus the restored word 'The' at the head of Section 5, duration-neutral) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the 28 Nov meeting-pass videos: the standard pushback and the scoped refund close are in all 15 rebuildable videos (each about 21 seconds longer); the Orrin re-house is web-capped to <=21 MB at its new 411.6s duration; I-1 is unchanged (its rebuild is still gated).",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
@@ -7407,43 +7407,43 @@
             "id": "d1",
             "title": "Born in Debt — how much debt is every American born into?",
             "file": "faq/faq-d1-born-in-debt-v1-20261127.mp4",
-            "duration": 194.6
+            "duration": 215.8
           },
           {
             "id": "d2",
             "title": "The Printing Press — what happens when they print the money?",
             "file": "faq/faq-d2-printing-press-v1-20261127.mp4",
-            "duration": 246.9
+            "duration": 268.0
           },
           {
             "id": "d3",
             "title": "College by the Numbers — does the degree still pay?",
             "file": "faq/faq-d3-college-by-the-numbers-v1-20261127.mp4",
-            "duration": 208.6
+            "duration": 229.7
           },
           {
             "id": "d4",
             "title": "Two Degrees, Two Careers — where do graduates actually land?",
             "file": "faq/faq-d4-two-degrees-v1-20261127.mp4",
-            "duration": 241.7
+            "duration": 262.8
           },
           {
             "id": "d5",
             "title": "The Dream Gap — what the Dream costs vs. what a degree pays",
             "file": "faq/faq-d5-dream-gap-v1-20261127.mp4",
-            "duration": 200.3
+            "duration": 221.4
           },
           {
             "id": "i13",
             "title": "Is the money just moved around from person to person?",
             "file": "faq/faq-i13-follow-the-dollar-v1-20261127.mp4",
-            "duration": 230.9
+            "duration": 252.0
           },
           {
             "id": "p2",
             "title": "I don't have the money.",
             "file": "faq/faq-p2-no-money-v1-20261127.mp4",
-            "duration": 206.0
+            "duration": 218.4
           }
         ]
       },
@@ -7462,37 +7462,37 @@
             "id": "orrin",
             "title": "Is network marketing legitimate? Orrin Woodward reviews direct sales",
             "file": "faq/faq-orrin-direct-sales-review-web-20261127.mp4",
-            "duration": 377.3
+            "duration": 411.6
           },
           {
             "id": "p10",
             "title": "I don't want to make money off my friends.",
             "file": "faq/faq-p10-money-off-friends-v1-20261127.mp4",
-            "duration": 216.7
+            "duration": 255.7
           },
           {
             "id": "p9",
             "title": "I don't want to bother my friends and family.",
             "file": "faq/faq-p9-bother-friends-v1-20261127.mp4",
-            "duration": 204.4
+            "duration": 243.4
           },
           {
             "id": "p1",
             "title": "I don't have time.",
             "file": "faq/faq-p1-no-time-v1-20261127.mp4",
-            "duration": 184.1
+            "duration": 216.3
           },
           {
             "id": "p6",
             "title": "I tried something like this before and it didn't work.",
             "file": "faq/faq-p6-tried-before-v1-20261127.mp4",
-            "duration": 190.3
+            "duration": 211.5
           },
           {
             "id": "p19",
             "title": "I'm not qualified — I don't have the education or training to own a business.",
             "file": "faq/faq-p19-not-qualified-v1-20261127.mp4",
-            "duration": 115.2
+            "duration": 136.3
           }
         ]
       },
@@ -7504,13 +7504,13 @@
             "id": "p3",
             "title": "I'm not a salesman.",
             "file": "faq/faq-p3-not-a-salesman-v1-20261127.mp4",
-            "duration": 196.3
+            "duration": 235.3
           },
           {
             "id": "p4",
             "title": "I don't know anybody.",
             "file": "faq/faq-p4-know-anybody-v1-20261127.mp4",
-            "duration": 149.9
+            "duration": 171.0
           }
         ]
       }
