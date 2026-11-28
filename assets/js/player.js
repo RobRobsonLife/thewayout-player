@@ -1557,6 +1557,7 @@
 
       function renderBoard() {
         refreshStep = null;
+        card.classList.add("card-board");
         card.replaceChildren();
         var title = el("div", "card-title board-title");
         titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });
@@ -1605,9 +1606,8 @@
         textBtn.addEventListener("click", function () {
           logEvent("dreamboard_text_requested", { interaction: it.id });
           note.replaceChildren();
-          note.appendChild(el("span", "todo-badge", "TODO"));
-          note.appendChild(document.createTextNode(" " +
-            (it.textBackTodo || "Text-back arrives with launch — for now, save the board image above.")));
+          note.appendChild(document.createTextNode(
+            it.textBackNote || "We'll text it to you once texting switches on — for now, 'Save my board' puts it right on this phone."));
           note.hidden = false;
         });
         card.appendChild(note);
@@ -1955,6 +1955,51 @@
     }
   };
 
+  /* The viewer's saved Dream Board as the same mosaic the board screen
+     shows (B20, 28 Nov 2026) — built from the sanitized answer, so photo
+     picks render from their file paths and text picks from their words;
+     an uploaded photo keeps its label only (its image data lives just in
+     the picking session). Returns null when the manifest carries no
+     dreamboard interaction to take the category set from. */
+  function savedCollageEl(board) {
+    var db = null;
+    (S.manifest.sections || []).forEach(function (sec) {
+      (sec.interactions || []).forEach(function (x) { if (x.type === "dreamboard") db = x; });
+    });
+    if (!db) return null;
+    var collage = el("div", "board-collage");
+    db.categories.forEach(function (cat, i) {
+      var e = board[cat.id] || {};
+      var t = el("div", "tile s" + i);
+      if (e.photo) {
+        var img = document.createElement("img");
+        img.src = e.photo;
+        img.alt = e.label || cat.title;
+        t.appendChild(img);
+      } else if (e.text) {
+        t.classList.add("text-tile");
+        t.appendChild(el("div", "tile-text", "\u201C" + e.text + "\u201D"));
+      } else {
+        t.classList.add("empty-tile");
+        t.appendChild(el("div", "tile-text muted", e.uploaded ? "My own photo" : (cat.descriptor || "")));
+      }
+      var lab = el("div", "tile-label");
+      lab.appendChild(el("span", "tile-cat", cat.title));
+      if (e.photo && e.label) lab.appendChild(el("span", "tile-pick", e.label));
+      if (e.uploaded) lab.appendChild(el("span", "tile-pick", "My own photo"));
+      if (!e.photo && e.text) lab.appendChild(el("span", "tile-words", "\u201C" + e.text + "\u201D"));
+      t.appendChild(lab);
+      collage.appendChild(t);
+    });
+    var words = el("div", "tile words-tile s5");
+    var wp = el("div", "words-text");
+    wp.appendChild(document.createTextNode("HOLD THAT "));
+    wp.appendChild(el("span", "blue", "PICTURE"));
+    words.appendChild(wp);
+    collage.appendChild(words);
+    return collage;
+  }
+
   /* ---------------- enrollment screen (RED branch) ---------------- */
 
   function renderEnrollment() {
@@ -1969,6 +2014,16 @@
     });
     var img = $("enroll-dream-img");
     if (pic) { img.src = pic; img.hidden = false; } else { img.hidden = true; }
+    /* B20: the whole board leads the enrollment screen, not one photo —
+       whenever the viewer built a board, the collage replaces the
+       single-photo banner. */
+    var eb = $("enroll-board");
+    if (eb) {
+      eb.replaceChildren();
+      var ec = pic ? savedCollageEl(board) : null;
+      if (ec) { eb.appendChild(ec); eb.hidden = false; img.hidden = true; }
+      else { eb.hidden = true; }
+    }
     /* Dream line (recap beat 3): with a picture, the built dream line; with
        NO picture selected, Rob's approved beat-3 alternate (22 Nov 2026) —
        the line must not point at a picture that doesn't exist. */
@@ -2134,6 +2189,13 @@
         if (be && (be.photo || be.upload || be.text || be.label)) hasBoardEntry = true;
         if (be && (be.photo || be.upload)) hasPicture = true;
       }
+    }
+    // B20: the board itself, front and center at the top of the recap.
+    var rb = $("recap-board");
+    if (rb) {
+      rb.replaceChildren();
+      var rc = (boardAns && hasPicture) ? savedCollageEl(boardAns) : null;
+      if (rc) { rb.appendChild(rc); rb.hidden = false; } else { rb.hidden = true; }
     }
     var beatAudio = [];
     // Beat 1 — belief callback (#belief-callback).

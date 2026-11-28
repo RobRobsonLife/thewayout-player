@@ -406,7 +406,15 @@ body {
 .step-nav .skip-link { align-self: center; }
 
 .board-title { line-height: 1.12; }
-.board-collage { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; grid-auto-flow: dense; gap: 8px; flex: 1 1 auto; min-height: 0; }
+/* B20 (28 Nov 2026): the collage NEVER gives up its height. It used to flex
+   into whatever space the title, closing line and buttons left over, so in
+   a short viewport (Kevin's embed) the photos were crushed into labelled
+   strips. Now the board holds a fixed wide aspect at full card width and
+   the board card scrolls internally instead (see .card-board). */
+.board-collage { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; grid-auto-flow: dense; gap: 8px; flex: none; width: 100%; aspect-ratio: 16 / 9; }
+.card-board { overflow-y: auto; overscroll-behavior: contain; }
+#recap-board { max-width: 560px; margin: 14px auto 4px; }
+#enroll-board { max-width: 520px; margin: 10px auto 4px; }
 .tile { position: relative; border-radius: 12px; overflow: hidden; background: var(--slate-ribbon); }
 .tile.s0 { grid-column: span 2; grid-row: span 2; }
 .tile.s1, .tile.s4, .tile.s5 { grid-column: span 2; }

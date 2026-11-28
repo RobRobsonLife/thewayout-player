@@ -7289,7 +7289,7 @@ window.PLAYER_MANIFEST = {
           },
           "remembered": true,
           "subtitle": "PICTURE THE LIFE YOU WANT",
-          "textBackTodo": "Text-back is a stub in this build: the button records a dreamboard_text_requested event and shows this note. Delivery mechanics (texting the board + wallpaper to the viewer) come with deployment / the GoHighLevel relay phase.",
+          "textBackNote": "We'll text it to you once texting switches on — for now, 'Save my board' puts it right on this phone.",
           "timing": {
             "mode": "endMinus",
             "secondsBeforeEnd": 0.1
