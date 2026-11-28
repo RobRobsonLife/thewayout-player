@@ -1332,7 +1332,21 @@
         function jumpTo(subId) {
           activeSub[cat.id] = subId;
           var head = subHeads[subId];
-          if (head && head.scrollIntoView) head.scrollIntoView({ block: "start" });
+          if (head) {
+            /* Confine the jump to the stream (B18, 28 Nov 2026):
+               scrollIntoView also scrolls every ancestor — inside
+               Kevin's embedded frame that yanked the outer page around
+               and fought the viewer. Scroll the stream container
+               itself; fall back to scrollIntoView only where the
+               geometry APIs are missing (test shims). */
+            var jumped = false;
+            if (stream.scrollTo && head.getBoundingClientRect && stream.getBoundingClientRect) {
+              var y = head.getBoundingClientRect().top - stream.getBoundingClientRect().top + (stream.scrollTop || 0);
+              stream.scrollTo({ top: y, behavior: "smooth" });
+              jumped = true;
+            }
+            if (!jumped && head.scrollIntoView) head.scrollIntoView({ block: "start" });
+          }
           markRail();
         }
         streamJump = jumpTo;
