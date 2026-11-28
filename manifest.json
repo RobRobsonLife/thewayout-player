@@ -161,10 +161,11 @@
       "interactions": [
         {
           "audio": {
-            "audioNote": "Split 19 Nov 2026 from the approved master interaction-audio-I04-jar-revised-20261119.mp3 (narrator voice avocado_v2:MAI_03) at the recorded line gaps; every clip transcribe-checked against the approved lines. The question clip plays when the card opens; the matching response clip plays the moment the viewer taps Done — on screen and aloud BEFORE Continue, so the response lands before the three-steps beat that opens s05 (Rob's ordering rule).",
+            "audioNote": "Split 19 Nov 2026 from the approved master interaction-audio-I04-jar-revised-20261119.mp3 (narrator voice avocado_v2:MAI_03) at the recorded line gaps; every clip transcribe-checked against the approved lines. The question clip plays when the card opens; the matching response clip plays the moment the viewer taps Done — on screen and aloud BEFORE Continue, so the response lands before the three-steps beat that opens s05 (Rob's ordering rule). B12 (27 Nov 2026): the 'golden' response clip (assets/audio/i04-golden.mp3) was rendered fresh with the same house voice (avocado_v2:MAI_03) for the fourth lid category, processed to the sibling clips' format (MP3 24 kHz mono CBR 64k, −27.8 LUFS integrated against the siblings' −27.0…−28.9), and ASR-verified word-for-word against the approved line in files/golden-lid-merged-spec-20261127.md (second take shipped — the first take's final phrase transcribed ambiguously and was rejected).",
             "question": "assets/audio/i04-question.mp3",
             "responses": {
               "ability": "assets/audio/i04-ability.mp3",
+              "golden": "assets/audio/i04-golden.mp3",
               "money": "assets/audio/i04-money.mp3",
               "multiple": "assets/audio/i04-multiple.mp3",
               "none": "assets/audio/i04-none.mp3",
@@ -204,11 +205,24 @@
               ],
               "step": "Step 3 — Wealth Building",
               "title": "OPPORTUNITY SCARCITY"
+            },
+            {
+              "id": "golden",
+              "bullets": [
+                "My income stops when I stop",
+                "Plenty of success — no time to enjoy it",
+                "I've made it, but I'm still trading time for money",
+                "The people I love are still stuck in the jar",
+                "I want to build something that outlives a paycheck"
+              ],
+              "title": "THE GOLDEN LID"
             }
           ],
           "question": "What lids have been trapping you inside your jar?",
           "recap": {
-            "questionShort": "what lids have been trapping you inside your jar"
+            "questionShort": "what lids have been trapping you inside your jar",
+            "goldenLine": "You've already built real success — but you named the trap yourself: trading time for money. You're after leverage that frees your time, and a way to help the people around you win.",
+            "goldenLineNote": "B12 (27 Nov 2026): appended to this interaction's recap item (its own recap line, after the standard readback) whenever the viewer's picks include the Golden Lid — the recap's lids beat is dynamic text composed in renderEndScreen, never voiced, so the branch is text-only. Line approved via files/golden-lid-merged-spec-20261127.md."
           },
           "remembered": true,
           "timing": {
@@ -216,9 +230,10 @@
             "secondsBeforeEnd": 0.1
           },
           "type": "multiselect",
-          "validationNote": "Per-answer lines APPROVED by Rob, 19 Nov 2026 (revised set, sincerity rule applied) — interaction-response-lines-drafts-20261118.md, I-04. Response key: exactly one pick -> that lid's line; two or three picks -> 'multiple'; no picks -> 'none' (Done is always available, so the none path is reachable).",
+          "validationNote": "Per-answer lines APPROVED by Rob, 19 Nov 2026 (revised set, sincerity rule applied) — interaction-response-lines-drafts-20261118.md, I-04. Response key: exactly one pick -> that lid's line; two or three picks -> 'multiple'; no picks -> 'none' (Done is always available, so the none path is reachable). B12 (27 Nov 2026): fourth category THE GOLDEN LID added per files/golden-lid-merged-spec-20261127.md (approved by Rob 27 Nov 2026) — a lone Golden Lid pick routes to the 'golden' line under the same key rule; two or more picks of any mix still route to 'multiple', unchanged.",
           "validations": {
             "ability": "You're not alone — most of us were never taught how to win the money game. And who would we have learned it from? Most of us never had a mentor with fruit on the tree — true financial freedom — who was willing to teach us. That's Step 2 — Wealth Thinking. Nobody is born knowing this. It's learned, and it can be learned at any age.",
+            "golden": "That's the lid nobody talks about — the golden one. Everything looks like winning except the thing money was supposed to buy: your time. What you're about to see turns income into freedom — and hands the people you love a way out of their own.",
             "money": "Almost everyone feels that way. And it's exactly what Step 1 — Wealth Savings — goes after: the same spending you already do, working for you instead of against you.",
             "multiple": "Look at that — more than one lid. That's most people, honestly. And it's why the way out comes in three steps, in order. Stay with me.",
             "none": "Then you're ahead of most — hold that thought. What you're about to see is how people who've learned the principles of success, like you, can create even bigger success for themselves — and a legacy of service, by showing other people the way out.",

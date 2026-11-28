@@ -925,12 +925,15 @@
       continue: function () { if (box) { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } } };
     },
 
-    /* Multi-select (I-04 Jar scarcity) — pick any of the three lids, or none.
+    /* Multi-select (I-04 Jar scarcity) — pick any of the four lids, or none.
        The moment Done is tapped, the tailored response for the pick pattern
        (one lid / more than one / none) shows AND plays aloud — before
        Continue, so it lands before the three-steps beat that opens the next
        section (Rob's ordering rule). Response lines + audio are Rob's
-       approved revised set (see the manifest's validationNote/audioNote). */
+       approved revised set (see the manifest's validationNote/audioNote).
+       B12 (27 Nov 2026): the fourth lid, THE GOLDEN LID, carries no step
+       line (it is not tied to one step), so the step block renders only
+       when the option carries one — the original three are unchanged. */
     multiselect: function (it) {
       var ctx = openCard(it), card = ctx.card;
       addQuestion(card, it);
@@ -957,7 +960,7 @@
         } else if (opt.quote) {
           main.appendChild(el("div", "lid-quote", "“" + opt.quote + "”"));
         }
-        main.appendChild(el("div", "lid-step", opt.step));
+        if (opt.step) main.appendChild(el("div", "lid-step", opt.step));
         b.appendChild(main);
         b.addEventListener("click", function () {
           if (answered) return;
@@ -2039,6 +2042,18 @@
           .replace("{answer}", said);
         item.appendChild(document.createTextNode(text));
         list.appendChild(item);
+        /* B12 (27 Nov 2026): the Golden Lid branch of the lids beat. The
+           lids recap is this dynamic-text item (the three voiced beats are
+           belief / rewards / picture — the lids beat is never voiced), so
+           when the viewer's picks include the Golden Lid, the approved
+           branch line follows the standard readback as its own recap line.
+           All other categories' readback is untouched. */
+        if (it.id === "I-04" && it.recap.goldenLine && meta.value &&
+            meta.value.selected && meta.value.selected.indexOf("golden") >= 0) {
+          var gItem = el("div", "recap-item recap-golden");
+          gItem.appendChild(document.createTextNode(it.recap.goldenLine));
+          list.appendChild(gItem);
+        }
       });
     });
 
