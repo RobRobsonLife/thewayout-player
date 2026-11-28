@@ -14,7 +14,7 @@ window.PLAYER_MANIFEST = {
     "title": "The Way Out",
     "filmVersion": "assembly-v2-fixpass5",
     "forwardLimitNote": "All caught up — this is the furthest you've watched. We can't fast-forward past the parts you haven't seen… we'd hate to spoil the ending.",
-    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass 5 (presentation-assembly-v2-fixpass5-20261128.mp4, 21:36.7; fix pass 2 plus three more duration-neutral Section 7 repairs: the 'WE REMOVED THE RISK' caption re-timed onto its spoken line — it ran about 1.7 seconds early and flashed for 3 frames as it left — the close audio repaired, restoring the blue-pill sentence's missing words 'away your value. The' ahead of the red pill and 'someday' in 'What doesn't work — is someday.', and the fork passage re-laid with a tighter ending and a longer clean beat before 'Think about it.' so the two lines can't blur together) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the 28 Nov meeting-pass videos: the standard pushback and the scoped refund close are in all 15 rebuildable videos (each about 21 seconds longer); the Orrin re-house is web-capped to <=21 MB at its new 411.6s duration; I-1 is unchanged (its rebuild is still gated).",
+    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass 5 (presentation-assembly-v2-fixpass5-20261128.mp4, 21:36.7; fix pass 2 plus three more duration-neutral Section 7 repairs: the 'WE REMOVED THE RISK' caption re-timed onto its spoken line — it ran about 1.7 seconds early and flashed for 3 frames as it left — the close audio repaired, restoring the blue-pill sentence's missing words 'away your value. The' ahead of the red pill and 'someday' in 'What doesn't work — is someday.', and the fork passage re-laid with a tighter ending and a longer clean beat before 'Think about it.' so the two lines can't blur together); the Section 4/5 pause point was also moved 0.4 seconds earlier so the Dream Board pause no longer cuts through 'Hold that picture.' — that line now plays whole, right after the board, ahead of 'The key…' re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the 28 Nov meeting-pass videos: the standard pushback and the scoped refund close are in all 15 rebuildable videos (each about 21 seconds longer); the Orrin re-house is web-capped to <=21 MB at its new 411.6s duration; I-1 is unchanged (its rebuild is still gated).",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
@@ -406,7 +406,7 @@ window.PLAYER_MANIFEST = {
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
       "file": "s04.mp4",
-      "filmRange": "8:44.8-10:54.8",
+      "filmRange": "8:44.8-10:54.0",
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",
@@ -7319,7 +7319,7 @@ window.PLAYER_MANIFEST = {
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "file": "s05.mp4",
-      "filmRange": "10:54.8-15:51.4",
+      "filmRange": "10:54.0-15:51.4",
       "interactions": []
     },
     {
