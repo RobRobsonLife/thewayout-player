@@ -89,12 +89,11 @@ window.PLAYER_MANIFEST = {
     ],
     "renewalsTitle": "What renews",
     "renewals": [
-      "Royal Starfish — $62.40/mo, or $59.28 paid by e-wallet",
-      "Marketing System (runs the Wealth Building Challenge) — $62.40/mo, or $59.28 paid by e-wallet"
+      "Royal Starfish — $62.40/mo, or $59.28 paid by e-wallet"
     ],
-    "refund": "30-day refund policy: a refund is available for anything you spent within the last 30 days.",
-    "programsNote": "Two different programs — don't mix them up: the Royal Starfish Orientation Month pays back up to $30 in your first 30 days, on Royal Starfish. The Wealth Building Challenge is separate — up to $60 a month back for the first 3 months, on the Marketing System.",
-    "programsNoteFlag": "Approved by Rob 22 Nov 2026 (war-room follow-up) — the [DRAFT] flag is removed at his direction; the note text is exactly as written in the 22 Nov 2026 war-room fix pass (a purely factual separation of two locked offers, using only locked figures and names). Rendered on the enrollment screen directly under 'What renews'. A matching caption at the film's Best Case beat is queued for the next film pass — NOT built here (the film is untouched).",
+    "refund": "30-day refund policy on your initial registration and all Starfish subscription products — not just your first 30 days; that's on any 30 days.",
+    "programsNote": "Royal Starfish Orientation Month: in your first 30 days, you get $1 back for every audio you listen to — up to $30 back.",
+    "programsNoteFlag": "Updated 27 Nov 2026 at Rob's direction: the Marketing System / Wealth Building Challenge half was removed — the Marketing System is a post-enrollment upgrade and must not appear on the enrollment screen; the note is now Orientation-only. Supersedes the 22 Nov 2026 approval note, which covered the previous two-program text. Rendered on the enrollment screen directly under 'What renews'.",
     "idsNote": "Before you pay anything, you can read the full Income Disclosure Statement.",
     "idsLabel": "Read the full Income Disclosure Statement",
     "idsUrl": "#",
