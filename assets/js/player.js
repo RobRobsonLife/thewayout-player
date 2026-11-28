@@ -943,20 +943,21 @@
       var box = addValidation(card);
       it.options.forEach(function (opt, i) {
         var b = el("div", "opt-btn"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0");
-        var main = el("span", "opt-main");
-        main.appendChild(el("strong", null, (i + 1) + ". " + opt.title));
-        main.appendChild(document.createElement("br"));
+        /* B10 (27 Nov 2026): block-level structure — the heading is a block
+           at the TOP of the group, then the bullets, then the step line,
+           all in normal flow. The old span + <br> structure let a group's
+           heading paint over the previous group's last bullet when the
+           grid compressed the buttons on a phone (Randy's screenshot). */
+        var main = el("div", "opt-main lid-main");
+        main.appendChild(el("div", "lid-title", (i + 1) + ". " + opt.title));
         if (opt.bullets && opt.bullets.length) {
           var lidList = el("ul", "lid-bullets");
-          opt.bullets.forEach(function (b) { lidList.appendChild(el("li", null, b)); });
+          opt.bullets.forEach(function (t) { lidList.appendChild(el("li", null, t)); });
           main.appendChild(lidList);
         } else if (opt.quote) {
-          main.appendChild(document.createTextNode("“" + opt.quote + "”"));
+          main.appendChild(el("div", "lid-quote", "“" + opt.quote + "”"));
         }
-        main.appendChild(document.createElement("br"));
-        var step = el("span", null, opt.step);
-        step.style.color = "#9DBEFF"; step.style.fontSize = ".85em";
-        main.appendChild(step);
+        main.appendChild(el("div", "lid-step", opt.step));
         b.appendChild(main);
         b.addEventListener("click", function () {
           if (answered) return;
@@ -1166,6 +1167,8 @@
       var recorded = false;
       var audioPlayed = {};             // catId -> kind whose readback already played
       var refreshStep = null;
+      var streamJump = null;              // current step's rail-jump fn (B10 stream)
+      var fullEl = null;                  // open full-screen photo view, if any (B10)
       var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
       it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
 
@@ -1176,8 +1179,8 @@
       /* Subcategories (Ride Top-25 lists): a category may split its gallery
          into named sub-lists. cat.gallery stays the flattened union of all
          sub-lists, so picks, restore-by-index, and "More like this" keep
-         working across the whole library; the picker only changes which
-         sub-list the grid shows. */
+         working across the whole library; the B10 stream renders the
+         sub-lists in sequence as one scroll, with a header per sub-list. */
       function subcatOf(cat, subId) {
         var subs = cat.subcategories || [];
         for (var i = 0; i < subs.length; i++) if (subs[i].id === subId) return subs[i];
@@ -1196,14 +1199,13 @@
         }
         return subcatOf(cat, activeSub[cat.id]);
       }
-      function visibleItems(cat) {
-        var s = activeSubcat(cat);
-        return s ? (s.gallery || []) : (cat.gallery || []);
-      }
       function setSubcategory(cat, subId) {
+        /* B10: the stream shows every subcategory at once, so "selecting"
+           one now means jumping the stream to its header (and marking the
+           rail), not swapping the visible list. */
         if (!cat.subcategories || !subcatOf(cat, subId)) return;
         activeSub[cat.id] = subId;
-        if (isCurrent(cat)) renderStep();
+        if (isCurrent(cat) && streamJump) streamJump(subId);
       }
       function entryLabel(cat) {
         var e = entries[cat.id];
@@ -1275,30 +1277,97 @@
         var instr = cat.descriptor + ". " + (step === 0 && it.intro ? it.intro + " " : "") + (it.instruction || "");
         card.appendChild(el("div", "card-instruction", instr));
 
-        if (cat.subcategories && cat.subcategories.length) {
-          var strip = el("div", "subcat-strip");
-          var active = activeSubcat(cat);
-          cat.subcategories.forEach(function (s) {
-            var chip = el("button", "subcat-chip" + (active && s.id === active.id ? " active" : ""), s.title);
-            chip.addEventListener("click", function () { setSubcategory(cat, s.id); });
-            strip.appendChild(chip);
-          });
-          card.appendChild(strip);
-        }
-
-        var grid = el("div", "gallery-grid");
+        /* B10 browse stream (Rob's redesign spec, 27 Nov 2026) — replaces
+           the subcategory chip strip + thumbnail grid. The grid rendered
+           as overlapping stacks on a phone, and a pick collapsed the
+           gallery to "More like this" thumbnails with no way back to the
+           rest. Now: ONE continuous scroll per category with every photo
+           in subcategory order, subcategory names as headers in the
+           stream, a slim jump rail on the right, big single-column
+           images, and tap-to-fullscreen with pick + back — picking is
+           never a one-way door. */
+        fullEl = null;
+        streamJump = null;
+        var streamWrap = el("div", "stream-wrap");
+        var stream = el("div", "dream-stream");
         var itemBtns = [];
-        visibleItems(cat).forEach(function (item) {
-          var b = el("button", "gallery-item");
+        var subHeads = {};
+        var railBtns = [];
+        function markRail() {
+          var cur = activeSub[cat.id];
+          railBtns.forEach(function (r) {
+            if (r.id === cur) r.btn.classList.add("active");
+            else r.btn.classList.remove("active");
+          });
+        }
+        function jumpTo(subId) {
+          activeSub[cat.id] = subId;
+          var head = subHeads[subId];
+          if (head && head.scrollIntoView) head.scrollIntoView({ block: "start" });
+          markRail();
+        }
+        streamJump = jumpTo;
+        function closeFull() { if (fullEl) { fullEl.remove(); fullEl = null; } }
+        function openFull(item) {
+          closeFull();
+          var full = el("div", "dream-full");
           var img = document.createElement("img");
-          img.src = item.file; img.alt = item.label; img.loading = "lazy";
-          b.appendChild(img);
-          b.appendChild(el("span", "g-label", item.label));
-          b.addEventListener("click", function () { pickPhoto(cat, item); });
-          grid.appendChild(b);
-          itemBtns.push({ item: item, btn: b });
+          img.src = item.file; img.alt = item.label;
+          full.appendChild(img);
+          var cap = el("div", "dream-full-cap");
+          cap.appendChild(el("div", "dream-full-label", item.label));
+          var en0 = entries[cat.id];
+          if (en0.photo && en0.photo.file === item.file) {
+            cap.appendChild(el("div", "dream-full-picked", "Your current pick"));
+          }
+          full.appendChild(cap);
+          var bar = el("div", "dream-full-bar");
+          var back = el("button", "btn btn-ghost", "← Back");
+          back.addEventListener("click", function () { closeFull(); });
+          var pick = el("button", "btn btn-primary", "Pick this dream");
+          pick.addEventListener("click", function () { pickPhoto(cat, item); closeFull(); });
+          bar.appendChild(back);
+          bar.appendChild(pick);
+          full.appendChild(bar);
+          card.appendChild(full);
+          fullEl = full;
+        }
+        var groups = (cat.subcategories && cat.subcategories.length)
+          ? cat.subcategories.map(function (s) { return { id: s.id, title: s.title, items: s.gallery || [] }; })
+          : [{ id: null, title: null, items: cat.gallery || [] }];
+        groups.forEach(function (g) {
+          if (g.title) {
+            var head = el("div", "stream-head", g.title);
+            head.dataset.sub = g.id;
+            stream.appendChild(head);
+            subHeads[g.id] = head;
+          }
+          g.items.forEach(function (item) {
+            var b = el("button", "stream-item");
+            var img = document.createElement("img");
+            img.src = item.file; img.alt = item.label; img.loading = "lazy";
+            b.appendChild(img);
+            b.appendChild(el("span", "g-label", item.label));
+            b.addEventListener("click", function () { openFull(item); });
+            stream.appendChild(b);
+            itemBtns.push({ item: item, btn: b });
+          });
         });
-        card.appendChild(grid);
+        streamWrap.appendChild(stream);
+        if (cat.subcategories && cat.subcategories.length) {
+          activeSubcat(cat); // initialise the current subcategory for the rail
+          var rail = el("div", "stream-rail");
+          cat.subcategories.forEach(function (s) {
+            var rb = el("button", "rail-btn", s.title);
+            rb.dataset.sub = s.id;
+            rb.addEventListener("click", function () { jumpTo(s.id); });
+            rail.appendChild(rb);
+            railBtns.push({ id: s.id, btn: rb });
+          });
+          streamWrap.appendChild(rail);
+          markRail();
+        }
+        card.appendChild(streamWrap);
 
         var similar = el("div", "similar-row");
         similar.hidden = true;
