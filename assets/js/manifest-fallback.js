@@ -19,11 +19,11 @@ window.PLAYER_MANIFEST = {
   },
   "cta": {
     "buttonLabel": "Hold your spot",
-    "comment": "Close CTA is built from the ?ref= URL param. urlTemplate is a PLACEHOLDER until the real per-member enrollment link format is supplied — {ref} is replaced with the referring member's id. TODO: real enrollment link format.",
+    "comment": "Close CTA is built from the ?ref= URL param. urlTemplate is Kevin's CRM enrollment redirect (confirmed 27 Nov 2026): {ref} is replaced with the referring member's slug (e.g. Rob-Robson). The CRM sends the viewer straight to the member's pasted Starfish enrollment link while it is fresh (under 48 hours); otherwise it serves the personalized holding page naming the member by first name. fallbackUrl (Rob's own share link) is used only when the link carries no ref.",
     "fallbackUrl": "https://share.starfishperks.com/rbhT5X",
     "noteGeneric": "Text the person who invited you — and hold your spot.",
     "noteWithRef": "Your link comes from {ref} — the person who invited you.",
-    "urlTemplate": "https://share.starfishperks.com/rbhT5X"
+    "urlTemplate": "https://www.lifeguardswayout.com/enroll/{ref}"
   },
   "endScreen": {
     "beliefCallback": "At the very beginning, I asked if you still believe the dream is possible for your family. Now you've seen the way out.",
@@ -99,7 +99,7 @@ window.PLAYER_MANIFEST = {
     "idsUrl": "#",
     "idsFlag": "PLACEHOLDER: the hosted IDS document URL is not on file — supply it before launch. (IDS averages are never quoted in the player, per the locked comp-numbers rule.)",
     "buttonLabel": "Enroll as a LIFE Member Business Owner",
-    "buttonNote": "The button uses the same per-member link as the CTA (cta.urlTemplate with {ref}) — still a placeholder until the real enrollment link format is supplied."
+    "buttonNote": "The button uses the same per-member link as the CTA (cta.urlTemplate with {ref}) — Kevin's CRM enrollment redirect, https://www.lifeguardswayout.com/enroll/{ref} (confirmed 27 Nov 2026)."
   },
   "sections": [
     {

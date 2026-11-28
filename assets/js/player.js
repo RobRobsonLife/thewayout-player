@@ -41,6 +41,14 @@
     city: (params.get("city") || "").trim()
   };
 
+  /* Display form of the inviter ref. The ref VALUE stays the member slug
+   * (e.g. "Rob-Robson") everywhere it is used in URLs, event payloads and
+   * storage; only text rendered for the viewer de-hyphenates it
+   * ("Rob Robson") — Kevin's readability note, 27 Nov 2026. */
+  function refDisplay() {
+    return (viewer.ref || "").replace(/-/g, " ");
+  }
+
   var S = {
     manifest: null,
     sessionId: "s-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
@@ -254,6 +262,23 @@
     persist();
   }
 
+  /* CRM capture bridge (Kevin, 27 Nov 2026): the CRM share/landing page
+   * embeds this player and posts the squeeze-page capture the moment the
+   * page loads — {type: "twayout:capture", fields: {first_name,
+   * last_name, phone}} — from its own origins only. submitCapture already
+   * reads exactly that fields shape (first_name/last_name/phone), so the
+   * payload is handed over unchanged; capture_submitted then ties every
+   * event in this viewing to the prospect. (The registration sits behind
+   * the same typeof guard boot() uses, so the headless test shims — whose
+   * window has no addEventListener — load the file unchanged; in any real
+   * browser the listener registers exactly as Kevin specified.) */
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("message", function (e) {
+      if (["https://www.lifeguardswayout.com", "https://lifeguardswayout.com", "https://starfish-crm.vercel.app"].indexOf(e.origin) < 0) return;
+      if (e.data && e.data.type === "twayout:capture") submitCapture(e.data.fields);
+    });
+  }
+
   /* Calculator branch flag (spec §3 calculator_completed.branch; close
    * redraft Addendum 4). Derived from the SAME computation the I-09
    * readback uses: the readback's "small" band is the low-spend branch.
@@ -287,7 +312,7 @@
     if (!p) return "";
     var open = viewer.name ? p.namedOpening.replace("{name}", viewer.name) : p.blankNameOpening;
     var parts = [open];
-    if (viewer.ref) parts.push(p.inviterSentence.replace(/\{inviter\}/g, viewer.ref));
+    if (viewer.ref) parts.push(p.inviterSentence.replace(/\{inviter\}/g, refDisplay()));
     parts.push(p.rest);
     return parts.join(" ");
   }
@@ -1769,7 +1794,7 @@
       emitEvent("enroll_clicked", { via: "enrollment_screen" });
     });
     $("enroll-note").textContent = viewer.ref
-      ? M.cta.noteWithRef.replace("{ref}", viewer.ref)
+      ? M.cta.noteWithRef.replace("{ref}", refDisplay())
       : M.cta.noteGeneric;
   }
 
@@ -1959,7 +1984,7 @@
       emitEvent("enroll_clicked", { via: "end_screen" });
     });
     $("cta-note").textContent = viewer.ref
-      ? M.cta.noteWithRef.replace("{ref}", viewer.ref)
+      ? M.cta.noteWithRef.replace("{ref}", refDisplay())
       : M.cta.noteGeneric;
 
     showScreen("screen-end");
@@ -2091,9 +2116,9 @@
     }
     if (viewer.ref) {
       var ib = $("invited-by");
-      ib.textContent = "Invited by " + viewer.ref;
+      ib.textContent = "Invited by " + refDisplay();
       ib.hidden = false;
-      $("sharer-credit").textContent = "Shared by " + viewer.ref;
+      $("sharer-credit").textContent = "Shared by " + refDisplay();
     }
 
     video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); });
