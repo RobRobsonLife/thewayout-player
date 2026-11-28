@@ -646,8 +646,14 @@
     else { completeSection(); }                     // boundary card: the section is done
   }
 
-  function addQuestion(card, it, kickerText) {
+  function addQuestion(card, it, kickerText, nameSpot) {
     if (kickerText) card.appendChild(el("div", "card-kicker", kickerText));
+    /* Name spot (B19, 28 Nov 2026): on the question cards that carry no
+       kicker of their own (belief, lids, calculator), the viewer's name
+       heads the card when the link carries one — Rob: "say both names
+       more often." The fork card never gets it (its text is locked),
+       and with no name on the link the card renders exactly as before. */
+    else if (nameSpot && viewer.name) card.appendChild(el("div", "card-kicker", viewer.name + " — this one's for you"));
     if (it.question) card.appendChild(el("div", "card-question", it.question));
     if (it.instruction) card.appendChild(el("div", "card-instruction", it.instruction));
   }
@@ -722,7 +728,7 @@
     /* Binary — wanted/affirmative answer on the RIGHT (manifest order is left, right). */
     binary: function (it) {
       var ctx = openCard(it), card = ctx.card;
-      addQuestion(card, it);
+      addQuestion(card, it, null, true);
       if (it.audio && it.audio.question) playNarration(it.audio.question);
       var row = el("div", "opt-row");
       card.appendChild(row);
@@ -972,7 +978,7 @@
        when the option carries one — the original three are unchanged. */
     multiselect: function (it) {
       var ctx = openCard(it), card = ctx.card;
-      addQuestion(card, it);
+      addQuestion(card, it, null, true);
       if (it.audio && it.audio.question) playNarration(it.audio.question);
       var grid = el("div", "opt-grid");
       card.appendChild(grid);
@@ -1051,7 +1057,7 @@
       var ctx = openCard(it), card = ctx.card;
       card.classList.add("card-calc");
       card.appendChild(el("div", "card-title", it.title));
-      addQuestion(card, it);
+      addQuestion(card, it, null, true);
       var cats = it.categories.slice();
       var ranked = (S.answers.tap2_spending_ranking && S.answers.tap2_spending_ranking.order) || [];
       cats.sort(function (a, b) {
@@ -1131,7 +1137,9 @@
         if (t.total <= 0) { result.hidden = true; return; }
         var mo = t.back;
         result.replaceChildren();
-        result.appendChild(el("div", null, it.resultLabel || it.resultFloorLabel));
+        var rLabel = it.resultLabel || it.resultFloorLabel;
+        if (viewer.name) rLabel = viewer.name + " — " + rLabel;
+        result.appendChild(el("div", null, rLabel));
         result.appendChild(el("div", "big", fmtMoney(mo) + "/mo · " + fmtYearlyFromMonthly(mo) + "/yr"));
         result.appendChild(el("p", null, it.resultNote));
         result.hidden = false;
@@ -1952,7 +1960,7 @@
   function renderEnrollment() {
     emitEvent("enrollment_viewed", {});
     var M = S.manifest, en = M.enrollmentScreen;
-    $("enroll-heading").textContent = en.heading;
+    $("enroll-heading").textContent = viewer.name ? viewer.name + " — " + en.heading : en.heading;
     // Personalization: the viewer's own Dream Board picture (their Ride pick).
     var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
     var pic = null;
@@ -2219,6 +2227,7 @@
    * event the fork already emits \u2014 no new outbound events are invented
    * for browsing the library. */
   var faqVideoEl = null;
+  var faqGreetEl = null, faqSenderEl = null;  // B19 name spots, created once in renderFaq
   var faqCurrentEntry = null;
 
   function faqEntryById(id) {
@@ -2241,6 +2250,39 @@
     $("faq-landing").textContent = faq.landingText;
     $("btn-faq-start").textContent = faq.getStartedLabel;
     $("btn-faq-back").textContent = faq.backLabel;
+    /* Name spots (B19, 28 Nov 2026): the library greets the viewer by
+       name, and the sender is named beside the get-started button —
+       the same two names the start screen carries. The elements are
+       created once and reused on every render; with no name/ref on
+       the link they stay hidden and the library renders as before. */
+    if (!faqGreetEl) {
+      var landEl = $("faq-landing");
+      if (landEl && landEl.parentNode && landEl.parentNode.insertBefore) {
+        faqGreetEl = el("div", "faq-greeting");
+        landEl.parentNode.insertBefore(faqGreetEl, landEl);
+      } else if ($("screen-faq")) {
+        faqGreetEl = el("div", "faq-greeting");
+        $("screen-faq").appendChild(faqGreetEl);
+      }
+    }
+    if (faqGreetEl) {
+      faqGreetEl.textContent = viewer.name ? "Hi, " + viewer.name : "";
+      faqGreetEl.hidden = !viewer.name;
+    }
+    if (!faqSenderEl) {
+      var startBtn = $("btn-faq-start");
+      if (startBtn && startBtn.parentNode && startBtn.parentNode.insertBefore) {
+        faqSenderEl = el("div", "faq-sender");
+        startBtn.parentNode.insertBefore(faqSenderEl, startBtn);
+      } else if ($("screen-faq")) {
+        faqSenderEl = el("div", "faq-sender");
+        $("screen-faq").appendChild(faqSenderEl);
+      }
+    }
+    if (faqSenderEl) {
+      faqSenderEl.textContent = viewer.ref ? S.manifest.cta.noteWithRef.replace("{ref}", refDisplay()) : "";
+      faqSenderEl.hidden = !viewer.ref;
+    }
     var menu = $("faq-menu");
     menu.replaceChildren();
     faq.categories.forEach(function (cat) {
