@@ -2459,6 +2459,12 @@
     if (viewer.ref) emitEvent("session_started", { ua_class: uaClass() });
 
     showScreen("screen-start");
+
+    // Direct FAQ door for testing (28 Nov 2026, Rob's request): ?faq=1
+    // lands straight on the FAQ library instead of the start screen.
+    // Normal prospect links never carry the parameter, so the standard
+    // flow (film -> fork -> blue -> GO DEEPER) is unchanged.
+    if (params.get("faq") === "1") openFaq();
   }
 
   /* Test/automation hook — drives the exact same handlers the buttons call. */
