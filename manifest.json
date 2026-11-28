@@ -11,9 +11,9 @@
     "mediaBase": "media/",
     "tagline": "A better way to pay and GET paid",
     "title": "The Way Out",
-    "filmVersion": "assembly-v1-picturelock",
+    "filmVersion": "assembly-v2-fixpass",
     "forwardLimitNote": "All caught up — this is the furthest you've watched. We can't fast-forward past the parts you haven't seen… we'd hate to spoil the ending.",
-    "runtimeNote": "Player v3 (27 Nov 2026) — TONIGHT BUILD: film = Stage 1 picture lock of the Final Cut Order assembly (presentation-assembly-v1-picturelock-20261127.mp4, 21:29.4) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries measured on the picture lock at the interaction beats. The film's own burned-in Jar-lids card (assembly 276.97-277.43, narration-silent) is dropped from the player media — the I-04 overlay card replaces it (v40 precedent) — so the player film runs 21:28.9. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). I-07 (Tap 1) is REMOVED — Rob retired it 27 Nov 2026. Ships tonight as-is per Rob's decision; the Stage 2 build replaces this film in the player when ready.",
+    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass (presentation-assembly-v2-fixpass-20261127.mp4, 21:36.7) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the music-pass scored videos (Orrin re-house re-capped to <=21 MB for the push, duration identical).",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
@@ -157,7 +157,7 @@
       "n": 2,
       "title": "The Jar",
       "file": "s02.mp4",
-      "filmRange": "1:22.1-4:37.0",
+      "filmRange": "1:22.1-4:48.6",
       "interactions": [
         {
           "audio": {
@@ -250,7 +250,7 @@
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "file": "s03.mp4",
-      "filmRange": "4:37.4-8:33.2",
+      "filmRange": "4:49.0-8:44.8",
       "interactions": [
         {
           "capture": "calculator_spend",
@@ -405,7 +405,7 @@
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
       "file": "s04.mp4",
-      "filmRange": "8:33.2-10:43.2",
+      "filmRange": "8:44.8-10:54.8",
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",
@@ -7318,7 +7318,7 @@
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "file": "s05.mp4",
-      "filmRange": "10:43.2-15:43.0",
+      "filmRange": "10:54.8-15:51.4",
       "interactions": []
     },
     {
@@ -7326,7 +7326,7 @@
       "n": 6,
       "title": "The System at Work",
       "file": "s06.mp4",
-      "filmRange": "15:43.0-17:37.1",
+      "filmRange": "15:51.4-17:45.5",
       "interactions": []
     },
     {
@@ -7334,7 +7334,7 @@
       "n": 7,
       "title": "The Choice",
       "file": "s07.mp4",
-      "filmRange": "17:37.1-21:24.4",
+      "filmRange": "17:45.5-21:31.7",
       "interactions": [
         {
           "id": "I-11",
@@ -7377,7 +7377,7 @@
       "n": 8,
       "title": "Your Spot Is Waiting",
       "file": "s08.mp4",
-      "filmRange": "21:24.4-21:29.4",
+      "filmRange": "21:31.7-21:36.7",
       "interactions": []
     }
   ],
