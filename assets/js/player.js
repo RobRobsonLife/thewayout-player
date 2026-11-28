@@ -351,6 +351,66 @@
   var playIntent = false;   // true between playVideo() and pauseVideo()
   var wdLastCT = -1, wdStallTicks = 0, wdRecoveries = 0;
 
+  /* ---------------- seek guard: never forward past watched ----------------
+     (27 Nov 2026, owner rule): a viewer may scrub BACK to any earlier
+     point freely, but never FORWARD past the furthest position they have
+     genuinely played to. Each video element gets its own guard: a
+     watermark advanced only by continuous playback (timeupdate steps of
+     <=1.5s while playing — a bigger jump is a seek, not watching), plus a
+     'seeking' clamp pulling any target beyond watermark + 0.5s back to
+     the watermark (this also governs the native iPhone fullscreen
+     scrubber, which seeks the same element). The main element's watermark
+     resets in loadSection — a new section starts at 0, nothing carries
+     over; the FAQ element's resets per entry in openFaqEntry. */
+  var mainSeek = null, faqSeek = null, fwdBtn = null;
+
+  function makeSeekGuard(v, onMove) {
+    var g = { max: 0, lastCT: -1 };
+    v.addEventListener("timeupdate", function () {
+      var ct = v.currentTime;
+      if (g.lastCT >= 0 && !v.paused && !v.seeking && ct >= g.lastCT && ct - g.lastCT <= 1.5) {
+        if (ct > g.max) g.max = ct;
+      }
+      g.lastCT = ct;
+      if (onMove) onMove();
+    });
+    v.addEventListener("seeking", function () {
+      if (v.duration && v.currentTime > g.max + 0.5) {
+        try { v.currentTime = g.max; } catch (e) { /* shim */ }
+      }
+      g.lastCT = v.currentTime;
+      if (onMove) onMove();
+    });
+    v.addEventListener("seeked", function () { if (onMove) onMove(); });
+    return g;
+  }
+
+  /* The Forward 15s button lives only in already-watched territory: it is
+     visible exactly while the position sits behind the main watermark
+     (after a rewind or a section restart) and hides at the watermark. */
+  function updateForwardBtn() {
+    if (!fwdBtn || !video || !mainSeek) return;
+    fwdBtn.hidden = !(video.currentTime < mainSeek.max - 0.25);
+  }
+
+  /* A Forward tap that cannot advance (position already at the watermark
+     — e.g. playback caught up in the moment before the button hid) must
+     not look broken: show the owner's note by the controls for a few
+     seconds. The wording lives in ONE place — manifest.json
+     presentation.forwardLimitNote — so it can be reworded without a
+     code hunt. */
+  var fwdNoteTimer = null;
+  function showForwardLimitNote() {
+    var note = $("controls-note");
+    var text = S.manifest && S.manifest.presentation && S.manifest.presentation.forwardLimitNote;
+    if (!note || !text) return;
+    note.textContent = text;
+    note.hidden = false;
+    if (fwdNoteTimer) clearTimeout(fwdNoteTimer);
+    fwdNoteTimer = setTimeout(function () { note.hidden = true; }, 4500);
+    if (fwdNoteTimer && typeof fwdNoteTimer.unref === "function") fwdNoteTimer.unref();
+  }
+
   function currentSection() { return S.manifest.sections[S.sectionIndex]; }
   function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
 
@@ -361,6 +421,10 @@
   function loadSection(idx) {
     S.sectionIndex = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
+    /* Seek guard: the watermark belongs to the section — a new section
+       starts at 0, so nothing watched elsewhere can be jumped to here. */
+    if (mainSeek) { mainSeek.max = 0; mainSeek.lastCT = -1; }
+    updateForwardBtn();
     var sec = currentSection();
     video.src = mediaUrl(sec);
     video.load();
@@ -424,6 +488,8 @@
   }
 
   function onEnded() {
+    /* A section that finishes naturally is watched to its full duration. */
+    if (video.ended && video.duration && mainSeek) mainSeek.max = video.duration;
     /* Section-skip fix (27 Nov 2026): every boundary interaction fires
        0.1–0.2s BEFORE the section's end (endMinus), so the card opens with
        the media a few frames from the end — and on phones the pipeline can
@@ -517,6 +583,7 @@
     sec.interactions.forEach(function (x) { delete S.fired[x.id]; });
     var v = $("video-main");
     try { v.currentTime = 0; } catch (e) { /* shim */ }
+    updateForwardBtn();
     playVideo();
   }
 
@@ -2086,6 +2153,8 @@
     faqVideoEl = $("video-faq");
     faqVideoEl.src = (S.manifest.presentation.mediaBase || "") + e.file;
     try { faqVideoEl.load(); } catch (err) { /* shim */ }
+    /* Seek guard: each FAQ entry starts unwatched — reset its watermark. */
+    if (faqSeek) { faqSeek.max = 0; faqSeek.lastCT = -1; }
     logEvent("faq_entry_opened", { entry: e.id });
     showScreen("screen-faq-entry");
     var pr = faqVideoEl.play && faqVideoEl.play();
@@ -2156,6 +2225,12 @@
       logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
       wdStallTicks = Math.max(wdStallTicks, 3);
     });
+    /* Seek guards (owner rule, 27 Nov 2026): the presentation element and
+       the FAQ element (separate handling, native controls) each get the
+       furthest-watched watermark + seek clamp. */
+    mainSeek = makeSeekGuard(video, updateForwardBtn);
+    var faqVideo0 = $("video-faq");
+    if (faqVideo0) faqSeek = makeSeekGuard(faqVideo0, null);
     if (typeof setInterval === "function") {
       var wd = setInterval(watchdogTick, 1000);
       if (wd && typeof wd.unref === "function") wd.unref(); // Node test rigs: never hold the process open
@@ -2177,8 +2252,29 @@
       var sec = currentSection();
       sec.interactions.forEach(function (it) { if (it.timing.mode === "at") delete S.fired[it.id]; });
       video.currentTime = 0;
+      updateForwardBtn();
       playVideo();
     });
+
+    /* Forward 15s (27 Nov 2026): exists only inside already-watched
+       territory — hidden at the furthest-watched point, each tap +15s
+       clamped at the watermark, and a tap that cannot advance shows the
+       owner's note instead of looking broken. Null-guarded like the
+       fullscreen button for older test rigs. */
+    fwdBtn = $("btn-forward");
+    if (fwdBtn) {
+      fwdBtn.hidden = true;
+      fwdBtn.addEventListener("click", function () {
+        if (!video || !mainSeek) return;
+        var target = Math.min(video.currentTime + 15, mainSeek.max);
+        if (target > video.currentTime + 0.05) {
+          try { video.currentTime = target; } catch (e) { /* shim */ }
+          updateForwardBtn();
+        } else {
+          showForwardLimitNote();
+        }
+      });
+    }
 
     /* Full screen (27 Nov 2026): fullscreen the player container so the
        header, stage (film + any open card) and controls stay together.

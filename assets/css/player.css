@@ -140,7 +140,11 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.player-controls { display: flex; gap: 10px; justify-content: center; }
+.player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.controls-note {
+  flex: 0 0 100%; text-align: center; padding: 2px 12px 0;
+  color: #9DBEFF; font-size: .92em; line-height: 1.45;
+}
 
 /* ---------- interaction overlay & cards ---------- */
 
