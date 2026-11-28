@@ -12,7 +12,7 @@ window.PLAYER_MANIFEST = {
     "mediaBase": "media/",
     "tagline": "A better way to pay and GET paid",
     "title": "The Way Out",
-    "filmVersion": "assembly-v2-fixpass",
+    "filmVersion": "assembly-v2-fixpass2",
     "forwardLimitNote": "All caught up — this is the furthest you've watched. We can't fast-forward past the parts you haven't seen… we'd hate to spoil the ending.",
     "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass (presentation-assembly-v2-fixpass-20261127.mp4, 21:36.7) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the music-pass scored videos (Orrin re-house re-capped to <=21 MB for the push, duration identical).",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
