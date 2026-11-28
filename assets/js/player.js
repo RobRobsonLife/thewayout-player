@@ -925,12 +925,34 @@
       continue: function () { if (box) { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } } };
     },
 
-    /* Multi-select (I-04 Jar scarcity) — pick any of the four lids, or none.
-       The moment Done is tapped, the tailored response for the pick pattern
-       (one lid / more than one / none) shows AND plays aloud — before
-       Continue, so it lands before the three-steps beat that opens the next
-       section (Rob's ordering rule). Response lines + audio are Rob's
-       approved revised set (see the manifest's validationNote/audioNote).
+    /* Single-pick (I-04 Jar lids) — B13 (27 Nov 2026). This card was
+       multi-select + Done until tonight. The owner tapped one lid on his
+       phone, the flow moved forward, and he ruled that behavior is the
+       design: "even if there's more than one that they think about,
+       probably the first one tells us the most." So a tap on any one of
+       the four lids now records that single pick and immediately shows
+       AND plays that lid's tailored response (Rob's approved revised set;
+       see the manifest's validationNote/audioNote) — before the
+       three-steps beat that opens the next section (Rob's ordering rule)
+       — then auto-continues like every validation card.
+       B13 diagnosis: in the shipped multi-select build, no option tap
+       could submit the card — the tap handler only toggled a selection
+       map, the sole submit path was the Done button's own click handler,
+       and a full listener audit shows no card/document/keyboard/form path
+       around it; B10 (inner markup + CSS) and B12 (the fourth option)
+       never touched that logic (verified by diff against the pre-B10
+       build). What the owner felt was the built flow: tap a lid, tap
+       Done directly under the grid, the validation plays, and this
+       card's no-Continue auto-resume carries the film on by itself.
+       The 'multiple' and 'none' responses are now unreachable — their
+       text and audio stay in the manifest and assets, unreferenced here.
+       Until a lid is tapped there is nothing to submit: the card simply
+       waits for a tap (the only other way off is "Watch this section
+       again", as before — no skip was added). The manifest type name
+       stays "multiselect" and the recorded value keeps its established
+       shape { selected: [id], labels: [title], response: id }, so
+       tap_answered, capture_submitted and the recap read the single pick
+       exactly as they read picks before.
        B12 (27 Nov 2026): the fourth lid, THE GOLDEN LID, carries no step
        line (it is not tied to one step), so the step block renders only
        when the option carries one — the original three are unchanged. */
@@ -940,9 +962,7 @@
       if (it.audio && it.audio.question) playNarration(it.audio.question);
       var grid = el("div", "opt-grid");
       card.appendChild(grid);
-      var selected = {};
       var answered = false;
-      var doneBtn = el("button", "btn btn-primary", "Done");
       var box = addValidation(card);
       it.options.forEach(function (opt, i) {
         var b = el("div", "opt-btn"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0");
@@ -964,26 +984,18 @@
         b.appendChild(main);
         b.addEventListener("click", function () {
           if (answered) return;
-          if (selected[opt.id]) { delete selected[opt.id]; b.classList.remove("picked"); }
-          else { selected[opt.id] = true; b.classList.add("picked"); }
+          answered = true;
+          b.classList.add("picked");
+          recordAnswer(it, { selected: [opt.id], labels: [opt.title], response: opt.id });
+          grid.hidden = true;
+          showValidation(box, it, function (bx) { textValidation(bx, (it.validations && it.validations[opt.id]) || ""); });
+          if (it.audio && it.audio.responses) playNarration(it.audio.responses[opt.id]);
         });
         grid.appendChild(b);
       });
-      doneBtn.addEventListener("click", function () {
-        if (answered) return;
-        answered = true;
-        var chosen = it.options.filter(function (o) { return selected[o.id]; });
-        var key = chosen.length === 0 ? "none" : (chosen.length === 1 ? chosen[0].id : "multiple");
-        recordAnswer(it, { selected: chosen.map(function (o) { return o.id; }), labels: chosen.map(function (o) { return o.title; }), response: key });
-        doneBtn.hidden = true;
-        grid.hidden = true;
-        showValidation(box, it, function (bx) { textValidation(bx, (it.validations && it.validations[key]) || ""); });
-        if (it.audio && it.audio.responses) playNarration(it.audio.responses[key]);
-      });
-      card.appendChild(doneBtn);
-      S.currentCard = { interaction: it, answer: function (ids) {
-        grid.querySelectorAll(".opt-btn").forEach(function (b, i) { if (ids.indexOf(it.options[i].id) >= 0) b.click(); });
-        doneBtn.click();
+      S.currentCard = { interaction: it, answer: function (idOrIds) {
+        var id = Array.isArray(idOrIds) ? idOrIds[0] : idOrIds;
+        grid.querySelectorAll(".opt-btn").forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
       }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
     },
 
