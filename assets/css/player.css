@@ -485,3 +485,35 @@ body {
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .step-btn:active { background: #2456D8; }
+
+/* ---- FAQ library (player v3, 27 Nov 2026) ----
+   Landing + category menu + in-player entry screen, in the same blue
+   system and screen rhythm as the end screen. The get-started footer sits
+   at the bottom of the landing/menu and of every entry screen. */
+#screen-faq, #screen-faq-entry { align-items: center; padding: 30px 20px calc(30px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.faq-landing-text { font-size: clamp(1.02rem, 4.6vw, 1.2rem); font-weight: 700; line-height: 1.55; max-width: 560px; }
+.faq-menu { width: 100%; display: flex; flex-direction: column; gap: 26px; text-align: left; }
+.faq-cat { display: flex; flex-direction: column; gap: 10px; }
+.faq-cat-title { font-size: .95rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9DBEFF; }
+.faq-entry {
+  font-family: inherit; color: var(--paper); cursor: pointer; text-align: left;
+  background: rgba(245, 246, 248, .06); border: 2px solid rgba(245, 246, 248, .14);
+  border-left: 4px solid var(--brand); border-radius: 12px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform .08s ease, border-color .15s ease;
+}
+.faq-entry:active { transform: scale(.99); }
+.faq-play {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--blue-grad); display: inline-flex; align-items: center; justify-content: center;
+  font-size: .95rem; color: var(--paper);
+}
+.faq-entry-main { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.faq-entry-title { font-weight: 800; font-size: 1rem; line-height: 1.35; }
+.faq-entry-note { font-weight: 600; font-size: .82rem; opacity: .8; line-height: 1.4; }
+.faq-dur { flex: none; font-weight: 900; color: #9DBEFF; font-size: .9rem; }
+.faq-tick { flex: none; font-weight: 800; color: #8FD07E; font-size: .82rem; }
+.faq-footer { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.faq-footer .btn-ghost { align-self: center; }
+.faq-video { width: 100%; max-width: 620px; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; }

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "Interactive-flow pass, 22 Nov 2026: V40 film in 7 sections (media files in ~/workspace/your_files/v40-player-sections/, symlinked into media/); exactly the six locked interactions (I-01 belief, I-04 Jar lids, I-07 Tap 1, I-09 calculator, I-10 Dream Board, I-11 fork). The film's silent card-hold pieces are dropped from the player media — the overlay cards replace them. Retired interactions (I-00/I-02/I-03/I-05/I-06/I-08) are out of the main flow; their film beats play through. See files/player-interactive-flow-pass-20261122.md. | v41 pass, 24 Nov 2026: film rebuilt per files/v41-edit-list-20261123.md (items 1-37); sections in ~/workspace/your_files/v41-player-sections/ (single-pass encodes), symlinked into media/; I-01/I-04/I-07 auto-continue after validations (item 25); question clips question-only (item 23); calculator pre-filled typicals + per-category rate lines (items 28-29). See files/v41-change-log-20261124.md. | v41 pass, 24 Nov 2026: film rebuilt per files/v41-edit-list-20261123.md (items 1-37); sections in ~/workspace/your_files/v41-player-sections/ (single-pass encodes), symlinked into media/; I-01/I-04/I-07 auto-continue after validations (item 25); question clips question-only (item 23); calculator pre-filled typicals + per-category rate lines (items 28-29). See files/v41-change-log-20261124.md. | Calculator pass, 25 Nov 2026: I-09 rebuilt to Rob's re-confirmed design — per-category top-rate math, locked heading 'Typical household spending — adjust for your home', and a 'Things like:' reminder list of example brands/services under each category. See files/calculator-player-pass-20261125.md.",
+  "buildNote": "Interactive-flow pass, 22 Nov 2026: V40 film in 7 sections (media files in ~/workspace/your_files/v40-player-sections/, symlinked into media/); exactly the six locked interactions (I-01 belief, I-04 Jar lids, I-07 Tap 1, I-09 calculator, I-10 Dream Board, I-11 fork). The film's silent card-hold pieces are dropped from the player media — the overlay cards replace them. Retired interactions (I-00/I-02/I-03/I-05/I-06/I-08) are out of the main flow; their film beats play through. See files/player-interactive-flow-pass-20261122.md. | v41 pass, 24 Nov 2026: film rebuilt per files/v41-edit-list-20261123.md (items 1-37); sections in ~/workspace/your_files/v41-player-sections/ (single-pass encodes), symlinked into media/; I-01/I-04/I-07 auto-continue after validations (item 25); question clips question-only (item 23); calculator pre-filled typicals + per-category rate lines (items 28-29). See files/v41-change-log-20261124.md. | v41 pass, 24 Nov 2026: film rebuilt per files/v41-edit-list-20261123.md (items 1-37); sections in ~/workspace/your_files/v41-player-sections/ (single-pass encodes), symlinked into media/; I-01/I-04/I-07 auto-continue after validations (item 25); question clips question-only (item 23); calculator pre-filled typicals + per-category rate lines (items 28-29). See files/v41-change-log-20261124.md. | Calculator pass, 25 Nov 2026: I-09 rebuilt to Rob's re-confirmed design — per-category top-rate math, locked heading 'Typical household spending — adjust for your home', and a 'Things like:' reminder list of example brands/services under each category. See files/calculator-player-pass-20261125.md. | Player v3, 27 Nov 2026: Cut C film in 8 sections (all <5:00); exactly five interactions (I-01, I-04, I-09, I-10, I-11) — I-07 Tap 1 removed at Rob's direction; FAQ library wired in (16 built videos in 3 categories; Category C hidden until a video exists). Section media encodes held for the fixed Cut C build. See hidden_files/player-v3-build-log-20261127.md.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -11,8 +11,8 @@
     "mediaBase": "media/",
     "tagline": "A better way to pay and GET paid",
     "title": "The Way Out",
-    "filmVersion": "v47",
-    "runtimeNote": "Player media = the full v47 film (22:39.9) tiled into 7 sections at the interaction beats; no silent card-hold pieces dropped in this build. v47 re-point 26 Nov 2026 for the family test.",
+    "filmVersion": "assembly-v1-picturelock",
+    "runtimeNote": "Player v3 (27 Nov 2026) — TONIGHT BUILD: film = Stage 1 picture lock of the Final Cut Order assembly (presentation-assembly-v1-picturelock-20261127.mp4, 21:29.4) re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries measured on the picture lock at the interaction beats. The film's own burned-in Jar-lids card (assembly 276.97-277.43, narration-silent) is dropped from the player media — the I-04 overlay card replaces it (v40 precedent) — so the player film runs 21:28.9. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). I-07 (Tap 1) is REMOVED — Rob retired it 27 Nov 2026. Ships tonight as-is per Rob's decision; the Stage 2 build replaces this film in the player when ready.",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
@@ -106,7 +106,7 @@
       "n": 1,
       "title": "Segment 1 — The American Dream",
       "file": "s01.mp4",
-      "filmRange": "0:00.0-1:18.3",
+      "filmRange": "0:00.0-1:22.1",
       "interactions": [
         {
           "capture": "belief",
@@ -157,7 +157,7 @@
       "n": 2,
       "title": "The Jar",
       "file": "s02.mp4",
-      "filmRange": "1:18.3-4:32.0",
+      "filmRange": "1:22.1-4:37.0",
       "interactions": [
         {
           "audio": {
@@ -235,79 +235,7 @@
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "file": "s03.mp4",
-      "filmRange": "4:32.0-6:05.5",
-      "interactions": [
-        {
-          "capture": "tap1_priority",
-          "id": "I-07",
-          "options": [
-            {
-              "id": "debt_freedom",
-              "label": "Debt Freedom"
-            },
-            {
-              "id": "online_security",
-              "label": "Online Security"
-            },
-            {
-              "id": "maximum_rewards",
-              "label": "Maximum Rewards"
-            }
-          ],
-          "question": "When choosing how to pay, what is more important to you?",
-          "recap": {
-            "questionShort": "what is more important to you"
-          },
-          "response": {
-            "headline": "You don't have to choose.",
-            "rows": [
-              {
-                "optionId": "debt_freedom",
-                "source": "Rob's approved wording, 18 Nov 2026",
-                "text": "No credit check. No debt. You can never spend what you don't have — and because you see your balance with every payment, become a better steward of every dollar.",
-                "title": "DEBT FREEDOM"
-              },
-              {
-                "optionId": "online_security",
-                "source": "Assembled from Rob's resolved row content, 18 Nov 2026 (encryption + direct bank drafts + corrected privacy framing). The “one out of three cards is stolen” figure is NOT used — flagged unverified in the accreditation pass.",
-                "text": "Fully encrypted — and you fund your e-wallet through direct bank drafts, locked up as tight as their vault. And it's much more private than any card — similar to cash.",
-                "title": "ONLINE SECURITY"
-              },
-              {
-                "optionId": "maximum_rewards",
-                "source": "Spec row with Rob's 18 Nov rulings applied: 20% Perks ceiling (was 22%) + floor qualifier on the 2.5%.",
-                "text": "The prepaid Visa debit pays 2.5% back everywhere — the floor — and 500+ national brands pay Perks up to 20%.",
-                "title": "MAXIMUM REWARDS"
-              }
-            ]
-          },
-          "timing": {
-            "mode": "endMinus",
-            "secondsBeforeEnd": 0.1
-          },
-          "type": "choice_response",
-          "audio": {
-            "question": "assets/audio/i07-question.mp3",
-            "responses": {
-              "debt_freedom": "assets/audio/i07-debt_freedom.mp3",
-              "online_security": "assets/audio/i07-online_security.mp3",
-              "maximum_rewards": "assets/audio/i07-maximum_rewards.mp3"
-            },
-            "twist": "assets/audio/i07-twist.mp3",
-            "audioNote": "Re-recorded 24 Nov 2026 (item 23): question clip speaks the QUESTION ONLY. Item 27: I-07 fires at the end of section 3 (the section now ends right after '...not the card companies'), so the benefit-pick happens BEFORE 'Introducing Royal Starfish' and the commercial, as Rob directed."
-          },
-          "autoContinue": true,
-          "autoContinueNote": "Item 25 (Rob, 23 Nov 2026): no Continue button — flow auto-continues when the validation narration finishes.",
-          "timingNote": "endMinus at the new s03 end = just before the 'Introducing Royal Starfish' line, which now opens section 4."
-        }
-      ]
-    },
-    {
-      "id": "s04",
-      "n": 4,
-      "title": "The Royal Calculator",
-      "file": "s04.mp4",
-      "filmRange": "6:05.5-7:18.9",
+      "filmRange": "4:37.4-8:33.2",
       "interactions": [
         {
           "capture": "calculator_spend",
@@ -458,11 +386,11 @@
       ]
     },
     {
-      "id": "s05",
-      "n": 5,
+      "id": "s04",
+      "n": 4,
       "title": "Step 2 — Wealth Thinking",
-      "file": "s05.mp4",
-      "filmRange": "7:18.9-10:49.4",
+      "file": "s04.mp4",
+      "filmRange": "8:33.2-10:43.2",
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",
@@ -7371,11 +7299,19 @@
       ]
     },
     {
+      "id": "s05",
+      "n": 5,
+      "title": "Step 3 — Wealth Building",
+      "file": "s05.mp4",
+      "filmRange": "10:43.2-15:43.0",
+      "interactions": []
+    },
+    {
       "id": "s06",
       "n": 6,
-      "title": "Step 3 — Wealth Building",
+      "title": "The System at Work",
       "file": "s06.mp4",
-      "filmRange": "10:49.4-18:02.5",
+      "filmRange": "15:43.0-17:37.1",
       "interactions": []
     },
     {
@@ -7383,7 +7319,7 @@
       "n": 7,
       "title": "The Choice",
       "file": "s07.mp4",
-      "filmRange": "18:02.5-22:39.9",
+      "filmRange": "17:37.1-21:24.4",
       "interactions": [
         {
           "id": "I-11",
@@ -7391,10 +7327,10 @@
           "capture": "fork_choice",
           "remembered": true,
           "timing": {
-            "mode": "at",
-            "atSeconds": 181.6
+            "mode": "endMinus",
+            "secondsBeforeEnd": 0.1
           },
-          "timingNote": "The close speaks the fork and holds ~3.5s for the decision (question ends 181.2s into the section; the next line starts 185.1s). The card opens at 181.6s, inside that hold.",
+          "timingNote": "v3 (Cut C): the fork question is spoken at the end of this section; the card opens in the pause right after the question (endMinus 0.1). RED resumes into the final section (the tail — the film's own red response) and then the enrollment screen; BLUE shows the readback, then Continue ends on the recap screen, which leads into the FAQ library.",
           "question": "So it comes down to one choice. Which pill do you take?",
           "options": [
             {
@@ -7420,6 +7356,14 @@
           }
         }
       ]
+    },
+    {
+      "id": "s08",
+      "n": 8,
+      "title": "Your Spot Is Waiting",
+      "file": "s08.mp4",
+      "filmRange": "21:24.4-21:29.4",
+      "interactions": []
     }
   ],
   "personalization": {
@@ -7431,5 +7375,131 @@
       "rest": "Your name is in it. Your answers shaped it. Nobody is a nameless prospect. And when you share this with someone you care about, the system does the exact same thing for them.",
       "fallbackNote": "Blank-{name} fallback (word map 10.1, recorded for the player build): when the prospect name is blank the passage opens with blankNameOpening and continues with the inviter sentence and the rest, unchanged. When the inviter is also blank (a generic, unshared load), the inviter sentence is omitted - 10.1 does not cover that case; no wording was invented for it."
     }
+  },
+  "faq": {
+    "headline": "GO DEEPER — PICK YOUR QUESTION",
+    "smallLine": "Short videos. Straight answers. The door to get started stays at the bottom of every screen.",
+    "landingText": "The smart move is to get started — sooner is genuinely better here. But it's understandable if a few questions are still open, and we came prepared for exactly that. We've organized every question we've ever heard — and every one a thinker like you might be asking — and answered each one straight. Find yours, get it settled, and then let's get you started. The door stays right here the whole time.",
+    "getStartedLabel": "I'M READY — GET STARTED",
+    "backLabel": "↺ Back to the presentation",
+    "menuBackLabel": "← More questions",
+    "categories": [
+      {
+        "id": "A",
+        "title": "Go Deeper on the Numbers",
+        "entries": [
+          {
+            "id": "d1",
+            "title": "Born in Debt — how much debt is every American born into?",
+            "file": "faq/faq-d1-born-in-debt-v1-20261127.mp4",
+            "duration": 194.6
+          },
+          {
+            "id": "d2",
+            "title": "The Printing Press — what happens when they print the money?",
+            "file": "faq/faq-d2-printing-press-v1-20261127.mp4",
+            "duration": 246.9
+          },
+          {
+            "id": "d3",
+            "title": "College by the Numbers — does the degree still pay?",
+            "file": "faq/faq-d3-college-by-the-numbers-v1-20261127.mp4",
+            "duration": 208.6
+          },
+          {
+            "id": "d4",
+            "title": "Two Degrees, Two Careers — where do graduates actually land?",
+            "file": "faq/faq-d4-two-degrees-v1-20261127.mp4",
+            "duration": 241.7
+          },
+          {
+            "id": "d5",
+            "title": "The Dream Gap — what the Dream costs vs. what a degree pays",
+            "file": "faq/faq-d5-dream-gap-v1-20261127.mp4",
+            "duration": 200.3
+          },
+          {
+            "id": "i13",
+            "title": "Is the money just moved around from person to person?",
+            "file": "faq/faq-i13-follow-the-dollar-v1-20261127.mp4",
+            "duration": 230.9
+          },
+          {
+            "id": "p2",
+            "title": "I don't have the money.",
+            "file": "faq/faq-p2-no-money-v1-20261127.mp4",
+            "duration": 206.0
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "title": "The Bigger Picture",
+        "entries": [
+          {
+            "id": "i1",
+            "title": "Is this a pyramid scheme?",
+            "file": "faq/faq-i1-pyramid-nm-validation-v1-20261127.mp4",
+            "duration": 920.5,
+            "note": "The full validation — the model, what's wrong with the industry, and the fix."
+          },
+          {
+            "id": "orrin",
+            "title": "Is network marketing legitimate? Orrin Woodward reviews direct sales",
+            "file": "faq/faq-orrin-direct-sales-review-web-20261127.mp4",
+            "duration": 377.3
+          },
+          {
+            "id": "p10",
+            "title": "I don't want to make money off my friends.",
+            "file": "faq/faq-p10-money-off-friends-v1-20261127.mp4",
+            "duration": 216.7
+          },
+          {
+            "id": "p9",
+            "title": "I don't want to bother my friends and family.",
+            "file": "faq/faq-p9-bother-friends-v1-20261127.mp4",
+            "duration": 204.4
+          },
+          {
+            "id": "p1",
+            "title": "I don't have time.",
+            "file": "faq/faq-p1-no-time-v1-20261127.mp4",
+            "duration": 184.1
+          },
+          {
+            "id": "p6",
+            "title": "I tried something like this before and it didn't work.",
+            "file": "faq/faq-p6-tried-before-v1-20261127.mp4",
+            "duration": 190.3
+          },
+          {
+            "id": "p19",
+            "title": "I'm not qualified — I don't have the education or training to own a business.",
+            "file": "faq/faq-p19-not-qualified-v1-20261127.mp4",
+            "duration": 115.2
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "title": "See It Up Close",
+        "entries": [
+          {
+            "id": "p3",
+            "title": "I'm not a salesman.",
+            "file": "faq/faq-p3-not-a-salesman-v1-20261127.mp4",
+            "duration": 196.3
+          },
+          {
+            "id": "p4",
+            "title": "I don't know anybody.",
+            "file": "faq/faq-p4-know-anybody-v1-20261127.mp4",
+            "duration": 149.9
+          }
+        ]
+      }
+    ],
+    "categoryNote": "Categories follow the FAQ question bank (27 Nov 2026): A = Go Deeper on the Numbers, B = The Bigger Picture, C = Meet the Community, D = See It Up Close. Category C has no built video yet, so it is not shown (design fallback, logged in the v3 build log). Only entries with built videos appear. The Orrin entry uses a web re-encode (the 115 MB master exceeded GitHub's 100 MB file limit)."
   }
 }

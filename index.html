@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Way Out — Presentation</title>
-<meta name="description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 23 minutes. Sound on.">
+<meta name="description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 21 minutes. Sound on.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Way Out">
-<meta property="og:description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 23 minutes. Sound on.">
+<meta property="og:description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 21 minutes. Sound on.">
 <meta property="og:image" content="https://robrobsonlife.github.io/thewayout-player/assets/brand/og-way-out.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Way Out">
-<meta name="twitter:description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 23 minutes. Sound on.">
+<meta name="twitter:description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 21 minutes. Sound on.">
 <meta name="twitter:image" content="https://robrobsonlife.github.io/thewayout-player/assets/brand/og-way-out.png">
 <meta name="theme-color" content="#0F2D5F">
 <link rel="icon" type="image/svg+xml" href="assets/brand/way-out-jar.svg">
@@ -30,7 +30,7 @@
       <p id="greeting" class="greeting" hidden></p>
       <p id="invited-by" class="invited-by" hidden></p>
       <button id="btn-start" class="btn btn-primary btn-big">▶&ensp;Watch the presentation</button>
-      <p class="start-note">About 23 minutes · Sound on 🔊</p>
+      <p class="start-note">About 21 minutes · Sound on 🔊</p>
     </div>
   </section>
 
@@ -39,7 +39,7 @@
     <header class="player-top">
       <img class="brand-icon" src="assets/brand/way-out-jar.svg" alt="">
       <div class="progress-wrap">
-        <div class="progress-meta"><span id="section-label">Section 1 of 7</span><span id="sharer-credit" class="sharer-credit"></span></div>
+        <div class="progress-meta"><span id="section-label">Section 1 of 8</span><span id="sharer-credit" class="sharer-credit"></span></div>
         <div class="progress-bar"><div id="progress-fill"></div></div>
       </div>
     </header>
@@ -71,6 +71,7 @@
       <p id="recap-pivot" class="belief-callback" hidden></p>
       <p id="recap-bestcase" class="belief-callback" hidden></p>
       <p id="joneses" class="joneses" hidden></p>
+      <button id="btn-faq" class="btn btn-primary btn-big">GO DEEPER — PICK YOUR QUESTION</button>
       <a id="cta-button" class="btn btn-primary btn-big" href="#" target="_blank" rel="noopener"></a>
       <p id="cta-note" class="cta-note"></p>
       <p class="tagline end-tagline">Three steps out of the financial jar</p>
@@ -95,6 +96,36 @@
       <p><a id="enroll-ids-link" href="#" target="_blank" rel="noopener"></a></p>
       <a id="enroll-button" class="btn btn-primary btn-big" href="#" target="_blank" rel="noopener"></a>
       <p id="enroll-note" class="cta-note"></p>
+      <p class="tagline end-tagline">Three steps out of the financial jar</p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ LIBRARY (blue path: landing + question menu) ============ -->
+  <section id="screen-faq" class="screen" hidden>
+    <div class="end-inner">
+      <div class="wo-lockup"><img class="wo-mark small" src="assets/brand/way-out-jar.svg" alt=""><span class="wo-lockup-text">THE <span class="blue">WAY</span> OUT</span></div>
+      <p id="faq-landing" class="faq-landing-text"></p>
+      <h2 id="faq-headline" class="headline small"></h2>
+      <p id="faq-small" class="cta-note"></p>
+      <div id="faq-menu" class="faq-menu"></div>
+      <div class="faq-footer">
+        <button id="btn-faq-start" class="btn btn-primary btn-big"></button>
+        <button id="btn-faq-back" class="btn btn-ghost"></button>
+      </div>
+      <p class="tagline end-tagline">Three steps out of the financial jar</p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ENTRY (one library video) ============ -->
+  <section id="screen-faq-entry" class="screen" hidden>
+    <div class="end-inner">
+      <div class="wo-lockup"><img class="wo-mark small" src="assets/brand/way-out-jar.svg" alt=""><span class="wo-lockup-text">THE <span class="blue">WAY</span> OUT</span></div>
+      <h2 id="faq-entry-title" class="headline small"></h2>
+      <video id="video-faq" class="faq-video" playsinline webkit-playsinline controls preload="metadata"></video>
+      <div class="faq-footer">
+        <button id="btn-faqentry-start" class="btn btn-primary btn-big"></button>
+        <button id="btn-faqentry-back" class="btn btn-ghost"></button>
+      </div>
       <p class="tagline end-tagline">Three steps out of the financial jar</p>
     </div>
   </section>

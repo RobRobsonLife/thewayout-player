@@ -334,3 +334,32 @@ Prezi blue system, no gold: gradient **#3377F4 → #2456D8**, Royal Navy
 **#CD362F**, wealth green **#5DB44A → #3E7C22**; Montserrat, extra-bold
 italic headlines with exactly one word in blue. Brand names appear only as
 the official lockup artwork in `assets/brand/` — never as styled text.
+
+## Player v3 — Cut C sectioning + FAQ library (27 Nov 2026)
+
+- Film: Cut C of the v48 master (22:43.5), planned as **8 sections, each
+  strictly under 5 minutes**, encoded from the master lineage at the player
+  spec (1280×720/30, H.264 High/yuv420p, AAC 128k). The film's burned-in
+  Jar-lids card span is dropped from the player media (the I-04 overlay
+  replaces it), so the player film runs ≈22:41.9.
+- Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar
+  lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board
+  (end of s04), I-11 blue/red fork (end of s07; the closing tail is s08).
+  **I-07 (Tap 1) is removed** — retired by Rob 27 Nov 2026; no trace remains
+  in the flow, the capture payload, or the event names.
+- FAQ library wired in: blue path → recap readback → FAQ landing (Revision 3
+  text) → category menu under "GO DEEPER — PICK YOUR QUESTION" → entries play
+  in-player with watched ticks; a persistent "I'M READY — GET STARTED" button
+  on the landing, menu, and every entry routes to the same enrollment screen
+  as the red path. 16 built videos in categories A/B/D; Category C (Meet the
+  Community) stays hidden until a video exists. The Orrin video ships as a
+  web re-encode (55.3 MB) — the 115 MB master exceeds GitHub's file limit.
+- **MEDIA HOLD:** section encodes wait for the fixed Cut C build (narration
+  defect flagged by Rob right after the college sequence). Section
+  boundaries in the manifest are the plan measured on Cut C and must be
+  re-measured on the fixed file before encoding. Deploy/push also held.
+- Tests: `tools/test-player-update-20261125.js`,
+  `tools/test-headless-v40-red.js`, `tools/test-callback-branches.js` — all
+  adapted to the 8-section / 5-interaction flow and extended with an FAQ
+  library scenario; all pass. Full detail:
+  `~/workspace/goals/royal-starfish-idecide-style-presentation/hidden_files/player-v3-build-log-20261127.md`.

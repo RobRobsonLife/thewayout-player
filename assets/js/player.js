@@ -54,7 +54,8 @@
     sectionIndex: 0,
     fired: {},          // interaction id -> true
     finished: false,
-    currentCard: null
+    currentCard: null,
+    faqWatched: {}   // faq entry id -> true once its video plays to the end
   };
 
   function persist() {
@@ -77,7 +78,7 @@
       mine.finished = S.finished;
       window.localStorage.setItem(LOG_KEY, JSON.stringify(log));
       window.localStorage.setItem(STATE_KEY, JSON.stringify({
-        sessionId: S.sessionId, answers: S.answers, answerMeta: S.answerMeta, finished: S.finished
+        sessionId: S.sessionId, answers: S.answers, answerMeta: S.answerMeta, finished: S.finished, faqWatched: S.faqWatched
       }));
     } catch (e) { /* storage unavailable — session continues in memory */ }
     if (!$("debug-panel").hidden) renderDebug();
@@ -117,7 +118,7 @@
   var OUTBOX_KEY = "twayout.player.outbox.v1";
   var PLAYER_VERSION = "v1";
   var TAP_NAMES = {
-    "I-01": "belief", "I-04": "jar_lids", "I-07": "tap1",
+    "I-01": "belief", "I-04": "jar_lids",
     "I-09": "calculator", "I-10": "dreamboard", "I-11": "fork"
   };
 
@@ -219,7 +220,6 @@
     var mo = calc ? (calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly) : null;
     var belief = S.answerMeta["I-01"] ? S.answerMeta["I-01"].value : null;
     var lids = S.answerMeta["I-04"] ? S.answerMeta["I-04"].value : null;
-    var tap1 = S.answerMeta["I-07"] ? S.answerMeta["I-07"].value : null;
     var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
     var catOrder = ["ride", "home", "escape", "calendar", "legacy"];
     try {
@@ -246,7 +246,6 @@
       calculator_branch: calculatorBranch(mo),
       belief_answer: belief ? (belief.label || belief.option || "") : "",
       jar_lids: lids && lids.labels ? lids.labels.join(", ") : "",
-      tap1_priority: tap1 ? (tap1.label || "") : "",
       dreamboard_top_category: topCat,
       fork_choice: fork ? fork.option : "none",
       enroll_clicked_at: S.enrollClickedAt,
@@ -331,7 +330,7 @@
   function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
 
   function showScreen(id) {
-    ["screen-start", "screen-player", "screen-end", "screen-enroll"].forEach(function (s) { $(s).hidden = s !== id; });
+    ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry"].forEach(function (s) { $(s).hidden = s !== id; });
   }
 
   function loadSection(idx) {
@@ -497,7 +496,7 @@
     }
   }
 
-  /* Play clips back-to-back (e.g. a Tap 1 readback, then the Twist). */
+  /* Play clips back-to-back (e.g. the calculator readback chain). */
   function playNarrationChain(srcs) {
     var list = (srcs || []).filter(Boolean);
     if (!list.length) return;
@@ -897,45 +896,6 @@
       S.currentCard = { interaction: it, answer: function (id) {
         buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
       }, continue: function () {} };
-      spotlight(buttons, state);
-    },
-
-    /* Tap 1 (I-07) — pick a benefit, then the response card validates all three.
-       The picked benefit's spoken readback plays first, then the Twist. */
-    choice_response: function (it) {
-      var ctx = openCard(it), card = ctx.card;
-      addQuestion(card, it);
-      if (it.audio && it.audio.question) playNarration(it.audio.question);
-      var grid = el("div", "opt-grid");
-      card.appendChild(grid);
-      var state = { done: false };
-      var buttons = it.options.map(function (opt) {
-        var b = el("button", "opt-btn center", opt.label);
-        b.addEventListener("click", function () {
-          if (state.done) return;
-          state.done = true;
-          recordAnswer(it, { option: opt.id, label: opt.label });
-          if (it.audio && it.audio.responses) playNarrationChain([it.audio.responses[opt.id], it.audio.twist]);
-          card.replaceChildren();
-          card.appendChild(el("div", "validation-headline", it.response.headline));
-          var rows = el("div", "response-rows");
-          it.response.rows.forEach(function (r) {
-            var row = el("div", "response-row" + (r.optionId === opt.id ? " picked" : ""));
-            row.appendChild(el("h3", null, r.title));
-            row.appendChild(el("p", null, r.text));
-            rows.appendChild(row);
-          });
-          card.appendChild(rows);
-          var box = addValidation(card);
-          box.className = "";
-          showValidation(box, it, function () {});
-        });
-        grid.appendChild(b);
-        return b;
-      });
-      S.currentCard = { interaction: it, answer: function (id) {
-        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
-      }, continue: function () { var btn = card.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
       spotlight(buttons, state);
     },
 
@@ -1819,7 +1779,6 @@
     if (value == null) return null;
     switch (it.type) {
       case "binary":
-      case "choice_response":
       case "fork":
         return value.label || null;
       case "quiz":
@@ -2007,6 +1966,103 @@
     persist();
   }
 
+
+  /* ---------------- FAQ library (player v3, 27 Nov 2026) ----------------
+   * The blue path's final stop. finish() builds the recap end screen; its
+   * GO DEEPER button opens this library: the Revision 3 landing text, then
+   * the category menu under "GO DEEPER \u2014 PICK YOUR QUESTION". Entries
+   * play inside the player; an entry earns a watched tick when its video
+   * plays to the end. The get-started button sits at the bottom of the
+   * landing, the menu, and every entry screen, and routes to the SAME
+   * enrollment screen the red path uses. FAQ activity is logged locally
+   * only (logEvent): the CRM sender prompt is driven by the fork_chosen
+   * event the fork already emits \u2014 no new outbound events are invented
+   * for browsing the library. */
+  var faqVideoEl = null;
+  var faqCurrentEntry = null;
+
+  function faqEntryById(id) {
+    var found = null;
+    if (!S.manifest.faq) return null;
+    S.manifest.faq.categories.forEach(function (cat) {
+      (cat.entries || []).forEach(function (e) { if (e.id === id) found = e; });
+    });
+    return found;
+  }
+  function fmtDuration(sec) {
+    sec = Math.round(sec || 0);
+    return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+  }
+  function renderFaq() {
+    var faq = S.manifest.faq;
+    if (!faq) return;
+    $("faq-headline").textContent = faq.headline;
+    $("faq-small").textContent = faq.smallLine;
+    $("faq-landing").textContent = faq.landingText;
+    $("btn-faq-start").textContent = faq.getStartedLabel;
+    $("btn-faq-back").textContent = faq.backLabel;
+    var menu = $("faq-menu");
+    menu.replaceChildren();
+    faq.categories.forEach(function (cat) {
+      if (!cat.entries || !cat.entries.length) return;  // a category with no built video stays hidden
+      var block = el("div", "faq-cat");
+      block.appendChild(el("div", "faq-cat-title", cat.id + ". " + cat.title));
+      cat.entries.forEach(function (e) {
+        var row = el("button", "faq-entry");
+        row.appendChild(el("span", "faq-play", "\u25B6"));
+        var main = el("span", "faq-entry-main");
+        main.appendChild(el("span", "faq-entry-title", e.title));
+        if (e.note) main.appendChild(el("span", "faq-entry-note", e.note));
+        row.appendChild(main);
+        row.appendChild(el("span", "faq-dur", fmtDuration(e.duration)));
+        row.appendChild(el("span", "faq-tick", S.faqWatched[e.id] ? "\u2713 watched" : ""));
+        row.addEventListener("click", function () { openFaqEntry(e.id); });
+        block.appendChild(row);
+      });
+      menu.appendChild(block);
+    });
+  }
+  function openFaq() {
+    renderFaq();
+    logEvent("faq_opened", {});
+    showScreen("screen-faq");
+  }
+  function openFaqEntry(id) {
+    var e = faqEntryById(id);
+    if (!e) return;
+    faqCurrentEntry = e;
+    $("faq-entry-title").textContent = e.title;
+    $("btn-faqentry-start").textContent = S.manifest.faq.getStartedLabel;
+    $("btn-faqentry-back").textContent = S.manifest.faq.menuBackLabel;
+    faqVideoEl = $("video-faq");
+    faqVideoEl.src = (S.manifest.presentation.mediaBase || "") + e.file;
+    try { faqVideoEl.load(); } catch (err) { /* shim */ }
+    logEvent("faq_entry_opened", { entry: e.id });
+    showScreen("screen-faq-entry");
+    var pr = faqVideoEl.play && faqVideoEl.play();
+    if (pr && pr.catch) pr.catch(function () { /* autoplay policy \u2014 controls are on screen */ });
+  }
+  function closeFaqEntry() {
+    if (faqVideoEl) { try { faqVideoEl.pause(); } catch (e) { /* shim */ } }
+    faqCurrentEntry = null;
+    renderFaq();
+    showScreen("screen-faq");
+  }
+  function faqGetStarted() {
+    if (faqVideoEl) { try { faqVideoEl.pause(); } catch (e) { /* shim */ } }
+    renderEnrollment();
+    showScreen("screen-enroll");
+  }
+  function backToPresentation() {
+    /* Restart the film from section 1: interaction cards re-arm, the
+       viewer's answers stay on the session. */
+    S.fired = {};
+    S.finished = false;
+    showScreen("screen-player");
+    loadSection(0);
+    playVideo();
+  }
+
   /* ---------------- debug panel ---------------- */
 
   function renderDebug() {
@@ -2075,6 +2131,19 @@
       playVideo();
     });
 
+    $("btn-faq").addEventListener("click", openFaq);
+    $("btn-faq-start").addEventListener("click", faqGetStarted);
+    $("btn-faq-back").addEventListener("click", backToPresentation);
+    $("btn-faqentry-back").addEventListener("click", closeFaqEntry);
+    $("btn-faqentry-start").addEventListener("click", faqGetStarted);
+    $("video-faq").addEventListener("ended", function () {
+      if (faqCurrentEntry && !S.faqWatched[faqCurrentEntry.id]) {
+        S.faqWatched[faqCurrentEntry.id] = true;
+        logEvent("faq_watched", { entry: faqCurrentEntry.id });
+        persist();
+      }
+    });
+
     $("btn-download-log").addEventListener("click", function () {
       var blob = new window.Blob([$("debug-content").textContent], { type: "application/json" });
       var a = document.createElement("a");
@@ -2125,7 +2194,16 @@
     /* Event layer + personalization (spec §3; word map §10.1). */
     demoPassage: function () { return resolveDemoPassage(); },
     capture: function (fields) { submitCapture(fields); },
-    outbox: function () { return loadOutbox(); }
+    outbox: function () { return loadOutbox(); },
+    /* FAQ library (v3). */
+    faq: {
+      open: openFaq,
+      entry: openFaqEntry,
+      menu: closeFaqEntry,
+      getStarted: faqGetStarted,
+      back: backToPresentation,
+      watched: function () { return S.faqWatched; }
+    }
   };
 
   loadManifest();
