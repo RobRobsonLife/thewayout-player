@@ -63,8 +63,22 @@
     fired: {},          // interaction id -> true
     finished: false,
     currentCard: null,
-    faqWatched: {}   // faq entry id -> true once its video plays to the end
+    faqWatched: {}   // faq entry id -> true once the viewer reaches the end of its video (see faqWatchProgress)
   };
+
+  /* Restore the FAQ watched ticks saved by a previous visit (28 Nov
+     2026): persist() has always written them into STATE_KEY, but
+     nothing ever read them back, so every page load wiped the
+     library's ticks. Only the ticks are restored here — full session
+     resume is the separate Welcome Back build. */
+  try {
+    var savedState = JSON.parse(window.localStorage.getItem(STATE_KEY) || "null");
+    if (savedState && savedState.faqWatched) {
+      for (var wk in savedState.faqWatched) {
+        if (savedState.faqWatched[wk]) S.faqWatched[wk] = true;
+      }
+    }
+  } catch (e) { /* storage unavailable — ticks start fresh */ }
 
   function persist() {
     try {
@@ -2234,6 +2248,27 @@
       menu.appendChild(block);
     });
   }
+  /* Watched-tick rule (28 Nov 2026): an entry earns its tick when the
+     viewer reaches the end of the video — inside the last 15 seconds
+     or past 92% — not only when the literal 'ended' event fires. A
+     viewer who backs out during the closing seconds has watched the
+     video; before this change the tick almost never landed (Rob
+     watched nearly the whole library and only one entry ticked). The
+     check runs on timeupdate, on 'ended', and when the entry closes. */
+  function markFaqWatched() {
+    if (faqCurrentEntry && !S.faqWatched[faqCurrentEntry.id]) {
+      S.faqWatched[faqCurrentEntry.id] = true;
+      logEvent("faq_watched", { entry: faqCurrentEntry.id });
+      persist();
+    }
+  }
+  function faqWatchProgress() {
+    if (!faqCurrentEntry) return;
+    var v = faqVideoEl || $("video-faq");
+    if (!v) return;
+    var d = v.duration || 0, t = v.currentTime || 0;
+    if (d > 0 && (t >= d - 15 || t >= d * 0.92)) markFaqWatched();
+  }
   function openFaq() {
     renderFaq();
     logEvent("faq_opened", {});
@@ -2257,12 +2292,14 @@
     if (pr && pr.catch) pr.catch(function () { /* autoplay policy \u2014 controls are on screen */ });
   }
   function closeFaqEntry() {
+    faqWatchProgress();
     if (faqVideoEl) { try { faqVideoEl.pause(); } catch (e) { /* shim */ } }
     faqCurrentEntry = null;
     renderFaq();
     showScreen("screen-faq");
   }
   function faqGetStarted() {
+    faqWatchProgress();
     if (faqVideoEl) { try { faqVideoEl.pause(); } catch (e) { /* shim */ } }
     renderEnrollment();
     showScreen("screen-enroll");
@@ -2415,13 +2452,8 @@
     $("btn-faq-back").addEventListener("click", backToPresentation);
     $("btn-faqentry-back").addEventListener("click", closeFaqEntry);
     $("btn-faqentry-start").addEventListener("click", faqGetStarted);
-    $("video-faq").addEventListener("ended", function () {
-      if (faqCurrentEntry && !S.faqWatched[faqCurrentEntry.id]) {
-        S.faqWatched[faqCurrentEntry.id] = true;
-        logEvent("faq_watched", { entry: faqCurrentEntry.id });
-        persist();
-      }
-    });
+    $("video-faq").addEventListener("ended", markFaqWatched);
+    $("video-faq").addEventListener("timeupdate", faqWatchProgress);
 
     $("btn-download-log").addEventListener("click", function () {
       var blob = new window.Blob([$("debug-content").textContent], { type: "application/json" });
