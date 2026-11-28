@@ -382,6 +382,12 @@
   }
 
   function completeSection() {
+    /* Advance choke point (27 Nov 2026, section-skip fix): never advance
+       while an interaction card is open. The card owns the flow; its close
+       path hides the overlay first and then advances — exactly once. Any
+       other caller arriving with a card up (a late 'ended', the watchdog's
+       tail path) is a stray and must not move the film behind the viewer. */
+    if (!$("overlay").hidden) return;
     var sec = currentSection();
     logEvent("section_completed", { section: sec.id, n: sec.n });
     emitEvent("section_completed", { section: sec.n });
@@ -418,6 +424,14 @@
   }
 
   function onEnded() {
+    /* Section-skip fix (27 Nov 2026): every boundary interaction fires
+       0.1–0.2s BEFORE the section's end (endMinus), so the card opens with
+       the media a few frames from the end — and on phones the pipeline can
+       still deliver 'ended' after the pause. While a card is open it owns
+       the advance: ignore 'ended' here, or the next section loads and
+       plays behind the card and the viewer's submit then skips past it
+       (Randy's live report: heard the next section, never saw it). */
+    if (!$("overlay").hidden) return;
     // Safety net: an unfired interaction at a section boundary fires before advancing.
     var sec = currentSection();
     for (var i = 0; i < sec.interactions.length; i++) {
@@ -466,6 +480,11 @@
   function fireInteraction(it) {
     S.fired[it.id] = true;
     pauseVideo();
+    /* While a card is open NO section media may play or advance: the main
+       video is paused above, and the preload element stays load-only —
+       pause it explicitly so the invariant holds even if a future change
+       ever starts it. */
+    if (preloadVideo) { try { preloadVideo.pause(); } catch (e) { /* shim */ } }
     logEvent("interaction_shown", { interaction: it.id, section: currentSection().id });
     var render = RENDERERS[it.type];
     if (!render) { completeSection(); return; }
@@ -533,6 +552,11 @@
   }
 
   function closeCardAndProceed(it) {
+    /* Idempotent (27 Nov 2026, section-skip fix): a card proceeds exactly
+       once. If this interaction's card is no longer the open one — an
+       auto-continue poll racing a proceed tap, a stale timer — the
+       advance already happened; a second run would skip a section. */
+    if (!S.currentCard || S.currentCard.interaction !== it) return;
     stopNarration();
     $("overlay").hidden = true;
     $("overlay").replaceChildren();
@@ -2155,6 +2179,44 @@
       video.currentTime = 0;
       playVideo();
     });
+
+    /* Full screen (27 Nov 2026): fullscreen the player container so the
+       header, stage (film + any open card) and controls stay together.
+       iPhone Safari has no element fullscreen — fall back to the active
+       video element's webkitEnterFullscreen. The single main element
+       carries every section, so this works across section changes and
+       never touches playback state. Null-guarded: older test rigs whose
+       DOM predates the button must still boot. */
+    var fsBtn = $("btn-fullscreen");
+    if (fsBtn) {
+      fsBtn.addEventListener("click", function () {
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        var container = $("screen-player");
+        if (container.requestFullscreen) {
+          var rp = container.requestFullscreen();
+          if (rp && rp.catch) rp.catch(function () {
+            if (video && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+          });
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        } else if (video && video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
+      });
+      if (typeof document.addEventListener === "function") {
+        var onFsChange = function () {
+          var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          fsBtn.textContent = fsEl ? "⛶ Exit full screen" : "⛶ Full screen";
+        };
+        document.addEventListener("fullscreenchange", onFsChange);
+        document.addEventListener("webkitfullscreenchange", onFsChange);
+      }
+    }
 
     $("btn-faq").addEventListener("click", openFaq);
     $("btn-faq-start").addEventListener("click", faqGetStarted);
