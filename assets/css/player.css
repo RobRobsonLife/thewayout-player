@@ -150,7 +150,13 @@ body {
 
 .overlay {
   position: absolute; inset: 0; overflow-y: auto;
-  background: linear-gradient(165deg, rgba(15, 45, 95, .97), rgba(27, 44, 62, .97));
+  /* B14 (27 Nov 2026): fully opaque. The .97-alpha version let the paused
+     film ghost through behind the card — Randy's Home Base screenshot
+     showed faint "STARFISH / Wealth Thinking Library / Recently Released"
+     text around the Dream Board controls. The overlay is the shared
+     surface for every interaction card, so the fix lives here; the
+     gradient stops are unchanged (navy -> slate), only the alpha went. */
+  background: linear-gradient(165deg, var(--navy), var(--slate));
   display: flex; align-items: flex-start; justify-content: center;
   padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
   z-index: 5;
@@ -562,3 +568,25 @@ body {
 .faq-footer { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .faq-footer .btn-ghost { align-self: center; }
 .faq-video { width: 100%; max-width: 620px; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; }
+
+/* ---- B14 (27 Nov 2026): landscape phones — the film must not shrink ----
+   Randy (Android Chrome) rotated to landscape and the film got SMALLER:
+   a small centered rectangle with large black bars inside the wide stage.
+   Cause: the player screen is a flex column in a 100dvh app (header +
+   stage flex:1 + controls), so in a short landscape viewport the stage
+   is only a couple of hundred px tall — and .stage video is height-bound
+   twice over (height: 100% of that short stage, plus the portrait-era
+   max-height: calc(100dvh - 170px) cap). object-fit: contain then fits
+   the 16:9 picture INSIDE that wide-but-short box: height-bound, so the
+   picture renders only a few hundred px wide, pillarboxed in the stage.
+   In portrait the same rules are correct (width is the binding edge),
+   so portrait is untouched. Fix, scoped to short landscape viewports
+   (phones; tablets/desktops are taller than 500px and keep the column):
+   the stage stops flex-shrinking and the video sizes by width at 16:9 —
+   full stage width, no bars — and the page scrolls, putting the
+   controls below the fold. A shrunken film is the one outcome not
+   allowed. The Full screen button (B7) is unaffected. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #screen-player .stage { flex: none; }
+  .stage video { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: none; }
+}
