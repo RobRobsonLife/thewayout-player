@@ -138,6 +138,25 @@ body {
   border: 5px solid rgba(245, 246, 248, .25); border-top-color: var(--brand);
   animation: spin 0.9s linear infinite;
 }
+
+/* Name chips (B28, 28 Nov 2026): timed labels laid over the film's baked
+   demo / team-line / stacking labels, filled per viewer (the viewer's and
+   inviter's real first names; the inviter's other three invites are
+   always Larry Stooge, Moe Stooge, Curly Stooge). #chip-frame is sized
+   by JS to the video's rendered picture box (object-fit: contain math),
+   and its font-size is set to 1% of the picture height — chip font sizes
+   are in em, positions/sizes in % of the frame, so chips track the film
+   at any size, in fullscreen and in the embed. Passive: no pointer
+   events, below the interaction overlay (z 5). */
+#chip-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#chip-frame { position: absolute; }
+.chip-beat { position: absolute; inset: 0; }
+.chip {
+  position: absolute; display: flex; align-items: center;
+  white-space: nowrap; overflow: hidden; line-height: 1;
+}
+.chip-circle { border-radius: 50%; justify-content: center; }
+.chip-upper { text-transform: uppercase; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }

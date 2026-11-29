@@ -445,6 +445,187 @@
     return 0;
   }
 
+  /* ---------------- name chips over baked film labels (B28) ----------------
+     (28 Nov 2026; spec: files/team-build-visual-invites-animation-note-
+     20261128.md incl. the close-stacking addendum, plus Rob's contacts-
+     pick clarification and the Stooge full names.) The film's Step 3
+     demo, team-line visual and Section 7 stacking animation carry baked
+     labels ("Maria", "James", "ROB", "YOU", "INVITER"). The player lays
+     timed chips over them, filled per viewer: the picked contact and
+     every "YOU" become the VIEWER's first name, "ROB"/"INVITER" become
+     the INVITER's first name, and the inviter's other three invites are
+     always Larry Stooge, Moe Stooge and Curly Stooge. Positions are % of
+     the 1280x720 frame, measured off the fixpass5 master frame grabs;
+     cover chips carry the frame's own sampled background colour, added
+     labels (nothing baked beneath) are bare text in the film's label
+     style. Two beats are deliberately NOT chipped (evidence in
+     hidden_files/close-team-build-proof-20261128/): the stacking WAIT
+     phase, where the viewer's figure animates to the bottom of the
+     stack (a static chip cannot track it), and Curly's fourth circle in
+     the stacking layout, which the film does not draw — both are
+     bake-in items for the next film pass. Chips are passive (no pointer
+     events, below the card overlay) and purely time-driven, so seeking
+     back and forth re-syncs them like the picture itself. */
+  function inviterFirstName() { var d = refDisplay(); return d ? d.split(" ")[0] : ""; }
+
+  function chipBeatData() {
+    var V = viewer.name || "", I = inviterFirstName();
+    var STG = ["Larry Stooge", "Moe Stooge", "Curly Stooge"];
+    var LIST_BG = "#F3F7F8", UI_TEXT = "#202932", HDR_BG = "#2C6CE8", PAGE_BG = "#FFFFFF", PHONE_NAVY = "#0E2E5D";
+    function C(x, y, w, h, text, o) {
+      o = o || {};
+      return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
+        fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
+        circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
+        maxChars: o.maxChars || 0 };
+    }
+    function listChips() {
+      var fills = ["#3377F2", "#2557D6", "#5B9CEE", "#1B2D3C"];
+      var cys = [34.72, 44.03, 53.47, 62.78];
+      var names = [V, STG[0], STG[1], STG[2]];
+      var out = [];
+      cys.forEach(function (cy, i) {
+        var cond = i === 0 ? "viewer" : null;
+        out.push(C(42.66, cy - 2.6, 13.7, 5.2, names[i], { bg: LIST_BG, color: UI_TEXT, fs: 3.3, weight: 600, pad: 0.55, cond: cond, maxChars: 13 }));
+        out.push(C(39.06, cy - 2.92, 3.28, 5.83, names[i].charAt(0), { bg: fills[i], fs: 2.9, weight: 700, circle: true, align: "center", cond: cond }));
+      });
+      return out;
+    }
+    function contactChips(name, initial, avatarFill, cond) {
+      return [
+        C(39.3, 8.0, 15.5, 6.0, name, { bg: HDR_BG, fs: 4.2, weight: 800, pad: 0.35, cond: cond, maxChars: 12 }),
+        C(46.25, 25.97, 7.5, 13.33, initial, { bg: avatarFill, fs: 6.0, weight: 800, circle: true, align: "center", cond: cond }),
+        C(34, 41.53, 32, 5.28, name, { bg: PAGE_BG, color: UI_TEXT, fs: 3.6, weight: 800, align: "center", cond: cond, maxChars: 14 })
+      ];
+    }
+    function teamCovers() {
+      return [
+        C(53.9, 27.5, 12, 4.4, I, { bg: "#0D2443", fs: 2.65, upper: true, pad: 0.4, cond: "inviter", maxChars: 12 }),
+        C(53.9, 50.2, 12, 4.4, V, { bg: "#122641", fs: 2.65, upper: true, pad: 0.4, cond: "viewer", maxChars: 12 })
+      ];
+    }
+    function stackChips(which) {
+      var all = {
+        inviter: C(25, 9.17, 20.31, 5.0, I, { bg: "#0A2655", color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "inviter", maxChars: 12 }),
+        you: C(25, 22.2, 20.31, 5.0, V, { bg: "#08204C", color: "#60AE57", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 12 }),
+        friend: C(25, 36.1, 20.31, 5.0, V + "'s friend", { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 16 }),
+        larry: C(25, 47.9, 20.31, 5.0, STG[0], { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right" }),
+        moe: C(25, 59.6, 20.31, 5.0, STG[1], { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right" })
+      };
+      return which.map(function (k) { return all[k]; });
+    }
+    return [
+      { id: "demo-list-1", sec: "s06", from: 8.41, to: 11.11, chips: listChips() },
+      { id: "demo-contact-1", sec: "s06", from: 11.36, to: 15.16, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
+      { id: "demo-recipient", sec: "s06", from: 15.36, to: 16.01, chips: [
+        C(51.25, 45.83, 10.25, 5.97, V, { bg: PHONE_NAVY, fs: 4.2, weight: 700, pad: 0.55, cond: "viewer", maxChars: 10 }),
+        C(53.36, 54.17, 6.5, 4.17, I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.4, weight: 600, pad: 0.55, cond: "inviter", maxChars: 8 })
+      ] },
+      { id: "demo-contact-2", sec: "s06", from: 16.11, to: 18.46, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
+      { id: "demo-contact-3", sec: "s06", from: 18.51, to: 18.96, chips: contactChips(STG[0], "L", "#2457D6", null) },
+      { id: "demo-list-2", sec: "s06", from: 19.11, to: 21.91, chips: listChips() },
+      { id: "demo-figures", sec: "s06", from: 22.41, to: 25.61, chips: [
+        C(38, 41.67, 24, 5.0, I, { fs: 2.7, align: "center", cond: "inviter", maxChars: 12 }),
+        C(13.6, 77.2, 18, 5.0, V, { fs: 2.7, align: "center", cond: "viewer", maxChars: 12 }),
+        C(28.1, 77.2, 18, 5.0, STG[0], { fs: 2.7, align: "center" }),
+        C(53.9, 77.2, 18, 5.0, STG[1], { fs: 2.7, align: "center" }),
+        C(68.3, 77.2, 18, 5.0, STG[2], { fs: 2.7, align: "center" })
+      ] },
+      { id: "demo-activity", sec: "s06", from: 28.76, to: 40.16, chips: [
+        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#275EDD", fs: 4.2, weight: 800, pad: 0.3, cond: "viewer", maxChars: 9 })
+      ] },
+      { id: "team-rob", sec: "s06", from: 40.76, to: 45.06, chips: [teamCovers()[0]] },
+      { id: "team-full", sec: "s06", from: 45.06, to: 48.26, chips: teamCovers().concat([
+        C(54.3, 61.3, 16, 4.4, STG[0], { fs: 2.65, upper: true }),
+        C(54.3, 69.2, 16, 4.4, STG[1], { fs: 2.65, upper: true })
+      ]) },
+      { id: "team-2", sec: "s06", from: 71.71, to: 82.41, chips: teamCovers() },
+      { id: "stack-inviter", sec: "s07", from: 151.32, to: 157.92, chips: stackChips(["inviter"]) },
+      { id: "stack-you", sec: "s07", from: 157.92, to: 169.52, chips: stackChips(["inviter", "you"]) },
+      { id: "stack-full", sec: "s07", from: 169.52, to: 178.52, chips: stackChips(["inviter", "you", "friend", "larry", "moe"]) },
+      { id: "stack-tail", sec: "s07", from: 178.52, to: 188.42, chips: stackChips(["inviter"]) }
+    ];
+  }
+
+  var chipLayerEl = null, chipFrameEl = null, chipBeatEls = [], chipActiveId = "__none__";
+  function buildChips() {
+    chipLayerEl = $("chip-layer");
+    chipFrameEl = $("chip-frame");
+    if (!chipLayerEl || !chipFrameEl) return;
+    chipBeatData().forEach(function (b) {
+      var holder = el("div", "chip-beat");
+      holder.hidden = true;
+      var made = 0;
+      b.chips.forEach(function (c) {
+        if (c.cond === "viewer" && !viewer.name) return;
+        if (c.cond === "inviter" && !inviterFirstName()) return;
+        if (!c.text) return;
+        var d = el("div", "chip" + (c.circle ? " chip-circle" : "") + (c.upper ? " chip-upper" : ""));
+        d.style.left = c.x + "%"; d.style.top = c.y + "%";
+        d.style.width = c.w + "%"; d.style.height = c.h + "%";
+        if (c.bg) d.style.background = c.bg;
+        d.style.color = c.color;
+        var fs = c.fs;
+        if (c.maxChars && c.text.length > c.maxChars) fs = fs * c.maxChars / c.text.length;
+        d.style.fontSize = fs + "em";
+        d.style.fontWeight = String(c.weight);
+        if (c.italic) d.style.fontStyle = "italic";
+        d.style.justifyContent = c.align === "right" ? "flex-end" : (c.align === "center" ? "center" : "flex-start");
+        if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
+        if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
+        d.textContent = c.text;
+        holder.appendChild(d); made++;
+      });
+      if (made) {
+        chipFrameEl.appendChild(holder);
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder });
+      }
+    });
+  }
+
+  /* Position #chip-frame over the video's rendered picture (the element
+     box letterboxes under object-fit: contain). Guarded throughout: the
+     headless shims have no geometry APIs, and chips there are asserted
+     on content/visibility, not pixels. */
+  function layoutChipFrame() {
+    if (!chipLayerEl || !chipFrameEl || !video) return;
+    if (!video.getBoundingClientRect || !chipLayerEl.getBoundingClientRect) return;
+    try {
+      var vr = video.getBoundingClientRect(), lr = chipLayerEl.getBoundingClientRect();
+      if (!vr.width || !vr.height || !lr.width) return;
+      var vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+      var scale = Math.min(vr.width / vw, vr.height / vh);
+      var pw = vw * scale, ph = vh * scale;
+      chipFrameEl.style.left = (vr.left - lr.left + (vr.width - pw) / 2) + "px";
+      chipFrameEl.style.top = (vr.top - lr.top + (vr.height - ph) / 2) + "px";
+      chipFrameEl.style.width = pw + "px";
+      chipFrameEl.style.height = ph + "px";
+      chipFrameEl.style.fontSize = (ph / 100) + "px";
+    } catch (e) { /* geometry is best-effort; chips hide rather than misplace */ }
+  }
+
+  function syncChips() {
+    if (!chipLayerEl || !chipFrameEl) return;
+    var active = null;
+    var sp = $("screen-player");
+    if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
+      var sec = currentSection();
+      if (sec) {
+        var t = video.currentTime;
+        for (var i = 0; i < chipBeatEls.length; i++) {
+          var b = chipBeatEls[i];
+          if (b.sec === sec.id && t >= b.from && t <= b.to) { active = b; break; }
+        }
+      }
+    }
+    var key = active ? active.id : "";
+    if (key === chipActiveId) { if (active) layoutChipFrame(); return; }
+    chipActiveId = key;
+    chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
+    chipLayerEl.hidden = !active;
+    if (active) layoutChipFrame();
+  }
+
   function loadSection(idx) {
     S.sectionIndex = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
@@ -2562,7 +2743,17 @@
       $("sharer-credit").textContent = "Shared by " + refDisplay();
     }
 
-    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); });
+    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); syncChips(); });
+    /* B28 name chips: build the chip DOM, then keep it frame-synced —
+       a rAF loop where available (frame-accurate around the film's
+       cuts), the timeupdate call above as the floor. */
+    buildChips();
+    if (typeof requestAnimationFrame === "function") {
+      var chipLoop = function () { syncChips(); requestAnimationFrame(chipLoop); };
+      requestAnimationFrame(chipLoop);
+    }
+    if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);
+    video.addEventListener("loadedmetadata", layoutChipFrame);
     video.addEventListener("ended", onEnded);
     video.addEventListener("waiting", function () { $("spinner").hidden = false; });
     video.addEventListener("playing", function () { $("spinner").hidden = true; });
@@ -2656,6 +2847,7 @@
         var onFsChange = function () {
           var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
           fsBtn.textContent = fsEl ? "⛶ Exit full screen" : "⛶ Full screen";
+          layoutChipFrame();  // B28: chips track the picture into/out of fullscreen
         };
         document.addEventListener("fullscreenchange", onFsChange);
         document.addEventListener("webkitfullscreenchange", onFsChange);

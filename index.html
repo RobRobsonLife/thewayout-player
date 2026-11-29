@@ -49,6 +49,11 @@
       <video id="video-preload" playsinline webkit-playsinline preload="auto" muted hidden></video>
       <div id="spinner" class="spinner" hidden></div>
 
+      <!-- name-chip layer (B28): timed label chips over the film's baked
+           demo / team / stacking labels, filled per viewer. Passive —
+           pointer-events none; sits below the interaction overlay. -->
+      <div id="chip-layer" hidden><div id="chip-frame"></div></div>
+
       <!-- interaction overlay (cards render here) -->
       <div id="overlay" class="overlay" hidden></div>
     </div>
