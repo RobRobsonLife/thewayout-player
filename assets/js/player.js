@@ -1724,10 +1724,7 @@
         var t = el("div", "tile s" + i);
         var src = e.upload ? e.upload.dataUrl : (e.photo ? e.photo.file : null);
         if (src) {
-          var img = document.createElement("img");
-          img.src = src;
-          img.alt = entryLabel(cat) || cat.title;
-          t.appendChild(img);
+          appendTilePhoto(t, src, entryLabel(cat) || cat.title);
         } else if (e.text) {
           t.classList.add("text-tile");
           t.appendChild(el("div", "tile-text", "“" + e.text + "”"));
@@ -2164,6 +2161,7 @@
       }
       var ctx = openCard(it), card = ctx.card;
       card.classList.add("close-card");
+      card.classList.add("has-board");
       card.appendChild(el("div", "card-kicker", it.kicker));
       card.appendChild(el("div", "card-title",
         viewer.name ? it.headingNamed.replace("{name}", viewer.name) : it.headingAnon));
@@ -2233,6 +2231,31 @@
     }
   };
 
+  /* B29 (28 Nov 2026): a picked photo is shown WHOLE on every board
+     surface — never cropped by its tile. The tile keeps its grid shape;
+     inside it, a blurred, darkened copy of the same photo fills the tile
+     (object-fit: cover, see .tile-bg in the CSS) and the photo proper
+     sits on top with object-fit: contain. Full car, full faces — no
+     stretched pixels, no bare letterbox bars. Shared by the board
+     screen's tileEl and by savedCollageEl so the finished board, the
+     recap, the enrollment screen and the I-13 close card all treat
+     photos identically. (Before B29 the single img used object-fit:
+     cover in 4:3 cells, which cut the nose and tail off wide photos —
+     the Z06 pick is 1.65:1 — on the finished-board screen.) */
+  function appendTilePhoto(tile, src, alt) {
+    var bg = document.createElement("img");
+    bg.className = "tile-bg";
+    bg.src = src;
+    bg.alt = "";
+    bg.setAttribute("aria-hidden", "true");
+    tile.appendChild(bg);
+    var fg = document.createElement("img");
+    fg.className = "tile-fg";
+    fg.src = src;
+    fg.alt = alt || "";
+    tile.appendChild(fg);
+  }
+
   /* The viewer's saved Dream Board as the same mosaic the board screen
      shows (B20, 28 Nov 2026) — built from the sanitized answer, so photo
      picks render from their file paths and text picks from their words;
@@ -2250,10 +2273,7 @@
       var e = board[cat.id] || {};
       var t = el("div", "tile s" + i);
       if (e.photo) {
-        var img = document.createElement("img");
-        img.src = e.photo;
-        img.alt = e.label || cat.title;
-        t.appendChild(img);
+        appendTilePhoto(t, e.photo, e.label || cat.title);
       } else if (e.text) {
         t.classList.add("text-tile");
         t.appendChild(el("div", "tile-text", "\u201C" + e.text + "\u201D"));

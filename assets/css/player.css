@@ -478,7 +478,18 @@ body {
 .tile { position: relative; border-radius: 12px; overflow: hidden; background: var(--slate-ribbon); }
 .tile.s0 { grid-column: span 2; grid-row: span 2; }
 .tile.s1, .tile.s4, .tile.s5 { grid-column: span 2; }
-.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* B29 (28 Nov 2026): tile photos are never cropped. The photo proper
+   (.tile-fg) is contained whole inside the tile; behind it, a blurred,
+   darkened copy of the same photo (.tile-bg) fills the tile so aspect
+   mismatches read as a designed backdrop, not letterbox bars. Before
+   B29 a single object-fit: cover img cut the ends off wide photos in
+   the 4:3 cells (the 1.65:1 Z06 lost its nose and tail). */
+.tile img { display: block; }
+.tile img.tile-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: blur(18px) brightness(.52) saturate(1.15); transform: scale(1.25);
+}
+.tile img.tile-fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .tile-label {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1px;
   padding: 16px 9px 7px; background: linear-gradient(transparent, rgba(11, 21, 38, .88));
@@ -667,4 +678,52 @@ body {
 @media (orientation: landscape) and (max-height: 500px) {
   #screen-player .stage { flex: none; }
   .stage video { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: none; }
+}
+
+/* ---- B29 (28 Nov 2026): the layout answers the space it is given ----
+   Rob, from his desktop: the recap and enrollment screens sat in a
+   narrow phone-width column in the middle of a wide window with dead
+   navy on both sides, and the board's tiles stayed phone-sized. The
+   layout now responds to the player's own stage/container width —
+   container queries, never device sniffing — because the player runs
+   embedded in Kevin's frame and in fullscreen: a wide stage gets the
+   wide layout, a narrow stage keeps the stacked mobile layout Rob
+   already approves, untouched below the breakpoint. #app contains the
+   full-width screens (end / enrollment); .stage contains the
+   interaction cards (the finished board, the I-13 close board). */
+#app { container-type: inline-size; }
+.stage { container-type: inline-size; }
+.enroll-cols { width: 100%; }
+
+@container (min-width: 920px) {
+  /* Recap + enrollment: the column opens up to the window. */
+  #screen-end, #screen-enroll { padding-left: 40px; padding-right: 40px; }
+  #screen-end .end-inner, #screen-enroll .end-inner { max-width: 1200px; gap: 22px; }
+  #screen-end .headline.small, #screen-enroll .headline.small { font-size: clamp(2.3rem, 3.4vw, 3.2rem); }
+  #recap-board, #enroll-board { max-width: none; }
+  .enroll-dream { max-width: 880px; }
+  .enroll-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 48px; max-width: 1080px; }
+  .enroll-list { max-width: none; }
+  .enroll-line { max-width: 920px; font-size: 1.07rem; line-height: 1.6; }
+  .enroll-h { font-size: 1.2rem; }
+  #screen-end .recap-list { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  #screen-end .btn-big, #screen-enroll .btn-big { width: min(620px, 100%); }
+  .belief-callback, .joneses { font-size: 1.3rem; }
+
+  /* Bigger tiles carry bigger type — labels stay phone-readable and
+     scale up with the mosaic instead of stranding at phone sizes. */
+  .board-collage { gap: 12px; }
+  .tile-label { padding: 26px 14px 12px; }
+  .tile-cat { font-size: .8rem; }
+  .tile-pick { font-size: 1.1rem; }
+  .tile-words { font-size: .95rem; }
+  .tile-text { font-size: 1.4rem; }
+  .words-text { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+
+  /* Board-bearing cards inside the stage open up the same way. Only
+     the board cards widen — every other interaction card keeps the
+     measure it was tuned at. */
+  .card-board, .card.has-board { max-width: 1160px; }
+  .card-board .card-title, .card.has-board .card-title { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .card-board .card-instruction, .card.has-board .card-instruction { font-size: 1.15rem; }
 }
