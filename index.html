@@ -54,6 +54,11 @@
            pointer-events none; sits below the interaction overlay. -->
       <div id="chip-layer" hidden><div id="chip-frame"></div></div>
 
+      <!-- close play-over cover (B31): during Section 7's dream passage
+           the viewer's OWN Dream Board covers the film while it plays
+           underneath; KEEP GOING lifts it early. Built by player.js. -->
+      <div id="close-cover" class="close-cover" hidden></div>
+
       <!-- interaction overlay (cards render here) -->
       <div id="overlay" class="overlay" hidden></div>
     </div>
@@ -65,6 +70,17 @@
       <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
       <div id="controls-note" class="controls-note" hidden></div>
     </footer>
+  </section>
+
+  <!-- ============ BOARD VIEW (a shared Dream Board link lands here) ============ -->
+  <section id="screen-board" class="screen" hidden>
+    <div class="end-inner">
+      <div class="wo-lockup"><img class="wo-mark small" src="assets/brand/way-out-jar.svg" alt=""><span class="wo-lockup-text">THE <span class="blue">WAY</span> OUT</span></div>
+      <h2 class="headline small">Your Dream Board</h2>
+      <p class="board-view-note">This is the board you saved — the life you pictured.</p>
+      <div id="board-view-collage"></div>
+      <button id="btn-board-watch" class="btn btn-primary btn-big">Watch the presentation ▶</button>
+    </div>
   </section>
 
   <!-- ============ END SCREEN ============ -->

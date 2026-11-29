@@ -510,6 +510,28 @@ body {
 .textback-note { font-weight: 700; font-size: .92rem; line-height: 1.45; }
 .textback-note[hidden] { display: none; }
 
+/* B31 close play-over cover (workstream 4): the viewer's own board over
+   the Section 7 dream passage — above the film and chips, below the
+   interaction overlay (z 5), opaque like the card surface (B14 rule). */
+.close-cover {
+  position: absolute; inset: 0; z-index: 4; overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(165deg, var(--navy), var(--slate));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.close-cover[hidden] { display: none; }
+.close-cover .board-collage { flex: none; width: 100%; max-width: 640px; aspect-ratio: 16/9; }
+.close-cover .card-title { color: var(--hatch-widget-text, #fff); }
+
+/* B31 board link (workstream 5): the saved-board URL line under the
+   "Text it to me" confirmation, and the board view screen's note. */
+.board-link-line { font-size: .8rem; line-height: 1.4; word-break: break-all; }
+.board-link-line[hidden] { display: none; }
+.board-link { color: #9DBEFF; }
+.board-view-note { font-weight: 600; line-height: 1.45; margin: 6px 0 14px; }
+#board-view-collage .board-collage { flex: none; width: 100%; aspect-ratio: 16/9; margin-bottom: 16px; }
+
 /* ---------- end screen ---------- */
 
 #screen-end { align-items: center; padding: 30px 20px calc(30px + env(safe-area-inset-bottom)); overflow-y: auto; }

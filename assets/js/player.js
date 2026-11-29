@@ -40,6 +40,11 @@
     name: (params.get("name") || "").trim(),
     city: (params.get("city") || "").trim()
   };
+  /* Our-CRM link token (B31, 29 Nov 2026): personalized links from the
+     new CRM carry lt=<token>; when present, watch events are POSTed to
+     the CRM (see ltEvent below). Absent -> the player sends NOTHING to
+     the CRM; Kevin-link and direct viewers are completely unaffected. */
+  var ltToken = (params.get("lt") || "").trim();
 
   /* Display form of the inviter ref. The ref VALUE stays the member slug
    * (e.g. "Rob-Robson") everywhere it is used in URLs, event payloads and
@@ -80,6 +85,42 @@
     }
   } catch (e) { /* storage unavailable — ticks start fresh */ }
 
+  /* ---------------- completion seek-unlock (B31 workstream 3) ----------------
+   * The B7 watermark guard lifts once the viewer has GENUINELY completed
+   * the presentation. The completion signal is finish() — the player's
+   * own terminal state (S.finished = true), and the strongest one that
+   * already exists: it is reachable ONLY after the I-11 fork choice, on
+   * the blue path by the viewer's explicit Continue past the fork
+   * validation into the recap, and on the red path only after the s07
+   * tail and the whole s08 closing section have played through to the
+   * enrollment screen. Nothing weaker (a section end, a card answer)
+   * sets it. The flag persists in localStorage — a global key plus a
+   * per-identity key (ref+name) — so a returning completed viewer can
+   * scrub freely from the first frame, in every section and FAQ video. */
+  var COMPLETED_KEY = "twayout.completed";
+  var seekUnlocked = false;
+  function completedIdentityKey() {
+    return (viewer.ref && viewer.name) ? COMPLETED_KEY + "." + viewer.ref + "." + viewer.name : null;
+  }
+  function readCompletionFlag() {
+    try {
+      if (window.localStorage.getItem(COMPLETED_KEY) === "1") return true;
+      var k = completedIdentityKey();
+      if (k && window.localStorage.getItem(k) === "1") return true;
+    } catch (e) { /* storage unavailable — guard stays on */ }
+    return false;
+  }
+  seekUnlocked = readCompletionFlag();
+  function markCompleted() {
+    seekUnlocked = true;
+    try {
+      window.localStorage.setItem(COMPLETED_KEY, "1");
+      var k = completedIdentityKey();
+      if (k) window.localStorage.setItem(k, "1");
+    } catch (e) { /* the in-session unlock above still applies */ }
+    updateForwardBtn();
+  }
+
   function persist() {
     try {
       var log = { sessions: [] };
@@ -119,6 +160,40 @@
     logEvent("interaction_answered", { interaction: it.id, capture: it.capture || null, value: value });
     var tapName = TAP_NAMES[it.id];
     if (tapName) emitEvent("tap_answered", { tap: tapName, value: value });
+    /* B31 (6b): the interaction rides to our CRM when lt is present —
+       the value IS the summary for each card (lid pick, calculator
+       result, board picks, belief, fork). */
+    ltEvent("interaction", { interaction: it.id, choice: value });
+  }
+
+  /* ---------------- our-CRM watch tracking (B31 workstream 6b) ----------------
+   * ONLY when the link carries lt=<token>: POST {link_token, type,
+   * payload} to the CRM's event endpoint. Fire-and-forget — sendBeacon
+   * where possible, else fetch with keepalive — and every error is
+   * swallowed: tracking must never block or delay playback. This is an
+   * ADDITIONAL sink beside the §3 outbox / capture bridge, which are
+   * untouched. */
+  var LT_EVENTS_URL = "https://thewayout-crm.thewayoutlife.workers.dev/api/events";
+  var ltSessionStarted = false;
+  function ltEvent(type, payload) {
+    if (!ltToken) return;
+    var body;
+    try { body = JSON.stringify({ link_token: ltToken, type: type, payload: payload || {} }); }
+    catch (e) { return; }
+    try {
+      if (window.navigator && typeof window.navigator.sendBeacon === "function") {
+        if (window.navigator.sendBeacon(LT_EVENTS_URL, body)) return;
+      }
+      if (typeof window.fetch === "function") {
+        var p = window.fetch(LT_EVENTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: body,
+          keepalive: true
+        });
+        if (p && p.catch) p.catch(function () { /* swallowed */ });
+      }
+    } catch (e) { /* fire-and-forget: tracking never breaks playback */ }
   }
 
   /* ---------------- event emission (spec §3) ----------------
@@ -389,7 +464,8 @@
       if (onMove) onMove();
     });
     v.addEventListener("seeking", function () {
-      if (v.duration && v.currentTime > g.max + 0.5) {
+      /* B31: a completed viewer (flag set) scrubs freely — no clamp. */
+      if (!seekUnlocked && v.duration && v.currentTime > g.max + 0.5) {
         try { v.currentTime = g.max; } catch (e) { /* shim */ }
       }
       g.lastCT = v.currentTime;
@@ -404,7 +480,8 @@
      (after a rewind or a section restart) and hides at the watermark. */
   function updateForwardBtn() {
     if (!fwdBtn || !video || !mainSeek) return;
-    fwdBtn.hidden = !(video.currentTime < mainSeek.max - 0.25);
+    /* B31: after completion the Forward 15s button is always available. */
+    fwdBtn.hidden = seekUnlocked ? false : !(video.currentTime < mainSeek.max - 0.25);
   }
 
   /* A Forward tap that cannot advance (position already at the watermark
@@ -429,7 +506,10 @@
   function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
 
   function showScreen(id) {
-    ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry"].forEach(function (s) { $(s).hidden = s !== id; });
+    ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry", "screen-board"].forEach(function (s) {
+      var n = $(s);
+      if (n) n.hidden = s !== id;
+    });
   }
 
   /* Section start skip (B27, 28 Nov 2026): a section may declare a
@@ -652,6 +732,15 @@
     var next = S.manifest.sections[idx + 1];
     if (next) { preloadVideo.src = mediaUrl(next); preloadVideo.load(); }
     logEvent("section_started", { section: sec.id, n: sec.n });
+    ltEvent("section_reached", { section: sec.id });
+    /* B31 close pass: entering any section restores the film audio and
+       drops the play-over cover — a seek or section change can never
+       leave the film stuck muted or covered. */
+    restoreFilmAudio();
+    hideCloseCover();
+    closeCoverDismissed = false;
+    closeSwap.done = false;
+    closeSwap.clipPlayed = false;
   }
 
   function updateProgress() {
@@ -680,6 +769,8 @@
 
   function playVideo() {
     playIntent = true;
+    /* B31 (6b): session_started fires once, on the first actual play. */
+    if (!ltSessionStarted) { ltSessionStarted = true; ltEvent("session_started", {}); }
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
     $("btn-playpause").textContent = "⏸ Pause";
@@ -770,6 +861,23 @@
        ever starts it. */
     if (preloadVideo) { try { preloadVideo.pause(); } catch (e) { /* shim */ } }
     logEvent("interaction_shown", { interaction: it.id, section: currentSection().id });
+    /* B31 spoken names: a named lead-in clip plays in this pause window
+       first (the direct-address moment), then the card opens exactly as
+       before. No clip for this viewer -> the card opens immediately;
+       a clip that errors or stalls can never wedge the flow (the
+       player's timeout always proceeds). This point is only reached in
+       normal forward flow (checkTriggers / the onEnded safety net), so
+       clips never fire when scrubbing into a point. */
+    var leadType = SPOKEN_FOR_INTERACTION[it.id];
+    var leadUrl = leadType ? spokenUrl(leadType) : null;
+    if (leadUrl) {
+      playSpokenClip(leadUrl, function () { renderInteraction(it); });
+      return;
+    }
+    renderInteraction(it);
+  }
+
+  function renderInteraction(it) {
     var render = RENDERERS[it.type];
     if (!render) { completeSection(); return; }
     render(it);
@@ -833,6 +941,210 @@
     if (list.length > 1 && narrationAudio) {
       var rest = list.slice(1);
       narrationAudio.addEventListener("ended", function () { playNarrationChain(rest); }, { once: true });
+    }
+  }
+
+  /* ---------------- spoken names (B31 workstream 2) ----------------
+   * Pre-rendered narrator name clips live on the clips host (config:
+   * manifest presentation.spokenNames {baseUrl, indexUrl}). On load the
+   * player fetches the index async; when the viewer's first name is in
+   * it, that name's clips are prefetched quietly in the background. The
+   * clips play ONLY in player-owned pause windows — the welcome stitch
+   * before Section 1, a lead-in before each interaction card, the recap
+   * lead-in, the FAQ landing — never over film narration. SILENT SKIP
+   * is the rule everywhere: name/inviter missing from the index, the
+   * index fetch failing, or a clip erroring all leave the existing
+   * flow byte-identical. */
+  var SPOKEN_CLIP_TYPES = ["lead_belief", "lead_lids", "lead_calculator", "lead_dreamboard", "lead_recap", "lead_faq", "welcome_hi"];
+  var SPOKEN_FOR_INTERACTION = { "I-01": "lead_belief", "I-04": "lead_lids", "I-09": "lead_calculator", "I-10": "lead_dreamboard" };
+  var spoken = {
+    indexLoaded: false, names: null, inviters: null,
+    prefetched: [], played: [], faqPlayed: false
+  };
+  function spokenNameKey() {
+    var n = (viewer.name || "").trim().toLowerCase();
+    return n ? n.split(/\s+/)[0] : "";
+  }
+  function spokenInviterKey() {
+    var d = refDisplay().trim().toLowerCase();
+    return d ? d.split(/\s+/)[0] : "";
+  }
+  function spokenConfig() {
+    return (S.manifest && S.manifest.presentation && S.manifest.presentation.spokenNames) || null;
+  }
+  function spokenUrl(kind) {
+    if (!spoken.indexLoaded) return null;
+    var cfg = spokenConfig();
+    if (!cfg || !cfg.baseUrl) return null;
+    var base = String(cfg.baseUrl).replace(/\/?$/, "/");
+    if (kind === "welcome_sent") {
+      var ik = spokenInviterKey();
+      return (ik && spoken.inviters && spoken.inviters.indexOf(ik) >= 0)
+        ? base + "inviters/" + encodeURIComponent(ik) + "/welcome_sent.mp3" : null;
+    }
+    var nk = spokenNameKey();
+    if (!nk || !spoken.names || spoken.names.indexOf(nk) < 0) return null;
+    return base + "names/" + encodeURIComponent(nk) + "/" + kind + ".mp3";
+  }
+  function initSpokenNames() {
+    var cfg = spokenConfig();
+    if (!cfg || !cfg.indexUrl || typeof window.fetch !== "function") return;
+    var p;
+    try { p = window.fetch(cfg.indexUrl); } catch (e) { return; }
+    if (!p || typeof p.then !== "function") return;
+    p.then(function (r) {
+      if (!r || !r.ok) throw new Error("spoken index http");
+      return r.json();
+    }).then(function (idx) {
+      /* A response that isn't the clips index (wrong shape) is a
+         silent skip, exactly like a failed fetch. */
+      if (!idx || !Array.isArray(idx.names) || !Array.isArray(idx.inviters)) return;
+      spoken.names = idx.names;
+      spoken.inviters = idx.inviters;
+      spoken.indexLoaded = true;
+      prefetchSpoken();
+    }).catch(function () { /* silent skip — no index, no spoken names */ });
+  }
+  function prefetchSpoken() {
+    var urls = [];
+    SPOKEN_CLIP_TYPES.forEach(function (t) { var u = spokenUrl(t); if (u) urls.push(u); });
+    var ws = spokenUrl("welcome_sent");
+    if (ws) urls.push(ws);
+    spoken.prefetched = urls;
+    urls.forEach(function (u) {
+      if (typeof window.Audio === "function") {
+        try { var a = new window.Audio(); a.preload = "auto"; a.src = u; } catch (e) { /* prefetch is best-effort */ }
+      }
+    });
+  }
+  /* Play one spoken clip on its own element (never the narration
+     element, so validations/chains are untouched). done() ALWAYS runs:
+     on 'ended', on 'error', on a rejected play(), or after a hard
+     timeout — a clip can never wedge the flow. */
+  var spokenAudio = null;
+  function playSpokenClip(url, done) {
+    var called = false;
+    function finishOnce() { if (called) return; called = true; if (done) done(); }
+    if (!url) { finishOnce(); return; }
+    spoken.played.push(url);
+    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    try {
+      var a = new window.Audio(url);
+      spokenAudio = a;
+      var timer = setTimeout(finishOnce, 9000);
+      if (timer && typeof timer.unref === "function") timer.unref();
+      var wrap = function () { clearTimeout(timer); finishOnce(); };
+      a.addEventListener("ended", wrap);
+      a.addEventListener("error", wrap);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { clearTimeout(timer); finishOnce(); });
+    } catch (e) { finishOnce(); }
+  }
+  function playSpokenChain(urls, done) {
+    var list = (urls || []).filter(Boolean);
+    if (!list.length) { if (done) done(); return; }
+    playSpokenClip(list[0], function () { playSpokenChain(list.slice(1), done); });
+  }
+
+  /* ---------------- close play-over cover + generic line swap (B31 workstream 4) ----------------
+   * Spec: hidden_files/close-coverage-audit-20261128.md. Section 7
+   * starts at film 1063.343, so s07-local = film - 1063.343.
+   * (a) PLAY-OVER COVER: from local 38.5 (the baked F-150 card) to 82.7
+   * (the existing I-13 pause), a viewer WITH Dream Board picks sees
+   * their OWN board mosaic covering the film while it plays underneath
+   * (audio uninterrupted) — no F-150, no demo lake house. It lifts at
+   * 82.7 into I-13 exactly as today; KEEP GOING lifts it early. No
+   * picks -> no cover, film untouched.
+   * (b) GENERIC SPOKEN SWAP (ALL viewers): the film's spoken sentence
+   * naming the generic picks (film 1104.28-1106.96) is muted out
+   * (window film 1104.1-1107.3 = local 40.757-43.957) and the rendered
+   * generic line plays at film ~1104.25 (local ~40.907) instead. */
+  var CLOSE_COVER_START = 38.5, CLOSE_COVER_END = 82.7;
+  var CLOSE_SWAP = {
+    muteStart: 40.757, clipAt: 40.907, muteEnd: 43.957,
+    src: "assets/audio/close-dreamline-generic.mp3"
+  };
+  var closeCoverEl = null, closeCoverActive = false, closeCoverDismissed = false;
+  var closeSwap = { active: false, clipPlayed: false, done: false, prevMuted: false };
+
+  function findInteractionById(id) {
+    var found = null;
+    (S.manifest.sections || []).forEach(function (sec) {
+      (sec.interactions || []).forEach(function (x) { if (x.id === id) found = x; });
+    });
+    return found;
+  }
+  function viewerHasBoardPicks() {
+    var board = (S.answers.dream_board && S.answers.dream_board.board) || null;
+    if (!board) return false;
+    for (var k in board) {
+      var e = board[k];
+      if (e && (e.photo || e.upload || e.text)) return true;
+    }
+    return false;
+  }
+  function buildCloseCover() {
+    if (!closeCoverEl) return;
+    closeCoverEl.replaceChildren();
+    var i13 = findInteractionById("I-13") || {};
+    closeCoverEl.appendChild(el("div", "card-kicker", i13.kicker || "YOUR DREAM BOARD"));
+    closeCoverEl.appendChild(el("div", "card-title",
+      viewer.name && i13.headingNamed ? i13.headingNamed.replace("{name}", viewer.name) : (i13.headingAnon || "Your board.")));
+    var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
+    var collage = savedCollageEl(board);
+    if (collage) closeCoverEl.appendChild(collage);
+    var btn = el("button", "btn btn-primary btn-big close-cover-keep", i13.proceedLabel || "KEEP GOING ▶");
+    btn.addEventListener("click", function () {
+      closeCoverDismissed = true;
+      hideCloseCover();
+    });
+    closeCoverEl.appendChild(btn);
+  }
+  function hideCloseCover() {
+    closeCoverActive = false;
+    if (closeCoverEl) closeCoverEl.hidden = true;
+  }
+  function syncCloseCover() {
+    if (!closeCoverEl || !video || !S.manifest) return;
+    var sec = currentSection();
+    var playerUp = $("screen-player") && !$("screen-player").hidden;
+    if (video.currentTime < CLOSE_COVER_START) closeCoverDismissed = false;
+    var inWindow = !!(sec && sec.id === "s07" && playerUp && !S.finished && $("overlay").hidden
+      && video.currentTime >= CLOSE_COVER_START && video.currentTime < CLOSE_COVER_END);
+    if (inWindow && !closeCoverDismissed && viewerHasBoardPicks()) {
+      if (!closeCoverActive) { buildCloseCover(); closeCoverActive = true; closeCoverEl.hidden = false; }
+    } else if (closeCoverActive) {
+      hideCloseCover();
+    }
+  }
+  function restoreFilmAudio() {
+    if (closeSwap.active && video) {
+      try { video.muted = closeSwap.prevMuted; } catch (e) { /* shim */ }
+    }
+    closeSwap.active = false;
+  }
+  function syncCloseSwap() {
+    if (!video || !S.manifest) return;
+    var sec = currentSection();
+    if (!sec || sec.id !== "s07") { restoreFilmAudio(); return; }
+    var ct = video.currentTime;
+    if (ct < CLOSE_SWAP.muteStart - 1) {
+      /* Scrubbed back before the window: re-arm and never stay muted. */
+      closeSwap.done = false;
+      closeSwap.clipPlayed = false;
+      restoreFilmAudio();
+      return;
+    }
+    if (ct >= CLOSE_SWAP.muteStart && ct < CLOSE_SWAP.muteEnd && !closeSwap.done) {
+      if (!closeSwap.active) { closeSwap.prevMuted = !!video.muted; closeSwap.active = true; }
+      try { video.muted = true; } catch (e) { /* shim */ }
+      if (!closeSwap.clipPlayed && ct >= CLOSE_SWAP.clipAt) {
+        closeSwap.clipPlayed = true;
+        playNarration(CLOSE_SWAP.src);
+      }
+    } else if (ct >= CLOSE_SWAP.muteEnd && closeSwap.active) {
+      restoreFilmAudio();
+      closeSwap.done = true;
     }
   }
 
@@ -1804,14 +2116,36 @@
 
         var note = el("div", "textback-note");
         note.hidden = true;
+        /* B31 (workstream 5): the saved-board link line, revealed by the
+           "Text it to me" tap alongside the confirmation note. */
+        var linkLine = el("div", "board-link-line");
+        linkLine.hidden = true;
+        var linkA = document.createElement("a");
+        linkA.className = "board-link";
+        linkLine.appendChild(linkA);
         textBtn.addEventListener("click", function () {
-          logEvent("dreamboard_text_requested", { interaction: it.id });
+          /* The request event now CARRIES the board link — a player URL
+             that rebuilds this exact board — on every sink: the local
+             event log, the §3 outbox, and (when lt is present) the
+             our-CRM watch feed. The sending relay itself is CRM-side;
+             what the player promises is only what it does here: the
+             link exists and the request is recorded. */
+          var link = buildBoardLink(sanitizedBoard());
+          logEvent("dreamboard_text_requested", { interaction: it.id, board_link: link });
+          emitEvent("dreamboard_text_requested", { board_link: link });
+          ltEvent("dreamboard_text_requested", { board_link: link });
           note.replaceChildren();
           note.appendChild(document.createTextNode(
-            it.textBackNote || "We'll text it to you once texting switches on — for now, 'Save my board' puts it right on this phone."));
+            it.textBackNote || "Your board is on its way — and it's saved at this link too."));
           note.hidden = false;
+          if (link) {
+            linkA.href = link;
+            linkA.textContent = link;
+            linkLine.hidden = false;
+          }
         });
         card.appendChild(note);
+        card.appendChild(linkLine);
 
         if (!recorded) {
           recorded = true;
@@ -2194,6 +2528,7 @@
           state.done = true;
           recordAnswer(it, { option: opt.id, label: opt.label });
           emitEvent("fork_chosen", { choice: opt.id });
+          ltEvent("fork_chosen", { choice: opt.id });
           if (opt.id === "red") {
             stopNarration();
             $("overlay").hidden = true;
@@ -2299,6 +2634,110 @@
     return collage;
   }
 
+  /* ---------------- Dream Board share link (B31 workstream 5) ----------------
+   * The board travels as a compact pick list in a player URL:
+   *   ?board=<token>.<token>.<token>.<token>.<token>
+   * One token per Dream Board category, in manifest order. A token is
+   * "-" for no pick, or parts joined by "+": a catalog photo pick is
+   * its index in the category's flattened gallery, base-36 (e.g. "a9");
+   * an upload is "u"; typed words are "t" + base64url(text). Opening
+   * the URL rebuilds the identical sanitized board (same shape
+   * sanitizedBoard() records) and shows it on the board view screen. */
+  function dreamboardInteraction() {
+    var db = null;
+    (S.manifest.sections || []).forEach(function (sec) {
+      (sec.interactions || []).forEach(function (x) { if (x.type === "dreamboard") db = x; });
+    });
+    return db;
+  }
+  function encodeTextToken(text) {
+    try {
+      if (typeof window.btoa === "function") {
+        return window.btoa(unescape(encodeURIComponent(text)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+    } catch (e) { /* fall through to the percent form */ }
+    return encodeURIComponent(text).replace(/\./g, "%2E");
+  }
+  function decodeTextToken(tok) {
+    try {
+      if (tok.indexOf("%") >= 0) return decodeURIComponent(tok);
+      if (typeof window.atob === "function") {
+        var b = tok.replace(/-/g, "+").replace(/_/g, "/");
+        while (b.length % 4) b += "=";
+        return decodeURIComponent(escape(window.atob(b)));
+      }
+    } catch (e) { /* undecodable text decodes to empty */ }
+    return "";
+  }
+  function encodeBoard(board) {
+    var db = dreamboardInteraction();
+    if (!db) return "";
+    return db.categories.map(function (cat) {
+      var e = (board || {})[cat.id] || {};
+      var parts = [];
+      if (e.photo) {
+        var idx = -1;
+        (cat.gallery || []).forEach(function (item, i) { if (item.file === e.photo) idx = i; });
+        if (idx >= 0) parts.push(idx.toString(36));
+      }
+      if (e.uploaded) parts.push("u");
+      if (e.text) parts.push("t" + encodeTextToken(e.text));
+      return parts.length ? parts.join("+") : "-";
+    }).join(".");
+  }
+  function decodeBoard(str) {
+    var db = dreamboardInteraction();
+    if (!db || !str) return null;
+    var tokens = String(str).split(".");
+    var board = {}, any = false;
+    db.categories.forEach(function (cat, ci) {
+      var entry = { label: null, photo: null, uploaded: false, text: "" };
+      var tok = tokens[ci];
+      if (tok && tok !== "-") {
+        tok.split("+").forEach(function (part) {
+          if (part === "u") entry.uploaded = true;
+          else if (part.charAt(0) === "t") entry.text = decodeTextToken(part.slice(1));
+          else {
+            var idx = parseInt(part, 36);
+            var item = (cat.gallery || [])[idx];
+            if (item) entry.photo = item.file;
+          }
+        });
+      }
+      /* Label follows the same precedence sanitizedBoard records:
+         photo label, then "My own photo" for uploads, then the words. */
+      if (entry.photo) {
+        (cat.gallery || []).forEach(function (item) { if (item.file === entry.photo) entry.label = item.label; });
+      } else if (entry.uploaded) entry.label = "My own photo";
+      else if (entry.text) entry.label = entry.text;
+      if (entry.photo || entry.uploaded || entry.text) any = true;
+      board[cat.id] = entry;
+    });
+    return any ? board : null;
+  }
+  function buildBoardLink(board) {
+    var b = board || ((S.answers.dream_board && S.answers.dream_board.board) || {});
+    var enc = encodeBoard(b);
+    if (!enc) return "";
+    var q = [];
+    if (viewer.ref) q.push("ref=" + encodeURIComponent(viewer.ref));
+    if (viewer.name) q.push("name=" + encodeURIComponent(viewer.name));
+    q.push("board=" + encodeURIComponent(enc));
+    var base = "";
+    try { base = String(window.location.href || "").split(/[?#]/)[0]; } catch (e) { /* shim */ }
+    return base + "?" + q.join("&");
+  }
+  function showBoardView(board) {
+    var screen = $("screen-board"), wrap = $("board-view-collage");
+    if (!screen || !wrap) return false;
+    wrap.replaceChildren();
+    var c = savedCollageEl(board);
+    if (c) wrap.appendChild(c);
+    showScreen("screen-board");
+    return true;
+  }
+
   /* ---------------- enrollment screen (RED branch) ---------------- */
 
   function renderEnrollment() {
@@ -2357,6 +2796,7 @@
       logEvent("enroll_clicked", { href: btn.href, ref: viewer.ref || null });
       S.enrollClickedAt = new Date().toISOString();
       emitEvent("enroll_clicked", { via: "enrollment_screen" });
+      ltEvent("enroll_clicked", { via: "enrollment_screen" });
     });
     $("enroll-note").textContent = viewer.ref
       ? M.cta.noteWithRef.replace("{ref}", refDisplay())
@@ -2401,6 +2841,9 @@
 
   function finish() {
     S.finished = true;
+    /* B31 (workstream 3): finish() is the completion signal — set the
+       persistent seek-unlock flag the moment it is reached. */
+    markCompleted();
     pauseVideo();
     logEvent("finished", { answers: S.answers });
     var M = S.manifest, end = M.endScreen;
@@ -2549,6 +2992,11 @@
       bcEl.textContent = end.bestCase[bcBranch].replace("{yearly}", fmtYearlyFromMonthly(calcResultMo || 0));
       bcEl.hidden = false;
     }
+    /* B31 spoken names: the named recap lead-in ("Okay, {Name} —")
+       rides at the head of the recap's narration chain, before the
+       readback beats. No clip -> the chain is exactly as before. */
+    var leadRecapUrl = spokenUrl("lead_recap");
+    if (leadRecapUrl) beatAudio.unshift(leadRecapUrl);
     if (beatAudio.length) playNarrationChain(beatAudio);
     logEvent("recap_beats", {
       beat1: cbBranch, beat2: rwBranch, beat3: pvBranch, bestCase: bcBranch,
@@ -2566,6 +3014,7 @@
       logEvent("cta_clicked", { href: href, ref: viewer.ref || null });
       S.enrollClickedAt = new Date().toISOString();
       emitEvent("enroll_clicked", { via: "end_screen" });
+      ltEvent("enroll_clicked", { via: "end_screen" });
     });
     $("cta-note").textContent = viewer.ref
       ? M.cta.noteWithRef.replace("{ref}", refDisplay())
@@ -2690,6 +3139,13 @@
     renderFaq();
     logEvent("faq_opened", {});
     showScreen("screen-faq");
+    /* B31 spoken names: the named lead-in greets the viewer at the FAQ
+       landing (once per session; silent skip without a clip). */
+    var leadFaqUrl = spokenUrl("lead_faq");
+    if (leadFaqUrl && !spoken.faqPlayed) {
+      spoken.faqPlayed = true;
+      playNarration(leadFaqUrl);
+    }
   }
   function openFaqEntry(id) {
     var e = faqEntryById(id);
@@ -2764,7 +3220,15 @@
       $("sharer-credit").textContent = "Shared by " + refDisplay();
     }
 
-    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); syncChips(); });
+    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); syncChips(); syncCloseCover(); syncCloseSwap(); });
+    /* B31 close pass safety: any seek (or the pause-state changes that
+       ride with one) re-evaluates the cover and the mute window, so the
+       film can never be left stuck muted or covered after a scrub. */
+    video.addEventListener("seeking", function () { syncCloseCover(); syncCloseSwap(); });
+    closeCoverEl = $("close-cover");
+    /* B31 spoken names: fetch the clips index async and prefetch this
+       viewer's clips quietly — never blocks boot or the film. */
+    initSpokenNames();
     /* B28 name chips: build the chip DOM, then keep it frame-synced —
        a rAF loop where available (frame-accurate around the film's
        cuts), the timeupdate call above as the floor. */
@@ -2800,7 +3264,13 @@
       logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
       showScreen("screen-player");
       loadSection(0);
-      playVideo();
+      /* B31 spoken names — the welcome stitch: the narrator says the
+         viewer's name (welcome_hi), then the inviter's name
+         (welcome_sent), THEN the film starts. Either clip alone plays
+         alone; neither -> the film starts immediately, as before. */
+      var welcomeUrls = [spokenUrl("welcome_hi"), spokenUrl("welcome_sent")].filter(Boolean);
+      if (!welcomeUrls.length) { playVideo(); return; }
+      playSpokenChain(welcomeUrls, function () { playVideo(); });
     });
 
     $("btn-playpause").addEventListener("click", function () {
@@ -2826,7 +3296,12 @@
       fwdBtn.hidden = true;
       fwdBtn.addEventListener("click", function () {
         if (!video || !mainSeek) return;
-        var target = Math.min(video.currentTime + 15, mainSeek.max);
+        /* B31: unlocked viewers step forward freely (clamped only by
+           the section's own duration); everyone else stops at the
+           watermark, exactly as before. */
+        var target = seekUnlocked
+          ? (video.duration ? Math.min(video.currentTime + 15, video.duration) : video.currentTime + 15)
+          : Math.min(video.currentTime + 15, mainSeek.max);
         if (target > video.currentTime + 0.05) {
           try { video.currentTime = target; } catch (e) { /* shim */ }
           updateForwardBtn();
@@ -2920,6 +3395,22 @@
 
     showScreen("screen-start");
 
+    /* B31 (workstream 5): a board link (?board=<picks>) rebuilds the
+       saved board into state and lands on the board view — the same
+       board the recap / enrollment / close surfaces read. The watch
+       button returns to the normal start screen. */
+    var boardViewBtn = $("btn-board-watch");
+    if (boardViewBtn) boardViewBtn.addEventListener("click", function () { showScreen("screen-start"); });
+    var boardParam = params.get("board");
+    if (boardParam) {
+      var decodedBoard = decodeBoard(boardParam);
+      if (decodedBoard) {
+        S.answers.dream_board = { board: decodedBoard };
+        persist();
+        showBoardView(decodedBoard);
+      }
+    }
+
     // Direct FAQ door for testing (28 Nov 2026, Rob's request): ?faq=1
     // lands straight on the FAQ library instead of the start screen.
     // Normal prospect links never carry the parameter, so the standard
@@ -2948,7 +3439,29 @@
       getStarted: faqGetStarted,
       back: backToPresentation,
       watched: function () { return S.faqWatched; }
-    }
+    },
+    /* B31 hooks (spoken names / completion unlock / close pass / board
+       link / CRM tracking) — read-only views for tests and debugging. */
+    spokenState: function () {
+      return {
+        nameKey: spokenNameKey(), inviterKey: spokenInviterKey(),
+        indexLoaded: spoken.indexLoaded,
+        prefetched: spoken.prefetched.slice(), played: spoken.played.slice(),
+        urlFor: spokenUrl
+      };
+    },
+    completed: function () { return seekUnlocked; },
+    closeState: function () {
+      return {
+        coverActive: closeCoverActive, coverDismissed: closeCoverDismissed,
+        swapActive: closeSwap.active, swapClipPlayed: closeSwap.clipPlayed,
+        muted: !!(video && video.muted)
+      };
+    },
+    boardLink: function (board) { return buildBoardLink(board); },
+    encodeBoard: function (board) { return encodeBoard(board || {}); },
+    decodeBoard: function (s) { return decodeBoard(s); },
+    ltToken: function () { return ltToken; }
   };
 
   loadManifest();
