@@ -480,9 +480,12 @@
         maxChars: o.maxChars || 0 };
     }
     function listChips() {
+      // B30 (28 Nov 2026): the three Stooge rows are baked into the film
+      // (Larry Stooge / Moe Stooge / Curly Stooge); only the viewer's own
+      // row still takes a chip.
       var fills = ["#3377F2", "#2557D6", "#5B9CEE", "#1B2D3C"];
-      var cys = [34.72, 44.03, 53.47, 62.78];
-      var names = [V, STG[0], STG[1], STG[2]];
+      var cys = [34.72];
+      var names = [V];
       var out = [];
       cys.forEach(function (cy, i) {
         var cond = i === 0 ? "viewer" : null;
@@ -505,12 +508,16 @@
       ];
     }
     function stackChips(which) {
+      // B30 (28 Nov 2026): stacking rebuilt in the film — four circles below
+      // the viewer (friend + Larry/Moe/Curly Stooge, Stooge names baked in),
+      // tighter geometry, and the wait-phase viewer label sits clear of the
+      // caption band. Chips re-timed to the new label positions; "youwait"
+      // tracks the viewer's name to the bottom of the wait-phase stack.
       var all = {
-        inviter: C(25, 9.17, 20.31, 5.0, I, { bg: "#0A2655", color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "inviter", maxChars: 12 }),
-        you: C(25, 22.2, 20.31, 5.0, V, { bg: "#08204C", color: "#60AE57", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 12 }),
-        friend: C(25, 36.1, 20.31, 5.0, V + "'s friend", { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 16 }),
-        larry: C(25, 47.9, 20.31, 5.0, STG[0], { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right" }),
-        moe: C(25, 59.6, 20.31, 5.0, STG[1], { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right" })
+        inviter: C(25, 8.3, 20.31, 5.0, I, { bg: "#0A2655", color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "inviter", maxChars: 12 }),
+        you: C(25, 19.7, 20.31, 5.0, V, { bg: "#08204C", color: "#60AE57", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 12 }),
+        friend: C(25, 30.8, 20.31, 5.0, V + "'s friend", { color: "#AFCDF0", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 16 }),
+        youwait: C(25, 63.8, 20.31, 5.0, V, { bg: "#08204C", color: "#60AE57", fs: 2.9, weight: 900, italic: true, upper: true, align: "right", cond: "viewer", maxChars: 12 })
       };
       return which.map(function (k) { return all[k]; });
     }
@@ -522,28 +529,22 @@
         C(53.36, 54.17, 6.5, 4.17, I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.4, weight: 600, pad: 0.55, cond: "inviter", maxChars: 8 })
       ] },
       { id: "demo-contact-2", sec: "s06", from: 16.11, to: 18.46, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
-      { id: "demo-contact-3", sec: "s06", from: 18.51, to: 18.96, chips: contactChips(STG[0], "L", "#2457D6", null) },
       { id: "demo-list-2", sec: "s06", from: 19.11, to: 21.91, chips: listChips() },
       { id: "demo-figures", sec: "s06", from: 22.41, to: 25.61, chips: [
         C(38, 41.67, 24, 5.0, I, { fs: 2.7, align: "center", cond: "inviter", maxChars: 12 }),
-        C(13.6, 77.2, 18, 5.0, V, { fs: 2.7, align: "center", cond: "viewer", maxChars: 12 }),
-        C(28.1, 77.2, 18, 5.0, STG[0], { fs: 2.7, align: "center" }),
-        C(53.9, 77.2, 18, 5.0, STG[1], { fs: 2.7, align: "center" }),
-        C(68.3, 77.2, 18, 5.0, STG[2], { fs: 2.7, align: "center" })
+        C(13.6, 77.2, 18, 5.0, V, { fs: 2.7, align: "center", cond: "viewer", maxChars: 12 })
       ] },
       { id: "demo-activity", sec: "s06", from: 28.76, to: 40.16, chips: [
         C(52.73, 8.0, 9.6, 6.0, V, { bg: "#275EDD", fs: 4.2, weight: 800, pad: 0.3, cond: "viewer", maxChars: 9 })
       ] },
       { id: "team-rob", sec: "s06", from: 40.76, to: 45.06, chips: [teamCovers()[0]] },
-      { id: "team-full", sec: "s06", from: 45.06, to: 48.26, chips: teamCovers().concat([
-        C(54.3, 61.3, 16, 4.4, STG[0], { fs: 2.65, upper: true }),
-        C(54.3, 69.2, 16, 4.4, STG[1], { fs: 2.65, upper: true })
-      ]) },
+      { id: "team-full", sec: "s06", from: 45.06, to: 48.26, chips: teamCovers() },
       { id: "team-2", sec: "s06", from: 71.71, to: 82.41, chips: teamCovers() },
       { id: "stack-inviter", sec: "s07", from: 151.32, to: 157.92, chips: stackChips(["inviter"]) },
       { id: "stack-you", sec: "s07", from: 157.92, to: 169.52, chips: stackChips(["inviter", "you"]) },
-      { id: "stack-full", sec: "s07", from: 169.52, to: 178.52, chips: stackChips(["inviter", "you", "friend", "larry", "moe"]) },
-      { id: "stack-tail", sec: "s07", from: 178.52, to: 188.42, chips: stackChips(["inviter"]) }
+      { id: "stack-full", sec: "s07", from: 169.52, to: 178.52, chips: stackChips(["inviter", "you", "friend"]) },
+      { id: "stack-wait", sec: "s07", from: 178.52, to: 183.97, chips: stackChips(["inviter", "youwait"]) },
+      { id: "stack-tail", sec: "s07", from: 183.97, to: 188.42, chips: stackChips(["inviter"]) }
     ];
   }
 

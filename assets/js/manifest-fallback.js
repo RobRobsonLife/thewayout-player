@@ -12,9 +12,9 @@ window.PLAYER_MANIFEST = {
     "mediaBase": "media/",
     "tagline": "A better way to pay and GET paid",
     "title": "The Way Out",
-    "filmVersion": "assembly-v2-fixpass5",
+    "filmVersion": "assembly-v3-filmpass",
     "forwardLimitNote": "All caught up — this is the furthest you've watched. We can't fast-forward past the parts you haven't seen… we'd hate to spoil the ending.",
-    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass 5 (presentation-assembly-v2-fixpass5-20261128.mp4, 21:36.7; fix pass 2 plus three more duration-neutral Section 7 repairs: the 'WE REMOVED THE RISK' caption re-timed onto its spoken line — it ran about 1.7 seconds early and flashed for 3 frames as it left — the close audio repaired, restoring the blue-pill sentence's missing words 'away your value. The' ahead of the red pill and 'someday' in 'What doesn't work — is someday.', and the fork passage re-laid with a tighter ending and a longer clean beat before 'Think about it.' so the two lines can't blur together); the Section 4/5 pause point was also moved 0.4 seconds earlier so the Dream Board pause no longer cuts through 'Hold that picture.' — that line now plays whole, right after the board, ahead of 'The key…' re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the 28 Nov meeting-pass videos: the standard pushback and the scoped refund close are in all 15 rebuildable videos (each about 21 seconds longer); the Orrin re-house is web-capped to <=21 MB at its new 411.6s duration; I-1 is unchanged (its rebuild is still gated).",
+    "runtimeNote": "Player v3 (28 Nov 2026) — FILM FIX PASS: film = assembly v2 fix pass 5 (presentation-assembly-v2-fixpass5-20261128.mp4, 21:36.7; fix pass 2 plus three more duration-neutral Section 7 repairs: the 'WE REMOVED THE RISK' caption re-timed onto its spoken line — it ran about 1.7 seconds early and flashed for 3 frames as it left — the close audio repaired, restoring the blue-pill sentence's missing words 'away your value. The' ahead of the red pill and 'someday' in 'What doesn't work — is someday.', and the fork passage re-laid with a tighter ending and a longer clean beat before 'Think about it.' so the two lines can't blur together); the Section 4/5 pause point was also moved 0.4 seconds earlier so the Dream Board pause no longer cuts through 'Hold that picture.' — that line now plays whole, right after the board, ahead of 'The key…' re-sectioned into 8 sections, each strictly under 5 minutes, single-pass encodes at the player spec; boundaries are the picture-lock beats mapped through the fix-pass edit (+0.68s after the never-taught line repair, +11.61s after the Golden Lid bridge insertion, +8.40s after the two-men junction trim, +7.27s after the recap trim). The film's own burned-in Jar-lids card (assembly v2 288.58-289.04, narration-silent) is dropped from the player media — the I-04 overlay card replaces it — so the player film runs 21:36.2. Interactions: exactly five, in order — I-01 belief (end of s01), I-04 Jar lids (end of s02), I-09 Royal Calculator (end of s03), I-10 Dream Board (end of s04), I-11 fork (end of s07; the tail is s08). FAQ library carries the 28 Nov meeting-pass videos: the standard pushback and the scoped refund close are in all 15 rebuildable videos (each about 21 seconds longer); the Orrin re-house is web-capped to <=21 MB at its new 411.6s duration; I-1 is unchanged (its rebuild is still gated). | B30 FILM PASS (28 Nov 2026): film = assembly v3 filmpass (presentation-assembly-v3-filmpass-20261128.mp4, 21:34.9) — the calculator intro card is excised from the film itself ('So let's run your numbers.' / 'How much do you spend in a month?' removed; the commercial now closes, the I-09 card pauses at the s03 end, and s04 opens natively on 'Taking back our money is only the beginning.' — the B27 startSkip is retired); the commercial's spoken closing line is re-voiced to the locked wording '...and even more back at hundreds of merchants in the Starfish network.' (the on-screen card already carried it); the Step 3 demo and team visuals bake in Larry Stooge / Moe Stooge / Curly Stooge (contacts list, sent list, Larry's contact page, figures diagram, both team windows — Curly added below the viewer in team window 1), and the close stacking is rebuilt with four circles below the viewer (friend + all three Stooges) and the wait-phase label clear of the caption band; the corresponding B28 Stooge chips are retired and the stack chips re-timed (new stack-wait beat carries the viewer's name to the bottom of the wait stack). All downstream boundaries shift -1.73s; s05's content is unchanged, only its filmRange label moves.",
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
@@ -251,7 +251,7 @@ window.PLAYER_MANIFEST = {
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "file": "s03.mp4",
-      "filmRange": "4:49.0-8:44.8",
+      "filmRange": "4:48.6-8:43.1",
       "interactions": [
         {
           "capture": "calculator_spend",
@@ -406,12 +406,7 @@ window.PLAYER_MANIFEST = {
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
       "file": "s04.mp4",
-      "filmRange": "8:44.8-10:54.0",
-      "startSkip": {
-        "whenCapture": "calculator_spend",
-        "atSeconds": 0.6,
-        "note": "B27 (28 Nov 2026): the film's calculator intro straddles the s03/s04 boundary — 'How much do you spend in a month?' is sliced mid-phrase by the boundary (film 524.377) and its tail ('a month.', file-local 0.00-0.44 in the served s04) plays AFTER the viewer has just answered that very question in the I-09 card. Rob's ruling: after the calculator, the film goes RIGHT to 'Taking back our money is only the beginning.' Player-side fix: when the calculator answer exists in state, s04 starts at file-local 0.60s — measured on the served s04's own head ASR: 'a month.' ends 0.44, 'Taking' onsets 0.64, so 0.60 is the latest clean start that skips the question tail without clipping 'Taking'. The seek watermark initializes at the offset and Restart section returns to it. Without a calculator answer, s04 starts at 0 as before. The permanent fix — excising the intro card from the film itself — is logged for the next film pass; the film is NOT re-cut in B27."
-      },
+      "filmRange": "8:43.1-10:52.3",
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",
@@ -7324,7 +7319,7 @@ window.PLAYER_MANIFEST = {
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "file": "s05.mp4",
-      "filmRange": "10:54.0-15:51.4",
+      "filmRange": "10:52.3-15:49.2",
       "interactions": []
     },
     {
@@ -7332,7 +7327,7 @@ window.PLAYER_MANIFEST = {
       "n": 6,
       "title": "The System at Work",
       "file": "s06.mp4",
-      "filmRange": "15:51.4-17:45.5",
+      "filmRange": "15:49.2-17:43.3",
       "interactions": []
     },
     {
@@ -7340,7 +7335,7 @@ window.PLAYER_MANIFEST = {
       "n": 7,
       "title": "The Choice",
       "file": "s07.mp4",
-      "filmRange": "17:45.5-21:31.7",
+      "filmRange": "17:43.3-21:29.5",
       "interactions": [
         {
           "id": "I-12",
@@ -7416,7 +7411,7 @@ window.PLAYER_MANIFEST = {
       "n": 8,
       "title": "Your Spot Is Waiting",
       "file": "s08.mp4",
-      "filmRange": "21:31.7-21:36.7",
+      "filmRange": "21:29.5-21:34.9",
       "interactions": []
     }
   ],
