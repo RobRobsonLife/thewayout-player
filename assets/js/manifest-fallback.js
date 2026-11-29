@@ -407,6 +407,11 @@ window.PLAYER_MANIFEST = {
       "title": "Step 2 — Wealth Thinking",
       "file": "s04.mp4",
       "filmRange": "8:44.8-10:54.0",
+      "startSkip": {
+        "whenCapture": "calculator_spend",
+        "atSeconds": 0.6,
+        "note": "B27 (28 Nov 2026): the film's calculator intro straddles the s03/s04 boundary — 'How much do you spend in a month?' is sliced mid-phrase by the boundary (film 524.377) and its tail ('a month.', file-local 0.00-0.44 in the served s04) plays AFTER the viewer has just answered that very question in the I-09 card. Rob's ruling: after the calculator, the film goes RIGHT to 'Taking back our money is only the beginning.' Player-side fix: when the calculator answer exists in state, s04 starts at file-local 0.60s — measured on the served s04's own head ASR: 'a month.' ends 0.44, 'Taking' onsets 0.64, so 0.60 is the latest clean start that skips the question tail without clipping 'Taking'. The seek watermark initializes at the offset and Restart section returns to it. Without a calculator answer, s04 starts at 0 as before. The permanent fix — excising the intro card from the film itself — is logged for the next film pass; the film is NOT re-cut in B27."
+      },
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",

@@ -432,6 +432,19 @@
     ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry"].forEach(function (s) { $(s).hidden = s !== id; });
   }
 
+  /* Section start skip (B27, 28 Nov 2026): a section may declare a
+     startSkip in the manifest — when the named capture already exists in
+     state, the section starts at the given file-local offset instead of
+     0. s04 is the case: its first 0.6s are the tail of the calculator
+     intro question the viewer just answered in the I-09 card (see the
+     manifest note for the measured timings). Everywhere else this is 0
+     and behavior is exactly as before. */
+  function sectionStartOffset(sec) {
+    var sk = sec && sec.startSkip;
+    if (sk && sk.whenCapture && S.answers[sk.whenCapture]) return sk.atSeconds || 0;
+    return 0;
+  }
+
   function loadSection(idx) {
     S.sectionIndex = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
@@ -442,6 +455,15 @@
     var sec = currentSection();
     video.src = mediaUrl(sec);
     video.load();
+    /* B27: apply the start skip (if any) — the watermark initializes AT
+       the offset, so the skipped head is treated as already-watched
+       territory: the viewer can rewind into it freely (backward is
+       always free) but the section simply starts past it. */
+    var startAt = sectionStartOffset(sec);
+    if (startAt > 0) {
+      if (mainSeek) { mainSeek.max = startAt; mainSeek.lastCT = startAt; }
+      try { video.currentTime = startAt; } catch (e) { /* shim */ }
+    }
     var total = S.manifest.sections.length;
     $("section-label").textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
     updateProgress();
@@ -596,7 +618,7 @@
     var sec = currentSection();
     sec.interactions.forEach(function (x) { delete S.fired[x.id]; });
     var v = $("video-main");
-    try { v.currentTime = 0; } catch (e) { /* shim */ }
+    try { v.currentTime = sectionStartOffset(sec); } catch (e) { /* shim */ }
     updateForwardBtn();
     playVideo();
   }
@@ -2577,7 +2599,7 @@
       if (!$("overlay").hidden) return;
       var sec = currentSection();
       sec.interactions.forEach(function (it) { if (it.timing.mode === "at") delete S.fired[it.id]; });
-      video.currentTime = 0;
+      video.currentTime = sectionStartOffset(sec);  // B27: restart honors the start skip
       updateForwardBtn();
       playVideo();
     });
