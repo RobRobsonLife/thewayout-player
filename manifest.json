@@ -7337,6 +7337,39 @@
       "filmRange": "17:45.5-21:31.7",
       "interactions": [
         {
+          "id": "I-12",
+          "type": "closeNumber",
+          "timing": {
+            "mode": "at",
+            "atSeconds": 10.3
+          },
+          "timingNote": "B26 (28 Nov 2026): the close personalization beat from files/close-personalization-gap-note-20261128.md. Fires as the film's baked $63 example card lands (film 1075.4 = s07-local 10.3; card fully on by film 1075.5, narration '$63 a month in rewards' starts film 1077.4). The overlay replaces the baked example with the VIEWER'S OWN calculator number in the film card's own design, then resumes the film into the narration. Branch test is the film's own at this beat: the viewer's backMonthly against the $52.80/mo average (the film speaks 'your number is already bigger than that' for its $63 example). Below the average, the card uses the recap Best Case 'standard' branch's framing ('where you start, not where you finish' + the $52.80 average as context) — the small figure is never spotlighted alone and no rewards-cover-the-cost arithmetic appears. Skips silently when no calculator result is in state.",
+          "nameLine": "{name} — YOUR NUMBER",
+          "nameLineAnon": "YOUR NUMBER",
+          "bigSuffix": "A MONTH IN REWARDS",
+          "bigSub": "ON MONEY YOU'RE ALREADY SPENDING",
+          "yearLine": "{monthly} A MONTH × 12 — {yearly} A YEAR. EVERY YEAR.",
+          "aboveLine": "THE AVERAGE MEMBER GETS BACK $52.80 A MONTH IN PERKS — YOUR NUMBER IS ALREADY BIGGER THAN THAT.",
+          "figureLine": "{monthly} A MONTH × 12 — {yearly} A YEAR.",
+          "startLine": "THAT'S WHERE YOU START — NOT WHERE YOU FINISH.",
+          "startAverage": "THE AVERAGE MEMBER GETS BACK $52.80 A MONTH IN PERKS.",
+          "footer": "IT GOES STRAIGHT TO THE FINANCIAL MATRIX.",
+          "proceedLabel": "KEEP GOING ▶"
+        },
+        {
+          "id": "I-13",
+          "type": "closeBoard",
+          "timing": {
+            "mode": "at",
+            "atSeconds": 82.7
+          },
+          "timingNote": "B26 (28 Nov 2026): the last dream-picture beat before the fork — the film's generic lake-house picture ends at film ~1147.5 (s07-local ~82.4) after holding under the asset-ownership passage. The overlay pauses there and shows the VIEWER'S OWN Dream Board (the B20 savedCollageEl mosaic), so the last dream picture the viewer sits with before the choice is their own board; proceed resumes into 'That's exactly why this can be your way out' and on to the fork. Skips silently when the viewer has no board picks in state.",
+          "kicker": "YOUR DREAM BOARD",
+          "headingNamed": "{name} — your board.",
+          "headingAnon": "Your board.",
+          "proceedLabel": "KEEP GOING ▶"
+        },
+        {
           "id": "I-11",
           "type": "fork",
           "capture": "fork_choice",

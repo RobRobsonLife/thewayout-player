@@ -1896,6 +1896,81 @@
       renderStep();
     },
 
+    /* Close number (I-12, B26 — 28 Nov 2026): mid-Section-7 pause at the
+       film's baked example-number card, replaced with the VIEWER'S OWN
+       calculator number in the film card's design (spec:
+       files/close-personalization-gap-note-20261128.md). Branch test is the
+       film's own at this beat — the viewer's backMonthly against the
+       $52.80/mo average. Above: their number straight, with the film's own
+       average line as context. Below: the recap Best Case framing — the
+       figure rides WITH the 'where you start' line and the average, never
+       spotlighted alone, and no rewards-cover-the-cost arithmetic. No
+       calculator result in state: skip silently (resume the film). */
+    closeNumber: function (it) {
+      var calc = S.answers.calculator_spend;
+      if (!calc || !(calc.backMonthly > 0) || !calc.branch || calc.branch === "skipped") {
+        S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
+        closeCardAndProceed(it);
+        return;
+      }
+      var ctx = openCard(it), card = ctx.card;
+      card.classList.add("close-card");
+      var monthly = fmtMoney(calc.backMonthly);
+      var yearly = fmtYearlyFromMonthly(calc.backMonthly);
+      var fill = function (tpl) {
+        return (tpl || "").replace("{monthly}", monthly).replace("{yearly}", yearly);
+      };
+      card.appendChild(el("div", "card-kicker",
+        viewer.name ? it.nameLine.replace("{name}", viewer.name) : it.nameLineAnon));
+      if (calc.backMonthly >= 52.80) {
+        card.appendChild(el("div", "close-num-big", monthly));
+        card.appendChild(el("div", "close-num-suffix", it.bigSuffix));
+        card.appendChild(el("div", "close-num-sub", it.bigSub));
+        card.appendChild(el("div", "close-num-year", fill(it.yearLine)));
+        card.appendChild(el("div", "close-num-context", it.aboveLine));
+      } else {
+        card.appendChild(el("div", "close-num-figure", fill(it.figureLine)));
+        card.appendChild(el("div", "close-num-start", it.startLine));
+        card.appendChild(el("div", "close-num-context", it.startAverage));
+      }
+      card.appendChild(el("div", "close-num-footer", it.footer));
+      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel);
+      btn.addEventListener("click", function () { closeCardAndProceed(it); });
+      card.appendChild(btn);
+      S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
+    },
+
+    /* Close board (I-13, B26 — 28 Nov 2026): mid-Section-7 pause at the
+       last dream-picture beat (the film's generic lake house), showing the
+       VIEWER'S OWN Dream Board — the same B20 mosaic the recap and the
+       enrollment screen use — so the last dream picture before the fork is
+       theirs. No picks in state: skip silently (resume the film). */
+    closeBoard: function (it) {
+      var board = (S.answers.dream_board && S.answers.dream_board.board) || null;
+      var has = false;
+      if (board) {
+        for (var k in board) {
+          var e = board[k];
+          if (e && (e.photo || e.upload || e.text)) { has = true; break; }
+        }
+      }
+      if (!has) {
+        S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
+        closeCardAndProceed(it);
+        return;
+      }
+      var ctx = openCard(it), card = ctx.card;
+      card.classList.add("close-card");
+      card.appendChild(el("div", "card-kicker", it.kicker));
+      card.appendChild(el("div", "card-title",
+        viewer.name ? it.headingNamed.replace("{name}", viewer.name) : it.headingAnon));
+      card.appendChild(savedCollageEl(board));
+      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel);
+      btn.addEventListener("click", function () { closeCardAndProceed(it); });
+      card.appendChild(btn);
+      S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
+    },
+
     /* The Fork (I-11) — the film's final beat and only ask. The film itself
        speaks the question; the card opens in the film's decision hold.
        RED: resume the film — its closing tail IS the red response — and the
