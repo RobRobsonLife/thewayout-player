@@ -260,6 +260,26 @@
   var SPEED_OPTIONS = [1, 1.25, 1.5];
   var speedRate = 1;
   var speedBtnEls = [];
+  /* B34 (30 Nov 2026): the three rate buttons moved into a drop-down
+     behind ONE quiet "Speed" toggle — Rob: we're not pushing people
+     to go faster; 1x is the default and the faster rates wait in the
+     menu for viewers who go looking for them. The toggle shows the
+     current rate discreetly ("Speed · 1.5× ▾"); the menu items keep
+     the .speed-btn class and data-rate wiring from B32, so the
+     active-marking in applySpeed() is unchanged. */
+  var speedCtlEl = null;
+  var speedToggleEl = null;
+  var speedMenuEl = null;
+  var speedCurrentEl = null;
+  function speedLabel(rate) { return String(rate) + "×"; }
+  function setSpeedMenu(open) {
+    if (!speedMenuEl) return;
+    speedMenuEl.hidden = !open;
+    if (speedToggleEl && speedToggleEl.setAttribute) speedToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+    if (speedCtlEl && speedCtlEl.classList) { if (open) speedCtlEl.classList.add("open"); else speedCtlEl.classList.remove("open"); }
+  }
+  function closeSpeedMenu() { setSpeedMenu(false); }
+  function toggleSpeedMenu() { if (speedMenuEl) setSpeedMenu(!!speedMenuEl.hidden); }
   function readSpeed() {
     try {
       var v = parseFloat(window.localStorage.getItem(SPEED_KEY));
@@ -275,6 +295,8 @@
       var on = parseFloat(b.dataset ? b.dataset.rate : b.getAttribute("data-rate")) === speedRate;
       if (b.classList) { if (on) b.classList.add("active"); else b.classList.remove("active"); }
     });
+    /* B34: the toggle carries the current rate ("Speed · 1.25× ▾"). */
+    if (speedCurrentEl) speedCurrentEl.textContent = speedLabel(speedRate);
   }
   function setSpeed(rate) {
     if (SPEED_OPTIONS.indexOf(rate) < 0) return;
@@ -3615,16 +3637,42 @@
     $("video-faq").addEventListener("timeupdate", faqWatchProgress);
 
     /* B32: playback speed — the player's own control (1x / 1.25x /
-       1.5x, nothing faster). Null-guarded like the fullscreen button:
-       older test rigs whose DOM predates the control must still boot. */
+       1.5x, nothing faster). B34: the rates moved into a drop-down
+       behind one "Speed" toggle. Null-guarded like the fullscreen
+       button: older test rigs whose DOM predates the control (or the
+       drop-down) must still boot. */
     speedRate = readSpeed();
-    var speedCtl = $("speed-control");
-    if (speedCtl && typeof speedCtl.querySelectorAll === "function") {
-      speedBtnEls = Array.prototype.slice.call(speedCtl.querySelectorAll(".speed-btn"));
+    speedCtlEl = $("speed-control");
+    speedToggleEl = $("speed-toggle");
+    speedMenuEl = $("speed-menu");
+    speedCurrentEl = $("speed-current");
+    if (speedCtlEl && typeof speedCtlEl.querySelectorAll === "function") {
+      speedBtnEls = Array.prototype.slice.call(speedCtlEl.querySelectorAll(".speed-btn"));
       speedBtnEls.forEach(function (b) {
         b.addEventListener("click", function () {
           setSpeed(parseFloat(b.dataset ? b.dataset.rate : b.getAttribute("data-rate")));
+          closeSpeedMenu();
         });
+      });
+    }
+    if (speedToggleEl && speedToggleEl.addEventListener) {
+      speedToggleEl.addEventListener("click", function (ev) {
+        /* Keep the document-level closer below from re-closing the
+           menu on the very tap that opened it. */
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        toggleSpeedMenu();
+      });
+    }
+    if (typeof document !== "undefined" && document.addEventListener) {
+      /* Tap anywhere outside the speed control closes the menu. */
+      document.addEventListener("click", function (ev) {
+        if (!speedMenuEl || speedMenuEl.hidden) return;
+        var t = ev ? ev.target : null;
+        if (t && speedCtlEl && typeof speedCtlEl.contains === "function" && speedCtlEl.contains(t)) return;
+        closeSpeedMenu();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev && (ev.key === "Escape" || ev.keyCode === 27)) closeSpeedMenu();
       });
     }
     applySpeed();

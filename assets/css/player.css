@@ -164,12 +164,25 @@ body {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
-/* Playback speed (B32): three fixed choices, the active one lit in the
-   blue system. Part of the player's own controls — available in and
-   out of fullscreen, unlike the phone's native rate menu. */
-.speed-control { display: inline-flex; gap: 6px; align-items: center; }
-.speed-label { font-size: .85rem; font-weight: 700; opacity: .75; }
-.speed-btn { min-height: 46px; padding: 8px 12px; }
+/* Playback speed (B32; B34 drop-down): ONE quiet "Speed" button in the
+   controls row; the three fixed choices live in a small popover that
+   opens upward from it, the active one lit in the blue system. Rob's
+   call (30 Nov 2026): don't push speed — 1x is the default and the
+   faster rates wait in the menu for viewers who go looking. Part of
+   the player's own controls — available in and out of fullscreen,
+   unlike the phone's native rate menu. */
+.speed-control { position: relative; display: inline-flex; align-items: center; }
+.speed-toggle { min-height: 46px; padding: 8px 14px; white-space: nowrap; }
+.speed-chev { display: inline-block; font-size: .78em; opacity: .7; transition: transform .15s ease; }
+.speed-control.open .speed-chev { transform: rotate(180deg); }
+.speed-menu {
+  position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 40;
+  display: flex; flex-direction: column; gap: 4px; padding: 6px; min-width: 132px;
+  background: var(--slate); border: 1px solid rgba(245, 246, 248, .22);
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+.speed-menu[hidden] { display: none; }
+.speed-btn { min-height: 44px; padding: 8px 14px; text-align: left; }
 .speed-btn.active { background: var(--blue-grad); border-color: transparent; color: #fff; font-weight: 800; }
 .controls-note {
   flex: 0 0 100%; text-align: center; padding: 2px 12px 0;

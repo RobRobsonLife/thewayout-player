@@ -73,11 +73,15 @@
       <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
       <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
       <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
-      <!-- Playback speed (B32): the player's own control — exactly
+      <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
+           button — the rates live in a small popover menu so nothing
+           pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
            1x / 1.25x / 1.5x, capped at 1.5x by design. -->
-      <span id="speed-control" class="speed-control" role="group" aria-label="Playback speed">
-        <span class="speed-label">Speed</span>
-        <button class="btn btn-ghost speed-btn" data-rate="1">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5">1.5×</button>
+      <span id="speed-control" class="speed-control">
+        <button id="speed-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Speed · <span id="speed-current">1×</span> <span class="speed-chev" aria-hidden="true">▾</span></button>
+        <span id="speed-menu" class="speed-menu" role="menu" aria-label="Playback speed" hidden>
+          <button class="btn btn-ghost speed-btn" data-rate="1" role="menuitem">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25" role="menuitem">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5" role="menuitem">1.5×</button>
+        </span>
       </span>
       <div id="controls-note" class="controls-note" hidden></div>
     </footer>
