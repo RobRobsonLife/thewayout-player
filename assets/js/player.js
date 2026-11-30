@@ -57,6 +57,35 @@
     return (viewer.ref || "").replace(/-/g, " ");
   }
 
+  /* B40 fork copy (Rob's ruling, 30 Nov 2026): the fork response boxes
+     address the inviter by FIRST name (the established name-format
+     split). With no inviter on the link, a grammatical generic stands
+     in — the sentences must never break. */
+  function inviterFirstName() {
+    var d = refDisplay().trim();
+    return d ? d.split(/\s+/)[0] : "";
+  }
+  function forkCopyText(text) {
+    var name = inviterFirstName();
+    var out = String(text || "").split("{inviterFirst}").join(name || "the person who shared this with you");
+    if (!name) out = out.replace(/\. the person/g, ". The person");
+    return out;
+  }
+  /* The inviter's phone, when the link payload carries one. Today's
+     personal links carry name + ref only — NO phone field exists yet
+     (CRM-side gap, logged in the B40 build log). The UI below is wired
+     and lights up the moment a link carries phone= (or tel=). */
+  function inviterPhone() {
+    return (params.get("phone") || params.get("tel") || "").trim();
+  }
+  function forkContactLink() {
+    var phone = inviterPhone();
+    if (!phone) return null;
+    var a = el("a", "fork-contact-link", "Call or Text " + (inviterFirstName() || "your inviter") + " →");
+    a.href = "tel:" + phone.replace(/[^+0-9]/g, "");
+    return a;
+  }
+
   var S = {
     manifest: null,
     sessionId: "s-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
@@ -157,8 +186,8 @@
       if (!S.manifest || !video) return;
       var sec = currentSection();
       if (!sec) return;
-      if (mainSeek) {
-        var live = mainSeek.max || 0;
+      if (activeSeek()) {
+        var live = activeSeek().max || 0;
         if (live > (S.sectionMarks[sec.id] || 0)) S.sectionMarks[sec.id] = live;
       }
       /* The saved fired map keeps only interactions the flow has
@@ -224,6 +253,21 @@
     var p = resumeOffer;
     if (!p) return;
     resumeOffer = null;
+    /* B40 item 2b (Rob, 30 Nov 2026 — release-blocking): the save has
+       always carried the viewer's name and ref, but the resume never
+       restored them — viewer identity came only from the URL, so a
+       viewer who reopened the player without their personal link's
+       parameters (Rob, after closing at the fork) resumed with an
+       EMPTY name, and because the name layers are built once at boot,
+       Section 6 played fully baked: the demo's "Maria" contacts,
+       "Welcome, Alicia," and no label on the viewer's own figure.
+       progressMatchesViewer has already vetted this save against the
+       URL identity (a conflicting name or ref is never offered), so
+       adopting the saved identity here is safe. The name-built layers
+       are then rebuilt so the restored name actually renders. */
+    if (!viewer.name && p.name) viewer.name = p.name;
+    if (!viewer.ref && p.ref) viewer.ref = p.ref;
+    if (p.name || p.ref) { buildChips(); buildDemo(); buildStack(); }
     S.answers = p.answers || {};
     S.answerMeta = p.answerMeta || {};
     S.fired = p.fired || {};
@@ -245,7 +289,7 @@
     var sec = currentSection();
     var mark = Math.max(S.sectionMarks[sec.id] || 0, sectionStartOffset(sec));
     var pos = Math.min(p.pos || 0, mark);
-    if (mainSeek) { mainSeek.max = mark; mainSeek.lastCT = pos; }
+    if (activeSeek()) { activeSeek().max = mark; activeSeek().lastCT = pos; }
     try { video.currentTime = pos; } catch (e) { /* shim */ }
     updateForwardBtn();
     updateProgress();
@@ -691,6 +735,11 @@
      forever with no visible state. */
   var playIntent = false;   // true between playVideo() and pauseVideo()
   var wdLastCT = -1, wdStallTicks = 0, wdRecoveries = 0;
+  /* B38: true once the CURRENT load has proven playable (canplay /
+     loadeddata on the active element). The watchdog's one media reload
+     is gated on it — reloading a load that never became playable just
+     re-parks the viewer on a black stage (the old s07 freeze). */
+  var wdCanplaySeen = false;
 
   /* ---------------- seek guard: never forward past watched ----------------
      (27 Nov 2026, owner rule): a viewer may scrub BACK to any earlier
@@ -704,6 +753,14 @@
      resets in loadSection — a new section starts at 0, nothing carries
      over; the FAQ element's resets per entry in openFaqEntry. */
   var mainSeek = null, faqSeek = null, fwdBtn = null;
+  /* B38 (30 Nov 2026): the standby element carries its OWN seek guard —
+     priming plays it, so its watermark grows; promotion resets it.
+     guardFor keys on the ELEMENT (the video/preloadVideo role vars swap
+     at promotion), activeSeek() is the guard of whichever element is
+     currently the presentation element. */
+  var preSeek = null, elMain0 = null, elPre0 = null;
+  function guardFor(el) { return (el && elPre0 && el === elPre0) ? preSeek : mainSeek; }
+  function activeSeek() { return guardFor(video) || mainSeek; }
 
   function makeSeekGuard(v, onMove) {
     var g = { max: 0, lastCT: -1 };
@@ -731,9 +788,9 @@
      visible exactly while the position sits behind the main watermark
      (after a rewind or a section restart) and hides at the watermark. */
   function updateForwardBtn() {
-    if (!fwdBtn || !video || !mainSeek) return;
+    if (!fwdBtn || !video || !activeSeek()) return;
     /* B31: after completion the Forward 15s button is always available. */
-    fwdBtn.hidden = seekUnlocked ? false : !(video.currentTime < mainSeek.max - 0.25);
+    fwdBtn.hidden = seekUnlocked ? false : !(video.currentTime < activeSeek().max - 0.25);
   }
 
   /* A Forward tap that cannot advance (position already at the watermark
@@ -790,13 +847,13 @@
     loadSection(idx);
     var sec = currentSection();
     var mark = Math.max(S.sectionMarks[sec.id] || 0, sectionStartOffset(sec));
-    if (mainSeek) mainSeek.max = mark;
+    if (activeSeek()) activeSeek().max = mark;
     function land() {
       var pos = sectionStartOffset(sec);
       if (typeof fromEnd === "number" && video.duration && isFinite(video.duration)) {
         pos = Math.max(0, Math.min(video.duration - fromEnd, mark));
       }
-      if (mainSeek) mainSeek.lastCT = pos;
+      if (activeSeek()) activeSeek().lastCT = pos;
       try { video.currentTime = pos; } catch (e) { /* shim */ }
       updateForwardBtn();
       updateProgress();
@@ -824,7 +881,7 @@
      section's end. While a card is open the button stands down — the
      card's own Back control is the way out of a card. */
   function back15() {
-    if (!video || !mainSeek || !S.manifest) return;
+    if (!video || !activeSeek() || !S.manifest) return;
     var ov = $("overlay");
     if (ov && !ov.hidden) return;
     var t = video.currentTime || 0;
@@ -920,7 +977,14 @@
   function inviterFirstName() { var d = refDisplay(); return d ? d.split(" ")[0] : ""; }
 
   function chipBeatData() {
-    var V = viewer.name || "", I = inviterFirstName();
+    /* B40 item 2b (Rob, 30 Nov 2026): the viewer fallback is the
+       neutral "You" — the demo prospect IS the viewer, so with no name
+       in state the demo's spots carry YOU/You, never the film's baked
+       placeholder ("Maria" in the contacts, "Welcome, Alicia" on the
+       recipient screen). Every viewer chip below therefore builds
+       unconditionally; a placeholder name must be impossible for any
+       viewer to see, name or no name. */
+    var V = viewer.name || "You", I = inviterFirstName();
     /* B39: labels beside avatars carry FIRST names only (Rob, 30 Nov
        2026) — the viewer's avatar labels use the first name too. */
     var V1 = V ? V.split(" ")[0] : V;
@@ -942,7 +1006,7 @@
       var names = [V];
       var out = [];
       cys.forEach(function (cy, i) {
-        var cond = i === 0 ? "viewer" : null;
+        var cond = null; /* B40 2b: the viewer's row always renders (name or "You") */
         out.push(C(42.66, cy - 2.6, 13.7, 5.2, names[i], { bg: LIST_BG, color: UI_TEXT, fs: 3.3, weight: 600, pad: 0.55, cond: cond, maxChars: 13 }));
         out.push(C(39.06, cy - 2.92, 3.28, 5.83, names[i].charAt(0), { bg: fills[i], fs: 2.9, weight: 700, circle: true, align: "center", cond: cond }));
       });
@@ -958,7 +1022,7 @@
     function teamCovers() {
       return [
         C(53.9, 27.1, 8.5, 5.2, I, { bg: "#101F3F", fs: 2.65, upper: true, pad: 0.4, cond: "inviter", maxChars: 12 }),
-        C(53.9, 49.8, 8.5, 5.2, V1, { bg: "#0D243F", fs: 2.65, upper: true, pad: 0.4, cond: "viewer", maxChars: 12 })
+        C(53.9, 49.8, 8.5, 5.2, V1, { bg: "#0D243F", fs: 2.65, upper: true, pad: 0.4, maxChars: 12 })
       ];
     }
     /* B39: the second chain's baked Stooge labels are FULL names beside
@@ -987,25 +1051,25 @@
       return which.map(function (k) { return all[k]; });
     }
     return [
-      { id: "demo-list-1", sec: "s06", from: 8.41, to: 11.11, chips: listChips() },
-      { id: "demo-contact-1", sec: "s06", from: 11.36, to: 15.16, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
-      { id: "demo-recipient", sec: "s06", from: 15.12, to: 16.00, chips: [
-        C(38.3, 49.4, 23.4, 7.2, "Welcome, " + V1, { bg: PHONE_NAVY, fs: 4.8, weight: 700, align: "center", cond: "viewer", maxChars: 16 }),
+      { id: "demo-list-1", sec: "s06", from: 8.19, to: 11.15, chips: listChips() },
+      { id: "demo-contact-1", sec: "s06", from: 11.13, to: 15.10, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-recipient", sec: "s06", from: 15.07, to: 16.04, chips: [
+        C(38.3, 49.4, 23.4, 7.2, "Welcome, " + V1, { bg: PHONE_NAVY, fs: 4.8, weight: 700, align: "center", maxChars: 16 }),
         C(42.4, 61.5, 15.2, 4.6, "Sent to you by " + I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.2, weight: 600, align: "center", cond: "inviter", maxChars: 20 })
       ] },
-      { id: "demo-contact-2", sec: "s06", from: 16.11, to: 18.46, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
-      { id: "demo-list-2", sec: "s06", from: 19.11, to: 21.91, chips: listChips() },
-      { id: "demo-figures", sec: "s06", from: 22.50, to: 25.55, chips: [
+      { id: "demo-contact-2", sec: "s06", from: 16.02, to: 18.36, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-list-2", sec: "s06", from: 18.87, to: 21.92, chips: listChips() },
+      { id: "demo-figures", sec: "s06", from: 21.90, to: 25.81, chips: [
         C(26, 40.9, 24, 5.0, I, { fs: 3.4, weight: 700, italic: true, align: "center", cond: "inviter", maxChars: 12 }),
-        C(16.7, 77.7, 12.0, 4.6, V1, { fs: 3.4, weight: 700, italic: true, align: "center", cond: "viewer", maxChars: 12 }),
+        C(16.7, 77.7, 12.0, 4.6, V1, { fs: 3.4, weight: 700, italic: true, align: "center", maxChars: 12 }),
         C(31.1, 77.7, 12.0, 4.6, "Larry", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
         C(56.9, 77.7, 12.0, 4.6, "Moe", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
         C(71.4, 77.7, 12.0, 4.6, "Curly", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" })
       ] },
-      { id: "demo-activity", sec: "s06", from: 28.76, to: 37.55, chips: [
-        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, cond: "viewer", maxChars: 9 })
+      { id: "demo-activity", sec: "s06", from: 28.68, to: 37.58, chips: [
+        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, maxChars: 9 })
       ] },
-      { id: "team-2", sec: "s06", from: 71.85, to: 82.45, chips: teamCovers().concat(chainBStoogeCovers()) },
+      { id: "team-2", sec: "s06", from: 71.40, to: 82.54, chips: teamCovers().concat(chainBStoogeCovers()) },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
@@ -1017,14 +1081,14 @@
          cuts in 10.25, flips to the x12 layout 17.75, cuts away 38.5;
          the price card's $756 box is fully formed 89.5 and the card
          cuts at 103.5. Digit geometry probed at full res (see log). */
-      { id: "calc-reveal-1", sec: "s07", from: 10.25, to: 18.02, chips: [
+      { id: "calc-reveal-1", sec: "s07", from: 10.22, to: 17.96, chips: [
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 })
       ] },
-      { id: "calc-reveal-2", sec: "s07", from: 18.02, to: 38.50, chips: [
+      { id: "calc-reveal-2", sec: "s07", from: 17.96, to: 38.82, chips: [
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
         C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
       ] },
-      { id: "calc-price", sec: "s07", from: 89.5, to: 103.4, chips: [
+      { id: "calc-price", sec: "s07", from: 88.94, to: 103.19, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
@@ -1038,6 +1102,11 @@
     chipLayerEl = $("chip-layer");
     chipFrameEl = $("chip-frame");
     if (!chipLayerEl || !chipFrameEl) return;
+    /* Idempotent (B40 item 2b): a resume that restores the viewer's
+       identity rebuilds the chip DOM with the name in hand. */
+    chipFrameEl.replaceChildren();
+    chipBeatEls = [];
+    chipActiveId = "__none__";
     chipBeatData().forEach(function (b) {
       var holder = el("div", "nchip-beat");
       holder.hidden = true;
@@ -1188,8 +1257,16 @@
       { letter: "A", word: "Associate", at: 14.84 },
       { letter: "A", word: "Action", at: 16.46 }
     ] },
+    /* B37b (Rob, 30 Nov 2026 — reverses the original B37 spec after he
+       watched it): NET expands word by word exactly like RLAA — NO /
+       EXTRA / TIME land beside N / E / T on their spoken onsets (ASR of
+       the shipped s05: "No" 20.60, "extra" 20.72, "time" 21.00), and the
+       NET LEARNING caption stays. RLAA above is untouched — Rob's
+       verdict on it: "looks fantastic, perfect". */
     { id: "net", sec: "s05", from: 19.54, to: 21.50, caption: "NET LEARNING", rows: [
-      { letter: "N" }, { letter: "E" }, { letter: "T" }
+      { letter: "N", word: "No", at: 20.60 },
+      { letter: "E", word: "Extra", at: 20.72 },
+      { letter: "T", word: "Time", at: 21.00 }
     ] }
   ];
   var acroLayerEl = null, acroFrameEl = null, acroBeatEls = [], acroStateKey = "__none__";
@@ -1291,7 +1368,7 @@
      only beside avatars per Rob's name-format split. Pure function of
      currentTime like the chips and acronym stacks — seek-safe, never
      blocks the film or a card. */
-  var DEMO_FROM = 37.62, DEMO_TO = 48.08;
+  var DEMO_FROM = 37.59, DEMO_TO = 48.13;
   var demoLayerEl = null, demoFrameEl = null, demoSceneEl = null, demoStateKey = "__init__";
   var AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5EA2EC'/><stop offset='1' stop-color='#2456D8'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='38' cy='33' r='13' fill='#EAF2FE'/><path d='M13 84c3-15 13-22 25-22s22 7 25 22z' fill='#EAF2FE'/><rect x='64' y='50' width='25' height='42' rx='5' fill='#0F2D5F'/><rect x='67.5' y='55' width='18' height='25' rx='2' fill='#9CC2F7'/><circle cx='76.5' cy='86' r='2.4' fill='#9CC2F7'/></svg>");
 
@@ -1307,6 +1384,11 @@
     demoLayerEl = $("demo-layer");
     demoFrameEl = $("demo-frame");
     if (!demoLayerEl || !demoFrameEl) return;
+    /* Idempotent (B40 item 2b): rebuilt when a resume restores the
+       viewer's identity, so the scene's labels carry the real names. */
+    demoFrameEl.replaceChildren();
+    demoSceneEl = null;
+    demoStateKey = "__init__";
     var inv = (inviterFirstName() || "ROB").toUpperCase();
     var vie = viewer.name ? viewer.name.split(" ")[0].toUpperCase() : "YOU";
     var scene = el("div", "scene");
@@ -1413,7 +1495,7 @@
   var stackLayerEl = null, stackFrameEl = null, stackSceneEl = null, stackStateKey = null;
   var AV_GREEN = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8FE388'/><stop offset='1' stop-color='#3E7C22'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='50' cy='36' r='16' fill='#FFFFFF'/><path d='M20 86c4-18 16-26 30-26s26 8 30 26z' fill='#FFFFFF'/></svg>");
   function stackStageAt(t) {
-    if (t < 153.0 || t >= 188.4) return "";
+    if (t < 153.0 || t >= 188.74) return "";
     if (t < 158.1) return "setup";
     if (t < 173.9) return "act";
     if (t < 176.0) return "wset";
@@ -1440,20 +1522,31 @@
       spine.setAttribute("stroke", "#7FA8DC"); spine.setAttribute("stroke-width", "5");
       spine.setAttribute("stroke-opacity", "0.55");
       svg.appendChild(spine);
-      var grp = document.createElementNS(NS, "g");
-      grp.setAttribute("class", "stack-lines");
-      /* owner -> branch lines: inviter (800,99) to the three at x 1088,
-         viewer (800,243) to the friend at x 512 (the friend stands on the
+      /* B40 polish (Rob, 30 Nov 2026): the connector lines live in TWO
+         groups so they can fade on their own schedule — the viewer's
+         line to the friend, and the inviter's three branch lines. Both
+         stay up through setup AND the act travel; each fades once its
+         people have landed (see syncStack's landed flags). Before this
+         pass all four lines shared one group shown only in setup, so
+         they vanished the moment travel started. */
+      function lineGroup(cls, pairs) {
+        var g = document.createElementNS(NS, "g");
+        g.setAttribute("class", cls);
+        pairs.forEach(function (pr) {
+          var ln = document.createElementNS(NS, "line");
+          ln.setAttribute("x1", String(pr[0])); ln.setAttribute("y1", String(pr[1]));
+          ln.setAttribute("x2", String(pr[2])); ln.setAttribute("y2", String(pr[3]));
+          ln.setAttribute("stroke", "#8FB8F5"); ln.setAttribute("stroke-width", "4.5");
+          ln.setAttribute("stroke-opacity", "0.85");
+          g.appendChild(ln);
+        });
+        return g;
+      }
+      /* inviter (800,99) -> branch lines to the three at x 1088 */
+      svg.appendChild(lineGroup("stack-lines-inv", [[847, 99, 1041, 99], [847, 99, 1041, 243], [847, 99, 1041, 387]]));
+      /* viewer (800,243) -> the friend at x 512 (the friend stands on the
          viewer's LEFT — the right column is the inviter's three) */
-      [[847, 99, 1041, 99], [847, 99, 1041, 243], [847, 99, 1041, 387], [753, 243, 559, 243]].forEach(function (pr) {
-        var ln = document.createElementNS(NS, "line");
-        ln.setAttribute("x1", String(pr[0])); ln.setAttribute("y1", String(pr[1]));
-        ln.setAttribute("x2", String(pr[2])); ln.setAttribute("y2", String(pr[3]));
-        ln.setAttribute("stroke", "#8FB8F5"); ln.setAttribute("stroke-width", "4.5");
-        ln.setAttribute("stroke-opacity", "0.85");
-        grp.appendChild(ln);
-      });
-      svg.appendChild(grp);
+      svg.appendChild(lineGroup("stack-lines-fr", [[753, 243, 559, 243]]));
       scene.appendChild(svg);
     }
     function person(cls, label, green, ringCls, branch) {
@@ -1493,24 +1586,183 @@
       stackFrameEl.style.fontSize = (vr.height / 100) + "px";
     } catch (e) { /* layout is best-effort; CSS defaults hold */ }
   }
+  var stackStageOnly = "";
   function syncStack() {
     if (!stackLayerEl || !stackFrameEl || !stackSceneEl) return;
     var stage = "";
+    var t = 0;
     var sp = $("screen-player");
     if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
       var sec = currentSection();
-      if (sec && sec.id === "s07") stage = stackStageAt(video.currentTime);
+      if (sec && sec.id === "s07") { t = video.currentTime; stage = stackStageAt(t); }
     }
-    if (stage === stackStateKey) { if (stage) layoutStackFrame(); return; }
-    var snap = (stage === "wset" && stackStateKey === "act") || (stage === "aset" && stackStateKey === "wait");
-    stackStateKey = stage;
+    /* B40 polish: connector-line landed flags. Persons transition 2.0s;
+       act travel starts 158.1 — the friend (delay 0s) lands ~160.1,
+       Larry (1.6s) ~161.7, Moe (2.2s) ~162.3, Curly (2.8s) ~162.9. The
+       friend line fades at 160.6, the inviter's branch lines at 163.4
+       (just after Curly lands). The flags ride the state key so the
+       class flips mid-stage WITHOUT touching the persons' positions —
+       no transition restarts. aset (the wait composition's hold) starts
+       fully landed: both flags on. */
+    var frLanded = stage === "aset" || (stage === "act" && t >= 160.6);
+    var invLanded = stage === "aset" || (stage === "act" && t >= 163.4);
+    var key = stage + (frLanded ? "+lfr" : "") + (invLanded ? "+linv" : "");
+    if (key === stackStateKey) { if (stage) layoutStackFrame(); return; }
+    var snap = (stage === "wset" && stackStageOnly === "act") || (stage === "aset" && stackStageOnly === "wait");
+    stackStateKey = key;
+    stackStageOnly = stage;
     stackLayerEl.hidden = !stage;
     if (stage) {
       var cls = stage === "wset" ? "setup" : (stage === "aset" ? "act" : stage);
+      if (frLanded) cls += " lfr";
+      if (invLanded) cls += " linv";
       stackSceneEl.className = "stack " + cls + (snap ? " noanim" : "");
       layoutStackFrame();
       if (snap) setTimeout(function () { if (stackSceneEl) stackSceneEl.classList.remove("noanim"); }, 120);
     }
+  }
+
+  /* ---------------- B38: standby priming + promotion ----------------
+   * Diagnosis: player-section-buffering-diagnosis-20261130.md. The old
+   * preload element was load()-only — iOS downloads almost nothing for
+   * a paused element, so every boundary paid a full cold load on the
+   * critical path. Now the standby is PLAYED muted (the only signal
+   * iOS honors) until its buffer covers the whole section, then paused;
+   * at the boundary the two elements swap roles and the outgoing frame
+   * stays up until the incoming element fires 'playing'. Any doubt —
+   * standby not ready, fullscreen native player up — falls back to
+   * exactly today's cold load. */
+  var standby = { idx: -1, ready: false };
+  var swapPending = false;
+
+  function primeStandby(idx) {
+    standby.idx = idx; standby.ready = false;
+    if (!preloadVideo || !S.manifest || idx < 0 || idx >= S.manifest.sections.length) return;
+    var sec = S.manifest.sections[idx];
+    try {
+      preloadVideo.muted = true;
+      var want = mediaUrl(sec);
+      var have = (preloadVideo.getAttribute && preloadVideo.getAttribute("src")) || preloadVideo.src || "";
+      if (have !== want && !String(have).endsWith(want)) {
+        preloadVideo.src = want;
+        preloadVideo.load();
+      }
+      playStandby();
+    } catch (e) { /* priming is best-effort */ }
+  }
+
+  function playStandby() {
+    if (!preloadVideo || standby.idx < 0 || standby.ready) return;
+    var ov = $("overlay");
+    if (ov && !ov.hidden) return;   // a card holds ALL media still
+    try { var p = preloadVideo.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* best-effort */ }
+  }
+
+  function checkStandby() {
+    if (standby.ready || standby.idx < 0 || !preloadVideo) return;
+    var el = preloadVideo, done = false;
+    try {
+      if (el.duration && el.buffered && el.buffered.length) {
+        for (var i = 0; i < el.buffered.length; i++) {
+          if (el.buffered.start(i) <= 0.05 && el.buffered.end(i) >= el.duration - 0.5) done = true;
+        }
+      }
+      if (!done && el.readyState >= 3 && el.duration && el.currentTime >= el.duration - 0.6) done = true;
+    } catch (e) { /* shim elements report nothing — never ready, cold path */ }
+    if (done) {
+      standby.ready = true;
+      try { el.pause(); } catch (e) { /* best-effort */ }
+    }
+  }
+
+  function tryPromote(idx, startAt) {
+    if (!standby.ready || standby.idx !== idx || !preloadVideo) return false;
+    /* A swap under the iOS native fullscreen player would yank the
+       viewer out of it — cold-load instead, exactly as today. */
+    if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
+    var incoming = preloadVideo, outgoing = video;
+    try { outgoing.pause(); } catch (e) { /* best-effort */ }
+    video = incoming; preloadVideo = outgoing;
+    swapPending = true;
+    try {
+      incoming.classList.add("promoting");
+      incoming.hidden = false;
+      incoming.muted = false;
+      applySpeed();
+      var g = guardFor(incoming);
+      if (g) { g.max = startAt; g.lastCT = startAt; }
+      incoming.currentTime = startAt;
+      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
+    return true;
+  }
+
+  function settleSwap() {
+    if (!swapPending) return;
+    swapPending = false;
+    try { preloadVideo.pause(); } catch (e) { /* best-effort */ }
+    preloadVideo.hidden = true;
+    if (video.classList) video.classList.remove("promoting");
+    primeStandby(S.sectionIndex + 1);
+  }
+
+  /* Spinner: shown only when a stall outlasts ~700ms — a primed cut
+     never flashes it, a real stall still gets its signal. */
+  var spinnerTimer = null;
+  function armSpinner() {
+    if (spinnerTimer) return;
+    spinnerTimer = setTimeout(function () {
+      spinnerTimer = null;
+      var sp = $("spinner"); if (sp) sp.hidden = false;
+    }, 700);
+    if (spinnerTimer && typeof spinnerTimer.unref === "function") spinnerTimer.unref();
+  }
+  function hideSpinner() {
+    if (spinnerTimer) { clearTimeout(spinnerTimer); spinnerTimer = null; }
+    var sp = $("spinner"); if (sp) sp.hidden = true;
+  }
+
+  /* One binding for BOTH stage elements: events from the standby feed
+     only the standby machine; events from the active element drive the
+     player, whichever physical element that currently is. */
+  function bindVideo(el) {
+    el.addEventListener("timeupdate", function () {
+      if (el === preloadVideo) { checkStandby(); return; }
+      if (el !== video) return;
+      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap();
+      if (activeSeek() && S.manifest) {
+        var secNow = currentSection();
+        if (secNow && (activeSeek().max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = activeSeek().max;
+        var nowMs = Date.now();
+        if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); }
+      }
+    });
+    el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); } });
+    el.addEventListener("loadedmetadata", function () {
+      if (el === preloadVideo) { checkStandby(); return; }
+      if (el !== video) return;
+      layoutChipFrame(); layoutAcroFrame(); layoutDemoFrame(); layoutStackFrame();
+    });
+    el.addEventListener("loadeddata", function () { if (el === video) wdCanplaySeen = true; });
+    el.addEventListener("ended", function () { if (el === video) onEnded(); });
+    el.addEventListener("waiting", function () { if (el === video) armSpinner(); });
+    el.addEventListener("playing", function () {
+      if (el === preloadVideo) { checkStandby(); return; }
+      if (el !== video) return;
+      hideSpinner();
+      if (swapPending) settleSwap();
+    });
+    el.addEventListener("canplay", function () {
+      if (el === preloadVideo) { checkStandby(); return; }
+      if (el !== video) return;
+      hideSpinner(); wdCanplaySeen = true;
+    });
+    el.addEventListener("progress", function () { if (el === preloadVideo) checkStandby(); });
+    el.addEventListener("error", function () {
+      if (el !== video) return;
+      logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
+      wdStallTicks = Math.max(wdStallTicks, 3);
+    });
   }
 
   function loadSection(idx) {
@@ -1519,28 +1771,49 @@
        completeSection's advance, a resume, a sections-menu jump, a
        boundary-crossing Back 15s. Nothing else calls loadSection. */
     if (idx > S.furthestSection) S.furthestSection = idx;
-    wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
-    /* Seek guard: the watermark belongs to the section — a new section
-       starts at 0, so nothing watched elsewhere can be jumped to here. */
-    if (mainSeek) { mainSeek.max = 0; mainSeek.lastCT = -1; }
-    updateForwardBtn();
+    wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0; wdCanplaySeen = false;
     var sec = currentSection();
-    video.src = mediaUrl(sec);
-    video.load();
-    /* B27: apply the start skip (if any) — the watermark initializes AT
-       the offset, so the skipped head is treated as already-watched
+    /* B27: the start skip (if any) — the watermark initializes AT the
+       offset, so the skipped head is treated as already-watched
        territory: the viewer can rewind into it freely (backward is
        always free) but the section simply starts past it. */
     var startAt = sectionStartOffset(sec);
-    if (startAt > 0) {
-      if (mainSeek) { mainSeek.max = startAt; mainSeek.lastCT = startAt; }
-      try { video.currentTime = startAt; } catch (e) { /* shim */ }
+    /* B38: a fully-buffered standby for THIS section promotes in place
+       — no fresh load on the critical path, the outgoing frame held
+       until the incoming element plays. Anything else takes the cold
+       path below: exactly the pre-B38 behavior (guard reset, fresh
+       src + load, start skip applied to the element). */
+    var promoted = tryPromote(idx, startAt);
+    if (!promoted) {
+      /* Seek guard: the watermark belongs to the section — a new
+         section starts at 0, so nothing watched elsewhere can be
+         jumped to here. */
+      if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+      video.src = mediaUrl(sec);
+      video.load();
+      if (startAt > 0) {
+        if (activeSeek()) { activeSeek().max = startAt; activeSeek().lastCT = startAt; }
+        try { video.currentTime = startAt; } catch (e) { /* shim */ }
+      }
     }
+    updateForwardBtn();
     var total = S.manifest.sections.length;
     $("section-label").textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
     updateProgress();
-    var next = S.manifest.sections[idx + 1];
-    if (next) { preloadVideo.src = mediaUrl(next); preloadVideo.load(); }
+    /* B38: prime the NEXT section for real (muted play until fully
+       buffered). Skipped after a promotion — the outgoing element is
+       still on screen holding the last frame; settleSwap primes the
+       following section once it hides. */
+    if (!promoted) primeStandby(idx + 1);
+    /* B40 (freeze addendum, Rob 30 Nov 2026): the recap beat's assets
+       preload WITH the section — the close-swap response clip is
+       fetched the moment s07 loads, ~40 seconds before it plays, so
+       the film never waits on a fetch at the beat. (The cover's board
+       photos are the Dream Board gallery's own URLs, already in the
+       browser cache from the board build.) */
+    if (sec.id === "s07" && typeof window.Audio === "function") {
+      try { var pre = new window.Audio(); pre.preload = "auto"; pre.src = CLOSE_SWAP.src; } catch (e) { /* best-effort */ }
+    }
     logEvent("section_started", { section: sec.id, n: sec.n });
     ltEvent("section_reached", { section: sec.id });
     /* B31 close pass: entering any section restores the film audio and
@@ -1587,6 +1860,9 @@
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
     $("btn-playpause").textContent = "⏸ Pause";
+    /* B38: any play of the film also resumes standby priming (a card
+       opening pauses the standby; its close path lands here). */
+    playStandby();
   }
 
   function pauseVideo() {
@@ -1613,7 +1889,7 @@
 
   function onEnded() {
     /* A section that finishes naturally is watched to its full duration. */
-    if (video.ended && video.duration && mainSeek) mainSeek.max = video.duration;
+    if (video.ended && video.duration && activeSeek()) activeSeek().max = video.duration;
     /* Section-skip fix (27 Nov 2026): every boundary interaction fires
        0.1–0.2s BEFORE the section's end (endMinus), so the card opens with
        the media a few frames from the end — and on phones the pipeline can
@@ -1651,7 +1927,7 @@
       wdStallTicks = 0;
       wdRecoveries++;
       logEvent("playback_stall_recovery", { section: currentSection().id, at: Math.round(ct * 10) / 10, attempt: wdRecoveries });
-      if (wdRecoveries === 2) {
+      if (wdRecoveries === 2 && wdCanplaySeen) {
         try {
           var t = ct, restored = false;
           video.addEventListener("loadedmetadata", function () {
@@ -1730,6 +2006,21 @@
     rwRow.appendChild(rw);
     wrap.appendChild(rwRow);
     wrap.appendChild(card);
+    /* B40 (30 Nov 2026): the guaranteed-exit row — the second wrap-level
+       row, BELOW the card. It starts hidden; the card-safety watcher
+       (below) reveals it when a card has been up too long without
+       advancing. Living in the wrap like the Back row, it can never be
+       rebuilt away by a renderer, and it sits OUTSIDE the card's
+       scrolling box, so it can never be clipped off the bottom edge
+       the way the close cards' own proceed buttons were (the trap Rob
+       hit twice on 30 Nov — see the B40 build log). */
+    var fbRow = el("div", "card-fallback-row");
+    fbRow.hidden = true;
+    var fb = el("button", "btn btn-primary btn-big card-fallback-btn", "Continue \u25B6");
+    fb.addEventListener("click", function () { cardSafetyProceed(); });
+    fbRow.appendChild(fb);
+    wrap.appendChild(fbRow);
+    startCardSafety();
     return { overlay: overlay, card: card };
   }
 
@@ -1953,16 +2244,65 @@
     var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
     var collage = savedCollageEl(board);
     if (collage) closeCoverEl.appendChild(collage);
-    var btn = el("button", "btn btn-primary btn-big close-cover-keep", i13.proceedLabel || "KEEP GOING ▶");
-    btn.addEventListener("click", function () {
-      closeCoverDismissed = true;
-      hideCloseCover();
-    });
-    closeCoverEl.appendChild(btn);
+    /* B40 (Rob, 30 Nov 2026): the cover's KEEP GOING button is GONE —
+       Rob identified this surface as the board recap card and had
+       already ruled the button removed. The cover is now a pure
+       picture swap with no tap target: it rises when the I-13 pause
+       card (38.5) auto-resumes, covers the dream passage, and lifts
+       at the passage's end on its own. */
   }
   function hideCloseCover() {
     closeCoverActive = false;
-    if (closeCoverEl) closeCoverEl.hidden = true;
+    closeCoverPhase = null;
+    if (closeCoverEl) {
+      closeCoverEl.hidden = true;
+      var col = closeCoverEl.querySelector(".board-collage");
+      if (col) col.style.transform = "";
+    }
+  }
+
+  /* B40 DREAM PASSAGE (Rob's new design, 30 Nov 2026 — supersedes the
+     B31 flat mosaic for the s07 window): the cover is a camera. It
+     opens on the viewer's full board, ZOOMS to their RIDE pick for
+     the car beat, pans to their HOME pick for the home beat, then
+     settles back to the full board for the rest of the window. Beats
+     measured from the film itself (ASR + frame-diff, s07-local): the
+     baked F-150 shot sits ~41.25–43.25, the lake-house shot
+     ~43.25–46.5, and the spoken beats land at ~40.9 (car) / ~42.8
+     (home); the zooms start just ahead of each shot so the camera
+     settles as the beat lands. A category with NO pick holds the
+     full board — a demo/stock image never stands in for a pick. */
+  var CLOSE_ZOOM = [
+    { until: 41.2, phase: "board" },
+    { until: 43.2, phase: "ride" },
+    { until: 46.4, phase: "home" },
+    { until: 82.7, phase: "board" }
+  ];
+  var closeCoverPhase = null;
+  function coverPhaseAt(ct) {
+    for (var i = 0; i < CLOSE_ZOOM.length; i++) if (ct < CLOSE_ZOOM[i].until) return CLOSE_ZOOM[i].phase;
+    return "board";
+  }
+  function applyCoverZoom(phase) {
+    if (!closeCoverEl || closeCoverEl.hidden) return;
+    var collage = closeCoverEl.querySelector(".board-collage");
+    if (!collage) return;
+    var target = null;
+    if (phase === "ride" || phase === "home") {
+      var kids = collage.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        var d = kids[i].dataset || {};
+        if (d.cat === phase && d.pick) { target = kids[i]; break; }
+      }
+    }
+    if (!target || !target.offsetWidth || !collage.offsetWidth) { collage.style.transform = ""; return; }
+    var W = collage.offsetWidth, H = collage.offsetHeight;
+    var tw = target.offsetWidth, th = target.offsetHeight;
+    var cx = target.offsetLeft + tw / 2, cy = target.offsetTop + th / 2;
+    var k = Math.min(W / tw, H / th) * 0.94;
+    if (!(k > 1.12)) { collage.style.transform = ""; return; }
+    if (k > 3.2) k = 3.2;
+    collage.style.transform = "translate(" + (W / 2 - cx * k) + "px," + (H / 2 - cy * k) + "px) scale(" + k + ")";
   }
   function syncCloseCover() {
     if (!closeCoverEl || !video || !S.manifest) return;
@@ -1972,7 +2312,9 @@
     var inWindow = !!(sec && sec.id === "s07" && playerUp && !S.finished && $("overlay").hidden
       && video.currentTime >= CLOSE_COVER_START && video.currentTime < CLOSE_COVER_END);
     if (inWindow && !closeCoverDismissed && viewerHasBoardPicks()) {
-      if (!closeCoverActive) { buildCloseCover(); closeCoverActive = true; closeCoverEl.hidden = false; }
+      if (!closeCoverActive) { buildCloseCover(); closeCoverActive = true; closeCoverEl.hidden = false; closeCoverPhase = null; }
+      var phase = coverPhaseAt(video.currentTime);
+      if (phase !== closeCoverPhase) { closeCoverPhase = phase; applyCoverZoom(phase); }
     } else if (closeCoverActive) {
       hideCloseCover();
     }
@@ -2023,6 +2365,73 @@
     /* B32: the card is answered and the film is moving again — return
        to fullscreen if we exited it for this card. */
     fsRestoreAfterCard();
+  }
+
+  /* ---------------- B40 card safety (30 Nov 2026) ----------------
+     The trap, reproduced and measured before this fix (B40 build log):
+     while a card is open, EVERY transport control stands down by design
+     (Play/Pause, Restart section, Back 15s, Sections-menu jumps all
+     no-op), and the card's Back escape re-arms the same card — so a
+     card's own forward control is the ONLY exit. On the two Section 7
+     recap cards and the fork's post-blue state that control is a single
+     button rendered last in a non-scrolling flex card; when the card's
+     content is taller than the stage (routine on phones), the button is
+     pushed to/past the overlay's bottom edge and the overlay's scroll
+     range does not cover the spill — the viewer sees the top slice of a
+     blue button with no label and has NO way forward (Rob, live, twice:
+     the calculator recap and the fork after BLUE).
+     The guarantee built here, independent of narration state and of any
+     single renderer's button: a watcher reveals a labeled Continue in
+     the wrap-level fallback row (never clippable, never rebuilt away)
+     once a card has clearly overstayed — 8s for cards whose advance
+     needs no answer (close cards, post-answer validations), 20s while
+     a question still awaits its answer — and never while narration is
+     playing or within 3s of it ending, so the B35 no-Continue natural
+     path (validation plays, flow auto-continues) is never pre-empted.
+     Play pressed while a card is up runs the same proceed whenever a
+     defined forward action exists (see the transport handler). */
+  var cardSafetyTimer = null, cardSafetyTrack = null;
+  function startCardSafety() {
+    /* A setTimeout chain, not setInterval: it keeps the watcher alive
+       in every environment the player runs in (the watchdog's interval
+       is separately guarded). Started once, on the first card. */
+    if (cardSafetyTimer) return;
+    cardSafetyTimer = true;
+    var loop = function () { cardSafetyTick(); setTimeout(loop, 500); };
+    setTimeout(loop, 500);
+  }
+  function cardSafetyTick() {
+    var cc = S.currentCard;
+    if (!cc) { cardSafetyTrack = null; return; }
+    if (!cardSafetyTrack || cardSafetyTrack.cc !== cc) {
+      cardSafetyTrack = { cc: cc, openedAt: Date.now(), narrPlayed: false, narrEndAt: 0 };
+    }
+    var tr = cardSafetyTrack, now = Date.now();
+    var playing = false;
+    try { playing = !!(narrationAudio && !narrationAudio.paused && !narrationAudio.ended); } catch (e) { /* shim */ }
+    if (playing) { tr.narrPlayed = true; tr.narrEndAt = 0; }
+    else if (tr.narrPlayed && !tr.narrEndAt) tr.narrEndAt = now;
+    var ov = $("overlay");
+    var row = ov.querySelector(".card-fallback-row");
+    if (!row || !row.hidden) return;
+    var it = cc.interaction;
+    var vbox = ov.querySelector(".validation");
+    var answered = (vbox && !vbox.hidden) || it.type === "closeNumber" || it.type === "closeBoard";
+    var delay = answered ? 8000 : 20000;
+    if (now - tr.openedAt < delay) return;
+    if (tr.narrPlayed && (!tr.narrEndAt || now - tr.narrEndAt < 3000)) return;
+    row.hidden = false;
+  }
+  function cardSafetyProceed() {
+    var cc = S.currentCard;
+    if (!cc) return;
+    /* A visible validation Continue is the card's own defined forward
+       action — run IT (the fork's blue Continue is rebound to finish();
+       showValidation's runs closeCardAndProceed + its onContinue). */
+    var vbox = $("overlay").querySelector(".validation");
+    var vbtn = vbox ? vbox.querySelector("button.btn-primary") : null;
+    if (vbtn) { vbtn.click(); return; }
+    closeCardAndProceed(cc.interaction);
   }
 
   function addQuestion(card, it, kickerText, nameSpot) {
@@ -3370,7 +3779,10 @@
         card.appendChild(el("div", "close-num-context", it.startAverage));
       }
       card.appendChild(el("div", "close-num-footer", it.footer));
-      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel);
+      /* B40: the label falls back in code — an unlabeled proceed button
+         (the "solid blue pill with no label" Rob hit) must be impossible
+         from this renderer even if a manifest loses the field. */
+      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel || "KEEP GOING \u25B6");
       btn.addEventListener("click", function () { closeCardAndProceed(it); });
       card.appendChild(btn);
       S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
@@ -3402,10 +3814,20 @@
       card.appendChild(el("div", "card-title",
         viewer.name ? it.headingNamed.replace("{name}", viewer.name) : it.headingAnon));
       card.appendChild(savedCollageEl(board));
-      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel);
-      btn.addEventListener("click", function () { closeCardAndProceed(it); });
-      card.appendChild(btn);
+      /* B40 (Rob's ruling, 30 Nov 2026 ~11:06 MST): this RECAP card has
+         NO button at all — it holds while the viewer sits with their
+         board, then auto-continues into the film. (The Section 5 Dream
+         Board BUILD interaction keeps its proceed control; this is only
+         the Section 7 recap.) The hold is a plain timer on the card's
+         identity: if the card is closed or replaced first (the Back
+         escape, a safety proceed), the timer sees a different open card
+         and does nothing. The B40 card-safety watcher is the backstop
+         if the timer is ever lost. */
       S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
+      var myCard = S.currentCard;
+      setTimeout(function () {
+        if (S.currentCard === myCard) closeCardAndProceed(it);
+      }, 7000);
     },
 
     /* The Fork (I-11) — the film's final beat and only ask. The film itself
@@ -3419,14 +3841,21 @@
       var row = el("div", "opt-row");
       card.appendChild(row);
       var box = addValidation(card);
-      var state = { done: false };
+      var state = { done: false, choice: null };
       var buttons = it.options.map(function (opt) {
         var b = el("button", "opt-btn center pill-" + opt.id);
         b.appendChild(el("span", "opt-main", opt.label));
         if (opt.sub) { b.appendChild(document.createElement("br")); b.appendChild(el("span", "opt-sub", opt.sub)); }
         b.addEventListener("click", function () {
-          if (state.done) return;
+          /* B40 (Rob's UI rule, 30 Nov 2026): after a BLUE tap the RED
+             pill stays ACTIVE at full strength — tapping it takes the
+             normal red path, and the recorded choice + fork_chosen
+             event reflect the FINAL choice. Re-tapping the same pill,
+             or blue after any choice, is a no-op. */
+          if (state.done && state.choice === opt.id) return;
+          if (state.done && opt.id === "blue") return;
           state.done = true;
+          state.choice = opt.id;
           recordAnswer(it, { option: opt.id, label: opt.label });
           emitEvent("fork_chosen", { choice: opt.id });
           ltEvent("fork_chosen", { choice: opt.id });
@@ -3438,10 +3867,11 @@
             playVideo();
             return;
           }
-          buttons.forEach(function (x) { x.classList.add("dim"); });
-          b.classList.remove("dim"); b.classList.add("picked");
-          showValidation(box, it, function (bx) { textValidation(bx, it.blueValidation || ""); });
+          b.classList.add("picked");
+          showValidation(box, it, function (bx) { textValidation(bx, forkCopyText(it.blueValidation || "")); });
           if (it.blueAudio) playNarration(it.blueAudio);
+          var link = forkContactLink();
+          if (link) box.appendChild(link);
           /* The blue path's Continue ends the experience on the recap screen
              instead of resuming the film — rebind it away from the default
              closeCardAndProceed (which would resume the red tail). */
@@ -3541,6 +3971,11 @@
     db.categories.forEach(function (cat, i) {
       var e = board[cat.id] || {};
       var t = el("div", "tile s" + i);
+      /* B40 dream-passage zoom: tiles carry their category + whether
+         they hold a real pick, so the close cover can pan/zoom to the
+         viewer's own ride/home tile (never to an empty/stock tile). */
+      t.dataset.cat = cat.id;
+      if (e.photo || e.upload || e.text) t.dataset.pick = "1";
       if (e.photo) {
         appendTilePhoto(t, e.photo, e.label || cat.title);
       } else if (e.text) {
@@ -3677,6 +4112,24 @@
     emitEvent("enrollment_viewed", {});
     var M = S.manifest, en = M.enrollmentScreen;
     $("enroll-heading").textContent = viewer.name ? viewer.name + " — " + en.heading : en.heading;
+    /* B40 (Rob's copy ruling, 30 Nov 2026): the RED fork response box
+       lives HERE — the red choice transitions to enrollment without
+       delaying s08 playback, and "Complete your setup below" is true
+       on this screen. Text only (no spoken version — s08's film tail
+       already spoke the red response). Shown when the FINAL fork
+       choice is red. */
+    var fnote = $("enroll-fork-note");
+    if (fnote) {
+      fnote.replaceChildren();
+      var forkIt = null;
+      M.sections.forEach(function (sec) { (sec.interactions || []).forEach(function (x) { if (x.id === "I-11") forkIt = x; }); });
+      if (forkIt && forkIt.redValidation && S.answers.fork_choice && S.answers.fork_choice.option === "red") {
+        fnote.appendChild(el("p", "enroll-fork-text", forkCopyText(forkIt.redValidation)));
+        var flink = forkContactLink();
+        if (flink) fnote.appendChild(flink);
+        fnote.hidden = false;
+      } else { fnote.hidden = true; }
+    }
     // Personalization: the viewer's own Dream Board picture (their Ride pick).
     var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
     var pic = null;
@@ -3838,22 +4291,9 @@
       });
     });
 
-    /* Conditional recap — the close recap's THREE beats, composed
-       independently (22 Nov 2026 war-room fix pass, restructured to three
-       beats in Rob's 22 Nov follow-up; PLAYER layer only, the film is
-       unchanged). The film's close presumes all three states for everyone —
-       it says "You said yes," leans on a personalized number, and points at
-       a Dream Board picture; the player's recap must only say what is true
-       for THIS viewer. Per beat (see manifest endScreen.recapBeats):
-       beat 1 (belief): 'not_anymore' -> Rob's approved line; no I-01 answer
-       at all -> the retained generic fallback (safety net, still DRAFT);
-       otherwise the standard callback. Beat 2 (rewards number): a
-       calculator result -> the personalized sentence; none -> Rob's
-       approved no-result line. Beat 3 (picture/pivot): a picture selected
-       -> the film's locked pivot sentence; none -> Rob's approved
-       no-picture line. Alternate beats carry approved audio, chained in
-       beat order; standard beats are text-only, as before. */
-    var beats = end.recapBeats || {};
+    /* The recap state the board mosaic needs (the prose beats that
+       used to compose here were removed by Rob's 30 Nov 2026 ruling —
+       see the B40 RECAP note below). */
     var beliefMeta = S.answerMeta["I-01"];
     var beliefOpt = beliefMeta && beliefMeta.value ? beliefMeta.value.option : null;
     var calcAns = S.answers.calculator_spend;
@@ -3875,72 +4315,15 @@
       var rc = (boardAns && hasPicture) ? savedCollageEl(boardAns) : null;
       if (rc) { rb.appendChild(rc); rb.hidden = false; } else { rb.hidden = true; }
     }
-    var beatAudio = [];
-    // Beat 1 — belief callback (#belief-callback).
-    var b1 = beats.beat1_belief || {};
-    var cbText = end.beliefCallback, cbAudio = null, cbBranch = "standard";
-    if (beliefOpt === "not_anymore" && b1.notAnymore) {
-      cbText = b1.notAnymore.text; cbAudio = b1.notAnymore.audio; cbBranch = "not_anymore";
-    } else if (!beliefOpt && b1.noAnswerFallback) {
-      cbText = b1.noAnswerFallback.text; cbAudio = b1.noAnswerFallback.audio; cbBranch = "fallback";
-    }
-    var bc = $("belief-callback");
-    bc.textContent = cbText;
-    bc.hidden = false;
-    if (cbAudio) beatAudio.push(cbAudio);
-    logEvent("belief_callback_branch", {
-      branch: cbBranch, belief: beliefOpt,
-      hasCalcResult: hasCalcResult, hasBoardEntry: hasBoardEntry
-    });
-    // Beat 2 — rewards number (#recap-rewards).
-    var b2 = beats.beat2_rewards || {};
-    var rwText = null, rwBranch = "standard";
-    if (hasCalcResult && b2.standardTemplate) {
-      rwText = b2.standardTemplate
-        .replace("{monthly}", fmtMoney(calcResultMo))
-        .replace("{yearly}", fmtYearlyFromMonthly(calcResultMo));
-    } else if (b2.noResult) {
-      rwText = b2.noResult.text; rwBranch = "no_result";
-      if (b2.noResult.audio) beatAudio.push(b2.noResult.audio);
-    }
-    var rw = $("recap-rewards");
-    if (rw && rwText != null) { rw.textContent = rwText; rw.hidden = false; }
-    // Beat 3 — picture / pivot (#recap-pivot).
-    var b3 = beats.beat3_picture || {};
-    var pvText = null, pvBranch = "standard";
-    if (hasPicture && b3.standard) {
-      pvText = b3.standard;
-    } else if (b3.noPicture) {
-      pvText = b3.noPicture.text; pvBranch = "no_picture";
-      if (b3.noPicture.audio) beatAudio.push(b3.noPicture.audio);
-    }
-    var pv = $("recap-pivot");
-    if (pv && pvText != null) { pv.textContent = pvText; pv.hidden = false; }
-    // Beat 4 — Best Case (#recap-bestcase): the three-branch readback keyed
-    // to the calculator branch flag (close redraft Addendum 4). Standard
-    // carries the viewer's own yearly figure once, with the $52.80 average
-    // pivot; low and skipped are the Addendum 4 scripts verbatim (they
-    // carry no figure). Blue path only — the red path's enrollment screen
-    // is the "informs" surface.
-    var bcBranch = calculatorBranch(calcResultMo);
-    var bcEl = $("recap-bestcase");
-    if (bcEl && end.bestCase && end.bestCase[bcBranch]) {
-      bcEl.textContent = end.bestCase[bcBranch].replace("{yearly}", fmtYearlyFromMonthly(calcResultMo || 0));
-      bcEl.hidden = false;
-    }
-    /* B31 spoken names: the named recap lead-in ("Okay, {Name} —")
-       rides at the head of the recap's narration chain, before the
-       readback beats. No clip -> the chain is exactly as before. */
-    var leadRecapUrl = spokenUrl("lead_recap");
-    if (leadRecapUrl) beatAudio.unshift(leadRecapUrl);
-    if (beatAudio.length) playNarrationChain(beatAudio);
-    logEvent("recap_beats", {
-      beat1: cbBranch, beat2: rwBranch, beat3: pvBranch, bestCase: bcBranch,
-      belief: beliefOpt, hasCalcResult: hasCalcResult, hasPicture: hasPicture
-    });
-    var j = $("joneses");
-    j.textContent = end.jonesesLine;
-    j.hidden = false;
+    /* B40 RECAP (Rob's rulings, 30 Nov 2026): the prose block is GONE
+       from this page — the belief callback, the rewards paragraph, the
+       picture/pivot paragraph, the Best Case paragraph and the
+       Joneses line, together with their narration chain. The answer
+       CARDS are the recap; the $52.80 average lives at the calculator
+       reveal only and appears nowhere on this page. The manifest
+       keeps the retired texts on file (beat 3's no-picture line still
+       serves the enrollment screen's dream line); nothing renders
+       them here anymore. */
 
     var cta = $("cta-button");
     var href = viewer.ref ? M.cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : M.cta.fallbackUrl;
@@ -4156,23 +4539,12 @@
       $("sharer-credit").textContent = "Shared by " + refDisplay();
     }
 
-    video.addEventListener("timeupdate", function () {
-      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap();
-      /* B32: keep the per-section watermark map current and snapshot
-         progress every few seconds of wall time — a viewer who simply
-         closes the tab mid-section (the Kevin case) is covered by
-         this plus the pagehide/pause snapshots, no event required. */
-      if (mainSeek && S.manifest) {
-        var secNow = currentSection();
-        if (secNow && (mainSeek.max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = mainSeek.max;
-        var nowMs = Date.now();
-        if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); }
-      }
-    });
-    /* B31 close pass safety: any seek (or the pause-state changes that
-       ride with one) re-evaluates the cover and the mute window, so the
-       film can never be left stuck muted or covered after a scrub. */
-    video.addEventListener("seeking", function () { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); });
+    /* B38: both stage elements get the full binding (bindVideo routes
+       by element role at event time, so a promoted standby keeps every
+       hook — triggers, watermark, spinner, speed, overlays). */
+    elMain0 = video; elPre0 = preloadVideo;
+    bindVideo(video);
+    bindVideo(preloadVideo);
     closeCoverEl = $("close-cover");
     /* B31 spoken names: fetch the clips index async and prefetch this
        viewer's clips quietly — never blocks boot or the film. */
@@ -4187,31 +4559,20 @@
     buildDemo();
     buildStack();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); requestAnimationFrame(chipLoop); };
       requestAnimationFrame(chipLoop);
     }
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutAcroFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutDemoFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutStackFrame);
-    video.addEventListener("loadedmetadata", layoutChipFrame);
-    video.addEventListener("loadedmetadata", layoutAcroFrame);
-    video.addEventListener("loadedmetadata", layoutDemoFrame);
-    video.addEventListener("loadedmetadata", layoutStackFrame);
-    video.addEventListener("ended", onEnded);
-    video.addEventListener("waiting", function () { $("spinner").hidden = false; });
-    video.addEventListener("playing", function () { $("spinner").hidden = true; });
-    video.addEventListener("canplay", function () { $("spinner").hidden = true; });
-    video.addEventListener("error", function () {
-      // A media error used to dead-end the viewing silently. Log it and let
-      // the watchdog's reload step make its one recovery attempt.
-      logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
-      wdStallTicks = Math.max(wdStallTicks, 3);
-    });
     /* Seek guards (owner rule, 27 Nov 2026): the presentation element and
        the FAQ element (separate handling, native controls) each get the
-       furthest-watched watermark + seek clamp. */
+       furthest-watched watermark + seek clamp. B38: BOTH stage elements
+       carry a guard — the standby's grows while it primes and resets at
+       promotion, so the clamp always belongs to the active element. */
     mainSeek = makeSeekGuard(video, updateForwardBtn);
+    preSeek = makeSeekGuard(preloadVideo, null);
     var faqVideo0 = $("video-faq");
     if (faqVideo0) faqSeek = makeSeekGuard(faqVideo0, null);
     if (typeof setInterval === "function") {
@@ -4233,7 +4594,22 @@
     });
 
     $("btn-playpause").addEventListener("click", function () {
-      if (!$("overlay").hidden) return;
+      if (!$("overlay").hidden) {
+        /* B40: Play while a card is up means "keep going" wherever the
+           card has a defined forward action — the close cards proceed,
+           and a visible validation Continue runs (the fork's blue
+           Continue finishes). A question still awaiting its answer has
+           no forward action: Play stays a no-op there by design, so a
+           tap can never skip a question. */
+        var cc = S.currentCard;
+        var vbox = $("overlay").querySelector(".validation");
+        if (cc && (cc.interaction.type === "closeNumber" || cc.interaction.type === "closeBoard")) {
+          closeCardAndProceed(cc.interaction);
+        } else if (vbox && vbox.querySelector("button.btn-primary")) {
+          cardSafetyProceed();
+        }
+        return;
+      }
       if (video.paused) playVideo(); else pauseVideo();
     });
     $("btn-restart-section").addEventListener("click", function () {
@@ -4254,13 +4630,13 @@
     if (fwdBtn) {
       fwdBtn.hidden = true;
       fwdBtn.addEventListener("click", function () {
-        if (!video || !mainSeek) return;
+        if (!video || !activeSeek()) return;
         /* B31: unlocked viewers step forward freely (clamped only by
            the section's own duration); everyone else stops at the
            watermark, exactly as before. */
         var target = seekUnlocked
           ? (video.duration ? Math.min(video.currentTime + 15, video.duration) : video.currentTime + 15)
-          : Math.min(video.currentTime + 15, mainSeek.max);
+          : Math.min(video.currentTime + 15, activeSeek().max);
         if (target > video.currentTime + 0.05) {
           try { video.currentTime = target; } catch (e) { /* shim */ }
           updateForwardBtn();
@@ -4540,7 +4916,16 @@
       set: setSpeed,
       options: function () { return SPEED_OPTIONS.slice(); }
     },
-    fsState: function () { return { cardExit: fsCardExit, active: fsIsActive() }; }
+    fsState: function () { return { cardExit: fsCardExit, active: fsIsActive() }; },
+    /* B38 hook: standby priming/promotion state, for tests + debugging. */
+    bufferState: function () {
+      return {
+        standbyIdx: standby.idx,
+        standbyId: (standby.idx >= 0 && S.manifest && S.manifest.sections[standby.idx]) ? S.manifest.sections[standby.idx].id : null,
+        standbyReady: standby.ready, swapPending: swapPending,
+        activeIsPreloadEl: !!(elPre0 && video === elPre0)
+      };
+    }
   };
 
   loadManifest();

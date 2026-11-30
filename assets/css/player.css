@@ -136,6 +136,11 @@ body {
    a second flex item beside #video-main, frozen on the next section's first
    frame (split-screen bug found by Rob on his Mac, 22 Nov 2026). */
 .stage video[hidden] { display: none; }
+/* B38: a promoted standby overlays the stage (absolute) while the
+   outgoing element stays in flow holding the last frame; the class
+   comes off when the incoming element fires 'playing' and the
+   outgoing hides. */
+.stage video.promoting { position: absolute; inset: 0; }
 
 .spinner {
   position: absolute; width: 52px; height: 52px; border-radius: 50%;
@@ -177,8 +182,14 @@ body {
   letter-spacing: .04em; color: #FFFFFF; white-space: nowrap; text-transform: uppercase; }
 .stack-label.ll { right: 124%; text-align: right; }
 .stack-label.lr { left: 124%; }
-.stack-lines { opacity: 0; transition: opacity .5s ease; }
-.stack.setup .stack-lines { opacity: 1; }
+/* B40 polish: two connector groups on separate fade schedules — visible
+   through setup and the act travel, each fading once its people land
+   (.lfr / .linv land flags from syncStack). Wait stage: no rule, hidden. */
+.stack-lines-inv, .stack-lines-fr { opacity: 0; transition: opacity .5s ease; }
+.stack.setup .stack-lines-inv, .stack.setup .stack-lines-fr,
+.stack.act .stack-lines-inv, .stack.act .stack-lines-fr { opacity: 1; }
+.stack.act.lfr .stack-lines-fr { opacity: 0; }
+.stack.act.linv .stack-lines-inv { opacity: 0; }
 /* branch people carry their labels on the RIGHT while they stand beside
    the chain (setup/reset); in the chain (act/wait) labels sit left, like
    the film's own stacking labels */
@@ -263,8 +274,10 @@ body {
 }
 .acro-word[hidden] { display: none; }
 @keyframes acro-in { from { opacity: 0; transform: translateX(-1.4em); } to { opacity: 1; transform: none; } }
-/* NET: three letters ride bigger, and the caption closes the stack. */
-.acro-net .acro-letter { font-size: 21em; }
+/* B37b: NET letters now match RLAA's size exactly — the expansion words
+   land beside them in the same treatment, and the caption closes the
+   stack. (B37's bigger 21em letters left no room for the words.) */
+.acro-net .acro-letter { font-size: 16.5em; }
 .acro-caption {
   font-weight: 800; text-transform: uppercase; letter-spacing: .16em;
   font-size: 5em; color: var(--paper); line-height: 1.15;
@@ -329,7 +342,14 @@ body {
    content regions flex and scroll INTERNALLY if they must, while proceed
    controls (step nav, board actions, calculator result + Done) stay pinned
    and visible. The overlay's own scroll remains only as a backstop. */
-.card { width: 100%; max-width: 640px; height: 100%; display: flex; flex-direction: column; gap: 16px; margin: auto 0; }
+.card { width: 100%; max-width: 640px; height: 100%; display: flex; flex-direction: column; gap: 16px; margin: auto 0; overflow-y: auto; }
+/* B40: the card scrolls INTERNALLY when its content is taller than the
+   stage — before this, overflowing content simply spilled past the
+   card's bottom edge (the overlay's scroll range did not cover the
+   spill), which is how the close cards' only exit button ended up
+   clipped to an unlabeled blue slice on phones. Internal scroll makes
+   every part of every card reachable; the wrap-level fallback row and
+   the close cards' safe centering below complete the guarantee. */
 /* B35: openCard wraps the card so the Back escape row lives OUTSIDE
    the card element — renderers that rebuild the card mid-flow (the
    calculator readback, the Dream Board's steps) can no longer wipe
@@ -350,7 +370,13 @@ body {
 
 .opt-grid { display: flex; flex-direction: column; gap: 12px; padding: 2px; }
 .opt-row { display: flex; gap: 12px; }
-.opt-row .opt-btn { flex: 1; }
+.opt-row .opt-btn { flex: 1; min-width: 0; }
+/* B40: centered option buttons (belief, the fork's pills) stack their
+   label over their sub-line in a column — as a row the two spans sat
+   side by side, forced the fork's pill row wider than the card, and
+   pushed the red pill off the card's right edge. Ranking/best-year
+   rows (no .center) keep their row layout. */
+.opt-btn.center { flex-direction: column; gap: 4px; }
 
 .opt-btn {
   font-family: inherit; font-weight: 800; color: var(--paper); cursor: pointer;
@@ -451,6 +477,12 @@ body {
    viewer's own number lands in the film's design language. I-13 carries
    the viewer's saved board mosaic. Both are proceed-control cards. */
 .close-card { align-items: center; text-align: center; justify-content: center; gap: 13px; }
+/* B40: with internal card scroll, plain `center` makes overflowing
+   content spill over the TOP edge where scrolling can never reach it
+   (it overlapped the Back row on the recap card). `safe center` keeps
+   the centered look when the content fits and top-aligns it when it
+   doesn't; browsers without `safe` keep the old centered rule. */
+.close-card { justify-content: safe center; }
 .close-card .card-kicker { font-size: clamp(.95rem, 4.2vw, 1.2rem); }
 .close-num-big {
   font-size: clamp(4.2rem, 19vw, 7.5rem); font-weight: 900; font-style: italic;
@@ -790,6 +822,11 @@ body {
    now sits in .card-wrap above the card itself. */
 .rewatch-row { display: flex; justify-content: flex-end; width: 100%; margin-bottom: 8px; }
 .card-back-btn { font-weight: 800; }
+/* B40: the guaranteed-exit row — a wrap-level sibling BELOW the card,
+   so it is always on screen at full size once the safety watcher
+   reveals it; it can never be clipped by the card's own box. */
+.card-fallback-row { flex: none; width: 100%; margin-top: 10px; }
+.card-fallback-btn { width: 100%; }
 /* Calculator steppers: -$10 / +$10 beside each field (family feedback 26 Nov). */
 .calc-stepper { display: inline-flex; gap: 6px; margin-left: 8px; }
 .step-btn {
@@ -906,3 +943,25 @@ body {
   .card-board .card-title, .card.has-board .card-title { font-size: clamp(2rem, 3.6vw, 3rem); }
   .card-board .card-instruction, .card.has-board .card-instruction { font-size: 1.15rem; }
 }
+
+/* B40 fork copy (Rob, 30 Nov 2026): the Call-or-Text action link under
+   the fork response boxes, and the red response box on the enrollment
+   screen. */
+.fork-contact-link{display:inline-block;margin-top:12px;font-weight:700;color:var(--brand,#007BFF);text-decoration:none}
+.enroll-fork-note{margin:10px auto 4px;max-width:34em;text-align:center}
+.enroll-fork-text{margin:0;line-height:1.45}
+
+/* B40 dream passage: the close cover's collage is the camera — it
+   pans/zooms between the full board and the viewer's own ride/home
+   tiles. Tiles' offsets are read against the collage, so it must be
+   the positioned ancestor while the cover is up. */
+.close-cover .board-collage { position: relative; transform-origin: 0 0; transition: transform 1.15s ease-in-out; will-change: transform; }
+
+/* B40 recap ghosting mitigation (Rob's 13:12 recording): the recap
+   board drops the decorative BLURRED duplicate (.tile-bg, a
+   filter:blur(18px) + scale(1.25) copy of each photo — the one
+   doubled-image layer on this page, and the classic iOS scroll-
+   ghosting source). The photo proper still shows WHOLE (B29's rule,
+   .tile-fg contain) over the tile's slate. Board build + enrollment
+   surfaces keep the B29 backdrop; this page does not need it. */
+#recap-board .tile img.tile-bg { display: none; }
