@@ -1078,6 +1078,121 @@
     if (active) layoutChipFrame();
   }
 
+  /* ---------------- acronym stacks (B37) ----------------
+     Rob (30 Nov 2026): Section 5's opening names RLAA fast — "RLAA.
+     Read, listen, associate, and take massive action." — and two
+     sentences later lands net learning: "We call it net learning. No
+     extra time." He wants both to HIT visually: the letters stacked
+     BIG and vertical on a navy panel, each RLAA word appearing beside
+     its letter at the moment the narration speaks it; NET stacked
+     the same way with its NET LEARNING caption (no letter-by-letter
+     expansion exists for NET — the caption is the treatment).
+     Passive like the chips: pointer-events none, below the card
+     overlay, purely a function of currentTime — seeks, pauses and
+     playback rate all stay honest, and the stack can never trap or
+     block the viewer.
+     Cues are MEASURED word onsets from word-timestamped ASR of the
+     shipped s05 audio (whisper-small; the pause before "RLAA"
+     cross-checked against the waveform), s05-local seconds:
+       RLAA 12.74 · Read 13.64 · Listen 14.16 · Associate 14.84 ·
+       Action 16.46 (the spoken form is "take massive action"; the
+       A-word lands on "action") · the line ends ~17.0 and the next
+       sentence starts 17.16, so the stack clears at 17.10.
+       net 19.54 · learning 19.92 · "No extra time." ends ~21.4 and
+       the next sentence starts 21.56, so NET clears at 21.50.
+     The later Challenge callback ("You plug into RLAA. You read, you
+     listen, you associate, and you take action on a simple system.",
+     ~283s) is deliberately NOT stacked — Rob directed the beat that
+     the net-learning line follows. */
+  var ACRO_BEATS = [
+    { id: "rlaa", sec: "s05", from: 12.74, to: 17.10, rows: [
+      { letter: "R", word: "Read", at: 13.64 },
+      { letter: "L", word: "Listen", at: 14.16 },
+      { letter: "A", word: "Associate", at: 14.84 },
+      { letter: "A", word: "Action", at: 16.46 }
+    ] },
+    { id: "net", sec: "s05", from: 19.54, to: 21.50, caption: "NET LEARNING", rows: [
+      { letter: "N" }, { letter: "E" }, { letter: "T" }
+    ] }
+  ];
+  var acroLayerEl = null, acroFrameEl = null, acroBeatEls = [], acroStateKey = "__none__";
+  function buildAcro() {
+    acroLayerEl = $("acro-layer");
+    acroFrameEl = $("acro-frame");
+    if (!acroLayerEl || !acroFrameEl) return;
+    ACRO_BEATS.forEach(function (b) {
+      var holder = el("div", "acro-beat acro-" + b.id);
+      holder.hidden = true;
+      var stack = el("div", "acro-stack");
+      var rowEls = [];
+      b.rows.forEach(function (r) {
+        var row = el("div", "acro-row");
+        row.appendChild(el("span", "acro-letter", r.letter));
+        var w = null;
+        if (r.word) { w = el("span", "acro-word", r.word); w.hidden = true; row.appendChild(w); }
+        stack.appendChild(row);
+        rowEls.push({ row: row, word: w });
+      });
+      if (b.caption) stack.appendChild(el("div", "acro-caption", b.caption));
+      holder.appendChild(stack);
+      acroFrameEl.appendChild(holder);
+      acroBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, rows: b.rows, node: holder, rowEls: rowEls });
+    });
+  }
+  /* Same picture-box math as layoutChipFrame, for #acro-frame. */
+  function layoutAcroFrame() {
+    if (!acroLayerEl || !acroFrameEl || !video) return;
+    if (!video.getBoundingClientRect || !acroLayerEl.getBoundingClientRect) return;
+    try {
+      var vr = video.getBoundingClientRect(), lr = acroLayerEl.getBoundingClientRect();
+      if (!vr.width || !vr.height || !lr.width) return;
+      var vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+      var scale = Math.min(vr.width / vw, vr.height / vh);
+      var pw = vw * scale, ph = vh * scale;
+      acroFrameEl.style.left = (vr.left - lr.left + (vr.width - pw) / 2) + "px";
+      acroFrameEl.style.top = (vr.top - lr.top + (vr.height - ph) / 2) + "px";
+      acroFrameEl.style.width = pw + "px";
+      acroFrameEl.style.height = ph + "px";
+      acroFrameEl.style.fontSize = (ph / 100) + "px";
+    } catch (e) { /* geometry is best-effort; the stack hides rather than misplace */ }
+  }
+  function syncAcro() {
+    if (!acroLayerEl || !acroFrameEl) return;
+    var beat = null, mask = "";
+    var sp = $("screen-player");
+    if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
+      var sec = currentSection();
+      if (sec) {
+        var t = video.currentTime;
+        for (var i = 0; i < acroBeatEls.length; i++) {
+          var b = acroBeatEls[i];
+          if (b.sec === sec.id && t >= b.from && t < b.to) { beat = b; break; }
+        }
+        if (beat) {
+          for (var j = 0; j < beat.rows.length; j++) {
+            mask += (beat.rows[j].word && t >= beat.rows[j].at) ? "1" : "0";
+          }
+        }
+      }
+    }
+    var key = beat ? beat.id + ":" + mask : "";
+    if (key === acroStateKey) { if (beat) layoutAcroFrame(); return; }
+    acroStateKey = key;
+    acroBeatEls.forEach(function (b) {
+      var on = b === beat;
+      b.node.hidden = !on;
+      if (on) {
+        for (var j = 0; j < b.rowEls.length; j++) {
+          var lit = mask.charAt(j) === "1";
+          if (lit) b.rowEls[j].row.classList.add("lit"); else b.rowEls[j].row.classList.remove("lit");
+          if (b.rowEls[j].word) b.rowEls[j].word.hidden = !lit;
+        }
+      }
+    });
+    acroLayerEl.hidden = !beat;
+    if (beat) layoutAcroFrame();
+  }
+
   function loadSection(idx) {
     S.sectionIndex = idx;
     /* B35: every legitimate entry raises the reached frontier —
@@ -3722,7 +3837,7 @@
     }
 
     video.addEventListener("timeupdate", function () {
-      checkTriggers(); updateProgress(); syncChips(); syncCloseCover(); syncCloseSwap();
+      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncCloseCover(); syncCloseSwap();
       /* B32: keep the per-section watermark map current and snapshot
          progress every few seconds of wall time — a viewer who simply
          closes the tab mid-section (the Kevin case) is covered by
@@ -3737,7 +3852,7 @@
     /* B31 close pass safety: any seek (or the pause-state changes that
        ride with one) re-evaluates the cover and the mute window, so the
        film can never be left stuck muted or covered after a scrub. */
-    video.addEventListener("seeking", function () { syncCloseCover(); syncCloseSwap(); });
+    video.addEventListener("seeking", function () { syncAcro(); syncCloseCover(); syncCloseSwap(); });
     closeCoverEl = $("close-cover");
     /* B31 spoken names: fetch the clips index async and prefetch this
        viewer's clips quietly — never blocks boot or the film. */
@@ -3746,12 +3861,17 @@
        a rAF loop where available (frame-accurate around the film's
        cuts), the timeupdate call above as the floor. */
     buildChips();
+    /* B37 acronym stacks: same treatment — built once, then kept in
+       sync by the rAF loop + timeupdate + seeking hooks above. */
+    buildAcro();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); requestAnimationFrame(chipLoop); };
       requestAnimationFrame(chipLoop);
     }
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);
+    if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutAcroFrame);
     video.addEventListener("loadedmetadata", layoutChipFrame);
+    video.addEventListener("loadedmetadata", layoutAcroFrame);
     video.addEventListener("ended", onEnded);
     video.addEventListener("waiting", function () { $("spinner").hidden = false; });
     video.addEventListener("playing", function () { $("spinner").hidden = true; });
