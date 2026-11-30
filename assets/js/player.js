@@ -13,6 +13,9 @@
 
   var LOG_KEY = "twayout.player.log.v1";
   var STATE_KEY = "twayout.player.state.v1";
+  /* B32 (29 Nov 2026): Welcome Back resume + playback speed keys. */
+  var PROGRESS_KEY = "twayout.progress.v1";
+  var SPEED_KEY = "twayout.speed";
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -66,6 +69,7 @@
     events: [],
     sectionIndex: 0,
     fired: {},          // interaction id -> true
+    sectionMarks: {},   // B32: section id -> furthest-watched watermark (persisted for resume)
     finished: false,
     currentCard: null,
     faqWatched: {}   // faq entry id -> true once the viewer reaches the end of its video (see faqWatchProgress)
@@ -119,6 +123,227 @@
       if (k) window.localStorage.setItem(k, "1");
     } catch (e) { /* the in-session unlock above still applies */ }
     updateForwardBtn();
+  }
+
+  /* ---------------- B32: Welcome Back resume ----------------
+   * A real viewer (Kevin Conover, 29 Nov 2026) left the presentation
+   * part-way through and, returning in the SAME browser on the SAME
+   * machine, was forced to start from zero. So the player now persists
+   * viewing progress on-device: the viewer's name/ref, the current
+   * section + position, the furthest-watched watermark PER SECTION,
+   * every interaction answer so far, and which interactions have fired.
+   * On a return visit with worthwhile, unfinished progress, the start
+   * screen greets the viewer by name and offers "Continue where you
+   * left off" — position restored only UP TO that section's watermark
+   * (the first pass stays guided; the guard itself is untouched), with
+   * all answers kept. Completion (B31) supersedes resume: a finished
+   * viewer gets the seek-unlock path exactly as before, never a resume
+   * offer, and finishing clears the saved progress.
+   * Identity: progress belongs to the viewer who saved it. If the
+   * current link carries a name/ref that CONFLICTS with the stored
+   * identity, the stored progress is not offered (a different person
+   * on a shared machine starts fresh, and their own saves overwrite).
+   * When the link carries an identity that matches, the LINK's name
+   * wins the greeting; a bare return visit (no params) greets by the
+   * stored name. Cross-device position is NOT chased by phone number
+   * or anything else — progress lives on the device that earned it. */
+  var resumeOffer = null;   // parsed progress offered on the start screen
+  var lastProgressSave = 0;
+
+  function saveProgress() {
+    try {
+      if (S.finished || seekUnlocked) { window.localStorage.removeItem(PROGRESS_KEY); return; }
+      if (!S.manifest || !video) return;
+      var sec = currentSection();
+      if (!sec) return;
+      if (mainSeek) {
+        var live = mainSeek.max || 0;
+        if (live > (S.sectionMarks[sec.id] || 0)) S.sectionMarks[sec.id] = live;
+      }
+      /* The saved fired map keeps only interactions the flow has
+         PROVABLY passed: answered ones (every capture interaction
+         records answerMeta), ones in earlier sections (a boundary
+         card blocks all advance until answered), and the proceed-only
+         close cards (I-12/I-13) once the position sits past their
+         trigger. A card that is open right now — fired, unanswered,
+         position still at its trigger — is left OUT, so on resume it
+         fires again at its trigger instead of being silently skipped. */
+      var firedCopy = {};
+      for (var fk in S.fired) {
+        var meta = null, metaSec = -1;
+        S.manifest.sections.forEach(function (sec2, si) {
+          (sec2.interactions || []).forEach(function (x) { if (x.id === fk) { meta = x; metaSec = si; } });
+        });
+        var keep = false;
+        if (S.answerMeta[fk]) keep = true;
+        else if (meta && metaSec < S.sectionIndex) keep = true;
+        else if (meta && metaSec === S.sectionIndex && meta.timing && meta.timing.mode === "at" &&
+                 (video.currentTime || 0) > (meta.timing.atSeconds || 0) + 1) keep = true;
+        if (keep) firedCopy[fk] = true;
+      }
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+        v: 1,
+        name: viewer.name || "", ref: viewer.ref || "",
+        sectionIndex: S.sectionIndex, sectionId: sec.id,
+        pos: video.currentTime || 0,
+        marks: S.sectionMarks,
+        answers: S.answers, answerMeta: S.answerMeta, fired: firedCopy,
+        faqWatched: S.faqWatched,
+        updatedAt: new Date().toISOString()
+      }));
+    } catch (e) { /* storage unavailable — resume simply won't be offered */ }
+  }
+
+  function loadProgress() {
+    try {
+      var raw = window.localStorage.getItem(PROGRESS_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      return (p && typeof p.sectionIndex === "number" && p.marks) ? p : null;
+    } catch (e) { return null; }
+  }
+
+  function progressMatchesViewer(p) {
+    if (!p) return false;
+    if (p.ref && viewer.ref && p.ref !== viewer.ref) return false;
+    if (p.name && viewer.name &&
+        p.name.toLowerCase() !== viewer.name.toLowerCase()) return false;
+    return true;
+  }
+
+  function progressWorthwhile(p) {
+    if (!p || !S.manifest) return false;
+    if (p.sectionIndex < 0 || p.sectionIndex >= S.manifest.sections.length) return false;
+    if (p.sectionIndex > 0) return true;
+    if ((p.pos || 0) > 5) return true;
+    return !!(p.answers && Object.keys(p.answers).length);
+  }
+
+  function startResumed() {
+    var p = resumeOffer;
+    if (!p) return;
+    resumeOffer = null;
+    S.answers = p.answers || {};
+    S.answerMeta = p.answerMeta || {};
+    S.fired = p.fired || {};
+    S.sectionMarks = p.marks || {};
+    if (p.faqWatched) {
+      for (var wk in p.faqWatched) if (p.faqWatched[wk]) S.faqWatched[wk] = true;
+    }
+    logEvent("resumed", { section: p.sectionId || null, pos: Math.round((p.pos || 0) * 10) / 10 });
+    emitEvent("session_resumed", { section: p.sectionIndex + 1 });
+    showScreen("screen-player");
+    loadSection(p.sectionIndex);
+    /* Restore position ONLY up to the section's watermark: set the
+       guard's watermark from the saved mark BEFORE seeking, so the
+       clamp has nothing to pull back, then land exactly on the saved
+       position (or the watermark, whichever is earlier). */
+    var sec = currentSection();
+    var mark = Math.max(S.sectionMarks[sec.id] || 0, sectionStartOffset(sec));
+    var pos = Math.min(p.pos || 0, mark);
+    if (mainSeek) { mainSeek.max = mark; mainSeek.lastCT = pos; }
+    try { video.currentTime = pos; } catch (e) { /* shim */ }
+    updateForwardBtn();
+    updateProgress();
+    playVideo();
+  }
+
+  /* ---------------- B32: playback speed ----------------
+   * Rob's call (29 Nov 2026): the player's OWN controls offer exactly
+   * 1x / 1.25x / 1.5x — the cap is 1.5x, there is no 2x here (the 2x he
+   * saw lives only in the phone's native fullscreen controls, which
+   * are the platform's, not ours). Default 1x; the choice persists
+   * on-device. Speed applies to the film element only (FAQ videos and
+   * narration/name clips keep their natural pace). Everything that
+   * keys off the film — interaction triggers, the seek watermark, the
+   * close cover/swap sync, the chips — reads currentTime, so it tracks
+   * the timeline identically at any of the three rates. */
+  var SPEED_OPTIONS = [1, 1.25, 1.5];
+  var speedRate = 1;
+  var speedBtnEls = [];
+  function readSpeed() {
+    try {
+      var v = parseFloat(window.localStorage.getItem(SPEED_KEY));
+      if (SPEED_OPTIONS.indexOf(v) >= 0) return v;
+    } catch (e) { /* storage unavailable — default */ }
+    return 1;
+  }
+  function applySpeed() {
+    if (video) {
+      try { video.playbackRate = speedRate; video.defaultPlaybackRate = speedRate; } catch (e) { /* shim */ }
+    }
+    speedBtnEls.forEach(function (b) {
+      var on = parseFloat(b.dataset ? b.dataset.rate : b.getAttribute("data-rate")) === speedRate;
+      if (b.classList) { if (on) b.classList.add("active"); else b.classList.remove("active"); }
+    });
+  }
+  function setSpeed(rate) {
+    if (SPEED_OPTIONS.indexOf(rate) < 0) return;
+    speedRate = rate;
+    try { window.localStorage.setItem(SPEED_KEY, String(rate)); } catch (e) { /* preference just won't persist */ }
+    applySpeed();
+    logEvent("speed_changed", { rate: rate });
+  }
+
+  /* ---------------- B32: fullscreen x interactions ----------------
+   * When an interaction question comes due while the viewer is in
+   * fullscreen, the player EXITS fullscreen to show the question, and
+   * RETURNS to fullscreen once the card is answered and the film
+   * resumes. Exiting/entering never touches the media, so the video
+   * position is exact across the swap. fsCardExit remembers that WE
+   * made the exit (a viewer's own manual exit is never overridden).
+   * Re-entry rides the answer tap's user gesture; if a browser still
+   * refuses (auto-continue proceeds on a timer, outside any gesture),
+   * a one-time next-tap retry is armed instead of leaving the viewer
+   * stranded out of fullscreen. */
+  var fsCardExit = false;
+  var fsRestoreArmed = false;
+  function fsIsActive() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+      if (video && video.webkitDisplayingFullscreen) return true;  // iPhone native
+    } catch (e) { /* shim */ }
+    return false;
+  }
+  function fsExitForCard() {
+    if (!fsIsActive()) return;
+    fsCardExit = true;
+    try {
+      if (document.exitFullscreen) {
+        var p = document.exitFullscreen();
+        if (p && p.catch) p.catch(function () { /* position is unaffected either way */ });
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (e) { /* the card still opens; the film is paused beneath */ }
+  }
+  function fsEnterPlayer() {
+    var container = $("screen-player");
+    try {
+      if (container && container.requestFullscreen) {
+        var rp = container.requestFullscreen();
+        if (rp && rp.catch) rp.catch(function () { fsCardExit = true; fsArmGestureRestore(); });
+        return true;
+      }
+      if (container && container.webkitRequestFullscreen) { container.webkitRequestFullscreen(); return true; }
+      if (video && video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); return true; }
+    } catch (e) { /* fall through to the gesture retry */ }
+    return false;
+  }
+  function fsArmGestureRestore() {
+    if (!fsCardExit || fsRestoreArmed) return;
+    if (typeof document.addEventListener !== "function") return;
+    fsRestoreArmed = true;
+    document.addEventListener("pointerdown", function () {
+      fsRestoreArmed = false;
+      if (fsCardExit) { fsCardExit = false; fsEnterPlayer(); }
+    }, { once: true });
+  }
+  function fsRestoreAfterCard() {
+    if (!fsCardExit) return;
+    var sp = $("screen-player");
+    if (sp && sp.hidden) { fsCardExit = false; return; }  // flow left the player (recap / enrollment) — stay out
+    fsCardExit = false;
+    if (!fsEnterPlayer()) { fsCardExit = true; fsArmGestureRestore(); }
   }
 
   function persist() {
@@ -769,6 +994,9 @@
 
   function playVideo() {
     playIntent = true;
+    /* B32: re-assert the chosen speed on every play — some engines
+       reset playbackRate when a new section's media loads. */
+    applySpeed();
     /* B31 (6b): session_started fires once, on the first actual play. */
     if (!ltSessionStarted) { ltSessionStarted = true; ltEvent("session_started", {}); }
     var p = video.play();
@@ -780,6 +1008,8 @@
     playIntent = false;
     video.pause();
     $("btn-playpause").textContent = "▶ Play";
+    /* B32: a pause is a natural leaving point — snapshot progress. */
+    saveProgress();
   }
 
   function checkTriggers() {
@@ -854,7 +1084,12 @@
 
   function fireInteraction(it) {
     S.fired[it.id] = true;
+    /* B32: a question coming due in fullscreen exits fullscreen to
+       show the card; the answer's proceed returns (fsRestoreAfterCard
+       in closeCardAndProceed). Position is untouched by the swap. */
+    fsExitForCard();
     pauseVideo();
+    saveProgress();
     /* While a card is open NO section media may play or advance: the main
        video is paused above, and the preload element stays load-only —
        pause it explicitly so the invariant holds even if a future change
@@ -911,6 +1146,9 @@
     try { v.currentTime = sectionStartOffset(sec); } catch (e) { /* shim */ }
     updateForwardBtn();
     playVideo();
+    /* B32: leaving the card via rewatch also resumes the film — the
+       fullscreen return applies the same as a proceed. */
+    fsRestoreAfterCard();
   }
 
   /* Narration clips (per-interaction recorded audio, same-folder assets —
@@ -1160,6 +1398,9 @@
     S.currentCard = null;
     if (it.timing.mode === "at") { playVideo(); }  // mid-section card: resume the film
     else { completeSection(); }                     // boundary card: the section is done
+    /* B32: the card is answered and the film is moving again — return
+       to fullscreen if we exited it for this card. */
+    fsRestoreAfterCard();
   }
 
   function addQuestion(card, it, kickerText, nameSpot) {
@@ -2844,6 +3085,9 @@
     /* B31 (workstream 3): finish() is the completion signal — set the
        persistent seek-unlock flag the moment it is reached. */
     markCompleted();
+    /* B32: completion supersedes resume — no saved progress survives
+       the finish line (the B31 unlock governs returning viewers). */
+    try { window.localStorage.removeItem(PROGRESS_KEY); } catch (e) { /* in-session state still correct */ }
     pauseVideo();
     logEvent("finished", { answers: S.answers });
     var M = S.manifest, end = M.endScreen;
@@ -3220,7 +3464,19 @@
       $("sharer-credit").textContent = "Shared by " + refDisplay();
     }
 
-    video.addEventListener("timeupdate", function () { checkTriggers(); updateProgress(); syncChips(); syncCloseCover(); syncCloseSwap(); });
+    video.addEventListener("timeupdate", function () {
+      checkTriggers(); updateProgress(); syncChips(); syncCloseCover(); syncCloseSwap();
+      /* B32: keep the per-section watermark map current and snapshot
+         progress every few seconds of wall time — a viewer who simply
+         closes the tab mid-section (the Kevin case) is covered by
+         this plus the pagehide/pause snapshots, no event required. */
+      if (mainSeek && S.manifest) {
+        var secNow = currentSection();
+        if (secNow && (mainSeek.max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = mainSeek.max;
+        var nowMs = Date.now();
+        if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); }
+      }
+    });
     /* B31 close pass safety: any seek (or the pause-state changes that
        ride with one) re-evaluates the cover and the mute window, so the
        film can never be left stuck muted or covered after a scrub. */
@@ -3358,6 +3614,44 @@
     $("video-faq").addEventListener("ended", markFaqWatched);
     $("video-faq").addEventListener("timeupdate", faqWatchProgress);
 
+    /* B32: playback speed — the player's own control (1x / 1.25x /
+       1.5x, nothing faster). Null-guarded like the fullscreen button:
+       older test rigs whose DOM predates the control must still boot. */
+    speedRate = readSpeed();
+    var speedCtl = $("speed-control");
+    if (speedCtl && typeof speedCtl.querySelectorAll === "function") {
+      speedBtnEls = Array.prototype.slice.call(speedCtl.querySelectorAll(".speed-btn"));
+      speedBtnEls.forEach(function (b) {
+        b.addEventListener("click", function () {
+          setSpeed(parseFloat(b.dataset ? b.dataset.rate : b.getAttribute("data-rate")));
+        });
+      });
+    }
+    applySpeed();
+
+    /* B32: resume — wire the Continue button, then decide whether
+       this visit earns the offer: saved progress that matches this
+       viewer, is worthwhile, and is NOT a completed viewing (the B31
+       seek-unlock governs completed viewers, byte-identical). */
+    var resumeBtn = $("btn-resume");
+    if (resumeBtn) resumeBtn.addEventListener("click", startResumed);
+    var savedProgress = loadProgress();
+    if (savedProgress && !seekUnlocked && progressMatchesViewer(savedProgress) && progressWorthwhile(savedProgress)) {
+      resumeOffer = savedProgress;
+      var resumeNote = $("resume-note");
+      if (resumeNote) {
+        /* The greeting prefers the LINK's name; a bare return visit
+           falls back to the name the progress was saved under. */
+        var greetName = viewer.name || savedProgress.name || "";
+        var firstName = greetName ? greetName.split(/\s+/)[0] : "";
+        resumeNote.textContent = "Welcome back" + (firstName ? ", " + firstName : "") +
+          " — you left off in Section " + (savedProgress.sectionIndex + 1) + " of " + S.manifest.sections.length +
+          ". Your answers are saved.";
+        resumeNote.hidden = false;
+      }
+      if (resumeBtn) resumeBtn.hidden = false;
+    }
+
     $("btn-download-log").addEventListener("click", function () {
       var blob = new window.Blob([$("debug-content").textContent], { type: "application/json" });
       var a = document.createElement("a");
@@ -3367,7 +3661,7 @@
       setTimeout(function () { window.URL.revokeObjectURL(a.href); }, 2000);
     });
     $("btn-clear-log").addEventListener("click", function () {
-      try { window.localStorage.removeItem(LOG_KEY); window.localStorage.removeItem(STATE_KEY); } catch (e) {}
+      try { window.localStorage.removeItem(LOG_KEY); window.localStorage.removeItem(STATE_KEY); window.localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
       S.events = []; S.answers = {}; S.answerMeta = {};
       renderDebug();
     });
@@ -3390,6 +3684,13 @@
     if (typeof window.addEventListener === "function") {
       window.addEventListener("online", flushOutbox);
       window.addEventListener("pagehide", flushOutboxBeacon);
+      /* B32: leaving the page snapshots resume progress. */
+      window.addEventListener("pagehide", saveProgress);
+    }
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", function () {
+        try { if (document.hidden) saveProgress(); } catch (e) { /* shim */ }
+      });
     }
     if (viewer.ref) emitEvent("session_started", { ua_class: uaClass() });
 
@@ -3461,7 +3762,21 @@
     boardLink: function (board) { return buildBoardLink(board); },
     encodeBoard: function (board) { return encodeBoard(board || {}); },
     decodeBoard: function (s) { return decodeBoard(s); },
-    ltToken: function () { return ltToken; }
+    ltToken: function () { return ltToken; },
+    /* B32 hooks (resume / speed / fullscreen x interactions). */
+    resume: {
+      available: function () { return !!resumeOffer; },
+      offer: function () { return resumeOffer; },
+      start: startResumed,
+      save: saveProgress,
+      load: loadProgress
+    },
+    speed: {
+      get: function () { return speedRate; },
+      set: setSpeed,
+      options: function () { return SPEED_OPTIONS.slice(); }
+    },
+    fsState: function () { return { cardExit: fsCardExit, active: fsIsActive() }; }
   };
 
   loadManifest();

@@ -109,6 +109,10 @@ body {
 .start-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 560px; width: 100%; }
 .greeting { font-size: clamp(1.15rem, 5vw, 1.4rem); font-weight: 800; }
 .invited-by { font-size: 1rem; font-weight: 700; opacity: .85; }
+/* Welcome Back resume (B32): the by-name return greeting above the
+   Continue button; the start-over button follows it in flow. */
+.resume-note { font-size: clamp(1.05rem, 4.5vw, 1.25rem); font-weight: 800; color: #9DBEFF; }
+#btn-resume:not([hidden]) + #btn-start { font-size: 1rem; padding: 12px 22px; opacity: .85; }
 .start-note { font-size: .9rem; opacity: .7; font-weight: 700; }
 
 /* ---------- player screen ---------- */
@@ -159,7 +163,14 @@ body {
 .chip-upper { text-transform: uppercase; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+/* Playback speed (B32): three fixed choices, the active one lit in the
+   blue system. Part of the player's own controls — available in and
+   out of fullscreen, unlike the phone's native rate menu. */
+.speed-control { display: inline-flex; gap: 6px; align-items: center; }
+.speed-label { font-size: .85rem; font-weight: 700; opacity: .75; }
+.speed-btn { min-height: 46px; padding: 8px 12px; }
+.speed-btn.active { background: var(--blue-grad); border-color: transparent; color: #fff; font-weight: 800; }
 .controls-note {
   flex: 0 0 100%; text-align: center; padding: 2px 12px 0;
   color: #9DBEFF; font-size: .92em; line-height: 1.45;

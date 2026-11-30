@@ -29,6 +29,11 @@
       <h1 class="headline">THE <span class="blue">WAY</span> OUT</h1>
       <p id="greeting" class="greeting" hidden></p>
       <p id="invited-by" class="invited-by" hidden></p>
+      <!-- Welcome Back resume (B32): shown only when this device holds
+           unfinished progress for this viewer. Continue resumes at the
+           saved position with answers kept; Watch starts fresh. -->
+      <p id="resume-note" class="resume-note" hidden></p>
+      <button id="btn-resume" class="btn btn-primary btn-big" hidden>▶&ensp;Continue where you left off</button>
       <button id="btn-start" class="btn btn-primary btn-big">▶&ensp;Watch the presentation</button>
       <p class="start-note">About 21 minutes · Sound on 🔊</p>
     </div>
@@ -68,6 +73,12 @@
       <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
       <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
       <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
+      <!-- Playback speed (B32): the player's own control — exactly
+           1x / 1.25x / 1.5x, capped at 1.5x by design. -->
+      <span id="speed-control" class="speed-control" role="group" aria-label="Playback speed">
+        <span class="speed-label">Speed</span>
+        <button class="btn btn-ghost speed-btn" data-rate="1">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5">1.5×</button>
+      </span>
       <div id="controls-note" class="controls-note" hidden></div>
     </footer>
   </section>
