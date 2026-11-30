@@ -921,14 +921,17 @@
 
   function chipBeatData() {
     var V = viewer.name || "", I = inviterFirstName();
+    /* B39: labels beside avatars carry FIRST names only (Rob, 30 Nov
+       2026) — the viewer's avatar labels use the first name too. */
+    var V1 = V ? V.split(" ")[0] : V;
     var STG = ["Larry Stooge", "Moe Stooge", "Curly Stooge"];
-    var LIST_BG = "#F3F7F8", UI_TEXT = "#202932", HDR_BG = "#2C6CE8", PAGE_BG = "#FFFFFF", PHONE_NAVY = "#0E2E5D";
+    var LIST_BG = "#F3F4F7", UI_TEXT = "#202932", HDR_BG = "#2C6CE8", PAGE_BG = "#FFFFFF", PHONE_NAVY = "#0B295B";
     function C(x, y, w, h, text, o) {
       o = o || {};
       return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
         fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
         circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
-        maxChars: o.maxChars || 0 };
+        maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0 };
     }
     function listChips() {
       // B30 (28 Nov 2026): the three Stooge rows are baked into the film
@@ -947,15 +950,26 @@
     }
     function contactChips(name, initial, avatarFill, cond) {
       return [
-        C(39.3, 8.0, 15.5, 6.0, name, { bg: HDR_BG, fs: 4.2, weight: 800, pad: 0.35, cond: cond, maxChars: 12 }),
+        C(39.3, 8.0, 15.5, 5.0, name, { bg: "linear-gradient(90deg, #2B6DE9 0%, #245EDB 100%)", fs: 4.2, weight: 800, pad: 0.35, cond: cond, maxChars: 12 }),
         C(46.25, 25.97, 7.5, 13.33, initial, { bg: avatarFill, fs: 6.0, weight: 800, circle: true, align: "center", cond: cond }),
-        C(34, 41.53, 32, 5.28, name, { bg: PAGE_BG, color: UI_TEXT, fs: 3.6, weight: 800, align: "center", cond: cond, maxChars: 14 })
+        C(43.5, 41.8, 13, 5.0, name, { bg: "#F4F3F6", color: UI_TEXT, fs: 3.6, weight: 800, align: "center", cond: cond, maxChars: 14 })
       ];
     }
     function teamCovers() {
       return [
-        C(53.9, 27.5, 12, 4.4, I, { bg: "#0D2443", fs: 2.65, upper: true, pad: 0.4, cond: "inviter", maxChars: 12 }),
-        C(53.9, 50.2, 12, 4.4, V, { bg: "#122641", fs: 2.65, upper: true, pad: 0.4, cond: "viewer", maxChars: 12 })
+        C(53.9, 27.1, 8.5, 5.2, I, { bg: "#101F3F", fs: 2.65, upper: true, pad: 0.4, cond: "inviter", maxChars: 12 }),
+        C(53.9, 49.8, 8.5, 5.2, V1, { bg: "#0D243F", fs: 2.65, upper: true, pad: 0.4, cond: "viewer", maxChars: 12 })
+      ];
+    }
+    /* B39: the second chain's baked Stooge labels are FULL names beside
+       avatars ("LARRY STOOGE") — Rob's first-names-only rule covers
+       them with first names in the same label style, sampled local
+       navy so the covers disappear into the graphic's background. */
+    function chainBStoogeCovers() {
+      return [
+        C(34.1, 61.0, 12.9, 4.2, "Larry", { bg: "#142640", fs: 2.65, upper: true, pad: 0.4 }),
+        C(35.7, 69.4, 10.9, 4.2, "Moe", { bg: "#14263E", fs: 2.65, upper: true, pad: 0.4 }),
+        C(34.2, 77.4, 12.5, 4.4, "Curly", { bg: "#15283D", fs: 2.65, upper: true, pad: 0.4 })
       ];
     }
     function stackChips(which) {
@@ -975,27 +989,47 @@
     return [
       { id: "demo-list-1", sec: "s06", from: 8.41, to: 11.11, chips: listChips() },
       { id: "demo-contact-1", sec: "s06", from: 11.36, to: 15.16, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
-      { id: "demo-recipient", sec: "s06", from: 15.36, to: 16.01, chips: [
-        C(51.25, 45.83, 10.25, 5.97, V, { bg: PHONE_NAVY, fs: 4.2, weight: 700, pad: 0.55, cond: "viewer", maxChars: 10 }),
-        C(53.36, 54.17, 6.5, 4.17, I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.4, weight: 600, pad: 0.55, cond: "inviter", maxChars: 8 })
+      { id: "demo-recipient", sec: "s06", from: 15.12, to: 16.00, chips: [
+        C(38.3, 49.4, 23.4, 7.2, "Welcome, " + V1, { bg: PHONE_NAVY, fs: 4.8, weight: 700, align: "center", cond: "viewer", maxChars: 16 }),
+        C(42.4, 61.5, 15.2, 4.6, "Sent to you by " + I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.2, weight: 600, align: "center", cond: "inviter", maxChars: 20 })
       ] },
       { id: "demo-contact-2", sec: "s06", from: 16.11, to: 18.46, chips: contactChips(V, V.charAt(0), "#3278F2", "viewer") },
       { id: "demo-list-2", sec: "s06", from: 19.11, to: 21.91, chips: listChips() },
-      { id: "demo-figures", sec: "s06", from: 22.41, to: 25.61, chips: [
-        C(38, 41.67, 24, 5.0, I, { fs: 2.7, align: "center", cond: "inviter", maxChars: 12 }),
-        C(13.6, 77.2, 18, 5.0, V, { fs: 2.7, align: "center", cond: "viewer", maxChars: 12 })
+      { id: "demo-figures", sec: "s06", from: 22.50, to: 25.55, chips: [
+        C(26, 40.9, 24, 5.0, I, { fs: 3.4, weight: 700, italic: true, align: "center", cond: "inviter", maxChars: 12 }),
+        C(16.7, 77.7, 12.0, 4.6, V1, { fs: 3.4, weight: 700, italic: true, align: "center", cond: "viewer", maxChars: 12 }),
+        C(31.1, 77.7, 12.0, 4.6, "Larry", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
+        C(56.9, 77.7, 12.0, 4.6, "Moe", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
+        C(71.4, 77.7, 12.0, 4.6, "Curly", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" })
       ] },
-      { id: "demo-activity", sec: "s06", from: 28.76, to: 40.16, chips: [
-        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#275EDD", fs: 4.2, weight: 800, pad: 0.3, cond: "viewer", maxChars: 9 })
+      { id: "demo-activity", sec: "s06", from: 28.76, to: 37.55, chips: [
+        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, cond: "viewer", maxChars: 9 })
       ] },
-      { id: "team-rob", sec: "s06", from: 40.76, to: 45.06, chips: [teamCovers()[0]] },
-      { id: "team-full", sec: "s06", from: 45.06, to: 48.26, chips: teamCovers() },
-      { id: "team-2", sec: "s06", from: 71.71, to: 82.41, chips: teamCovers() },
-      { id: "stack-inviter", sec: "s07", from: 151.32, to: 157.92, chips: stackChips(["inviter"]) },
-      { id: "stack-you", sec: "s07", from: 157.92, to: 169.52, chips: stackChips(["inviter", "you"]) },
-      { id: "stack-full", sec: "s07", from: 169.52, to: 178.52, chips: stackChips(["inviter", "you", "friend"]) },
-      { id: "stack-wait", sec: "s07", from: 178.52, to: 183.97, chips: stackChips(["inviter", "youwait"]) },
-      { id: "stack-tail", sec: "s07", from: 183.97, to: 188.42, chips: stackChips(["inviter"]) }
+      { id: "team-2", sec: "s06", from: 71.85, to: 82.45, chips: teamCovers().concat(chainBStoogeCovers()) },
+      /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
+         $63 / $756 is the 2.5%-floor example on typical spending, but
+         the close presents it AS the viewer's result ("YOUR NUMBER",
+         "with your number beside it") — so the digits carry the
+         viewer's OWN stored calculator result (the same value the
+         I-12 recap card shows). No stored result → no chips at all and
+         the baked example stands (generic but never false). Windows
+         measured by frame-diff on the shipped s07: the number card
+         cuts in 10.25, flips to the x12 layout 17.75, cuts away 38.5;
+         the price card's $756 box is fully formed 89.5 and the card
+         cuts at 103.5. Digit geometry probed at full res (see log). */
+      { id: "calc-reveal-1", sec: "s07", from: 10.25, to: 18.02, chips: [
+        C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 })
+      ] },
+      { id: "calc-reveal-2", sec: "s07", from: 18.02, to: 38.50, chips: [
+        C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
+        C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
+      ] },
+      { id: "calc-price", sec: "s07", from: 89.5, to: 103.4, chips: [
+        C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
+      ] },
+      /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
+         the whole sequence is the full-frame STACK SCENE below (six people,
+         act/wait choreography), covering s07 153.0-188.4. */
     ];
   }
 
@@ -1005,14 +1039,15 @@
     chipFrameEl = $("chip-frame");
     if (!chipLayerEl || !chipFrameEl) return;
     chipBeatData().forEach(function (b) {
-      var holder = el("div", "chip-beat");
+      var holder = el("div", "nchip-beat");
       holder.hidden = true;
       var made = 0;
+      var dynList = [];
       b.chips.forEach(function (c) {
         if (c.cond === "viewer" && !viewer.name) return;
         if (c.cond === "inviter" && !inviterFirstName()) return;
-        if (!c.text) return;
-        var d = el("div", "chip" + (c.circle ? " chip-circle" : "") + (c.upper ? " chip-upper" : ""));
+        if (!c.text && !c.dyn) return;
+        var d = el("div", "nchip" + (c.circle ? " nchip-circle" : "") + (c.upper ? " nchip-upper" : ""));
         d.style.left = c.x + "%"; d.style.top = c.y + "%";
         d.style.width = c.w + "%"; d.style.height = c.h + "%";
         if (c.bg) d.style.background = c.bg;
@@ -1026,11 +1061,17 @@
         if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
         if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
         d.textContent = c.text;
+        if (c.dyn) {
+          /* dynamic-number chips: the viewer's figure can be wider/taller
+             than the baked one it covers — never clip it */
+          d.style.overflow = "visible";
+          dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars });
+        }
         holder.appendChild(d); made++;
       });
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null });
       }
     });
   }
@@ -1056,6 +1097,39 @@
     } catch (e) { /* geometry is best-effort; chips hide rather than misplace */ }
   }
 
+  /* B39 dynamic chip text: the viewer's stored calculator result —
+     the same value the I-12 recap card reads. Returns null when the
+     viewer has no result (skipped or never reached the calculator):
+     dynamic beats then stay dark and the film's baked floor example
+     stands untouched. */
+  function calcResultMonthly() {
+    var calc = S.answers && S.answers.calculator_spend;
+    if (!calc) return null;
+    var mo = calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly;
+    return (mo != null && mo > 0) ? mo : null;
+  }
+  function dynChipText(kind, mo) {
+    if (kind === "calcMo") return fmtMoney(mo);
+    if (kind === "calcYr") return fmtYearlyFromMonthly(mo);
+    if (kind === "calcMoLine") return fmtMoney(mo) + " A MONTH × 12";
+    return "";
+  }
+  /* Sets a dynamic beat's texts from the stored result; returns false
+     when there is no result to show (beat not viable). */
+  function refreshDynBeat(b) {
+    if (!b.dynList) return true;
+    var mo = calcResultMonthly();
+    if (mo == null) return false;
+    b.dynList.forEach(function (dc) {
+      var txt = dynChipText(dc.dyn, mo);
+      if (dc.node.textContent !== txt) dc.node.textContent = txt;
+      var fs = dc.fs;
+      if (dc.fitChars && txt.length > dc.fitChars) fs = fs * dc.fitChars / txt.length;
+      dc.node.style.fontSize = fs + "em";
+    });
+    return true;
+  }
+
   function syncChips() {
     if (!chipLayerEl || !chipFrameEl) return;
     var active = null;
@@ -1066,12 +1140,15 @@
         var t = video.currentTime;
         for (var i = 0; i < chipBeatEls.length; i++) {
           var b = chipBeatEls[i];
-          if (b.sec === sec.id && t >= b.from && t <= b.to) { active = b; break; }
+          if (b.sec === sec.id && t >= b.from && t <= b.to) {
+            if (b.dynList && !refreshDynBeat(b)) continue;
+            active = b; break;
+          }
         }
       }
     }
     var key = active ? active.id : "";
-    if (key === chipActiveId) { if (active) layoutChipFrame(); return; }
+    if (key === chipActiveId) { if (active) { refreshDynBeat(active); layoutChipFrame(); } return; }
     chipActiveId = key;
     chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
     chipLayerEl.hidden = !active;
@@ -1191,6 +1268,249 @@
     });
     acroLayerEl.hidden = !beat;
     if (beat) layoutAcroFrame();
+  }
+
+  /* ---------------- Section 6 stacking redesign (B39) ----------------
+     Rob (30 Nov 2026): the baked chain graphic (ROB / YOU / … / CURLY
+     STOOGE in a straight line, Larry and Moe missing entirely) is
+     replaced by a full-frame animated scene in the film's art style,
+     covering the baked chain for its whole window. Narration staging
+     (word-timestamped ASR of the shipped s06, see B39 log):
+       37.62 scene cuts in (navy graphic bg) — "You don't build this
+             alone. You build it as a team." → chain alone: inviter and
+             viewer in the line, real names on their slots.
+       40.24 "And here's how we build." → Larry, Moe and Curly appear
+             at the RIGHT as named circles, connector lines running
+             FROM the inviter's circle to each — the inviter's contacts.
+       41.90 "We build your first team with you, never alone." → the
+             three MOVE down into the chain below the viewer.
+       44.20 settled hold ("Because this is what this community is
+             really about.") until the scene cuts to Chris at 48.08.
+     Names: inviter/viewer from the player's stores (fallbacks ROB /
+     YOU); Larry/Moe/Curly are the fixed example contacts, first names
+     only beside avatars per Rob's name-format split. Pure function of
+     currentTime like the chips and acronym stacks — seek-safe, never
+     blocks the film or a card. */
+  var DEMO_FROM = 37.62, DEMO_TO = 48.08;
+  var demoLayerEl = null, demoFrameEl = null, demoSceneEl = null, demoStateKey = "__init__";
+  var AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5EA2EC'/><stop offset='1' stop-color='#2456D8'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='38' cy='33' r='13' fill='#EAF2FE'/><path d='M13 84c3-15 13-22 25-22s22 7 25 22z' fill='#EAF2FE'/><rect x='64' y='50' width='25' height='42' rx='5' fill='#0F2D5F'/><rect x='67.5' y='55' width='18' height='25' rx='2' fill='#9CC2F7'/><circle cx='76.5' cy='86' r='2.4' fill='#9CC2F7'/></svg>");
+
+  function demoStageAt(t) {
+    if (t < DEMO_FROM || t > DEMO_TO) return "";
+    if (t < 40.24) return "s1";
+    if (t < 41.90) return "s2";
+    if (t < 44.20) return "s3";
+    return "s4";
+  }
+
+  function buildDemo() {
+    demoLayerEl = $("demo-layer");
+    demoFrameEl = $("demo-frame");
+    if (!demoLayerEl || !demoFrameEl) return;
+    var inv = (inviterFirstName() || "ROB").toUpperCase();
+    var vie = viewer.name ? viewer.name.split(" ")[0].toUpperCase() : "YOU";
+    var scene = el("div", "scene");
+    if (document.createElementNS) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "scene-lines");
+      svg.setAttribute("viewBox", "0 0 1600 900");
+      svg.setAttribute("preserveAspectRatio", "none");
+      var spine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      spine.setAttribute("x1", "720"); spine.setAttribute("y1", "40");
+      spine.setAttribute("x2", "720"); spine.setAttribute("y2", "800");
+      spine.setAttribute("class", "spine");
+      svg.appendChild(spine);
+      [171, 270, 369].forEach(function (yy) {
+        var ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", "795"); ln.setAttribute("y1", "270");
+        ln.setAttribute("x2", "1069"); ln.setAttribute("y2", String(yy));
+        ln.setAttribute("class", "br");
+        svg.appendChild(ln);
+      });
+      scene.appendChild(svg);
+    }
+    var centers = [7, 18.5, 30, 41.5, 53, 64.5, 76, 87.5];
+    centers.forEach(function (cy, i) {
+      var slot = el("div", "scene-slot" + (i === 2 || i === 4 ? " ring" : "") + (i >= 5 ? " ph" : ""));
+      slot.style.left = "41.8%";
+      slot.style.top = (cy - 5.7) + "%";
+      if (i < 5) {
+        var img = el("img", "scene-av");
+        img.src = AVATAR_SVG;
+        img.alt = "";
+        slot.appendChild(img);
+      }
+      if (i === 2 || i === 4) {
+        var lab = el("span", "scene-label");
+        lab.textContent = i === 2 ? inv : vie;
+        slot.appendChild(lab);
+      }
+      scene.appendChild(slot);
+    });
+    ["Larry", "Moe", "Curly"].forEach(function (nm, i) {
+      var mv = el("div", "scene-mover m" + (i + 1));
+      var img = el("img", "scene-av");
+      img.src = AVATAR_SVG;
+      img.alt = "";
+      mv.appendChild(img);
+      var lab = el("span", "scene-label");
+      lab.textContent = nm;
+      mv.appendChild(lab);
+      scene.appendChild(mv);
+    });
+    demoFrameEl.appendChild(scene);
+    demoSceneEl = scene;
+  }
+
+  /* Same picture-box math as layoutAcroFrame, for #demo-frame. */
+  function layoutDemoFrame() {
+    if (!demoLayerEl || !demoFrameEl || !video) return;
+    if (!video.getBoundingClientRect || !demoLayerEl.getBoundingClientRect) return;
+    try {
+      var vr = video.getBoundingClientRect(), lr = demoLayerEl.getBoundingClientRect();
+      if (!vr.width || !vr.height || !lr.width) return;
+      var vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+      var scale = Math.min(vr.width / vw, vr.height / vh);
+      var pw = vw * scale, ph = vh * scale;
+      demoFrameEl.style.left = (vr.left - lr.left + (vr.width - pw) / 2) + "px";
+      demoFrameEl.style.top = (vr.top - lr.top + (vr.height - ph) / 2) + "px";
+      demoFrameEl.style.width = pw + "px";
+      demoFrameEl.style.height = ph + "px";
+      demoFrameEl.style.fontSize = (ph / 100) + "px";
+    } catch (e) { /* geometry is best-effort; the scene hides rather than misplace */ }
+  }
+
+  function syncDemo() {
+    if (!demoLayerEl || !demoFrameEl || !demoSceneEl) return;
+    var stage = "";
+    var sp = $("screen-player");
+    if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
+      var sec = currentSection();
+      if (sec && sec.id === "s06") stage = demoStageAt(video.currentTime);
+    }
+    if (stage === demoStateKey) { if (stage) layoutDemoFrame(); return; }
+    demoStateKey = stage;
+    demoLayerEl.hidden = !stage;
+    if (stage) {
+      demoSceneEl.className = "scene " + stage;
+      layoutDemoFrame();
+    }
+  }
+
+  /* ---- B39 Addendum 2: Section 7 stacking scene (six people, act/wait) ----
+     Rob's rebuild of the baked s07 stacking sequence (30 Nov 2026): a clean
+     full-frame animated graphic covering s07 153.0-188.4 — the graphic area
+     only (top 74.5% of the picture); the film's baked statement captions
+     live in a panel BELOW that and are never covered. Six people: inviter,
+     viewer, YOUR FRIEND, Larry, Moe, Curly. SETUP: friend beside the viewer,
+     the three beside the inviter, connector lines from each owner. ACT: the
+     friend drops below the viewer, then the three land below the friend.
+     WAIT (after a snap reset): the three stack above the viewer, the viewer
+     sinks, the friend ends at the very bottom. Windows from ASR of s07:
+     setup 153.0 (graphic settled) - 158.1 ("start sharing your link"),
+     act 158.1 - 173.9 ("but if you choose to wait"), reset 173.9 - 176.0,
+     wait 176.0 - 188.4 (graphic gone by ~190, text card). */
+  var stackLayerEl = null, stackFrameEl = null, stackSceneEl = null, stackStateKey = null;
+  var AV_GREEN = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8FE388'/><stop offset='1' stop-color='#3E7C22'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='50' cy='36' r='16' fill='#FFFFFF'/><path d='M20 86c4-18 16-26 30-26s26 8 30 26z' fill='#FFFFFF'/></svg>");
+  function stackStageAt(t) {
+    if (t < 153.0 || t >= 188.4) return "";
+    if (t < 158.1) return "setup";
+    if (t < 173.9) return "act";
+    if (t < 176.0) return "wset";
+    if (t < 184.9) return "wait";
+    return "aset";
+  }
+  function buildStack() {
+    stackLayerEl = $("stack-layer");
+    stackFrameEl = $("stack-frame");
+    if (!stackLayerEl || !stackFrameEl) return;
+    var frame = stackFrameEl;
+    frame.innerHTML = "";
+    var scene = el("div", "stack");
+    scene.style.position = "absolute"; scene.style.inset = "0";
+    if (document.createElementNS) {
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "scene-svg");
+      svg.setAttribute("viewBox", "0 0 1600 900");
+      svg.setAttribute("preserveAspectRatio", "none");
+      var spine = document.createElementNS(NS, "line");
+      spine.setAttribute("x1", "800"); spine.setAttribute("y1", "30");
+      spine.setAttribute("x2", "800"); spine.setAttribute("y2", "880");
+      spine.setAttribute("stroke", "#7FA8DC"); spine.setAttribute("stroke-width", "5");
+      spine.setAttribute("stroke-opacity", "0.55");
+      svg.appendChild(spine);
+      var grp = document.createElementNS(NS, "g");
+      grp.setAttribute("class", "stack-lines");
+      /* owner -> branch lines: inviter (800,99) to the three at x 1088,
+         viewer (800,243) to the friend at x 512 (the friend stands on the
+         viewer's LEFT — the right column is the inviter's three) */
+      [[847, 99, 1041, 99], [847, 99, 1041, 243], [847, 99, 1041, 387], [753, 243, 559, 243]].forEach(function (pr) {
+        var ln = document.createElementNS(NS, "line");
+        ln.setAttribute("x1", String(pr[0])); ln.setAttribute("y1", String(pr[1]));
+        ln.setAttribute("x2", String(pr[2])); ln.setAttribute("y2", String(pr[3]));
+        ln.setAttribute("stroke", "#8FB8F5"); ln.setAttribute("stroke-width", "4.5");
+        ln.setAttribute("stroke-opacity", "0.85");
+        grp.appendChild(ln);
+      });
+      svg.appendChild(grp);
+      scene.appendChild(svg);
+    }
+    function person(cls, label, green, ringCls, branch) {
+      var p = el("div", "stack-person " + cls + (ringCls ? " " + ringCls : ""));
+      var img = document.createElement("img");
+      img.className = "scene-av";
+      img.alt = "";
+      img.src = green ? AV_GREEN : AVATAR_SVG;
+      p.appendChild(img);
+      var lb = el("span", "stack-label ll" + (branch ? " bl" : ""));
+      lb.textContent = label;
+      p.appendChild(lb);
+      scene.appendChild(p);
+    }
+    var inv = inviterFirstName() || "";
+    var vw = viewer.name ? viewer.name.split(" ")[0] : "";
+    person("p-inv", inv ? inv.toUpperCase() : "INVITER", false, "leader");
+    person("p-vw", vw ? vw.toUpperCase() : "YOU", true, "ring");
+    person("p-fr", "YOUR FRIEND", false, "");
+    person("p-la", "LARRY", false, "", true);
+    person("p-mo", "MOE", false, "", true);
+    person("p-cu", "CURLY", false, "", true);
+    frame.appendChild(scene);
+    stackSceneEl = scene;
+    stackStateKey = null;
+  }
+  function layoutStackFrame() {
+    if (!stackFrameEl || !video) return;
+    try {
+      var vr = video.getBoundingClientRect();
+      var lr = stackLayerEl.getBoundingClientRect();
+      if (!vr.width || !lr.width) return;
+      stackFrameEl.style.left = (vr.left - lr.left) + "px";
+      stackFrameEl.style.top = (vr.top - lr.top) + "px";
+      stackFrameEl.style.width = vr.width + "px";
+      stackFrameEl.style.height = (vr.height * 0.745) + "px";
+      stackFrameEl.style.fontSize = (vr.height / 100) + "px";
+    } catch (e) { /* layout is best-effort; CSS defaults hold */ }
+  }
+  function syncStack() {
+    if (!stackLayerEl || !stackFrameEl || !stackSceneEl) return;
+    var stage = "";
+    var sp = $("screen-player");
+    if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
+      var sec = currentSection();
+      if (sec && sec.id === "s07") stage = stackStageAt(video.currentTime);
+    }
+    if (stage === stackStateKey) { if (stage) layoutStackFrame(); return; }
+    var snap = (stage === "wset" && stackStateKey === "act") || (stage === "aset" && stackStateKey === "wait");
+    stackStateKey = stage;
+    stackLayerEl.hidden = !stage;
+    if (stage) {
+      var cls = stage === "wset" ? "setup" : (stage === "aset" ? "act" : stage);
+      stackSceneEl.className = "stack " + cls + (snap ? " noanim" : "");
+      layoutStackFrame();
+      if (snap) setTimeout(function () { if (stackSceneEl) stackSceneEl.classList.remove("noanim"); }, 120);
+    }
   }
 
   function loadSection(idx) {
@@ -3837,7 +4157,7 @@
     }
 
     video.addEventListener("timeupdate", function () {
-      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncCloseCover(); syncCloseSwap();
+      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap();
       /* B32: keep the per-section watermark map current and snapshot
          progress every few seconds of wall time — a viewer who simply
          closes the tab mid-section (the Kevin case) is covered by
@@ -3852,7 +4172,7 @@
     /* B31 close pass safety: any seek (or the pause-state changes that
        ride with one) re-evaluates the cover and the mute window, so the
        film can never be left stuck muted or covered after a scrub. */
-    video.addEventListener("seeking", function () { syncAcro(); syncCloseCover(); syncCloseSwap(); });
+    video.addEventListener("seeking", function () { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); });
     closeCoverEl = $("close-cover");
     /* B31 spoken names: fetch the clips index async and prefetch this
        viewer's clips quietly — never blocks boot or the film. */
@@ -3864,14 +4184,20 @@
     /* B37 acronym stacks: same treatment — built once, then kept in
        sync by the rAF loop + timeupdate + seeking hooks above. */
     buildAcro();
+    buildDemo();
+    buildStack();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); requestAnimationFrame(chipLoop); };
       requestAnimationFrame(chipLoop);
     }
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutAcroFrame);
+    if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutDemoFrame);
+    if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutStackFrame);
     video.addEventListener("loadedmetadata", layoutChipFrame);
     video.addEventListener("loadedmetadata", layoutAcroFrame);
+    video.addEventListener("loadedmetadata", layoutDemoFrame);
+    video.addEventListener("loadedmetadata", layoutStackFrame);
     video.addEventListener("ended", onEnded);
     video.addEventListener("waiting", function () { $("spinner").hidden = false; });
     video.addEventListener("playing", function () { $("spinner").hidden = true; });

@@ -154,14 +154,80 @@ body {
    events, below the interaction overlay (z 5). */
 #chip-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 #chip-frame { position: absolute; }
-.chip-beat { position: absolute; inset: 0; }
-.chip {
+.nchip-beat { position: absolute; inset: 0; }
+.nchip {
   position: absolute; display: flex; align-items: center;
   white-space: nowrap; overflow: hidden; line-height: 1;
 }
-.chip-circle { border-radius: 50%; justify-content: center; }
-.chip-upper { text-transform: uppercase; }
+.nchip-circle { border-radius: 50%; justify-content: center; }
+.nchip-upper { text-transform: uppercase; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- B39 Addendum 2: Section 7 stacking scene (six people, act/wait) ---- */
+#stack-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#stack-frame { position: absolute; overflow: hidden; font-family: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #0A1F44 0%, #132A4A 45%, #16283D 75%, #101E33 100%); }
+#stack-frame .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stack-person { position: absolute; width: 5.9%; aspect-ratio: 1; z-index: 2;
+  transition: left 2.0s ease-in-out, top 2.0s ease-in-out, opacity .45s ease; }
+.stack-person .scene-av { box-shadow: 0 .2em .7em rgba(0, 0, 0, .35); }
+.stack-person.ring .scene-av { box-shadow: 0 0 0 .42em #EAF3FF, 0 0 0 .84em rgba(234, 243, 255, .30); }
+.stack-person.leader .scene-av { box-shadow: 0 0 0 .42em #7FB0F5, 0 0 0 .84em rgba(127, 176, 245, .30); }
+.stack-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 3.3em; font-weight: 800;
+  letter-spacing: .04em; color: #FFFFFF; white-space: nowrap; text-transform: uppercase; }
+.stack-label.ll { right: 124%; text-align: right; }
+.stack-label.lr { left: 124%; }
+.stack-lines { opacity: 0; transition: opacity .5s ease; }
+.stack.setup .stack-lines { opacity: 1; }
+/* branch people carry their labels on the RIGHT while they stand beside
+   the chain (setup/reset); in the chain (act/wait) labels sit left, like
+   the film's own stacking labels */
+.stack.setup .bl { left: 124%; right: auto; text-align: left; }
+.stack .p-inv { left: 47.05%; top: 3.95%; }
+.stack .p-vw  { left: 47.05%; top: 19.95%; }
+.stack .p-fr  { left: 29.05%; top: 19.95%; transition-delay: 0s, 0s, 0s; }
+.stack .p-la  { left: 65.05%; top: 3.95%;  transition-delay: 0s, 0s, 0s; }
+.stack .p-mo  { left: 65.05%; top: 19.95%; transition-delay: 0s, 0s, 0s; }
+.stack .p-cu  { left: 65.05%; top: 35.95%; transition-delay: 0s, 0s, 0s; }
+.stack.act .p-fr { left: 47.05%; top: 35.95%; }
+.stack.act .p-la { left: 47.05%; top: 51.95%; transition-delay: 1.6s, 1.6s, 0s; }
+.stack.act .p-mo { left: 47.05%; top: 67.95%; transition-delay: 2.2s, 2.2s, 0s; }
+.stack.act .p-cu { left: 47.05%; top: 83.95%; transition-delay: 2.8s, 2.8s, 0s; }
+.stack.wait .p-la { left: 47.05%; top: 19.95%; transition-delay: 0s, 0s, 0s; }
+.stack.wait .p-mo { left: 47.05%; top: 35.95%; transition-delay: .5s, .5s, 0s; }
+.stack.wait .p-cu { left: 47.05%; top: 51.95%; transition-delay: 1.0s, 1.0s, 0s; }
+.stack.wait .p-vw { left: 47.05%; top: 67.95%; transition-delay: 1.8s, 1.8s, 0s; }
+.stack.wait .p-fr { left: 47.05%; top: 83.95%; transition-delay: 2.4s, 2.4s, 0s; }
+.stack.noanim .stack-person { transition: none !important; }
+
+/* ---- B39 Section 6 stacking scene ----
+   Full-frame animated redesign covering the baked chain graphic for
+   its window: a vertical chain (inviter + viewer named), Larry/Moe/
+   Curly branching right off the inviter, then moving below the
+   viewer. Frame-relative units like the chip/acro layers: #demo-frame
+   is sized to the picture box by layoutDemoFrame() and its font-size
+   is 1% of the picture height, so 1em == 1% of picture height. */
+#demo-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#demo-frame { position: absolute; overflow: hidden; }
+.scene { position: absolute; inset: 0; background: linear-gradient(180deg, #0A1F44 0%, #132A4A 45%, #16283D 70%, #101E33 100%); }
+.scene-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-lines .spine { stroke: #8FB8F5; stroke-width: 5; opacity: .55; }
+.scene-lines .br { stroke: #8FB8F5; stroke-width: 5; opacity: 0; transition: opacity .5s ease; }
+.scene.s2 .scene-lines .br, .scene.s3 .scene-lines .br { opacity: .8; }
+.scene-slot { position: absolute; width: 6.4%; aspect-ratio: 1; }
+.scene-slot.ph { border: .38em dashed rgba(159, 197, 248, .38); border-radius: 50%; box-sizing: border-box; }
+.scene.s4 .scene-slot.ph { visibility: hidden; }
+.scene-av { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.scene-slot.ring .scene-av { box-shadow: 0 0 0 .42em #7FB0F5, 0 0 0 .84em rgba(127, 176, 245, .30); }
+.scene-label { position: absolute; left: 122%; top: 50%; transform: translateY(-50%); font-family: "Montserrat", "Avenir Next", "Segoe UI", sans-serif; font-size: 3.4em; font-weight: 800; letter-spacing: .05em; color: #FFFFFF; white-space: nowrap; }
+.scene-mover { position: absolute; width: 6.4%; aspect-ratio: 1; z-index: 2; opacity: 0; transition: left 1.9s ease-in-out, top 1.9s ease-in-out, opacity .45s ease; }
+.scene-mover.m1 { left: 66.8%; top: 13.3%; transition-delay: 0s, 0s, 0s; }
+.scene-mover.m2 { left: 66.8%; top: 24.3%; transition-delay: 0s, 0s, 0s; }
+.scene-mover.m3 { left: 66.8%; top: 35.3%; transition-delay: 0s, 0s, 0s; }
+.scene.s2 .scene-mover, .scene.s3 .scene-mover, .scene.s4 .scene-mover { opacity: 1; }
+.scene.s3 .scene-mover.m1, .scene.s4 .scene-mover.m1 { left: 41.8%; top: 58.8%; transition-delay: 0s, 0s, 0s; }
+.scene.s3 .scene-mover.m2, .scene.s4 .scene-mover.m2 { left: 41.8%; top: 70.3%; transition-delay: .18s, .18s, 0s; }
+.scene.s3 .scene-mover.m3, .scene.s4 .scene-mover.m3 { left: 41.8%; top: 81.8%; transition-delay: .36s, .36s, 0s; }
 
 /* Acronym stacks (B37, 30 Nov 2026): Section 5's RLAA and NET LEARNING
    beats. Big letters stacked vertical on a Royal Navy panel over the
