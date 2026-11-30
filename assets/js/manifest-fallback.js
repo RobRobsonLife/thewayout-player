@@ -70,7 +70,7 @@ window.PLAYER_MANIFEST = {
       "MAKE MONEY",
       "MAKE A DIFFERENCE"
     ],
-    "recapPattern": "We asked you {question} — you said {answer}. Everyone says that.",
+    "recapPattern": "We asked you {question} — you said {answer}.",
     "recapTitle": "Here's what you said",
     "todo": "Module 8 (Step 3) and Module 9 (close + Income Disclosure) sections append to the manifest when their media lands; the v32 film files exist but are not yet cut into interaction-delimited sections. The Income Disclosure must become a dwell-until-dismissed screen in the layer (compliance surface) — not part of this v1 end screen.",
     "bestCase": {
@@ -7340,7 +7340,7 @@ window.PLAYER_MANIFEST = {
       "n": 7,
       "title": "The Choice",
       "file": "s07.mp4",
-      "filmRange": "17:43.3-21:29.5",
+      "filmRange": "17:43.3-21:28.7",
       "interactions": [
         {
           "id": "I-12",
@@ -7367,9 +7367,9 @@ window.PLAYER_MANIFEST = {
           "type": "closeBoard",
           "timing": {
             "mode": "at",
-            "atSeconds": 82.7
+            "atSeconds": 38.5
           },
-          "timingNote": "B26 (28 Nov 2026): the last dream-picture beat before the fork — the film's generic lake-house picture ends at film ~1147.5 (s07-local ~82.4) after holding under the asset-ownership passage. The overlay pauses there and shows the VIEWER'S OWN Dream Board (the B20 savedCollageEl mosaic), so the last dream picture the viewer sits with before the choice is their own board; proceed resumes into 'That's exactly why this can be your way out' and on to the fork. Skips silently when the viewer has no board picks in state.",
+          "timingNote": "B26 (28 Nov 2026): the last dream-picture beat before the fork — the film's generic lake-house picture ends at film ~1147.5 (s07-local ~82.4) after holding under the asset-ownership passage. The overlay pauses there and shows the VIEWER'S OWN Dream Board (the B20 savedCollageEl mosaic), so the last dream picture the viewer sits with before the choice is their own board; proceed resumes into 'That's exactly why this can be your way out' and on to the fork. Skips silently when the viewer has no board picks in state. RETIMED 30 Nov 2026 (B40): trigger moved 82.7 -> 38.5 per Rob’s rulings — the recap is a true pause card at the dream-passage start (film paused, no button, auto-resume from the pause frame); the B31 play-over cover (its KEEP GOING button removed) covers the passage after the card resumes.",
           "kicker": "YOUR DREAM BOARD",
           "headingNamed": "{name} — your board.",
           "headingAnon": "Your board.",
@@ -7401,10 +7401,11 @@ window.PLAYER_MANIFEST = {
               "accent": "red"
             }
           ],
-          "blueValidation": "Then take the thirty days anyway. Your spot holds while you prove it to yourself — and we'll be right here when you're ready to take your power back.",
+          "blueValidation": "Fair enough — take a look around first. Just remember: your spot doesn’t freeze while you think it over, and anyone who acts while you wait stacks ahead of you. Below are straight answers to the biggest questions people ask — and since {inviterFirst} already has your recap, expect a quick call or text to see what stood out (or reach out to {inviterFirst} first when you’re ready).",
           "blueAudio": "assets/audio/i11-blue.mp3",
-          "blueAudioNote": "The only recorded blue readback on file: the v7.1 close alternate (16-close-blue-response-ALTERNATE.mp3, v35 build tree, narrator voice, transcribe-verified when built). It is a 'not yet' downsell line, in tension with the locked pure fork (blue = go back to your life). Used as-is in this pass; flagged for Rob — no replacement invented.",
-          "redNote": "RED resumes the film: the film's own closing tail IS the red response ('Then let's start the process. Your spot is waiting. Go get that picture. Have fun. Make money. Make a difference. Let's go.'), then the personalized enrollment screen.",
+          "blueAudioNote": "Re-rendered 30 Nov 2026 (B40) to Rob’s new blue copy in the house narrator voice (avocado_v2:MAI_03, /opt/hatch/bin/tts), ASR-verified against the copy. The two inviter-name slots are spoken generically (“the person who shared this with you”) because the clip is one flat file for every inviter’s link — the written box substitutes the actual first name at runtime. Per-inviter fork-blue clips are a flagged follow-up if Rob wants literal word-for-word on personal links.",
+          "redValidation": "Smart move — let’s lock in your spot. {inviterFirst} has already been notified and has your recap ready to help you get started smoothly. Complete your setup below, and expect a quick call or text from {inviterFirst} to welcome you aboard and answer any quick questions.",
+          "redNote": "RED resumes the film: s08’s spoken tail IS the red response (film-pass verified 30 Nov 2026: “Then let’s start the process. Your spot is waiting. Go get that picture. Let’s go.” — the motto is VISUAL only on the end card, never spoken). The written RED response box (redValidation, Rob’s copy ruling 30 Nov 2026) is carried on the personalized enrollment screen so s08 playback is never delayed.",
           "recap": {
             "questionShort": "which pill did you take"
           }
@@ -7416,7 +7417,7 @@ window.PLAYER_MANIFEST = {
       "n": 8,
       "title": "Your Spot Is Waiting",
       "file": "s08.mp4",
-      "filmRange": "21:29.5-21:34.9",
+      "filmRange": "21:28.7-21:35.9",
       "interactions": []
     }
   ],
