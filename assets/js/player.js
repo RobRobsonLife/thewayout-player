@@ -2157,6 +2157,7 @@
       var audioPlayed = {};             // catId -> kind whose readback already played
       var refreshStep = null;
       var streamJump = null;              // current step's rail-jump fn (B10 stream)
+      var streamIo = null;                // B36: IntersectionObserver gating stream photo loads
       var fullEl = null;                  // open full-screen photo view, if any (B10)
       var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
       it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
@@ -2256,6 +2257,7 @@
       }
 
       function renderStep() {
+        if (streamIo) { streamIo.disconnect(); streamIo = null; }
         card.replaceChildren();
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
@@ -2315,7 +2317,9 @@
           closeFull();
           var full = el("div", "dream-full");
           var img = document.createElement("img");
-          img.src = item.file; img.alt = item.label;
+          img.alt = item.label;
+          armImgFallback(img, function () { full.classList.add("img-fallback"); });
+          img.src = item.file;
           full.appendChild(img);
           var cap = el("div", "dream-full-cap");
           cap.appendChild(el("div", "dream-full-label", item.label));
@@ -2335,6 +2339,28 @@
           card.appendChild(full);
           fullEl = full;
         }
+        /* B36: gate the stream's photo loads on proximity to the
+           stream's own viewport. The Ride step used to fire ~290
+           image requests the moment the card opened; now a photo
+           loads only when its item nears the visible scroll window
+           (600px of grace), a handful at a time. No
+           IntersectionObserver (older browser, test shim): load
+           immediately, exactly as before. */
+        if (typeof IntersectionObserver === "function") {
+          streamIo = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting && streamIo) {
+                var im = en.target;
+                streamIo.unobserve(im);
+                if (im.dataset && im.dataset.src) im.src = im.dataset.src;
+              }
+            });
+          }, { root: stream, rootMargin: "600px" });
+        }
+        function deferStreamImg(img, src) {
+          if (streamIo) { img.dataset.src = src; streamIo.observe(img); }
+          else img.src = src;
+        }
         var groups = (cat.subcategories && cat.subcategories.length)
           ? cat.subcategories.map(function (s) { return { id: s.id, title: s.title, items: s.gallery || [] }; })
           : [{ id: null, title: null, items: cat.gallery || [] }];
@@ -2348,7 +2374,9 @@
           g.items.forEach(function (item) {
             var b = el("button", "stream-item");
             var img = document.createElement("img");
-            img.src = item.file; img.alt = item.label; img.loading = "lazy";
+            img.alt = item.label; img.loading = "lazy"; img.decoding = "async";
+            armImgFallback(img, function () { b.classList.add("img-fallback"); });
+            deferStreamImg(img, item.file);
             b.appendChild(img);
             b.appendChild(el("span", "g-label", item.label));
             b.addEventListener("click", function () { openFull(item); });
@@ -2433,7 +2461,9 @@
             sims.forEach(function (item) {
               var sb = el("button", "similar-item");
               var im = document.createElement("img");
-              im.src = item.file; im.alt = item.label;
+              im.alt = item.label;
+              armImgFallback(im, function () { sb.hidden = true; });
+              im.src = item.file;
               sb.appendChild(im);
               sb.addEventListener("click", function () { pickPhoto(cat, item); });
               similar.appendChild(sb);
@@ -3014,17 +3044,49 @@
      photos identically. (Before B29 the single img used object-fit:
      cover in 4:3 cells, which cut the nose and tail off wide photos —
      the Z06 pick is 1.65:1 — on the finished-board screen.) */
+  /* ---------------- B36: gallery image resilience ----------------
+   * Diagnosis (30 Nov 2026): all 392 Dream Board image references
+   * are valid JPEGs, present in the repo, and served live with
+   * byte-identical content (verified file by file) — yet on Rob's
+   * phone, scattered photos failed: Safari's broken-image glyph on
+   * some, a silent black box on others. The board created up to 290
+   * <img> requests at once (the Ride stream) and had NO error
+   * handling anywhere, so one transient failure was permanent and
+   * ugly. The fix, in three parts: stream photos load only as they
+   * approach the viewport (see the dreamboard renderer), every
+   * gallery photo gets ONE automatic retry, and a photo that still
+   * fails hides itself while its frame falls back to the label on
+   * the brand background — never a glyph, never a black hole. */
+  function armImgFallback(img, onGiveUp) {
+    var retried = false;
+    img.addEventListener("error", function () {
+      var src = img.src || img.getAttribute("src") || "";
+      if (!retried && src && src.indexOf("data:") !== 0) {
+        retried = true;
+        /* A cache-busting retry: Pages serves the same file, but a
+           poisoned cache entry or a reset connection gets a fresh
+           request instead of an instant replay of the failure. */
+        img.src = src + (src.indexOf("?") >= 0 ? "&" : "?") + "r=1";
+        return;
+      }
+      img.hidden = true;
+      if (onGiveUp) onGiveUp();
+    });
+  }
+
   function appendTilePhoto(tile, src, alt) {
     var bg = document.createElement("img");
     bg.className = "tile-bg";
-    bg.src = src;
     bg.alt = "";
     bg.setAttribute("aria-hidden", "true");
+    armImgFallback(bg, function () { tile.classList.add("img-fallback"); });
+    bg.src = src;
     tile.appendChild(bg);
     var fg = document.createElement("img");
     fg.className = "tile-fg";
-    fg.src = src;
     fg.alt = alt || "";
+    armImgFallback(fg, function () { tile.classList.add("img-fallback"); });
+    fg.src = src;
     tile.appendChild(fg);
   }
 
