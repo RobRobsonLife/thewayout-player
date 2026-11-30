@@ -68,6 +68,7 @@
     enrollClickedAt: null,
     events: [],
     sectionIndex: 0,
+    furthestSection: 0, // B35: highest section index legitimately entered (loadSection maintains it)
     fired: {},          // interaction id -> true
     sectionMarks: {},   // B32: section id -> furthest-watched watermark (persisted for resume)
     finished: false,
@@ -185,6 +186,7 @@
         v: 1,
         name: viewer.name || "", ref: viewer.ref || "",
         sectionIndex: S.sectionIndex, sectionId: sec.id,
+        furthest: S.furthestSection,
         pos: video.currentTime || 0,
         marks: S.sectionMarks,
         answers: S.answers, answerMeta: S.answerMeta, fired: firedCopy,
@@ -226,6 +228,9 @@
     S.answerMeta = p.answerMeta || {};
     S.fired = p.fired || {};
     S.sectionMarks = p.marks || {};
+    /* B35: the reached frontier survives the trip (older saves have
+       no furthest — the resumed section itself is the floor). */
+    S.furthestSection = Math.max(p.furthest || 0, p.sectionIndex || 0);
     if (p.faqWatched) {
       for (var wk in p.faqWatched) if (p.faqWatched[wk]) S.faqWatched[wk] = true;
     }
@@ -749,6 +754,125 @@
     if (fwdNoteTimer && typeof fwdNoteTimer.unref === "function") fwdNoteTimer.unref();
   }
 
+  /* ---------------- B35: backward navigation ----------------
+   * Rob (30 Nov 2026): viewers need better ways BACK — a Back 15s
+   * button, and a way into earlier sections, not only "Restart
+   * section". Backward is FREE (it can never break the guided first
+   * pass); forward rules are untouched — the watermark clamp above
+   * still governs every forward seek, and the sections menu opens
+   * only territory the viewer has genuinely reached: any section at
+   * or before the current one, any section carrying a watched mark,
+   * and everything once the completion unlock (B31) has fired. */
+  var sectionsCtlEl = null;
+  var sectionsToggleEl = null;
+  var sectionsMenuEl = null;
+
+  function sectionReached(idx) {
+    if (seekUnlocked) return true;
+    /* Entered is reached: loadSection records every legitimate entry
+       in furthestSection, so a section the viewer arrived at stays
+       open even before its first watched mark folds in — and after
+       jumping back in front of it. */
+    if (idx <= S.furthestSection) return true;
+    var sec = S.manifest && S.manifest.sections[idx];
+    return !!sec && (S.sectionMarks[sec.id] || 0) > 0;
+  }
+
+  /* Enter section idx at its start (or `fromEnd` seconds before its
+     end), playing. The seek guard's watermark is restored from the
+     per-section marks — the same restore startResumed performs — so
+     territory the viewer already watched in that section stays
+     freely scrub-able instead of being re-locked by loadSection's
+     reset. Nothing here ever RAISES a mark: marks still grow only by
+     genuine playback. */
+  function jumpToSection(idx, fromEnd) {
+    if (!S.manifest || idx < 0 || idx >= S.manifest.sections.length) return;
+    loadSection(idx);
+    var sec = currentSection();
+    var mark = Math.max(S.sectionMarks[sec.id] || 0, sectionStartOffset(sec));
+    if (mainSeek) mainSeek.max = mark;
+    function land() {
+      var pos = sectionStartOffset(sec);
+      if (typeof fromEnd === "number" && video.duration && isFinite(video.duration)) {
+        pos = Math.max(0, Math.min(video.duration - fromEnd, mark));
+      }
+      if (mainSeek) mainSeek.lastCT = pos;
+      try { video.currentTime = pos; } catch (e) { /* shim */ }
+      updateForwardBtn();
+      updateProgress();
+    }
+    if (typeof fromEnd === "number" && !(video.duration && isFinite(video.duration)) && video.addEventListener) {
+      /* Section durations live in the media files, not the manifest:
+         a cold element reports no duration until its metadata lands. */
+      var landed = false;
+      var onMeta = function () {
+        if (landed) return; landed = true;
+        if (video.removeEventListener) video.removeEventListener("loadedmetadata", onMeta);
+        land();
+      };
+      video.addEventListener("loadedmetadata", onMeta);
+    } else {
+      land();
+    }
+    saveProgress();
+    playVideo();
+  }
+
+  /* Back 15s: within the section it is a plain backward seek (free,
+     like every backward scrub). Near a section start it crosses into
+     the previous section, landing the overshoot seconds before that
+     section's end. While a card is open the button stands down — the
+     card's own Back control is the way out of a card. */
+  function back15() {
+    if (!video || !mainSeek || !S.manifest) return;
+    var ov = $("overlay");
+    if (ov && !ov.hidden) return;
+    var t = video.currentTime || 0;
+    if (t >= 15) {
+      try { video.currentTime = t - 15; } catch (e) { /* shim */ }
+      updateForwardBtn();
+      return;
+    }
+    if (S.sectionIndex <= 0) {
+      try { video.currentTime = 0; } catch (e) { /* shim */ }
+      updateForwardBtn();
+      return;
+    }
+    jumpToSection(S.sectionIndex - 1, 15 - t);
+  }
+
+  function setSectionsMenu(open) {
+    if (!sectionsMenuEl) return;
+    sectionsMenuEl.hidden = !open;
+    if (sectionsToggleEl && sectionsToggleEl.setAttribute) sectionsToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+    if (sectionsCtlEl && sectionsCtlEl.classList) { if (open) sectionsCtlEl.classList.add("open"); else sectionsCtlEl.classList.remove("open"); }
+  }
+  function closeSectionsMenu() { setSectionsMenu(false); }
+  function toggleSectionsMenu() { if (sectionsMenuEl) setSectionsMenu(!!sectionsMenuEl.hidden); }
+
+  /* Items are rebuilt at every open: reachability changes as the
+     viewer's marks grow. Locked items render disabled AND re-check
+     reachability when tapped, so a stale menu can never become a
+     forward skip. */
+  function buildSectionsMenu() {
+    if (!sectionsMenuEl || !S.manifest) return;
+    sectionsMenuEl.replaceChildren();
+    S.manifest.sections.forEach(function (sec, idx) {
+      var b = el("button", "btn btn-ghost speed-btn section-item", sec.n + ". " + sec.title);
+      b.setAttribute("role", "menuitem");
+      if (idx === S.sectionIndex) b.classList.add("active");
+      if (!sectionReached(idx)) { b.classList.add("locked"); b.disabled = true; }
+      b.addEventListener("click", function () {
+        closeSectionsMenu();
+        var ov = $("overlay");
+        if (ov && !ov.hidden) return;
+        if (!sectionReached(idx) || idx === S.sectionIndex) return;
+        jumpToSection(idx);
+      });
+      sectionsMenuEl.appendChild(b);
+    });
+  }
+
   function currentSection() { return S.manifest.sections[S.sectionIndex]; }
   function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
 
@@ -956,6 +1080,10 @@
 
   function loadSection(idx) {
     S.sectionIndex = idx;
+    /* B35: every legitimate entry raises the reached frontier —
+       completeSection's advance, a resume, a sections-menu jump, a
+       boundary-crossing Back 15s. Nothing else calls loadSection. */
+    if (idx > S.furthestSection) S.furthestSection = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
     /* Seek guard: the watermark belongs to the section — a new section
        starts at 0, so nothing watched elsewhere can be jumped to here. */
@@ -1106,6 +1234,9 @@
 
   function fireInteraction(it) {
     S.fired[it.id] = true;
+    /* B35: a card opening folds any open drop-up menu away. */
+    closeSpeedMenu();
+    closeSectionsMenu();
     /* B32: a question coming due in fullscreen exits fullscreen to
        show the card; the answer's proceed returns (fsRestoreAfterCard
        in closeCardAndProceed). Position is untouched by the swap. */
@@ -1144,32 +1275,66 @@
     var overlay = $("overlay");
     overlay.replaceChildren();
     overlay.hidden = false;
+    /* B35: the wrap holds the escape row OUTSIDE the card element.
+       Renderers that rebuild the card mid-flow (the calculator
+       readback, the Dream Board's steps) used to wipe the 26 Nov
+       rewatch link clean off those cards; in the wrap it survives
+       every phase of every card. */
+    var wrap = el("div", "card-wrap");
+    overlay.appendChild(wrap);
     var card = el("div", "card");
-    overlay.appendChild(card);
-    /* Escape hatch (Rob, live test 26 Nov): the transport controls are dead
-       while a card is up, so a viewer who wants to re-watch the section had
-       no way out. Every card carries a rewatch link at its top. */
+    /* Backward escape (Rob, live test 26 Nov as a section-restart
+       link; REPLACED 30 Nov 2026, B35): Rob reached the Royal
+       Calculator, realized he had missed something just before it,
+       and was stuck — the old link restarted the whole section, far
+       more than he wanted. Every card now carries one clear Back
+       button that lands a short way before the card's trigger. */
     var rwRow = el("div", "rewatch-row");
-    var rw = el("button", "btn btn-ghost small", "\u21BA Watch this section again");
-    rw.addEventListener("click", function () { rewatchSection(it); });
+    var rw = el("button", "btn btn-ghost card-back-btn", "\u2190 Back \u2014 rewatch that part");
+    rw.addEventListener("click", function () { escapeCardBack(it); });
     rwRow.appendChild(rw);
-    card.appendChild(rwRow);
+    wrap.appendChild(rwRow);
+    wrap.appendChild(card);
     return { overlay: overlay, card: card };
   }
 
-  function rewatchSection(it) {
+  /* How far before the trigger the card escape lands the viewer:
+     enough to re-hear the lead-in they missed, never before the
+     section's start offset. For the boundary cards (belief, Jar
+     lids, calculator, fork) the trigger sits at the section's end,
+     so the escape lands 20 seconds before the end of the section;
+     for the mid-section close cards it lands 20 seconds before
+     their pause point (the first close card's point is earlier than
+     that, so it lands at the section start). */
+  var CARD_ESCAPE_BACK_SECONDS = 20;
+
+  function cardTriggerPos(it) {
+    if (!it.timing) return 0;
+    if (it.timing.mode === "at") return it.timing.atSeconds || 0;
+    if (it.timing.mode === "endMinus") return Math.max(0, (video.duration || 0) - (it.timing.secondsBeforeEnd || 0));
+    return 0;
+  }
+
+  function escapeCardBack(it) {
     stopNarration();
     $("overlay").hidden = true;
     $("overlay").replaceChildren();
     S.currentCard = null;
+    /* Re-arm ONLY this card: when the film plays forward into its
+       trigger again, the card re-asks — the B32 resume rule for an
+       open card. Recorded answers, every other card's state, the
+       watermarks and the saved progress are NOT touched, and the
+       escape lands strictly BEFORE the trigger, so answering the
+       card remains the only way past it on the first pass. */
+    delete S.fired[it.id];
     var sec = currentSection();
-    sec.interactions.forEach(function (x) { delete S.fired[x.id]; });
-    var v = $("video-main");
-    try { v.currentTime = sectionStartOffset(sec); } catch (e) { /* shim */ }
+    var target = Math.max(sectionStartOffset(sec), cardTriggerPos(it) - CARD_ESCAPE_BACK_SECONDS);
+    try { video.currentTime = target; } catch (e) { /* shim */ }
+    saveProgress();
     updateForwardBtn();
     playVideo();
-    /* B32: leaving the card via rewatch also resumes the film — the
-       fullscreen return applies the same as a proceed. */
+    /* B32: leaving the card resumes the film — the fullscreen return
+       applies the same as a proceed. */
     fsRestoreAfterCard();
   }
 
@@ -1949,9 +2114,17 @@
           card.appendChild(el("p", "validation-text", vtext));
         }
         if (rb.bridge) card.appendChild(el("p", "validation-text", rb.bridge));
-        var cont = el("button", "btn btn-primary result-continue", "Continue ▶");
-        cont.addEventListener("click", function () { closeCardAndProceed(it); });
-        card.appendChild(cont);
+        /* B35 (Rob, 30 Nov 2026 — supersedes the post-response
+           Continue button): once the response narration below
+           finishes reading the viewer's number, the film moves
+           forward on its own — armAutoContinue, the exact mechanism
+           the validation-style cards use (proceed ~0.8s after the
+           narration chain ends, with the same no-audio fallback and
+           hard cap). The INPUT phase is untouched: the viewer takes
+           as long as they need and taps "That's my number" when
+           ready. (The Dream Board keeps its proceed control — Rob
+           did not change that.) */
+        armAutoContinue(it);
         /* Rob, live test 26 Nov: the result must READ the response aloud,
            not just show it. The exact figures stay on screen (recorded audio
            cannot speak the viewer's own numbers); the voice reads the full
@@ -1967,7 +2140,7 @@
         cats.forEach(function (c) { if (amounts[c.id] != null) { inputs[c.id].value = String(amounts[c.id]); } });
         updateResult();
         doneBtn.click();
-      }, continue: function () { var btn = card.querySelector("button.result-continue"); if (btn) btn.click(); } };
+      }, continue: function () { closeCardAndProceed(it); } };
     },
 
     /* Dream Board (I-10) — one category at a time: gallery pick, own-photo
@@ -3589,6 +3762,40 @@
       });
     }
 
+    /* B35: Back 15s — backward is always free, so the button is
+       always available during playback (it stands down while a card
+       is open; the card's own Back control is the way out there).
+       Null-guarded like the forward button for older test rigs. */
+    var backBtn = $("btn-back");
+    if (backBtn) backBtn.addEventListener("click", back15);
+
+    /* B35: Sections drop-up — same shape as the B34 Speed menu.
+       Items are rebuilt at each open (reachability grows with the
+       viewer's marks); picking an earlier section jumps there with
+       its watched watermark restored. Null-guarded throughout. */
+    sectionsCtlEl = $("sections-control");
+    sectionsToggleEl = $("sections-toggle");
+    sectionsMenuEl = $("sections-menu");
+    if (sectionsToggleEl && sectionsToggleEl.addEventListener) {
+      sectionsToggleEl.addEventListener("click", function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (sectionsMenuEl && sectionsMenuEl.hidden) buildSectionsMenu();
+        closeSpeedMenu();
+        toggleSectionsMenu();
+      });
+    }
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("click", function (ev) {
+        if (!sectionsMenuEl || sectionsMenuEl.hidden) return;
+        var t = ev ? ev.target : null;
+        if (t && sectionsCtlEl && typeof sectionsCtlEl.contains === "function" && sectionsCtlEl.contains(t)) return;
+        closeSectionsMenu();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev && (ev.key === "Escape" || ev.keyCode === 27)) closeSectionsMenu();
+      });
+    }
+
     /* Full screen (27 Nov 2026): fullscreen the player container so the
        header, stage (film + any open card) and controls stay together.
        iPhone Safari has no element fullscreen — fall back to the active
@@ -3660,6 +3867,7 @@
         /* Keep the document-level closer below from re-closing the
            menu on the very tap that opened it. */
         if (ev && ev.stopPropagation) ev.stopPropagation();
+        closeSectionsMenu();
         toggleSpeedMenu();
       });
     }

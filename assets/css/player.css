@@ -184,6 +184,12 @@ body {
 .speed-menu[hidden] { display: none; }
 .speed-btn { min-height: 44px; padding: 8px 14px; text-align: left; }
 .speed-btn.active { background: var(--blue-grad); border-color: transparent; color: #fff; font-weight: 800; }
+/* Sections drop-up (B35): same popover as Speed, sized for section
+   titles; locked sections (not yet reached on the first pass) sit
+   dimmed and inert. */
+.sections-menu { min-width: 250px; max-width: 82vw; max-height: 46vh; overflow-y: auto; }
+.sections-menu .speed-btn { white-space: normal; line-height: 1.3; }
+.speed-btn.locked { opacity: .45; }
 .controls-note {
   flex: 0 0 100%; text-align: center; padding: 2px 12px 0;
   color: #9DBEFF; font-size: .92em; line-height: 1.45;
@@ -216,6 +222,13 @@ body {
    controls (step nav, board actions, calculator result + Done) stay pinned
    and visible. The overlay's own scroll remains only as a backstop. */
 .card { width: 100%; max-width: 640px; height: 100%; display: flex; flex-direction: column; gap: 16px; margin: auto 0; }
+/* B35: openCard wraps the card so the Back escape row lives OUTSIDE
+   the card element — renderers that rebuild the card mid-flow (the
+   calculator readback, the Dream Board's steps) can no longer wipe
+   the escape off the screen. The wrap takes the card's old geometry;
+   the card flexes to fill what the escape row leaves. */
+.card-wrap { width: 100%; max-width: 640px; height: 100%; display: flex; flex-direction: column; margin: auto 0; }
+.card-wrap .card { flex: 1 1 auto; height: auto; min-height: 0; width: 100%; max-width: none; margin: 0; }
 .card-kicker { font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
 .card-question {
   font-size: clamp(1.55rem, 6.4vw, 2.3rem); font-weight: 900; font-style: italic;
@@ -655,8 +668,12 @@ body {
 .card-calc .calc-result p { font-size: .74rem; line-height: 1.25; }
 .card-calc .btn { min-height: 46px; padding: 10px 22px; }
 
-/* Rewatch escape on every interaction card (Rob, live test 26 Nov 2026). */
-.rewatch-row { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+/* Backward escape on every interaction card (26 Nov 2026 as a
+   section-restart link; B35, Rob live test 30 Nov 2026: a clear Back
+   button that lands a short way before the card's trigger). The row
+   now sits in .card-wrap above the card itself. */
+.rewatch-row { display: flex; justify-content: flex-end; width: 100%; margin-bottom: 8px; }
+.card-back-btn { font-weight: 800; }
 /* Calculator steppers: -$10 / +$10 beside each field (family feedback 26 Nov). */
 .calc-stepper { display: inline-flex; gap: 6px; margin-left: 8px; }
 .step-btn {

@@ -71,8 +71,20 @@
     <footer class="player-controls">
       <button id="btn-playpause" class="btn btn-ghost">⏸ Pause</button>
       <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
+      <!-- Back 15s (B35): backward is always free — visible the whole
+           time, mirrors Forward 15s, and crosses into the previous
+           section when tapped near a section start. -->
+      <button id="btn-back" class="btn btn-ghost">⏪ Back 15s</button>
       <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
       <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
+      <!-- Sections (B35): a drop-up in the same shape as Speed. Only
+           sections the viewer has already reached are open; on the
+           first pass everything past their furthest point stays
+           locked. Items are built by player.js when the menu opens. -->
+      <span id="sections-control" class="speed-control sections-control">
+        <button id="sections-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Sections <span class="speed-chev" aria-hidden="true">▾</span></button>
+        <span id="sections-menu" class="speed-menu sections-menu" role="menu" aria-label="Sections" hidden></span>
+      </span>
       <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
            button — the rates live in a small popover menu so nothing
            pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
