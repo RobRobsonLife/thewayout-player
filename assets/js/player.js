@@ -41,8 +41,30 @@
   var viewer = {
     ref: (params.get("ref") || "").trim(),
     name: (params.get("name") || "").trim(),
-    city: (params.get("city") || "").trim()
+    city: (params.get("city") || "").trim(),
+    /* B43 Part 3 (30 Nov 2026): our CRM's /p/ redirect hands the player
+       the inviter's enrollment door on OUR side — <crm-origin>/e/<slug>,
+       which 302s to the enrollment link the inviter pasted into their
+       CRM profile (enroll_links) or serves that CRM's holding page when
+       they have none. Links minted by our CRM carry it; Kevin-CRM and
+       direct links do not, and for those the manifest CTA template
+       (Kevin's redirect) applies exactly as before. Rob, live: he
+       watched Lasca Young's link (minted by our CRM, his enrollment
+       link live in his profile since 00:33 UTC), pressed RED, and the
+       button sent him to Kevin's holding page — "as if I didn't have a
+       live enrollment link in the system" — because the button was
+       built from the Kevin template and never knew about ours. */
+    enroll: (params.get("enroll") || "").trim()
   };
+  if (viewer.enroll && viewer.enroll.indexOf("https://") !== 0) viewer.enroll = "";
+  /* The one place the enrollment action's address is decided: the
+     inviter's own CRM door when the link carried one, else the
+     manifest template / fallback exactly as before. */
+  function ctaHref() {
+    if (viewer.enroll) return viewer.enroll;
+    var cta = S.manifest.cta;
+    return viewer.ref ? cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : cta.fallbackUrl;
+  }
   /* Our-CRM link token (B31, 29 Nov 2026): personalized links from the
      new CRM carry lt=<token>; when present, watch events are POSTed to
      the CRM (see ltEvent below). Absent -> the player sends NOTHING to
@@ -2073,12 +2095,25 @@
        rebuilt away by a renderer, and it sits OUTSIDE the card's
        scrolling box, so it can never be clipped off the bottom edge
        the way the close cards' own proceed buttons were (the trap Rob
-       hit twice on 30 Nov — see the B40 build log). */
+       hit twice on 30 Nov — see the B40 build log).
+       B43 (30 Nov 2026): the row now carries TWO different controls,
+       never shown at once. The big Continue is ONLY the answered-card
+       proceed backstop (the answer is already recorded; it runs the
+       card's own forward action). The small ghost "Skip this question"
+       is the unanswered-card escape — a separate, clearly secondary
+       control, because Rob filled in the calculator, tapped the old
+       fallback Continue expecting it to ENTER his numbers, and it
+       silently threw the interaction away (see the watcher comment). */
     var fbRow = el("div", "card-fallback-row");
     fbRow.hidden = true;
     var fb = el("button", "btn btn-primary btn-big card-fallback-btn", "Continue \u25B6");
+    fb.hidden = true;
     fb.addEventListener("click", function () { cardSafetyProceed(); });
     fbRow.appendChild(fb);
+    var skipBtn = el("button", "btn btn-ghost small card-skip-btn", "Skip this question");
+    skipBtn.hidden = true;
+    skipBtn.addEventListener("click", function () { cardSafetySkip(); });
+    fbRow.appendChild(skipBtn);
     wrap.appendChild(fbRow);
     startCardSafety();
     return { overlay: overlay, card: card };
@@ -2443,15 +2478,42 @@
      The guarantee built here, independent of narration state and of any
      single renderer's button: a watcher reveals a labeled Continue in
      the wrap-level fallback row (never clippable, never rebuilt away)
-     once a card has clearly overstayed — 8s for cards whose advance
-     needs no answer (close cards, post-answer validations), 20s while
-     a question still awaits its answer — and never while narration is
-     playing or within 3s of it ending, so the B35 no-Continue natural
-     path (validation plays, flow auto-continues) is never pre-empted.
+     once an ANSWERED card has clearly overstayed (8s — close cards,
+     post-answer validations), and never while narration is playing or
+     within 3s of it ending, so the B35 no-Continue natural path
+     (validation plays, flow auto-continues) is never pre-empted.
      Play pressed while a card is up runs the same proceed whenever a
-     defined forward action exists (see the transport handler). */
-  var cardSafetyTimer = null, cardSafetyTrack = null;
+     defined forward action exists (see the transport handler).
+     B43 (30 Nov 2026) — the UNANSWERED half of that guarantee changed
+     shape. The old watcher revealed the same big Continue after 20s
+     on a question card, and its proceed closed the card unrecorded.
+     Rob, live: he filled in the calculator (eight fields take longer
+     than 20s), tapped that Continue expecting it to ENTER his numbers
+     — "the Continue feels like pressing enter" — and the interaction
+     was skipped entirely, nothing recorded, no way back, and the rest
+     of the film used the generic numbers. A skip path is still needed
+     (nobody may be trapped), but it is now a SMALL, secondary,
+     plainly-labeled "Skip this question", shown only after 60
+     seconds with no activity on the card — activity resets the
+     clock, so a person mid-entry never sees it. The calculator's own
+     primary control ("That's my number") always submits; no fallback
+     state can dismiss it unrecorded anymore. */
+  var cardSafetyTimer = null, cardSafetyTrack = null, cardSafetyListening = false;
+  /* B43: viewer activity on the card (any tap, key, input or change
+     inside the overlay) is the "not trapped, still working" signal.
+     The listeners live on the static #overlay element (capture phase,
+     so they hear every descendant) and are attached exactly once. */
+  function noteCardActivity() { if (cardSafetyTrack) cardSafetyTrack.lastActivityAt = Date.now(); }
   function startCardSafety() {
+    if (!cardSafetyListening) {
+      cardSafetyListening = true;
+      var ov0 = $("overlay");
+      if (ov0 && ov0.addEventListener) {
+        ["pointerdown", "keydown", "input", "change", "touchstart"].forEach(function (t) {
+          ov0.addEventListener(t, noteCardActivity, true);
+        });
+      }
+    }
     /* A setTimeout chain, not setInterval: it keeps the watcher alive
        in every environment the player runs in (the watchdog's interval
        is separately guarded). Started once, on the first card. */
@@ -2464,7 +2526,7 @@
     var cc = S.currentCard;
     if (!cc) { cardSafetyTrack = null; return; }
     if (!cardSafetyTrack || cardSafetyTrack.cc !== cc) {
-      cardSafetyTrack = { cc: cc, openedAt: Date.now(), narrPlayed: false, narrEndAt: 0 };
+      cardSafetyTrack = { cc: cc, openedAt: Date.now(), lastActivityAt: Date.now(), narrPlayed: false, narrEndAt: 0 };
     }
     var tr = cardSafetyTrack, now = Date.now();
     var playing = false;
@@ -2473,10 +2535,17 @@
     else if (tr.narrPlayed && !tr.narrEndAt) tr.narrEndAt = now;
     var ov = $("overlay");
     var row = ov.querySelector(".card-fallback-row");
-    if (!row || !row.hidden) return;
+    if (!row) return;
+    var fbBtn = row.querySelector(".card-fallback-btn");
+    var skipBtn = row.querySelector(".card-skip-btn");
     var it = cc.interaction;
     var vbox = ov.querySelector(".validation");
-    var answered = (vbox && !vbox.hidden) || it.type === "closeNumber" || it.type === "closeBoard";
+    /* B43: "answered" also reads the answers store — the calculator's
+       readback phase rebuilds its card without a .validation box, but
+       its result is already recorded (answers[calculator_spend]), and
+       a recorded card must never be offered the skip. */
+    var answered = (vbox && !vbox.hidden) || it.type === "closeNumber" || it.type === "closeBoard"
+      || !!(it.capture && S.answers && S.answers[it.capture] != null);
     /* B41: the Dream Board's per-step validation line is part of the
        BUILD, not an answer — while the build is still stepping (its
        review screen, which carries the board's own Continue, is not
@@ -2487,10 +2556,49 @@
        whole board — picks discarded, no I-10 event, the close fell
        back to the baked demo board.) */
     if (answered && it.type === "dreamboard" && !ov.querySelector("button.board-continue")) answered = false;
-    var delay = answered ? 8000 : 20000;
-    if (now - tr.openedAt < delay) return;
-    if (tr.narrPlayed && (!tr.narrEndAt || now - tr.narrEndAt < 3000)) return;
-    row.hidden = false;
+    var narrGate = tr.narrPlayed && (!tr.narrEndAt || now - tr.narrEndAt < 3000);
+    if (answered) {
+      /* Proceed backstop (B40, unchanged purpose): 8s after the card
+         opened, never while narration is playing or within 3s of it
+         ending, so the B35 no-Continue natural path (validation plays,
+         flow auto-continues) is never pre-empted. The skip is never
+         offered on an answered card. */
+      if (skipBtn) skipBtn.hidden = true;
+      if (fbBtn && fbBtn.hidden && now - tr.openedAt >= 8000 && !narrGate) {
+        fbBtn.hidden = false;
+        row.hidden = false;
+      }
+      return;
+    }
+    /* Unanswered question card (B43 — replaces the old 20s fallback
+       Continue): the ONLY escape is the small "Skip this question",
+       and it appears solely after 60 seconds with NO activity on the
+       card. Any input, change or tap resets the clock, so a viewer
+       mid-entry (Rob filling in eight calculator fields) never sees
+       it, and if it is showing and the viewer goes back to work, it
+       hides again. The big Continue is never shown on this path: a
+       Continue-sized control that closes a question unrecorded is
+       exactly the trap Rob hit. */
+    if (fbBtn) fbBtn.hidden = true;
+    var idleFor = now - Math.max(tr.openedAt, tr.lastActivityAt || tr.openedAt);
+    var showSkip = idleFor >= 60000 && !narrGate;
+    if (skipBtn) skipBtn.hidden = !showSkip;
+    row.hidden = !((fbBtn && !fbBtn.hidden) || (skipBtn && !skipBtn.hidden));
+  }
+  function cardSafetySkip() {
+    var cc = S.currentCard;
+    if (!cc) return;
+    /* The Dream Board is never closed mid-build from the safety row
+       (B41): on a step, skipping steps the build forward one step —
+       the picks in progress are the viewer's work. On the review
+       screen the build is complete, and skipping there is the
+       viewer's deliberate choice to leave the question unrecorded. */
+    if (cc.interaction && cc.interaction.type === "dreamboard") {
+      var bc = $("overlay").querySelector("button.board-continue");
+      if (bc) { closeCardAndProceed(cc.interaction); return; }
+      if (cc.next) { cc.next(); return; }
+    }
+    closeCardAndProceed(cc.interaction);
   }
   function cardSafetyProceed() {
     var cc = S.currentCard;
@@ -4256,7 +4364,7 @@
     var ids = $("enroll-ids-link");
     ids.href = en.idsUrl; ids.textContent = en.idsLabel;
     var btn = $("enroll-button");
-    btn.href = viewer.ref ? M.cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : M.cta.fallbackUrl;
+    btn.href = ctaHref();
     btn.textContent = en.buttonLabel;
     btn.addEventListener("click", function () {
       logEvent("enroll_clicked", { href: btn.href, ref: viewer.ref || null });
@@ -4406,7 +4514,7 @@
        them here anymore. */
 
     var cta = $("cta-button");
-    var href = viewer.ref ? M.cta.urlTemplate.replace("{ref}", encodeURIComponent(viewer.ref)) : M.cta.fallbackUrl;
+    var href = ctaHref();
     cta.href = href;
     cta.textContent = M.cta.buttonLabel;
     cta.addEventListener("click", function () {

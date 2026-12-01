@@ -567,7 +567,23 @@ body {
    right, big single-column images (~two per screen on a phone), and a
    full-screen view on tap with pick + back. Stream children never
    shrink (flex: none) — the stream scrolls instead of compressing. */
-.stream-wrap { display: flex; gap: 8px; flex: 1 1 auto; min-height: 0; }
+/* B43 (30 Nov 2026): the stream NEVER gives up its height either. It was
+   the only flexible region in the board-step card (flex: 1 1 auto,
+   min-height: 0), so every other region — title, instruction, the
+   "More like this" row, the pick validation — took its full height out
+   of the stream first. On a phone the fixed chrome meets or exceeds
+   the stage-bound card, and the photo window collapsed to whatever
+   crumbs remained: ~half a photo unpicked, a 4px sliver once a pick
+   added the similar row + validation (Rob, live watch-through: "the
+   dream window has gotten squeezed super tiny again"). The floor below
+   is one full stream item (the stream is card-width at aspect 4/3, so
+   ~69% of the stage width, capped at the item height of the widest
+   card) — the stream can grow past it when there is room, but never
+   shrink below one whole photo; the card scrolls internally for the
+   rest (the B40 rule), exactly as B20 already guaranteed the finished
+   board's collage. The px line is the fallback for engines without
+   container units. */
+.stream-wrap { display: flex; gap: 8px; flex: 1 1 auto; min-height: 240px; min-height: min(69cqw, 480px); }
 .dream-stream {
   flex: 1 1 auto; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px;
   display: flex; flex-direction: column; gap: 10px;
@@ -825,8 +841,15 @@ body {
 /* B40: the guaranteed-exit row — a wrap-level sibling BELOW the card,
    so it is always on screen at full size once the safety watcher
    reveals it; it can never be clipped by the card's own box. */
-.card-fallback-row { flex: none; width: 100%; margin-top: 10px; }
+.card-fallback-row { flex: none; width: 100%; margin-top: 10px; display: flex; justify-content: flex-end; }
 .card-fallback-btn { width: 100%; }
+/* B43: the skip escape is deliberately SMALL and secondary — a ghost
+   button at the row's right edge, never the big primary's size, style
+   or position (see the card-safety watcher in player.js). When the
+   answered-card Continue shows instead, it takes the full row width
+   as before; the two are never visible at once. */
+.card-fallback-row .card-fallback-btn:not([hidden]) { flex: 1; }
+.card-skip-btn { flex: none; align-self: center; }
 /* Calculator steppers: -$10 / +$10 beside each field (family feedback 26 Nov). */
 .calc-stepper { display: inline-flex; gap: 6px; margin-left: 8px; }
 .step-btn {
