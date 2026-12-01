@@ -2,11 +2,14 @@
  *
  * Manifest-driven HTML5 player: chains section MP4s, pauses at manifest
  * interaction points, renders cards, captures answers, validates, resumes.
- * All state is LOCAL (localStorage). There are NO network calls in this file
- * except loading manifest.json / media from the same folder — and, ONLY when
- * an event endpoint is configured in the manifest (presentation.eventEndpoint,
- * shipped null), delivering the queued §3 viewing events to the CRM. See the
- * event-emission block below.
+ * Viewing state is LOCAL (localStorage) first. Network calls in this
+ * file: loading manifest.json / media from the same folder; ONLY when
+ * an event endpoint is configured in the manifest
+ * (presentation.eventEndpoint), delivering the queued §3 viewing
+ * events to the CRM; and, ONLY when the link carries our CRM's lt
+ * token, the lt event channel plus the B44 server-side resume record
+ * (progress reports out, one progress read on a tracked open). See
+ * the event-emission and B44 blocks below.
  */
 (function () {
   "use strict";
@@ -222,16 +225,18 @@
   var resumeOffer = null;   // parsed progress offered on the start screen
   var lastProgressSave = 0;
 
-  function saveProgress() {
-    try {
-      if (S.finished || seekUnlocked) { window.localStorage.removeItem(PROGRESS_KEY); return; }
-      if (!S.manifest || !video) return;
-      var sec = currentSection();
-      if (!sec) return;
-      if (activeSeek()) {
-        var live = activeSeek().max || 0;
-        if (live > (S.sectionMarks[sec.id] || 0)) S.sectionMarks[sec.id] = live;
-      }
+  /* The progress record itself — one shape, two homes: the device
+     (localStorage, B32) and, for tracked links, our CRM (B44 below).
+     Returns null when there is nothing meaningful to snapshot yet. */
+  function buildProgressRecord() {
+    if (!S.manifest || !video) return null;
+    var sec = currentSection();
+    if (!sec) return null;
+    if (activeSeek()) {
+      var live = activeSeek().max || 0;
+      if (live > (S.sectionMarks[sec.id] || 0)) S.sectionMarks[sec.id] = live;
+    }
+    {
       /* The saved fired map keeps only interactions the flow has
          PROVABLY passed: answered ones (every capture interaction
          records answerMeta), ones in earlier sections (a boundary
@@ -253,7 +258,7 @@
                  (video.currentTime || 0) > (meta.timing.atSeconds || 0) + 1) keep = true;
         if (keep) firedCopy[fk] = true;
       }
-      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      return {
         v: 1,
         name: viewer.name || "", ref: viewer.ref || "",
         sectionIndex: S.sectionIndex, sectionId: sec.id,
@@ -263,7 +268,16 @@
         answers: S.answers, answerMeta: S.answerMeta, fired: firedCopy,
         faqWatched: S.faqWatched,
         updatedAt: new Date().toISOString()
-      }));
+      };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      if (S.finished || seekUnlocked) { window.localStorage.removeItem(PROGRESS_KEY); return; }
+      var rec = buildProgressRecord();
+      if (!rec) return;
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(rec));
     } catch (e) { /* storage unavailable — resume simply won't be offered */ }
   }
 
@@ -273,6 +287,82 @@
       var p = raw ? JSON.parse(raw) : null;
       return (p && typeof p.sectionIndex === "number" && p.marks) ? p : null;
     } catch (e) { return null; }
+  }
+
+  /* ---------------- B44: server-side resume, keyed to the link ----------------
+   * B32's resume lives in localStorage, and localStorage is exactly
+   * what a whole class of real viewers does not keep. Reported case
+   * (Amy Loveless, 30 Nov 2026): she reopened her personal link from
+   * her phone's messaging app again and again — production events
+   * show repeated fresh opens of her tracked link from Android
+   * Chrome, one session_started, never past the first section, no
+   * answers — every open a first visit, because the storage the
+   * resume depends on never survived (in-app webviews and some
+   * mobile browsers hand the page ephemeral or partitioned storage).
+   * She asked for the one thing the design always intended and the
+   * shipped B32 build deferred: "cross-device keyed on the personal
+   * link" (B32 header). So the same progress record now also rides
+   * the lt channel to our CRM, which keeps the LATEST record per
+   * link token; on a tracked open the player asks the CRM for that
+   * record and offers whichever — device or server — reached
+   * further. The token is the identity, so resume survives a new
+   * browser, a new device, and a messaging-app webview. Untracked
+   * links are untouched: ltEvent no-ops without a token and the
+   * fetch below never runs. A FINISHED server record supersedes
+   * resume, exactly as an on-device finish does: completion unlock. */
+  var LT_PROGRESS_URL = "https://thewayout-crm.thewayoutlife.workers.dev/api/progress";
+  var lastProgressReport = 0;
+
+  function reportProgress(force) {
+    if (!ltToken || S.finished) return;
+    var now = Date.now();
+    if (!force && now - lastProgressReport < 15000) return;
+    var rec = buildProgressRecord();
+    if (!rec) return;
+    lastProgressReport = now;
+    rec.client_ts = now;
+    ltEvent("progress", rec);
+  }
+
+  function reportFinished() {
+    if (!ltToken) return;
+    var rec = buildProgressRecord() || {
+      v: 1, name: viewer.name || "", ref: viewer.ref || "",
+      sectionIndex: S.sectionIndex, sectionId: null,
+      furthest: S.furthestSection, pos: 0, marks: S.sectionMarks,
+      answers: S.answers, answerMeta: S.answerMeta, fired: {},
+      faqWatched: S.faqWatched, updatedAt: new Date().toISOString()
+    };
+    rec.finished = true;
+    rec.client_ts = Date.now();
+    ltEvent("progress", rec);
+  }
+
+  function progressScore(p) {
+    return (p.sectionIndex || 0) * 1000000 + Math.min(Math.round(p.pos || 0), 999999);
+  }
+
+  function fetchServerProgress(done) {
+    if (!ltToken || typeof window.fetch !== "function") { done(null); return; }
+    var settled = false;
+    function finish(v) { if (!settled) { settled = true; done(v); } }
+    var timer = null;
+    try {
+      var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+      if (ctl && typeof setTimeout === "function") {
+        timer = setTimeout(function () { try { ctl.abort(); } catch (e) { /* noop */ } finish(null); }, 2500);
+      }
+      var p = window.fetch(LT_PROGRESS_URL + "?lt=" + encodeURIComponent(ltToken), ctl ? { signal: ctl.signal } : {});
+      Promise.resolve(p).then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res || !res.ok) { finish(null); return null; }
+        return res.json();
+      }).then(function (data) {
+        var rec = data && data.progress ? data.progress : null;
+        if (rec && (typeof rec.sectionIndex !== "number" || !rec.marks)) rec = null;
+        finish(rec);
+      }).catch(function () { if (timer) clearTimeout(timer); finish(null); });
+    } catch (e) { if (timer) clearTimeout(timer); finish(null); }
   }
 
   function progressMatchesViewer(p) {
@@ -502,6 +592,9 @@
        the value IS the summary for each card (lid pick, calculator
        result, board picks, belief, fork). */
     ltEvent("interaction", { interaction: it.id, choice: value });
+    /* B44: an answer is the most precious progress there is — the
+       server record updates the moment one lands. */
+    reportProgress(true);
   }
 
   /* ---------------- our-CRM watch tracking (B31 workstream 6b) ----------------
@@ -1781,7 +1874,7 @@
         var secNow = currentSection();
         if (secNow && (activeSeek().max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = activeSeek().max;
         var nowMs = Date.now();
-        if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); }
+        if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); reportProgress(false); }
       }
     });
     el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); } });
@@ -1901,6 +1994,7 @@
     var sec = currentSection();
     logEvent("section_completed", { section: sec.id, n: sec.n });
     emitEvent("section_completed", { section: sec.n });
+    reportProgress(true); // B44: section boundary — pin the server record here
     if (S.sectionIndex >= S.manifest.sections.length - 1) { finish(); return; }
     loadSection(S.sectionIndex + 1);
     playVideo();
@@ -1927,6 +2021,8 @@
     $("btn-playpause").textContent = "▶ Play";
     /* B32: a pause is a natural leaving point — snapshot progress. */
     saveProgress();
+    /* B44: the same snapshot rides to the CRM, immediately. */
+    reportProgress(true);
   }
 
   function checkTriggers() {
@@ -4418,6 +4514,10 @@
     /* B31 (workstream 3): finish() is the completion signal — set the
        persistent seek-unlock flag the moment it is reached. */
     markCompleted();
+    /* B44: the finish is reported too — a returning open of this
+       link on ANY device then gets the completion unlock, never a
+       stale resume offer. */
+    reportFinished();
     /* B32: completion supersedes resume — no saved progress survives
        the finish line (the B31 unlock governs returning viewers). */
     try { window.localStorage.removeItem(PROGRESS_KEY); } catch (e) { /* in-session state still correct */ }
@@ -5004,21 +5104,53 @@
        seek-unlock governs completed viewers, byte-identical). */
     var resumeBtn = $("btn-resume");
     if (resumeBtn) resumeBtn.addEventListener("click", startResumed);
-    var savedProgress = loadProgress();
-    if (savedProgress && !seekUnlocked && progressMatchesViewer(savedProgress) && progressWorthwhile(savedProgress)) {
-      resumeOffer = savedProgress;
+    function showResumeOffer(p) {
+      resumeOffer = p;
       var resumeNote = $("resume-note");
       if (resumeNote) {
         /* The greeting prefers the LINK's name; a bare return visit
            falls back to the name the progress was saved under. */
-        var greetName = viewer.name || savedProgress.name || "";
+        var greetName = viewer.name || p.name || "";
         var firstName = greetName ? greetName.split(/\s+/)[0] : "";
         resumeNote.textContent = "Welcome back" + (firstName ? ", " + firstName : "") +
-          " — you left off in Section " + (savedProgress.sectionIndex + 1) + " of " + S.manifest.sections.length +
+          " — you left off in Section " + (p.sectionIndex + 1) + " of " + S.manifest.sections.length +
           ". Your answers are saved.";
         resumeNote.hidden = false;
       }
       if (resumeBtn) resumeBtn.hidden = false;
+    }
+    function hideResumeOffer() {
+      resumeOffer = null;
+      var rn = $("resume-note");
+      if (rn) rn.hidden = true;
+      if (resumeBtn) resumeBtn.hidden = true;
+    }
+    var savedProgress = loadProgress();
+    if (savedProgress && !seekUnlocked && progressMatchesViewer(savedProgress) && progressWorthwhile(savedProgress)) {
+      showResumeOffer(savedProgress);
+    }
+    /* B44: ask our CRM for this link's server-side record and let
+       the further-along of the two win — this is the path that
+       rescues viewers whose device kept nothing (Amy's case). A
+       finished server record supersedes resume entirely: the local
+       save is cleared and the completion unlock governs, exactly as
+       an on-device finish behaves. The FAQ door never comes here. */
+    if (ltToken && !faqDoorEntry) {
+      fetchServerProgress(function (srv) {
+        if (!srv) return;
+        if (srv.finished) {
+          hideResumeOffer();
+          try { window.localStorage.removeItem(PROGRESS_KEY); } catch (e) { /* in-session state still correct */ }
+          if (!seekUnlocked) markCompleted();
+          return;
+        }
+        if (seekUnlocked) return;
+        if (!progressMatchesViewer(srv) || !progressWorthwhile(srv)) return;
+        if (!resumeOffer || progressScore(srv) > progressScore(resumeOffer)) {
+          try { window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(srv)); } catch (e) { /* server remains the source */ }
+          showResumeOffer(srv);
+        }
+      });
     }
 
     $("btn-download-log").addEventListener("click", function () {
@@ -5055,10 +5187,13 @@
       window.addEventListener("pagehide", flushOutboxBeacon);
       /* B32: leaving the page snapshots resume progress. */
       window.addEventListener("pagehide", saveProgress);
+      /* B44: leaving the page also pins the server record — this is
+         the exact moment Amy's visits used to evaporate. */
+      window.addEventListener("pagehide", function () { reportProgress(true); });
     }
     if (typeof document.addEventListener === "function") {
       document.addEventListener("visibilitychange", function () {
-        try { if (document.hidden) saveProgress(); } catch (e) { /* shim */ }
+        try { if (document.hidden) { saveProgress(); reportProgress(true); } } catch (e) { /* shim */ }
       });
     }
     if (viewer.ref) emitEvent("session_started", { ua_class: uaClass() });
@@ -5150,7 +5285,12 @@
       offer: function () { return resumeOffer; },
       start: startResumed,
       save: saveProgress,
-      load: loadProgress
+      load: loadProgress,
+      /* B44: server-side resume hooks. */
+      report: reportProgress,
+      reportFinished: reportFinished,
+      fetchServer: fetchServerProgress,
+      buildRecord: buildProgressRecord
     },
     speed: {
       get: function () { return speedRate; },
