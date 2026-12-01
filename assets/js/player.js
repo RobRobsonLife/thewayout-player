@@ -102,6 +102,7 @@
     sectionMarks: {},   // B32: section id -> furthest-watched watermark (persisted for resume)
     finished: false,
     currentCard: null,
+    pendingInteraction: null, // B41: fired, lead-in clip playing, card not yet rendered
     faqWatched: {}   // faq entry id -> true once the viewer reaches the end of its video (see faqWatchProgress)
   };
 
@@ -884,6 +885,7 @@
     if (!video || !activeSeek() || !S.manifest) return;
     var ov = $("overlay");
     if (ov && !ov.hidden) return;
+    if (S.pendingInteraction) return; // B41: pending card owns the flow
     var t = video.currentTime || 0;
     if (t >= 15) {
       try { video.currentTime = t - 15; } catch (e) { /* shim */ }
@@ -923,6 +925,7 @@
         closeSectionsMenu();
         var ov = $("overlay");
         if (ov && !ov.hidden) return;
+        if (S.pendingInteraction) return; // B41: pending card owns the flow
         if (!sectionReached(idx) || idx === S.sectionIndex) return;
         jumpToSection(idx);
       });
@@ -1767,6 +1770,11 @@
 
   function loadSection(idx) {
     S.sectionIndex = idx;
+    /* B41: a genuine section change (completion advance, menu jump,
+       resume) abandons any pending card — its lead-in callback checks
+       pendingInteraction before rendering, so a stale card can never
+       appear over the new section. */
+    S.pendingInteraction = null;
     /* B35: every legitimate entry raises the reached frontier —
        completeSection's advance, a resume, a sections-menu jump, a
        boundary-crossing Back 15s. Nothing else calls loadSection. */
@@ -1840,8 +1848,12 @@
        while an interaction card is open. The card owns the flow; its close
        path hides the overlay first and then advances — exactly once. Any
        other caller arriving with a card up (a late 'ended', the watchdog's
-       tail path) is a stray and must not move the film behind the viewer. */
+       tail path) is a stray and must not move the film behind the viewer.
+       B41: the same holds while an interaction is PENDING (fired, its
+       lead-in clip playing, card not yet rendered) — the pending card
+       owns the advance. */
     if (!$("overlay").hidden) return;
+    if (S.pendingInteraction) return;
     var sec = currentSection();
     logEvent("section_completed", { section: sec.id, n: sec.n });
     emitEvent("section_completed", { section: sec.n });
@@ -1875,6 +1887,7 @@
 
   function checkTriggers() {
     if (!$("overlay").hidden || S.finished) return;
+    if (S.pendingInteraction) return; // B41: a pending card owns the flow
     var sec = currentSection();
     if (!sec || !video.duration) return;
     for (var i = 0; i < sec.interactions.length; i++) {
@@ -1896,8 +1909,12 @@
        still deliver 'ended' after the pause. While a card is open it owns
        the advance: ignore 'ended' here, or the next section loads and
        plays behind the card and the viewer's submit then skips past it
-       (Randy's live report: heard the next section, never saw it). */
+       (Randy's live report: heard the next section, never saw it).
+       B41: the same race exists one step earlier, while the card is
+       still PENDING (lead-in clip playing, overlay still hidden) —
+       stand down identically; the pending card's close advances. */
     if (!$("overlay").hidden) return;
+    if (S.pendingInteraction) return;
     // Safety net: an unfired interaction at a section boundary fires before advancing.
     var sec = currentSection();
     for (var i = 0; i < sec.interactions.length; i++) {
@@ -1911,7 +1928,7 @@
      currentTime every tick and resets the stall counter. */
   function watchdogTick() {
     if (!video || !S.manifest || S.finished) return;
-    if ($("screen-player").hidden || !$("overlay").hidden) { wdLastCT = -1; wdStallTicks = 0; return; }
+    if ($("screen-player").hidden || !$("overlay").hidden || S.pendingInteraction) { wdLastCT = -1; wdStallTicks = 0; return; }
     if (!playIntent || video.ended) return;
     var dur = video.duration, ct = video.currentTime;
     if (!dur || isNaN(dur)) return;
@@ -1945,6 +1962,22 @@
 
   function fireInteraction(it) {
     S.fired[it.id] = true;
+    /* B41 (30 Nov 2026): from this moment until the card renders, the
+       interaction is PENDING. The lead-in window below can last up to
+       ~9s with the overlay still hidden — and on a phone the section's
+       tail can still deliver 'ended' after the pause (the exact
+       behaviour the 27 Nov fix guarded once a card was OPEN), or the
+       viewer can tap Play. Either used to run onEnded's safety net and
+       advance the section UNDER the incoming card: the card rendered
+       over the wrong section with the film playing beneath it, its
+       close skipped a second section, and dismissing it lost the
+       answer (Troy Quinn: I-01 answered 7s after s02 loaded, s02 gone
+       in 15s, I-04 never recorded; Charlotte Hohenstein: voice-over
+       running under her cards, s03 crossed in ~32s with no I-09).
+       While an interaction is pending, onEnded / completeSection /
+       checkTriggers / the transport all stand down — the pending
+       card's own close drives the advance, exactly once. */
+    S.pendingInteraction = it;
     /* B35: a card opening folds any open drop-up menu away. */
     closeSpeedMenu();
     closeSectionsMenu();
@@ -1970,13 +2003,18 @@
     var leadType = SPOKEN_FOR_INTERACTION[it.id];
     var leadUrl = leadType ? spokenUrl(leadType) : null;
     if (leadUrl) {
-      playSpokenClip(leadUrl, function () { renderInteraction(it); });
+      playSpokenClip(leadUrl, function () { if (S.pendingInteraction === it) renderInteraction(it); });
       return;
     }
     renderInteraction(it);
   }
 
   function renderInteraction(it) {
+    if (S.pendingInteraction === it) S.pendingInteraction = null;
+    /* B41: a card opening means the film is paused — enforce it here
+       as well, so no path can ever render a card over playing film
+       audio (card narration and the film must never overlap). */
+    pauseVideo();
     var render = RENDERERS[it.type];
     if (!render) { completeSection(); return; }
     render(it);
@@ -2417,6 +2455,16 @@
     var it = cc.interaction;
     var vbox = ov.querySelector(".validation");
     var answered = (vbox && !vbox.hidden) || it.type === "closeNumber" || it.type === "closeBoard";
+    /* B41: the Dream Board's per-step validation line is part of the
+       BUILD, not an answer — while the build is still stepping (its
+       review screen, which carries the board's own Continue, is not
+       up yet) the card counts as UNanswered: the fallback waits the
+       full 20s, and cardSafetyProceed steps the build forward instead
+       of closing it. (Troy Quinn typed "Corvette", the fallback read
+       his step validation as an answer, and its proceed closed the
+       whole board — picks discarded, no I-10 event, the close fell
+       back to the baked demo board.) */
+    if (answered && it.type === "dreamboard" && !ov.querySelector("button.board-continue")) answered = false;
     var delay = answered ? 8000 : 20000;
     if (now - tr.openedAt < delay) return;
     if (tr.narrPlayed && (!tr.narrEndAt || now - tr.narrEndAt < 3000)) return;
@@ -2431,6 +2479,16 @@
     var vbox = $("overlay").querySelector(".validation");
     var vbtn = vbox ? vbox.querySelector("button.btn-primary") : null;
     if (vbtn) { vbtn.click(); return; }
+    /* B41: never close a Dream Board from the safety row mid-build —
+       the build's forward action is its own step navigation: on the
+       review screen its Continue finishes the card (which records the
+       picks); on a step, advance ONE step. The picks in progress are
+       the viewer's work; discarding them was the Troy Quinn defect. */
+    if (cc.interaction && cc.interaction.type === "dreamboard") {
+      var bc = $("overlay").querySelector("button.board-continue");
+      if (bc) { bc.click(); return; }
+      if (cc.next) { cc.next(); return; }
+    }
     closeCardAndProceed(cc.interaction);
   }
 
@@ -4594,7 +4652,13 @@
     });
 
     $("btn-playpause").addEventListener("click", function () {
-      if (!$("overlay").hidden) {
+      if (!$("overlay").hidden || S.pendingInteraction) {
+        /* B41: a PENDING card (lead-in playing) counts as a card up —
+           the film is intentionally paused for the direct-address
+           moment, and a Play tap must not resume it into the section
+           tail (that tap is how a viewer "trying to pause it to answer
+           questions" used to skip a section). The branches below find
+           no open card and stand down. */
         /* B40: Play while a card is up means "keep going" wherever the
            card has a defined forward action — the close cards proceed,
            and a visible validation Continue runs (the fork's blue
@@ -4613,7 +4677,7 @@
       if (video.paused) playVideo(); else pauseVideo();
     });
     $("btn-restart-section").addEventListener("click", function () {
-      if (!$("overlay").hidden) return;
+      if (!$("overlay").hidden || S.pendingInteraction) return; // B41: pending card owns the flow
       var sec = currentSection();
       sec.interactions.forEach(function (it) { if (it.timing.mode === "at") delete S.fired[it.id]; });
       video.currentTime = sectionStartOffset(sec);  // B27: restart honors the start skip
