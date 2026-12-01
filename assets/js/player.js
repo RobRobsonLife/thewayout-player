@@ -49,6 +49,18 @@
      the CRM; Kevin-link and direct viewers are completely unaffected. */
   var ltToken = (params.get("lt") || "").trim();
 
+  /* Sponsor-sent questions door (B42, 30 Nov 2026): when a prospect
+     clicked away mid-watch, the sponsor can send a link that lands
+     DIRECTLY on the questions (FAQ) page — the CRM's /p/<token>
+     redirect appends view=faq to the usual link parameters. Presence
+     of the link token is the gate: the CRM only appends view=faq to
+     links it minted, the token's own validity is enforced CRM-side
+     (its event endpoint attributes by token), and ltEvent no-ops
+     without one — so a view=faq load with no token falls back to the
+     ordinary start screen, exactly as before. boot() opens the
+     library for a door arrival; see the boot tail and renderFaq. */
+  var faqDoorEntry = params.get("view") === "faq" && !!ltToken;
+
   /* Display form of the inviter ref. The ref VALUE stays the member slug
    * (e.g. "Rob-Robson") everywhere it is used in URLs, event payloads and
    * storage; only text rendered for the viewer de-hyphenates it
@@ -134,6 +146,13 @@
    * scrub freely from the first frame, in every section and FAQ video. */
   var COMPLETED_KEY = "twayout.completed";
   var seekUnlocked = false;
+  /* B42: the sponsor-sent questions door unlocks the FAQ for the
+     SESSION (in-memory only, never persisted): the FAQ element's seek
+     guard stands down so a door viewer can scrub a questions video
+     freely, the way a completed viewer's FAQ frees. The film's guards
+     are separate objects and keep the normal guided rules. Set in
+     boot() for a faqDoorEntry arrival only. */
+  var faqDoorSession = false;
   function completedIdentityKey() {
     return (viewer.ref && viewer.name) ? COMPLETED_KEY + "." + viewer.ref + "." + viewer.name : null;
   }
@@ -763,7 +782,7 @@
   function guardFor(el) { return (el && elPre0 && el === elPre0) ? preSeek : mainSeek; }
   function activeSeek() { return guardFor(video) || mainSeek; }
 
-  function makeSeekGuard(v, onMove) {
+  function makeSeekGuard(v, onMove, opts) {
     var g = { max: 0, lastCT: -1 };
     v.addEventListener("timeupdate", function () {
       var ct = v.currentTime;
@@ -774,8 +793,11 @@
       if (onMove) onMove();
     });
     v.addEventListener("seeking", function () {
-      /* B31: a completed viewer (flag set) scrubs freely — no clamp. */
-      if (!seekUnlocked && v.duration && v.currentTime > g.max + 0.5) {
+      /* B31: a completed viewer (flag set) scrubs freely — no clamp.
+         B42: the FAQ element's guard ALSO stands down for a
+         sponsor-door session (faqDoorSession) — the door unlocks the
+         FAQ only; the film's guards never receive the faq option. */
+      if (!seekUnlocked && !(opts && opts.faq && faqDoorSession) && v.duration && v.currentTime > g.max + 0.5) {
         try { v.currentTime = g.max; } catch (e) { /* shim */ }
       }
       g.lastCT = v.currentTime;
@@ -4470,6 +4492,25 @@
       faqSenderEl.textContent = viewer.ref ? S.manifest.cta.noteWithRef.replace("{ref}", refDisplay()) : "";
       faqSenderEl.hidden = !viewer.ref;
     }
+    /* B42 sponsor door: a viewer sent here by their sponsor needs the
+       way back into the film to be unmissable — the footer's ghost
+       back-button is BURIED under the big Get Started button. For a
+       door arrival only, promote that same button (no duplicate) to
+       the primary style with plain words, and move it ahead of Get
+       Started in the footer. Its click is re-routed in boot (door
+       arrivals resume / restart under the normal rules). Every other
+       arrival keeps the standard footer, label and ghost style. */
+    if (faqDoorEntry) {
+      var watchBtn = $("btn-faq-back");
+      var startBtnF = $("btn-faq-start");
+      if (watchBtn) {
+        watchBtn.textContent = "Watch The Way Out presentation";
+        watchBtn.className = "btn btn-primary btn-big";
+        if (startBtnF && startBtnF.parentNode && startBtnF.parentNode.insertBefore) {
+          startBtnF.parentNode.insertBefore(watchBtn, startBtnF);
+        }
+      }
+    }
     var menu = $("faq-menu");
     menu.replaceChildren();
     faq.categories.forEach(function (cat) {
@@ -4564,6 +4605,17 @@
     playVideo();
   }
 
+  /* B42: the sponsor-door viewer's way back into the film follows the
+     normal rules — the Welcome Back resume when this device holds
+     worthwhile progress for them (resumeOffer, decided at boot
+     exactly as the start screen decides it), otherwise the same
+     restart into Section 1 every FAQ arrival gets: guided first pass,
+     seek clamp in force, cards armed. */
+  function watchFromFaqDoor() {
+    if (resumeOffer) { startResumed(); return; }
+    backToPresentation();
+  }
+
   /* ---------------- debug panel ---------------- */
 
   function renderDebug() {
@@ -4632,7 +4684,7 @@
     mainSeek = makeSeekGuard(video, updateForwardBtn);
     preSeek = makeSeekGuard(preloadVideo, null);
     var faqVideo0 = $("video-faq");
-    if (faqVideo0) faqSeek = makeSeekGuard(faqVideo0, null);
+    if (faqVideo0) faqSeek = makeSeekGuard(faqVideo0, null, { faq: true });
     if (typeof setInterval === "function") {
       var wd = setInterval(watchdogTick, 1000);
       if (wd && typeof wd.unref === "function") wd.unref(); // Node test rigs: never hold the process open
@@ -4785,7 +4837,12 @@
 
     $("btn-faq").addEventListener("click", openFaq);
     $("btn-faq-start").addEventListener("click", faqGetStarted);
-    $("btn-faq-back").addEventListener("click", backToPresentation);
+    $("btn-faq-back").addEventListener("click", function () {
+      /* B42: door arrivals take the normal-rules door path (resume if
+         this device has their progress); everyone else restarts. */
+      if (faqDoorEntry) { watchFromFaqDoor(); return; }
+      backToPresentation();
+    });
     $("btn-faqentry-back").addEventListener("click", closeFaqEntry);
     $("btn-faqentry-start").addEventListener("click", faqGetStarted);
     $("video-faq").addEventListener("ended", markFaqWatched);
@@ -4916,11 +4973,23 @@
       }
     }
 
+    // B42 sponsor-sent questions door (30 Nov 2026): a tracked CRM
+    // link carrying view=faq (lt present — faqDoorEntry) lands on the
+    // FAQ library instead of the start screen. The session's FAQ seek
+    // guard is unlocked (faqDoorSession — the film's guards are
+    // separate objects and keep the normal rules), the film is NOT
+    // started, and the CRM hears faq_opened with the link token so
+    // the sponsor's follow-up can show the questions page was opened.
+    if (faqDoorEntry) {
+      faqDoorSession = true;
+      openFaq();
+      ltEvent("faq_opened", { via: "faq_link" });
+    }
     // Direct FAQ door for testing (28 Nov 2026, Rob's request): ?faq=1
     // lands straight on the FAQ library instead of the start screen.
     // Normal prospect links never carry the parameter, so the standard
     // flow (film -> fork -> blue -> GO DEEPER) is unchanged.
-    if (params.get("faq") === "1") openFaq();
+    else if (params.get("faq") === "1") openFaq();
   }
 
   /* Test/automation hook — drives the exact same handlers the buttons call. */
