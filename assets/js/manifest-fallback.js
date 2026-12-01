@@ -24,7 +24,7 @@ window.PLAYER_MANIFEST = {
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
   "cta": {
-    "buttonLabel": "Hold your spot",
+    "buttonLabel": "ENROLL & LOCK IN MY SPOT",
     "comment": "Close CTA is built from the ?ref= URL param. urlTemplate is Kevin's CRM enrollment redirect (confirmed 27 Nov 2026): {ref} is replaced with the referring member's slug (e.g. Rob-Robson). The CRM sends the viewer straight to the member's pasted Starfish enrollment link while it is fresh (under 48 hours); otherwise it serves the personalized holding page naming the member by first name. fallbackUrl (Rob's own share link) is used only when the link carries no ref.",
     "fallbackUrl": "https://share.starfishperks.com/rbhT5X",
     "noteGeneric": "Text the person who invited you — and hold your spot.",

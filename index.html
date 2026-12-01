@@ -76,31 +76,46 @@
       <div id="overlay" class="overlay" hidden></div>
     </div>
 
+    <!-- Transport deck (B47, 30 Nov 2026): ONE slim row — a big
+         primary Play/Pause (never buried) and a single Menu button.
+         Everything else lives in the Menu panel: the SAME elements,
+         ids and handlers the three-row deck always had (Restart,
+         Back 15s, Forward 15s, Full screen, Sections, Speed),
+         re-housed, not rebuilt — so every standing rule (B35 forward
+         clamp and reached-only sections, B34 speeds, B41 stand-downs)
+         rides along untouched, and the film gets the space back. -->
     <footer class="player-controls">
-      <button id="btn-playpause" class="btn btn-ghost">⏸ Pause</button>
-      <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
-      <!-- Back 15s (B35): backward is always free — visible the whole
-           time, mirrors Forward 15s, and crosses into the previous
-           section when tapped near a section start. -->
-      <button id="btn-back" class="btn btn-ghost">⏪ Back 15s</button>
-      <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
-      <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
-      <!-- Sections (B35): a drop-up in the same shape as Speed. Only
-           sections the viewer has already reached are open; on the
-           first pass everything past their furthest point stays
-           locked. Items are built by player.js when the menu opens. -->
-      <span id="sections-control" class="speed-control sections-control">
-        <button id="sections-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Sections <span class="speed-chev" aria-hidden="true">▾</span></button>
-        <span id="sections-menu" class="speed-menu sections-menu" role="menu" aria-label="Sections" hidden></span>
-      </span>
-      <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
-           button — the rates live in a small popover menu so nothing
-           pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
-           1x / 1.25x / 1.5x, capped at 1.5x by design. -->
-      <span id="speed-control" class="speed-control">
-        <button id="speed-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Speed · <span id="speed-current">1×</span> <span class="speed-chev" aria-hidden="true">▾</span></button>
-        <span id="speed-menu" class="speed-menu" role="menu" aria-label="Playback speed" hidden>
-          <button class="btn btn-ghost speed-btn" data-rate="1" role="menuitem">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25" role="menuitem">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5" role="menuitem">1.5×</button>
+      <button id="btn-playpause" class="btn btn-primary btn-big">⏸ Pause</button>
+      <span id="menu-control" class="menu-control">
+        <button id="menu-toggle" class="btn btn-ghost menu-toggle" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
+        <span id="transport-menu" class="transport-menu" role="menu" aria-label="Playback menu" hidden>
+          <button id="btn-restart-section" class="btn btn-ghost">↺ Restart section</button>
+          <!-- Back 15s (B35): backward is always free — visible the whole
+               time, mirrors Forward 15s, and crosses into the previous
+               section when tapped near a section start. -->
+          <button id="btn-back" class="btn btn-ghost">⏪ Back 15s</button>
+          <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
+          <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
+          <!-- Sections (B35): a drop-up in the same shape as Speed. Only
+               sections the viewer has already reached are open; on the
+               first pass everything past their furthest point stays
+               locked. Items are built by player.js when the menu opens.
+               B47: inside the Menu panel the list expands inline. -->
+          <span id="sections-control" class="speed-control sections-control">
+            <button id="sections-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Sections <span class="speed-chev" aria-hidden="true">▾</span></button>
+            <span id="sections-menu" class="speed-menu sections-menu" role="menu" aria-label="Sections" hidden></span>
+          </span>
+          <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
+               button — the rates live in a small popover menu so nothing
+               pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
+               1x / 1.25x / 1.5x, capped at 1.5x by design. B47: inside
+               the Menu panel the rates expand inline as rows. -->
+          <span id="speed-control" class="speed-control">
+            <button id="speed-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Speed · <span id="speed-current">1×</span> <span class="speed-chev" aria-hidden="true">▾</span></button>
+            <span id="speed-menu" class="speed-menu" role="menu" aria-label="Playback speed" hidden>
+              <button class="btn btn-ghost speed-btn" data-rate="1" role="menuitem">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25" role="menuitem">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5" role="menuitem">1.5×</button>
+            </span>
+          </span>
         </span>
       </span>
       <div id="controls-note" class="controls-note" hidden></div>
@@ -126,8 +141,8 @@
       <h2 id="recap-title" class="headline small"></h2>
       <div id="recap-board" hidden></div>
       <div id="recap-list" class="recap-list"></div>
-      <button id="btn-faq" class="btn btn-primary btn-big">GO DEEPER — PICK YOUR QUESTION</button>
       <a id="cta-button" class="btn btn-primary btn-big" href="#" target="_blank" rel="noopener"></a>
+      <button id="btn-faq" class="btn btn-ghost btn-big">GO DEEPER — PICK YOUR QUESTION</button>
       <p id="cta-note" class="cta-note"></p>
       <p class="tagline end-tagline">Three steps out of the financial jar</p>
     </div>

@@ -129,7 +129,16 @@ body {
   position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
   background: #000; border-radius: 16px; overflow: hidden; min-height: 0;
 }
-.stage video { width: 100%; height: 100%; max-height: calc(100dvh - 170px); object-fit: contain; background: #000; display: block; }
+/* B47 (30 Nov 2026): the video box HUGS the film by construction —
+   height follows the 16:9 aspect off the width. (The old height:100%
+   rule only hugged incidentally, through flex/percentage resolution;
+   measured on the B44 build the element already rendered at the
+   picture's size in portrait — this makes that the stated behavior
+   rather than an accident of layout.) max-height keeps the
+   height-bound geometries (wide, short stages) exactly as before via
+   object-fit, and the B14 landscape block below still overrides for
+   short landscape viewports. */
+.stage video { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 100%; object-fit: contain; background: #000; display: block; }
 /* The rule above (display:block) overrides the UA [hidden] mapping, so the
    hidden preload video needs this explicit guard — same pattern as
    .screen[hidden] / .overlay[hidden]. Without it, #video-preload renders as
@@ -285,6 +294,42 @@ body {
 }
 
 .player-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+
+/* B47 (30 Nov 2026): the slim deck — Play/Pause is the primary button
+   and takes the row's free width (capped so the Menu button keeps a
+   comfortable target on wide screens); the Menu toggle matches its
+   height. One row everywhere the deck renders (playing and card
+   states share this footer). */
+.player-controls #btn-playpause { flex: 1 1 auto; width: auto; max-width: 340px; }
+.menu-control { position: relative; display: inline-flex; }
+.menu-toggle { min-height: 68px; padding: 18px 26px; font-size: 1.05rem; white-space: nowrap; }
+.menu-control.open .menu-toggle { border-color: var(--brand); }
+
+/* The transport Menu panel: full-width, large rows (this audience
+   skews older — rows stay >= 52px, labels at 1rem). It re-houses the
+   existing controls, so the Sections and Speed sub-menus render
+   INLINE inside it (static position, no popover chrome) instead of
+   floating — their toggles expand them in place. */
+.transport-menu {
+  position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 46;
+  width: min(330px, 88vw); display: flex; flex-direction: column; gap: 6px;
+  padding: 8px; background: var(--slate); border: 1px solid rgba(245, 246, 248, .22);
+  border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  max-height: 72dvh; overflow-y: auto;
+}
+.transport-menu[hidden] { display: none; }
+.transport-menu .btn {
+  width: 100%; min-height: 52px; padding: 12px 16px;
+  justify-content: flex-start; text-align: left; font-size: 1rem;
+}
+.transport-menu .speed-control { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
+.transport-menu .speed-toggle { width: 100%; min-height: 52px; justify-content: flex-start; }
+.transport-menu .speed-menu {
+  position: static; width: 100%; min-width: 0; max-width: none;
+  background: transparent; border: 0; box-shadow: none; padding: 4px 0 2px 14px;
+}
+.transport-menu .sections-menu { max-height: 36vh; }
+.transport-menu .speed-btn { width: 100%; min-height: 48px; }
 /* Playback speed (B32; B34 drop-down): ONE quiet "Speed" button in the
    controls row; the three fixed choices live in a small popover that
    opens upward from it, the active one lit in the blue system. Rob's
@@ -813,6 +858,44 @@ body {
 .lid-quote { margin-top: 6px; }
 .lid-step { margin-top: 6px; color: #9DBEFF; font-size: .85em; font-weight: 800; line-height: 1.3; }
 
+/* B45 (30 Nov 2026) + B48 final words (Rob, 1 Dec 2026): Jar lids.
+   The four-lid card (the only .quad grid; the renderer adds the class
+   when a multiselect card has exactly four options) shows on each
+   button the lid's number + title and ONE descriptor line — Rob's
+   locked final words (LID_BUTTON_LINE in player.js) — at EVERY width:
+   the remaining bullets stay in the DOM (B10 structure) but are not
+   displayed on the buttons; the full bullet text lives on in the
+   validations and the recap. The descriptor is either the marked
+   bullet (li.lid-desc) or the renderer's dedicated .lid-desc-line
+   element, styled to match. At phone widths (<760px, below the
+   two-col breakpoint above) the card ALSO lays out 2x2: one and two
+   across the top, three and four across the bottom, equal-size cells,
+   and the step footer line is not displayed: measured at 360x740 the
+   grid region is only ~166px tall under the question, and the step
+   line is the difference between fitting and scrolling — the step
+   connection lives in the validation and the film. Desktop keeps the
+   stacked layout and the step line. The Golden Lid cell gets no
+   special styling (no rank among answers). */
+.opt-grid.quad .lid-bullets li { display: none; }
+.opt-grid.quad .lid-bullets li.lid-desc { display: block; }
+.opt-grid.quad .lid-desc-line { margin-top: 6px; font-size: .8em; font-weight: 700; opacity: .92; line-height: 1.3; }
+.opt-grid.quad .lid-desc-line::before { content: "• "; color: var(--brand); }
+@media (max-width: 759px) {
+  .card-quad { gap: 6px; }
+  .opt-grid.quad {
+    display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr;
+    gap: 8px;
+  }
+  .opt-grid.quad .opt-btn {
+    width: auto; min-height: 0; padding: 9px 10px; font-size: .95rem;
+  }
+  .opt-grid.quad .lid-title { font-size: .92rem; line-height: 1.2; }
+  .opt-grid.quad .lid-bullets { margin-top: 4px; }
+  .opt-grid.quad .lid-bullets li { font-size: .8rem; line-height: 1.3; }
+  .opt-grid.quad .lid-desc-line { margin-top: 4px; font-size: .8rem; }
+  .opt-grid.quad .lid-step { display: none; }
+}
+
 /* Calculator density, round 2: closes most of the ~200px phone overflow
    the 25 Nov calculator pass left. Type sizes stay readable; the squeeze
    is spacing only. (A small internal scroll remains in the rows region
@@ -895,6 +978,11 @@ body {
 .faq-tick { flex: none; font-weight: 800; color: #8FD07E; font-size: .82rem; }
 .faq-footer { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .faq-footer .btn-ghost { align-self: center; }
+/* B46 (30 Nov 2026): the top-of-list copy of the library's button pair
+   (renderFaq builds it as the menu's first child). Same .faq-footer
+   layout as the bottom pair; it must never be squeezed by the menu's
+   flex column. */
+.faq-footer-top { flex: none; }
 .faq-video { width: 100%; max-width: 620px; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; }
 
 /* ---- B14 (27 Nov 2026): landscape phones — the film must not shrink ----
@@ -988,3 +1076,45 @@ body {
    .tile-fg contain) over the tile's slate. Board build + enrollment
    surfaces keep the B29 backdrop; this page does not need it. */
 #recap-board .tile img.tile-bg { display: none; }
+
+/* B48 (Rob, 1 Dec 2026): the I-11 fork as two stacked cards. The pill
+   BUTTONS are retired: a bold primary card in the brand-blue gradient
+   (the player's primary-button family) over a muted slate secondary.
+   RED PILL / BLUE PILL survive only as small badge tags. NO gold —
+   hard brand rule. The primary must read as clearly dominant (size,
+   weight, glow); the secondary stays quiet but fully legible and
+   tappable. These rules sit at the end of the file so they override
+   the older pill rules (.opt-btn.pill-red's problem-red border,
+   .opt-btn.pill-blue's brand border, .opt-btn.picked) at equal
+   specificity. */
+.fork-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.opt-btn.fork-card {
+  flex-direction: column; align-items: stretch; text-align: left;
+  width: 100%; gap: 7px; border-radius: 16px; min-height: 0;
+}
+.opt-btn.fork-primary {
+  background: var(--blue-grad); border: 2px solid transparent;
+  padding: 18px; box-shadow: 0 10px 28px rgba(36, 86, 216, .5);
+}
+.opt-btn.fork-secondary {
+  background: var(--slate); border: 2px solid rgba(245, 246, 248, .18);
+  padding: 15px 18px; box-shadow: none;
+}
+.opt-btn.fork-secondary.picked { background: #2456D8; border-color: var(--brand); }
+.fork-badge {
+  align-self: flex-start; font-size: .66rem; font-weight: 800;
+  letter-spacing: .14em; line-height: 1.3; padding: 5px 9px;
+  border-radius: 999px; white-space: nowrap;
+}
+.fork-primary .fork-badge { background: rgba(245, 246, 248, .22); color: var(--paper); }
+.fork-secondary .fork-badge { background: rgba(245, 246, 248, .08); color: rgba(245, 246, 248, .78); }
+/* The hero word in the golden primary badge (LEVERAGE): the eye lands
+   on it first — full white, heaviest weight, a touch larger, with a
+   soft glow against the badge's translucent ground. */
+.fork-badge-hero { color: #FFFFFF; font-weight: 900; font-size: 1.18em; letter-spacing: .15em; text-shadow: 0 0 10px rgba(255, 255, 255, .55); }
+.fork-headline { font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.12; }
+.fork-primary .fork-headline { font-size: 1.45rem; }
+.fork-secondary .fork-headline { font-size: 1.02rem; font-style: normal; text-transform: none; font-weight: 800; opacity: .94; }
+.fork-sub { font-weight: 600; line-height: 1.42; }
+.fork-primary .fork-sub { font-size: .94rem; opacity: .96; }
+.fork-secondary .fork-sub { font-size: .88rem; opacity: .8; }

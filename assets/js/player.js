@@ -123,6 +123,48 @@
     return a;
   }
 
+  /* B48 fork cards (Rob's locked redesign, 1 Dec 2026): the I-11 fork
+     is two stacked cards — a bold primary in brand blue over a muted
+     slate secondary. RED PILL / BLUE PILL survive only as small badge
+     tags on the cards; NO gold anywhere (hard brand rule). The copy
+     below is LOCKED, verbatim — do not reword. The branch follows the
+     jar answer (the same answerMeta source the recap's Golden Lid
+     line reads): a Golden Lid pick at I-04 gets the golden cards;
+     every other lid — or no recorded pick — gets the standard cards.
+     In the golden primary badge, LEVERAGE is the hero word and gets
+     the emphasis span (the badge text itself stays verbatim). */
+  var FORK_CARDS = {
+    golden: {
+      primary: {
+        badge: "THE RED PILL — LEVERAGE YOUR TIME & INFLUENCE", hero: "LEVERAGE",
+        headline: "ENROLL & LOCK IN MY SPOT",
+        subtext: "Claim your position in the placement order today, put true system leverage behind your leadership, and mentor others to break out — backed by our 30-day refund policy."
+      },
+      secondary: {
+        badge: "THE BLUE PILL — STAY ON THE TREADMILL",
+        headline: "Not Yet — Keep Trading Hours & Let Somebody Else Take My Spot",
+        subtext: "Stay in the solo grind for now, pass up my placement spot, and review my recap & Q&A first."
+      }
+    },
+    standard: {
+      primary: {
+        badge: "THE RED PILL — STEP OUT OF THE JAR",
+        headline: "ENROLL & LOCK IN MY SPOT",
+        subtext: "Start today for $139, claim your place in the team build before the next person takes it, and try it risk-free for 30 days."
+      },
+      secondary: {
+        badge: "THE BLUE PILL — STAY WHERE I AM",
+        headline: "Not Yet — Close the Lid & Let Somebody Else Take My Spot",
+        subtext: "Stay on the current path for now, let others stack ahead of my spot, and review my recap & Q&A first."
+      }
+    }
+  };
+  function forkCards() {
+    var meta = S.answerMeta["I-04"];
+    var golden = !!(meta && meta.value && meta.value.selected && meta.value.selected.indexOf("golden") >= 0);
+    return FORK_CARDS[golden ? "golden" : "standard"];
+  }
+
   var S = {
     manifest: null,
     sessionId: "s-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
@@ -3053,6 +3095,38 @@
       addQuestion(card, it, null, true);
       if (it.audio && it.audio.question) playNarration(it.audio.question);
       var grid = el("div", "opt-grid");
+      /* B45 (30 Nov 2026) + B48 final words (Rob, 1 Dec 2026): the
+         four-lid card's BUTTONS show the lid title plus ONE short
+         descriptor line at EVERY width. Field evidence (a real viewer
+         on Amy Loveless Mayo's link, Android Chrome): the four lids
+         as tall stacked cards — title + three bullets + step line
+         each — pushed lids 3 and 4 below the fold behind the grid's
+         internal scroll. The first trim (B45) still read as demeaning
+         to Rob: the line under the title is where a viewer admits
+         something about themselves, so it must be safe to tap. The
+         lines in LID_BUTTON_LINE are Rob's locked final words. Two of
+         them ("No one's ever shown me how." / "I'm not sure where to
+         start.") are NOT among the card's bullets, so for those lids
+         the renderer appends a dedicated .lid-desc-line element;
+         where the line IS one of the bullets (Money, Golden) that
+         bullet is marked .lid-desc instead. Every bullet still
+         renders in the DOM, in manifest order (B10's structure
+         assertions stand) — the CSS displays only the one descriptor
+         line on the buttons; the full bullet text lives on in the
+         validations and the recap. At phone widths the card ALSO
+         takes the B45 2x2 quadrant layout (one and two across the
+         top, three and four across the bottom, equal cells) and
+         drops the step footer (the measured fold budget at 360x740
+         has no room for it — the step connection lives in the
+         validation and the film); desktop keeps the stacked layout
+         and the step line. */
+      var LID_BUTTON_LINE = {
+        money: "Check to check.",
+        ability: "No one's ever shown me how.",
+        opportunity: "I'm not sure where to start.",
+        golden: "My income stops when I stop"
+      };
+      if (it.options.length === 4) { grid.classList.add("quad"); card.classList.add("card-quad"); }
       card.appendChild(grid);
       var answered = false;
       var box = addValidation(card);
@@ -3067,8 +3141,25 @@
         main.appendChild(el("div", "lid-title", (i + 1) + ". " + opt.title));
         if (opt.bullets && opt.bullets.length) {
           var lidList = el("ul", "lid-bullets");
-          opt.bullets.forEach(function (t) { lidList.appendChild(el("li", null, t)); });
+          /* B48: choose the descriptor the button shows (see
+             LID_BUTTON_LINE above). Every bullet still renders, in
+             manifest order — the CSS displays only the descriptor.
+             If the locked line is one of the bullets, that bullet is
+             marked .lid-desc; if it is not, a dedicated .lid-desc-line
+             element is appended after the list. Fallback for a future
+             option with no locked line: its first bullet is marked,
+             so a button is never left wordless. */
+          var descMarked = false;
+          opt.bullets.forEach(function (t) {
+            var li = el("li", null, t);
+            if (LID_BUTTON_LINE[opt.id] === t) { li.classList.add("lid-desc"); descMarked = true; }
+            lidList.appendChild(li);
+          });
+          if (!descMarked && !LID_BUTTON_LINE[opt.id] && lidList.children.length) lidList.children[0].classList.add("lid-desc");
           main.appendChild(lidList);
+          if (!descMarked && LID_BUTTON_LINE[opt.id]) {
+            main.appendChild(el("div", "lid-desc-line", LID_BUTTON_LINE[opt.id]));
+          }
         } else if (opt.quote) {
           main.appendChild(el("div", "lid-quote", "“" + opt.quote + "”"));
         }
@@ -4118,18 +4209,41 @@
        speaks the question; the card opens in the film's decision hold.
        RED: resume the film — its closing tail IS the red response — and the
        enrollment screen follows. BLUE: the blue readback plays, then the
-       recap end screen (the film tail is NOT played). */
+       recap end screen (the film tail is NOT played).
+       B48 (Rob, 1 Dec 2026): the two pill BUTTONS are retired — the fork
+       renders as two stacked cards (a bold brand-blue primary over a
+       muted slate secondary; the pill names survive only as badge tags;
+       copy locked in FORK_CARDS, branched on the I-04 jar pick). The
+       paths, events and response boxes below are the old fork's,
+       unchanged. */
     fork: function (it) {
       var ctx = openCard(it), card = ctx.card;
       addQuestion(card, it);
-      var row = el("div", "opt-row");
-      card.appendChild(row);
+      var stack = el("div", "fork-stack");
+      card.appendChild(stack);
       var box = addValidation(card);
       var state = { done: false, choice: null };
-      var buttons = it.options.map(function (opt) {
-        var b = el("button", "opt-btn center pill-" + opt.id);
-        b.appendChild(el("span", "opt-main", opt.label));
-        if (opt.sub) { b.appendChild(document.createElement("br")); b.appendChild(el("span", "opt-sub", opt.sub)); }
+      var copy = forkCards();
+      var byId = {};
+      ["red", "blue"].forEach(function (id) {
+        var opt = null;
+        it.options.forEach(function (o) { if (o.id === id) opt = o; });
+        if (!opt) return;
+        var isPrimary = id === "red";
+        var c = isPrimary ? copy.primary : copy.secondary;
+        var b = el("button", "opt-btn fork-card " + (isPrimary ? "fork-primary pill-red" : "fork-secondary pill-blue"));
+        var badge = el("span", "fork-badge");
+        if (c.hero) {
+          var hp = c.badge.split(c.hero);
+          badge.appendChild(document.createTextNode(hp[0]));
+          badge.appendChild(el("span", "fork-badge-hero", c.hero));
+          badge.appendChild(document.createTextNode(hp[1] || ""));
+        } else {
+          badge.textContent = c.badge;
+        }
+        b.appendChild(badge);
+        b.appendChild(el("span", "fork-headline", c.headline));
+        b.appendChild(el("span", "fork-sub", c.subtext));
         b.addEventListener("click", function () {
           /* B40 (Rob's UI rule, 30 Nov 2026): after a BLUE tap the RED
              pill stays ACTIVE at full strength — tapping it takes the
@@ -4172,9 +4286,10 @@
             });
           }
         });
-        row.appendChild(b);
-        return b;
+        stack.appendChild(b);
+        byId[id] = b;
       });
+      var buttons = it.options.map(function (opt) { return byId[opt.id]; });
       S.currentCard = { interaction: it, answer: function (id) {
         buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
       }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); } };
@@ -4721,6 +4836,40 @@
     }
     var menu = $("faq-menu");
     menu.replaceChildren();
+    /* B46 (30 Nov 2026): the same two actions at the TOP of the list.
+       Rob, from his screenshot of the library: a viewer sent here to
+       rewatch the presentation or to get started should not have to
+       scroll the whole library to reach the buttons waiting at the
+       bottom. The pair is rebuilt with the menu on every render, as
+       the menu's first child — directly under the greeting/header,
+       above the first category heading. Same labels verbatim, same
+       classes, and the SAME handlers as the footer pair (faqGetStarted
+       for Get Started, faqBackAction for the way back): a second
+       instance, never a second logic — so the top Get Started lands
+       on the same enrollment screen, whose CTA carries the B43
+       ctaHref() address and fires enroll_clicked exactly as the
+       bottom path does, and the top watch button follows the same
+       B42 door / B44 resume rules. In door mode the watch copy takes
+       the same promotion (primary, "Watch The Way Out presentation")
+       and leads the pair, mirroring the footer's own arrangement;
+       other arrivals keep the standard order and the ghost back
+       button. The sender line ("Your link comes from ...") is NOT
+       duplicated — it stays with the footer pair only. */
+    var topPair = el("div", "faq-footer faq-footer-top");
+    var topStart = el("button", "btn btn-primary btn-big", faq.getStartedLabel);
+    topStart.addEventListener("click", faqGetStarted);
+    var topWatch = el("button", "btn btn-ghost", faq.backLabel);
+    topWatch.addEventListener("click", faqBackAction);
+    if (faqDoorEntry) {
+      topWatch.textContent = "Watch The Way Out presentation";
+      topWatch.className = "btn btn-primary btn-big";
+      topPair.appendChild(topWatch);
+      topPair.appendChild(topStart);
+    } else {
+      topPair.appendChild(topStart);
+      topPair.appendChild(topWatch);
+    }
+    menu.appendChild(topPair);
     faq.categories.forEach(function (cat) {
       if (!cat.entries || !cat.entries.length) return;  // a category with no built video stays hidden
       var block = el("div", "faq-cat");
@@ -4811,6 +4960,16 @@
     showScreen("screen-player");
     loadSection(0);
     playVideo();
+  }
+
+  /* The library's way-back-into-the-film action — ONE handler shared
+     by the footer back button and (B46) its top-of-list copy, so the
+     two instances can never diverge: B42 door arrivals take the
+     normal-rules door path (resume if this device holds their
+     progress, restart otherwise); everyone else restarts. */
+  function faqBackAction() {
+    if (faqDoorEntry) { watchFromFaqDoor(); return; }
+    backToPresentation();
   }
 
   /* B42: the sponsor-door viewer's way back into the film follows the
@@ -5045,12 +5204,7 @@
 
     $("btn-faq").addEventListener("click", openFaq);
     $("btn-faq-start").addEventListener("click", faqGetStarted);
-    $("btn-faq-back").addEventListener("click", function () {
-      /* B42: door arrivals take the normal-rules door path (resume if
-         this device has their progress); everyone else restarts. */
-      if (faqDoorEntry) { watchFromFaqDoor(); return; }
-      backToPresentation();
-    });
+    $("btn-faq-back").addEventListener("click", faqBackAction);
     $("btn-faqentry-back").addEventListener("click", closeFaqEntry);
     $("btn-faqentry-start").addEventListener("click", faqGetStarted);
     $("video-faq").addEventListener("ended", markFaqWatched);
@@ -5097,6 +5251,65 @@
       });
     }
     applySpeed();
+
+    /* B47 (30 Nov 2026): the transport Menu. The deck is now ONE slim
+       row — the big primary Play/Pause plus this Menu button — and the
+       panel re-houses the SAME control elements with the SAME handlers
+       wired above (restart, back, forward, fullscreen, sections,
+       speed). This block only opens and closes the panel: it closes
+       when an action is chosen, on an outside tap, and on Escape.
+       Nothing about the controls' own rules changes — the B41
+       stand-downs (overlay open / pending card), the B35 forward
+       watermark clamp and reached-only sections, and the B34 speed
+       set all live in their original handlers. Null-guarded like the
+       other controls: test rigs whose DOM predates the menu must
+       still boot. */
+    var menuCtlEl = $("menu-control");
+    var menuToggleEl = $("menu-toggle");
+    var transportMenuEl = $("transport-menu");
+    function closeTransportMenu() {
+      if (!transportMenuEl) return;
+      transportMenuEl.hidden = true;
+      if (menuCtlEl && menuCtlEl.classList) menuCtlEl.classList.remove("open");
+      if (menuToggleEl && menuToggleEl.setAttribute) menuToggleEl.setAttribute("aria-expanded", "false");
+      closeSectionsMenu();
+      closeSpeedMenu();
+    }
+    if (menuToggleEl && menuToggleEl.addEventListener) {
+      menuToggleEl.addEventListener("click", function (ev) {
+        /* Keep the document-level closer below from re-closing the
+           panel on the very tap that opened it. */
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (!transportMenuEl) return;
+        if (transportMenuEl.hidden) {
+          transportMenuEl.hidden = false;
+          if (menuCtlEl && menuCtlEl.classList) menuCtlEl.classList.add("open");
+          if (menuToggleEl.setAttribute) menuToggleEl.setAttribute("aria-expanded", "true");
+        } else closeTransportMenu();
+      });
+    }
+    /* Choosing an action fires it (its own handler, registered above)
+       and closes the panel — these listeners only close. Section and
+       speed PICKS close too, by delegation from their sub-menu
+       containers (their toggles merely expand inline and must not
+       close anything). */
+    ["btn-restart-section", "btn-back", "btn-forward", "btn-fullscreen"].forEach(function (id) {
+      var b = $(id);
+      if (b && b.addEventListener) b.addEventListener("click", closeTransportMenu);
+    });
+    if (sectionsMenuEl && sectionsMenuEl.addEventListener) sectionsMenuEl.addEventListener("click", closeTransportMenu);
+    if (speedMenuEl && speedMenuEl.addEventListener) speedMenuEl.addEventListener("click", closeTransportMenu);
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("click", function (ev) {
+        if (!transportMenuEl || transportMenuEl.hidden) return;
+        var t = ev ? ev.target : null;
+        if (t && menuCtlEl && typeof menuCtlEl.contains === "function" && menuCtlEl.contains(t)) return;
+        closeTransportMenu();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev && (ev.key === "Escape" || ev.keyCode === 27)) closeTransportMenu();
+      });
+    }
 
     /* B32: resume — wire the Continue button, then decide whether
        this visit earns the offer: saved progress that matches this
