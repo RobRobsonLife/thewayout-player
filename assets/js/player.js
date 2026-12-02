@@ -1436,13 +1436,17 @@
      The later Challenge callback ("You plug into RLAA. You read, you
      listen, you associate, and you take action on a simple system.",
      ~283s) is deliberately NOT stacked — Rob directed the beat that
-     the net-learning line follows. */
+     the net-learning line follows.
+     Step 2 ship (2 Dec 2026): s05 lost its opening line "Hold that
+     picture." (Rob's amendment cutting the Dream Board intro tail;
+     0.95s head cut, waveform-measured), so every cue in ACRO_BEATS
+     below is the documented ASR value minus 0.95. */
   var ACRO_BEATS = [
-    { id: "rlaa", sec: "s05", from: 12.74, to: 17.10, rows: [
-      { letter: "R", word: "Read", at: 13.64 },
-      { letter: "L", word: "Listen", at: 14.16 },
-      { letter: "A", word: "Associate", at: 14.84 },
-      { letter: "A", word: "Action", at: 16.46 }
+    { id: "rlaa", sec: "s05", from: 11.79, to: 16.15, rows: [
+      { letter: "R", word: "Read", at: 12.69 },
+      { letter: "L", word: "Listen", at: 13.21 },
+      { letter: "A", word: "Associate", at: 13.89 },
+      { letter: "A", word: "Action", at: 15.51 }
     ] },
     /* B37b (Rob, 30 Nov 2026 — reverses the original B37 spec after he
        watched it): NET expands word by word exactly like RLAA — NO /
@@ -1450,10 +1454,10 @@
        the shipped s05: "No" 20.60, "extra" 20.72, "time" 21.00), and the
        NET LEARNING caption stays. RLAA above is untouched — Rob's
        verdict on it: "looks fantastic, perfect". */
-    { id: "net", sec: "s05", from: 19.54, to: 21.50, caption: "NET LEARNING", rows: [
-      { letter: "N", word: "No", at: 20.60 },
-      { letter: "E", word: "Extra", at: 20.72 },
-      { letter: "T", word: "Time", at: 21.00 }
+    { id: "net", sec: "s05", from: 18.59, to: 20.55, caption: "NET LEARNING", rows: [
+      { letter: "N", word: "No", at: 19.65 },
+      { letter: "E", word: "Extra", at: 19.77 },
+      { letter: "T", word: "Time", at: 20.05 }
     ] }
   ];
   var acroLayerEl = null, acroFrameEl = null, acroBeatEls = [], acroStateKey = "__none__";
