@@ -1269,12 +1269,25 @@
          these windows — the reveal beats -0.30 (cut at 6.95) and the
          price chip +4.63 (claim insert at 88.55) — so the windows
          below read 9.92-17.66 / 17.66-38.52 / 93.57-107.82. */
+      /* B53 (2 Dec 2026): Rob ruled the retired I-12 card's
+         below-average line — "THAT'S WHERE YOU START — NOT WHERE YOU
+         FINISH." — survives as a passive chip on BOTH reveal beats,
+         resolved per viewer by dynChipText ("calcStartLine"): it shows
+         only while the viewer's own monthly figure is below the $52.80
+         average. Bare text in the card's own footer treatment (no
+         panel — it covers nothing baked). Placement read off the
+         shipped s07 frames: reveal-1's free band under "ON MONEY
+         YOU'RE ALREADY SPENDING" (baked text ends ~83%), reveal-2's
+         free band between "A YEAR. EVERY YEAR." (~65%) and the footer
+         band (~84%). Passive like every chip: no pause, no tap. */
       { id: "calc-reveal-1", sec: "s07", from: 9.92, to: 17.66, chips: [
-        C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 })
+        C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
+        C(7, 86.0, 86, 9.5, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
       { id: "calc-reveal-2", sec: "s07", from: 17.66, to: 38.52, chips: [
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
-        C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
+        C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
+        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
       { id: "calc-price", sec: "s07", from: 93.57, to: 107.82, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
@@ -1366,10 +1379,16 @@
     var mo = calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly;
     return (mo != null && mo > 0) ? mo : null;
   }
+  /* B53: the average member's monthly Perks figure — the retired
+     I-12 card's branch point, kept as Rob ruled (2 Dec 2026): below
+     it, the reveal carries the start-not-finish line; at/above it,
+     the line never appears. */
+  var CALC_AVERAGE_MONTHLY = 52.80;
   function dynChipText(kind, mo) {
     if (kind === "calcMo") return fmtMoney(mo);
     if (kind === "calcYr") return fmtYearlyFromMonthly(mo);
     if (kind === "calcMoLine") return fmtMoney(mo) + " A MONTH × 12";
+    if (kind === "calcStartLine") return mo < CALC_AVERAGE_MONTHLY ? "THAT'S WHERE YOU START — NOT WHERE YOU FINISH." : "";
     return "";
   }
   /* Sets a dynamic beat's texts from the stored result; returns false
@@ -1381,6 +1400,10 @@
     b.dynList.forEach(function (dc) {
       var txt = dynChipText(dc.dyn, mo);
       if (dc.node.textContent !== txt) dc.node.textContent = txt;
+      /* A dyn chip whose text resolves empty (B53's start-not-finish
+         line in an at/above-average world) must not render at all —
+         .nchip is display:flex, so the hidden attribute cannot do it. */
+      dc.node.style.display = txt ? "" : "none";
       var fs = dc.fs;
       if (dc.fitChars && txt.length > dc.fitChars) fs = fs * dc.fitChars / txt.length;
       dc.node.style.fontSize = fs + "em";
