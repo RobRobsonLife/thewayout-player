@@ -3122,11 +3122,18 @@
          has no room for it — the step connection lives in the
          validation and the film); desktop keeps the stacked layout
          and the step line. */
+      /* B49 (Rob, 1 Dec 2026): the button lines are now Rob's full
+         two-sentence descriptors — the honest admission plus its
+         "Ready to…" beat — and the manifest bullets carry exactly
+         these strings (one per lid), so each is marked .lid-desc and
+         shown whole. Titles in the manifest are the LID titles;
+         the renderer still prefixes the number. Spec:
+         files/i04-lid-copy-and-order-change-20261201.md. */
       var LID_BUTTON_LINE = {
-        money: "Check to check.",
-        ability: "No one's ever shown me how.",
-        opportunity: "I'm not sure where to start.",
-        golden: "My income stops when I stop"
+        money: "Check to check. Ready to make my everyday spending work for me.",
+        ability: "No one's ever shown me how. Ready to learn from proven mentors.",
+        opportunity: "I'm not sure where to start. Ready to plug into a simple system.",
+        golden: "My income stops when I stop. Ready to multiply my time and influence."
       };
       if (it.options.length === 4) { grid.classList.add("quad"); card.classList.add("card-quad"); }
       card.appendChild(grid);
