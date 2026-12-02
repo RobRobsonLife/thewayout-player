@@ -555,6 +555,19 @@
     if (!fsIsActive()) return;
     fsCardExit = true;
     try {
+      /* B54 (2 Dec 2026): iPhone native video fullscreen — the ONLY
+         exit is the video element's own webkitExitFullscreen. iPhone
+         Safari has no document.exitFullscreen / webkitExitFullscreen
+         at all, so the document paths below silently did nothing
+         there: the card presented invisibly behind the paused native
+         player and the film "just stopped" (Rob, at the fork).
+         Exiting needs no user gesture, and the card is already in the
+         DOM, so the viewer lands on the page with the card in front
+         of them the moment the native player drops. */
+      if (video && video.webkitDisplayingFullscreen && video.webkitExitFullscreen) {
+        video.webkitExitFullscreen();
+        return;
+      }
       if (document.exitFullscreen) {
         var p = document.exitFullscreen();
         if (p && p.catch) p.catch(function () { /* position is unaffected either way */ });
