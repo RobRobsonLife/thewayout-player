@@ -282,9 +282,11 @@
       /* The saved fired map keeps only interactions the flow has
          PROVABLY passed: answered ones (every capture interaction
          records answerMeta), ones in earlier sections (a boundary
-         card blocks all advance until answered), and the proceed-only
-         close cards (I-12/I-13) once the position sits past their
-         trigger. A card that is open right now — fired, unanswered,
+         card blocks all advance until answered), and any mid-section
+         ("at"-mode) card once the position sits past its trigger
+         (the retired I-12/I-13 close cards were the last of those;
+         the rule stays for the shape). A card that is open right
+         now — fired, unanswered,
          position still at its trigger — is left OUT, so on resume it
          fires again at its trigger instead of being silently skipped. */
       var firedCopy = {};
@@ -1257,7 +1259,7 @@
          the close presents it AS the viewer's result ("YOUR NUMBER",
          "with your number beside it") — so the digits carry the
          viewer's OWN stored calculator result (the same value the
-         I-12 recap card shows). No stored result → no chips at all and
+         retired I-12 recap card used to show). No stored result → no chips at all and
          the baked example stands (generic but never false). Windows
          measured by frame-diff on the shipped s07: the number card
          cuts in 10.25, flips to the x12 layout 17.75, cuts away 38.5;
@@ -1354,7 +1356,7 @@
   }
 
   /* B39 dynamic chip text: the viewer's stored calculator result —
-     the same value the I-12 recap card reads. Returns null when the
+     the same value the retired I-12 recap card used to read. Returns null when the
      viewer has no result (skipped or never reached the calculator):
      dynamic beats then stay dark and the film's baked floor example
      stands untouched. */
@@ -2463,12 +2465,14 @@
   /* ---------------- close play-over cover + generic line swap (B31 workstream 4) ----------------
    * Spec: hidden_files/close-coverage-audit-20261128.md. Section 7
    * starts at film 1063.343, so s07-local = film - 1063.343.
-   * (a) PLAY-OVER COVER: from local 38.2 (the baked F-150 card) to 82.7
-   * (the existing I-13 pause), a viewer WITH Dream Board picks sees
-   * their OWN board mosaic covering the film while it plays underneath
-   * (audio uninterrupted) — no F-150, no demo lake house. It lifts at
-   * 82.7 into I-13 exactly as today; KEEP GOING lifts it early. No
-   * picks -> no cover, film untouched.
+   * (a) PLAY-OVER COVER: from local 38.2 (the baked F-150 card) to 82.7,
+   * a viewer WITH Dream Board picks sees their OWN board mosaic
+   * covering the film while it plays underneath (audio uninterrupted)
+   * — no F-150, no demo lake house. It lifts at 82.7 on its own. No
+   * picks -> no cover, film untouched. (B52, 2 Dec 2026: the window
+   * used to end at the I-13 pause card and begin only after that card
+   * auto-resumed; Rob retired the recap stop-cards, so the cover now
+   * spans the whole window over continuously playing film.)
    * (b) GENERIC SPOKEN SWAP (ALL viewers): the film's spoken sentence
    * naming the generic picks is muted out (window local
    * 40.457-43.657) and the rendered generic line plays at local
@@ -2506,19 +2510,27 @@
   function buildCloseCover() {
     if (!closeCoverEl) return;
     closeCoverEl.replaceChildren();
-    var i13 = findInteractionById("I-13") || {};
-    closeCoverEl.appendChild(el("div", "card-kicker", i13.kicker || "YOUR DREAM BOARD"));
+    /* B52 (2 Dec 2026): the heading strings live in the manifest's
+       top-level closeCover block — they used to ride the I-13
+       closeBoard interaction, which Rob retired today (see the B52
+       note at the renderers). The defaults below are the same strings,
+       so a manifest missing the block degrades to the anonymous form
+       exactly as before. */
+    var cc = (S.manifest && S.manifest.closeCover) || {};
+    closeCoverEl.appendChild(el("div", "card-kicker", cc.kicker || "YOUR DREAM BOARD"));
     closeCoverEl.appendChild(el("div", "card-title",
-      viewer.name && i13.headingNamed ? i13.headingNamed.replace("{name}", viewer.name) : (i13.headingAnon || "Your board.")));
+      viewer.name && cc.headingNamed ? cc.headingNamed.replace("{name}", viewer.name) : (cc.headingAnon || "Your board.")));
     var board = (S.answers.dream_board && S.answers.dream_board.board) || {};
     var collage = savedCollageEl(board);
     if (collage) closeCoverEl.appendChild(collage);
     /* B40 (Rob, 30 Nov 2026): the cover's KEEP GOING button is GONE —
        Rob identified this surface as the board recap card and had
-       already ruled the button removed. The cover is now a pure
-       picture swap with no tap target: it rises when the I-13 pause
-       card (38.5) auto-resumes, covers the dream passage, and lifts
-       at the passage's end on its own. */
+       already ruled the button removed. The cover is a pure picture
+       swap with no tap target: it rises at the dream-passage start,
+       covers the passage while the film plays underneath, and lifts
+       at the passage's end on its own. (B52: since the I-13 pause
+       card's removal, nothing precedes it — the cover IS the board
+       surface in this window.) */
   }
   function hideCloseCover() {
     closeCoverActive = false;
@@ -2719,7 +2731,11 @@
        readback phase rebuilds its card without a .validation box, but
        its result is already recorded (answers[calculator_spend]), and
        a recorded card must never be offered the skip. */
-    var answered = (vbox && !vbox.hidden) || it.type === "closeNumber" || it.type === "closeBoard"
+    /* B52 (2 Dec 2026): the closeNumber/closeBoard types that used to
+       count as answered here no longer exist (recap stop-cards retired);
+       an answered card is one showing its validation, or one whose
+       capture is already in the answers store. */
+    var answered = (vbox && !vbox.hidden)
       || !!(it.capture && S.answers && S.answers[it.capture] != null);
     /* B41: the Dream Board's per-step validation line is part of the
        BUILD, not an answer — while the build is still stepping (its
@@ -4169,94 +4185,24 @@
       renderStep();
     },
 
-    /* Close number (I-12, B26 — 28 Nov 2026): mid-Section-7 pause at the
-       film's baked example-number card, replaced with the VIEWER'S OWN
-       calculator number in the film card's design (spec:
-       files/close-personalization-gap-note-20261128.md). Branch test is the
-       film's own at this beat — the viewer's backMonthly against the
-       $52.80/mo average. Above: their number straight, with the film's own
-       average line as context. Below: the recap Best Case framing — the
-       figure rides WITH the 'where you start' line and the average, never
-       spotlighted alone, and no rewards-cover-the-cost arithmetic. No
-       calculator result in state: skip silently (resume the film). */
-    closeNumber: function (it) {
-      var calc = S.answers.calculator_spend;
-      if (!calc || !(calc.backMonthly > 0) || !calc.branch || calc.branch === "skipped") {
-        S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
-        closeCardAndProceed(it);
-        return;
-      }
-      var ctx = openCard(it), card = ctx.card;
-      card.classList.add("close-card");
-      var monthly = fmtMoney(calc.backMonthly);
-      var yearly = fmtYearlyFromMonthly(calc.backMonthly);
-      var fill = function (tpl) {
-        return (tpl || "").replace("{monthly}", monthly).replace("{yearly}", yearly);
-      };
-      card.appendChild(el("div", "card-kicker",
-        viewer.name ? it.nameLine.replace("{name}", viewer.name) : it.nameLineAnon));
-      if (calc.backMonthly >= 52.80) {
-        card.appendChild(el("div", "close-num-big", monthly));
-        card.appendChild(el("div", "close-num-suffix", it.bigSuffix));
-        card.appendChild(el("div", "close-num-sub", it.bigSub));
-        card.appendChild(el("div", "close-num-year", fill(it.yearLine)));
-        card.appendChild(el("div", "close-num-context", it.aboveLine));
-      } else {
-        card.appendChild(el("div", "close-num-figure", fill(it.figureLine)));
-        card.appendChild(el("div", "close-num-start", it.startLine));
-        card.appendChild(el("div", "close-num-context", it.startAverage));
-      }
-      card.appendChild(el("div", "close-num-footer", it.footer));
-      /* B40: the label falls back in code — an unlabeled proceed button
-         (the "solid blue pill with no label" Rob hit) must be impossible
-         from this renderer even if a manifest loses the field. */
-      var btn = el("button", "btn btn-primary btn-big close-proceed", it.proceedLabel || "KEEP GOING \u25B6");
-      btn.addEventListener("click", function () { closeCardAndProceed(it); });
-      card.appendChild(btn);
-      S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
-    },
-
-    /* Close board (I-13, B26 — 28 Nov 2026): mid-Section-7 pause at the
-       last dream-picture beat (the film's generic lake house), showing the
-       VIEWER'S OWN Dream Board — the same B20 mosaic the recap and the
-       enrollment screen use — so the last dream picture before the fork is
-       theirs. No picks in state: skip silently (resume the film). */
-    closeBoard: function (it) {
-      var board = (S.answers.dream_board && S.answers.dream_board.board) || null;
-      var has = false;
-      if (board) {
-        for (var k in board) {
-          var e = board[k];
-          if (e && (e.photo || e.upload || e.text)) { has = true; break; }
-        }
-      }
-      if (!has) {
-        S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
-        closeCardAndProceed(it);
-        return;
-      }
-      var ctx = openCard(it), card = ctx.card;
-      card.classList.add("close-card");
-      card.classList.add("has-board");
-      card.appendChild(el("div", "card-kicker", it.kicker));
-      card.appendChild(el("div", "card-title",
-        viewer.name ? it.headingNamed.replace("{name}", viewer.name) : it.headingAnon));
-      card.appendChild(savedCollageEl(board));
-      /* B40 (Rob's ruling, 30 Nov 2026 ~11:06 MST): this RECAP card has
-         NO button at all — it holds while the viewer sits with their
-         board, then auto-continues into the film. (The Section 5 Dream
-         Board BUILD interaction keeps its proceed control; this is only
-         the Section 7 recap.) The hold is a plain timer on the card's
-         identity: if the card is closed or replaced first (the Back
-         escape, a safety proceed), the timer sees a different open card
-         and does nothing. The B40 card-safety watcher is the backstop
-         if the timer is ever lost. */
-      S.currentCard = { interaction: it, answer: function () {}, continue: function () { closeCardAndProceed(it); } };
-      var myCard = S.currentCard;
-      setTimeout(function () {
-        if (S.currentCard === myCard) closeCardAndProceed(it);
-      }, 7000);
-    },
+    /* B52 (2 Dec 2026) — the Section 7 recap stop-cards are RETIRED.
+       The closeNumber (I-12) and closeBoard (I-13) renderers that stood
+       here paused the film mid-recap: I-12 with a KEEP GOING button the
+       viewer had to tap, I-13 on a 7-second hold — and both duplicated
+       recap cards the film itself bakes in. Rob, from his phone
+       recording of the live cut: the recap "should just be playing
+       like a video... it keeps stopping and starting and you have to
+       keep pressing play — all that should be eliminated." So the two
+       interactions are out of the manifest and their renderers are gone:
+       from the Section 7 start to the fork, playback is continuous.
+       What personalizes the stretch now rides the PLAYING film — the
+       dynamic number chips (the viewer's calculator result over the
+       baked reveal cards) and the play-over Dream Board cover + zoom
+       (its heading strings live in manifest.closeCover). The five real
+       interactions keep their stop-and-answer design, the fork
+       included. The cards' overlay-only written lines are inventoried
+       in hidden_files/recap-straight-through-fix-20261202.md for Rob's
+       decision; nothing they carried was spoken. */
 
     /* The Fork (I-11) — the film's final beat and only ask. The film itself
        speaks the question; the card opens in the film's decision hold.
@@ -5132,16 +5078,14 @@
            questions" used to skip a section). The branches below find
            no open card and stand down. */
         /* B40: Play while a card is up means "keep going" wherever the
-           card has a defined forward action — the close cards proceed,
-           and a visible validation Continue runs (the fork's blue
-           Continue finishes). A question still awaiting its answer has
-           no forward action: Play stays a no-op there by design, so a
-           tap can never skip a question. */
-        var cc = S.currentCard;
+           card has a defined forward action — a visible validation
+           Continue runs (the fork's blue Continue finishes). A question
+           still awaiting its answer has no forward action: Play stays
+           a no-op there by design, so a tap can never skip a question.
+           (B52: the close cards that used to proceed here are retired —
+           no recap card pauses the film anymore.) */
         var vbox = $("overlay").querySelector(".validation");
-        if (cc && (cc.interaction.type === "closeNumber" || cc.interaction.type === "closeBoard")) {
-          closeCardAndProceed(cc.interaction);
-        } else if (vbox && vbox.querySelector("button.btn-primary")) {
+        if (vbox && vbox.querySelector("button.btn-primary")) {
           cardSafetyProceed();
         }
         return;
