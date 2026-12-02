@@ -1240,18 +1240,18 @@
         C(42.4, 61.5, 15.2, 4.6, "Sent to you by " + I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.2, weight: 600, align: "center", cond: "inviter", maxChars: 20 })
       ] },
       { id: "demo-contact-2", sec: "s06", from: 16.02, to: 18.36, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-list-2", sec: "s06", from: 18.87, to: 21.92, chips: listChips() },
-      { id: "demo-figures", sec: "s06", from: 21.90, to: 25.81, chips: [
-        C(26, 40.9, 24, 5.0, I, { fs: 3.4, weight: 700, italic: true, align: "center", cond: "inviter", maxChars: 12 }),
-        C(16.7, 77.7, 12.0, 4.6, V1, { fs: 3.4, weight: 700, italic: true, align: "center", maxChars: 12 }),
-        C(31.1, 77.7, 12.0, 4.6, "Larry", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
-        C(56.9, 77.7, 12.0, 4.6, "Moe", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" }),
-        C(71.4, 77.7, 12.0, 4.6, "Curly", { bg: "#15283D", fs: 3.4, weight: 700, italic: true, align: "center" })
-      ] },
-      { id: "demo-activity", sec: "s06", from: 28.68, to: 37.58, chips: [
+      { id: "demo-list-2", sec: "s06", from: 18.87, to: 21.08, chips: listChips() },
+      /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
+         compression removed the figures-diagram shot (old s06
+         21.90-25.81) from the film along with the leverage arithmetic
+         narration, so its name chips retire with it. All s06 windows
+         after old 21.08 shift -4.76s (demo-activity, team-2, demo
+         scene); the A1 splice (old 97.34-101.51) sits after every
+         remaining s06 window and shifts none of them. */
+      { id: "demo-activity", sec: "s06", from: 23.92, to: 32.82, chips: [
         C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, maxChars: 9 })
       ] },
-      { id: "team-2", sec: "s06", from: 71.40, to: 82.54, chips: teamCovers().concat(chainBStoogeCovers()) },
+      { id: "team-2", sec: "s06", from: 66.64, to: 77.78, chips: teamCovers().concat(chainBStoogeCovers()) },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
@@ -1534,31 +1534,33 @@
      STOOGE in a straight line, Larry and Moe missing entirely) is
      replaced by a full-frame animated scene in the film's art style,
      covering the baked chain for its whole window. Narration staging
-     (word-timestamped ASR of the shipped s06, see B39 log):
-       37.62 scene cuts in (navy graphic bg) — "You don't build this
+     (word-timestamped ASR of the shipped s06, see B39 log; Cut D,
+     1 Dec 2026: every staging time below shifted -4.76s with the B12
+     splice — the scene itself is untouched):
+       32.83 scene cuts in (navy graphic bg) — "You don't build this
              alone. You build it as a team." → chain alone: inviter and
              viewer in the line, real names on their slots.
-       40.24 "And here's how we build." → Larry, Moe and Curly appear
+       35.48 "And here's how we build." → Larry, Moe and Curly appear
              at the RIGHT as named circles, connector lines running
              FROM the inviter's circle to each — the inviter's contacts.
-       41.90 "We build your first team with you, never alone." → the
+       37.14 "We build your first team with you, never alone." → the
              three MOVE down into the chain below the viewer.
-       44.20 settled hold ("Because this is what this community is
-             really about.") until the scene cuts to Chris at 48.08.
+       39.44 settled hold ("Because this is what this community is
+             really about.") until the scene cuts to Chris at 43.32.
      Names: inviter/viewer from the player's stores (fallbacks ROB /
      YOU); Larry/Moe/Curly are the fixed example contacts, first names
      only beside avatars per Rob's name-format split. Pure function of
      currentTime like the chips and acronym stacks — seek-safe, never
      blocks the film or a card. */
-  var DEMO_FROM = 37.59, DEMO_TO = 48.13;
+  var DEMO_FROM = 32.83, DEMO_TO = 43.37;
   var demoLayerEl = null, demoFrameEl = null, demoSceneEl = null, demoStateKey = "__init__";
   var AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5EA2EC'/><stop offset='1' stop-color='#2456D8'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='38' cy='33' r='13' fill='#EAF2FE'/><path d='M13 84c3-15 13-22 25-22s22 7 25 22z' fill='#EAF2FE'/><rect x='64' y='50' width='25' height='42' rx='5' fill='#0F2D5F'/><rect x='67.5' y='55' width='18' height='25' rx='2' fill='#9CC2F7'/><circle cx='76.5' cy='86' r='2.4' fill='#9CC2F7'/></svg>");
 
   function demoStageAt(t) {
     if (t < DEMO_FROM || t > DEMO_TO) return "";
-    if (t < 40.24) return "s1";
-    if (t < 41.90) return "s2";
-    if (t < 44.20) return "s3";
+    if (t < 35.48) return "s1";
+    if (t < 37.14) return "s2";
+    if (t < 39.44) return "s3";
     return "s4";
   }
 
