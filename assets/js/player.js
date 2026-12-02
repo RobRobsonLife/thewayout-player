@@ -1815,8 +1815,14 @@
    * at the boundary the two elements swap roles and the outgoing frame
    * stays up until the incoming element fires 'playing'. Any doubt —
    * standby not ready, fullscreen native player up — falls back to
-   * exactly today's cold load. */
+   * exactly today's cold load.
+   * B51 (buffering-diagnosis-20261202.md): the all-or-nothing bar was
+   * itself the top stall cause — a standby at 99% buffered was thrown
+   * away and the boundary cold-loaded anyway. Readiness is now
+   * PARTIAL: the first STANDBY_HEAD_SECONDS buffered from 0 promotes,
+   * and the promoted element keeps buffering as it plays. */
   var standby = { idx: -1, ready: false };
+  var STANDBY_HEAD_SECONDS = 25;
   var swapPending = false;
 
   function primeStandby(idx) {
@@ -1847,8 +1853,11 @@
     var el = preloadVideo, done = false;
     try {
       if (el.duration && el.buffered && el.buffered.length) {
+        /* B51: partial readiness — a head buffer of STANDBY_HEAD_SECONDS
+           (or the whole section, when shorter) is enough to promote. */
+        var need = Math.min(el.duration - 0.5, STANDBY_HEAD_SECONDS);
         for (var i = 0; i < el.buffered.length; i++) {
-          if (el.buffered.start(i) <= 0.05 && el.buffered.end(i) >= el.duration - 0.5) done = true;
+          if (el.buffered.start(i) <= 0.05 && el.buffered.end(i) >= need) done = true;
         }
       }
       if (!done && el.readyState >= 3 && el.duration && el.currentTime >= el.duration - 0.6) done = true;
@@ -1967,9 +1976,10 @@
        territory: the viewer can rewind into it freely (backward is
        always free) but the section simply starts past it. */
     var startAt = sectionStartOffset(sec);
-    /* B38: a fully-buffered standby for THIS section promotes in place
+    /* B38: a ready standby for THIS section promotes in place
        — no fresh load on the critical path, the outgoing frame held
-       until the incoming element plays. Anything else takes the cold
+       until the incoming element plays. (B51: "ready" = head buffered,
+       not necessarily the whole section.) Anything else takes the cold
        path below: exactly the pre-B38 behavior (guard reset, fresh
        src + load, start skip applied to the element). */
     var promoted = tryPromote(idx, startAt);
@@ -1989,8 +1999,8 @@
     var total = S.manifest.sections.length;
     $("section-label").textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
     updateProgress();
-    /* B38: prime the NEXT section for real (muted play until fully
-       buffered). Skipped after a promotion — the outgoing element is
+    /* B38: prime the NEXT section for real (muted play until its head
+       is buffered — B51). Skipped after a promotion — the outgoing element is
        still on screen holding the last frame; settleSwap primes the
        following section once it hides. */
     if (!promoted) primeStandby(idx + 1);
@@ -2417,7 +2427,11 @@
     try {
       var a = new window.Audio(url);
       spokenAudio = a;
-      var timer = setTimeout(finishOnce, 9000);
+      /* B51: hard timeout cut 9s -> 2.5s (buffering-diagnosis-20261202.md
+         cause 4): a slow cross-host name clip held a frozen film frame
+         for up to 9s before its card — indistinguishable from a stall.
+         The clips are short and prefetched; 2.5s is a generous leash. */
+      var timer = setTimeout(finishOnce, 2500);
       if (timer && typeof timer.unref === "function") timer.unref();
       var wrap = function () { clearTimeout(timer); finishOnce(); };
       a.addEventListener("ended", wrap);
