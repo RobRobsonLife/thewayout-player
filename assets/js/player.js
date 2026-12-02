@@ -3121,7 +3121,9 @@
          drops the step footer (the measured fold budget at 360x740
          has no room for it — the step connection lives in the
          validation and the film); desktop keeps the stacked layout
-         and the step line. */
+         and the step line. B50 (Rob, 1 Dec 2026) SUPERSEDES the
+         desktop half of that sentence: the step line is stripped on
+         desktop too — see the B50 note at the render site below. */
       /* B49 (Rob, 1 Dec 2026): the button lines are now Rob's full
          two-sentence descriptors — the honest admission plus its
          "Ready to…" beat — and the manifest bullets carry exactly
@@ -3172,7 +3174,14 @@
         } else if (opt.quote) {
           main.appendChild(el("div", "lid-quote", "“" + opt.quote + "”"));
         }
-        if (opt.step) main.appendChild(el("div", "lid-step", opt.step));
+        /* B50 (Rob, 1 Dec 2026): NO step footer at any width. The
+           desktop stacked layout kept the "Step 1 — Wealth Savings"
+           line under lids 1-3 after B49 (phones already dropped it);
+           Rob ruled it stripped on desktop too, so the button's
+           visible copy is exactly the numbered title + his
+           descriptor, nothing else. The manifest still carries each
+           option's step string — the step connection lives in the
+           spoken validation and the film, not on the button. */
         b.appendChild(main);
         b.addEventListener("click", function () {
           if (answered) return;
