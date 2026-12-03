@@ -1273,10 +1273,16 @@
          33.50, team-2 67.32-78.46, demo scene 33.51-44.05 with stages
          at 36.16 / 37.82 / 40.12). Windows ending at or before the
          splice are unchanged. */
-      { id: "demo-activity", sec: "s06", from: 22.65, to: 31.55, chips: [
+      /* A9 pause ship (3 Dec 2026): 11 frames (0.3667s) inserted at
+         s06 27.6333 — a real pause now sits between "...how you
+         answered." and "So when you talk..." (the join had none).
+         Every s06 window/stage after the insert shifts +0.37:
+         demo-activity ends 31.92, demo scene 31.93-42.47 with stages
+         34.58 / 36.24 / 38.54, team-2 65.74-76.88. */
+      { id: "demo-activity", sec: "s06", from: 22.65, to: 31.92, chips: [
         C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, maxChars: 9 })
       ] },
-      { id: "team-2", sec: "s06", from: 65.37, to: 76.51, chips: teamCovers().concat(chainBStoogeCovers()) },
+      { id: "team-2", sec: "s06", from: 65.74, to: 76.88, chips: teamCovers().concat(chainBStoogeCovers()) },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
@@ -1624,15 +1630,15 @@
      only beside avatars per Rob's name-format split. Pure function of
      currentTime like the chips and acronym stacks — seek-safe, never
      blocks the film or a card. */
-  var DEMO_FROM = 31.56, DEMO_TO = 42.10;
+  var DEMO_FROM = 31.93, DEMO_TO = 42.47;   /* +0.37 — A9 pause insert (3 Dec 2026) */
   var demoLayerEl = null, demoFrameEl = null, demoSceneEl = null, demoStateKey = "__init__";
   var AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5EA2EC'/><stop offset='1' stop-color='#2456D8'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='38' cy='33' r='13' fill='#EAF2FE'/><path d='M13 84c3-15 13-22 25-22s22 7 25 22z' fill='#EAF2FE'/><rect x='64' y='50' width='25' height='42' rx='5' fill='#0F2D5F'/><rect x='67.5' y='55' width='18' height='25' rx='2' fill='#9CC2F7'/><circle cx='76.5' cy='86' r='2.4' fill='#9CC2F7'/></svg>");
 
   function demoStageAt(t) {
     if (t < DEMO_FROM || t > DEMO_TO) return "";
-    if (t < 34.21) return "s1";
-    if (t < 35.87) return "s2";
-    if (t < 38.17) return "s3";
+    if (t < 34.58) return "s1";
+    if (t < 36.24) return "s2";
+    if (t < 38.54) return "s3";
     return "s4";
   }
 
