@@ -3324,6 +3324,15 @@
     calculator: function (it) {
       var ctx = openCard(it), card = ctx.card;
       card.classList.add("card-calc");
+      /* B55 (2 Dec 2026): the narrator explains the calculator while the
+         card is open (manifest audio.question — Rob's approved text:
+         the pre-filled typicals, the 2.5% floor, top-rate figuring, the
+         "That's my number" tap). playNarration is the shared card-audio
+         path every other card's opening audio uses: it plays over the
+         OPEN card, the card stays fully usable while it plays, and the
+         readback chain (or leaving the card) replaces/stops it through
+         the same stopNarration plumbing. No gating is added. */
+      if (it.audio && it.audio.question) playNarration(it.audio.question);
       card.appendChild(el("div", "card-title", it.title));
       addQuestion(card, it, null, true);
       var cats = it.categories.slice();
@@ -3409,7 +3418,12 @@
         if (viewer.name) rLabel = viewer.name + " — " + rLabel;
         result.appendChild(el("div", null, rLabel));
         result.appendChild(el("div", "big", fmtMoney(mo) + "/mo · " + fmtYearlyFromMonthly(mo) + "/yr"));
-        result.appendChild(el("p", null, it.resultNote));
+        /* B55 (2 Dec 2026): the long written explanation paragraph that
+           used to sit under the figures (the manifest's old resultNote)
+           is REMOVED — the spoken explanation that now opens the card
+           (audio.question) carries the floor/top-rate figuring, so the
+           result box keeps only the viewer's name line and their
+           figures. */
         result.hidden = false;
       }
       updateResult();

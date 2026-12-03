@@ -915,6 +915,26 @@ body {
 .card-calc .calc-result p { font-size: .74rem; line-height: 1.25; }
 .card-calc .btn { min-height: 46px; padding: 10px 22px; }
 
+/* B55 (2 Dec 2026): the calculator card clipped on Rob's iPhone — text
+   cut on BOTH edges while every other card renders fine. Root cause:
+   the calculator's amount inputs are the only sub-16px inputs in the
+   player (.92rem ≈ 14.7px); iOS Safari auto-zooms the page toward
+   16px text the moment one is focused (16/14.72 = x1.087 — the exact
+   scale Rob's screenshot measures at: stepper centres 43.6px apart
+   against the coded 40px, visible window ~405 of 440 CSS px, panned
+   fully right), and the zoomed view slices both edges of the card.
+   Fix: the inputs render at 1rem (16px), so iOS has nothing to zoom.
+   Two guards ride along: text-size-adjust is pinned so iOS cannot
+   inflate text against the density-tuned layout, and the card/row
+   flex chain takes min-width: 0 so no descendant's min-content can
+   force the card wider than the overlay. Layout only — no copy,
+   defaults, ranges or math touched. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.card-wrap, .card { min-width: 0; }
+.card-calc .calc-rows, .card-calc .calc-row { min-width: 0; }
+.card-calc .calc-row label { min-width: 0; }
+.card-calc .calc-row input { font-size: 1rem; }
+
 /* Backward escape on every interaction card (26 Nov 2026 as a
    section-restart link; B35, Rob live test 30 Nov 2026: a clear Back
    button that lands a short way before the card's trigger). The row
