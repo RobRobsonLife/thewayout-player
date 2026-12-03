@@ -1248,14 +1248,17 @@
       return which.map(function (k) { return all[k]; });
     }
     return [
-      { id: "demo-list-1", sec: "s06", from: 8.19, to: 11.15, chips: listChips() },
-      { id: "demo-contact-1", sec: "s06", from: 11.13, to: 15.10, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-recipient", sec: "s06", from: 15.07, to: 16.04, chips: [
-        C(38.3, 49.4, 23.4, 7.2, "Welcome, " + V1, { bg: PHONE_NAVY, fs: 4.8, weight: 700, align: "center", maxChars: 16 }),
-        C(42.4, 61.5, 15.2, 4.6, "Sent to you by " + I, { bg: PHONE_NAVY, color: "#C9D9F2", fs: 2.2, weight: 600, align: "center", cond: "inviter", maxChars: 20 })
-      ] },
-      { id: "demo-contact-2", sec: "s06", from: 16.02, to: 18.89, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-list-2", sec: "s06", from: 19.40, to: 21.76, chips: listChips() },
+      { id: "demo-list-1", sec: "s06", from: 6.24, to: 9.20, chips: listChips() },
+      /* Boundary re-split ship (3 Dec 2026): s06's head (live 0-1.95,
+         "…and share. / We build this together.") moved to s05's tail,
+         so every s06 window shifts -1.95. The candidate's phone-demo
+         rebuild (8 states -> 5, one right hand, the left-hand
+         "Welcome, Alicia" insert removed) collapses demo-contact-1 /
+         demo-recipient / demo-contact-2 into ONE contact window over
+         candidate 9.08-17.47; demo-recipient retires with the insert
+         it covered. */
+      { id: "demo-contact-1", sec: "s06", from: 9.08, to: 17.47, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-list-2", sec: "s06", from: 17.45, to: 19.81, chips: listChips() },
       /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
          compression removed the figures-diagram shot (old s06
          21.90-25.81) from the film along with the leverage arithmetic
@@ -1270,10 +1273,10 @@
          33.50, team-2 67.32-78.46, demo scene 33.51-44.05 with stages
          at 36.16 / 37.82 / 40.12). Windows ending at or before the
          splice are unchanged. */
-      { id: "demo-activity", sec: "s06", from: 24.60, to: 33.50, chips: [
+      { id: "demo-activity", sec: "s06", from: 22.65, to: 31.55, chips: [
         C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, maxChars: 9 })
       ] },
-      { id: "team-2", sec: "s06", from: 67.32, to: 78.46, chips: teamCovers().concat(chainBStoogeCovers()) },
+      { id: "team-2", sec: "s06", from: 65.37, to: 76.51, chips: teamCovers().concat(chainBStoogeCovers()) },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
@@ -1293,7 +1296,9 @@
          the same insert the combined pass specced, now actually in the
          film — the price chip moves to its media-true window
          98.50-112.75 (frame-diff on the restored candidate); the
-         reveal beats sit before both restored lines and do not move. */
+         reveal beats sit before both restored lines and do not move.
+         Boundary re-split ship (3 Dec 2026, later): s07 head -0.50 —
+         the windows below read 9.42-17.16 / 17.16-38.02 / 98.00-112.25. */
       /* B53 (2 Dec 2026): Rob ruled the retired I-12 card's
          below-average line — "THAT'S WHERE YOU START — NOT WHERE YOU
          FINISH." — survives as a passive chip on BOTH reveal beats,
@@ -1305,23 +1310,24 @@
          YOU'RE ALREADY SPENDING" (baked text ends ~83%), reveal-2's
          free band between "A YEAR. EVERY YEAR." (~65%) and the footer
          band (~84%). Passive like every chip: no pause, no tap. */
-      { id: "calc-reveal-1", sec: "s07", from: 9.92, to: 17.66, chips: [
+      { id: "calc-reveal-1", sec: "s07", from: 9.42, to: 17.16, chips: [
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
         C(7, 86.0, 86, 9.5, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
-      { id: "calc-reveal-2", sec: "s07", from: 17.66, to: 38.52, chips: [
+      { id: "calc-reveal-2", sec: "s07", from: 17.16, to: 38.02, chips: [
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
         C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
         C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
-      { id: "calc-price", sec: "s07", from: 98.50, to: 112.75, chips: [
+      { id: "calc-price", sec: "s07", from: 98.00, to: 112.25, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
-         act/wait choreography), covering s07 161.96-197.30 after the
-         lines-restored remap (3 Dec 2026; 157.03-192.37 after the
-         combined-pass remap, 153.0-188.74 before it). */
+         act/wait choreography), covering s07 161.46-196.80 after the
+         boundary re-split ship (3 Dec 2026; 161.96-197.30 after the
+         lines-restored remap, 157.03-192.37 after the combined-pass
+         remap, 153.0-188.74 before it). */
     ];
   }
 
@@ -1600,31 +1606,33 @@
      2 Dec 2026: every staging time below shifted +0.151s with the
      s06 ONLY splice at 19.50-21.10; trim-pass remap, 2 Dec 2026
      evening: every staging time below shifted +0.528s with the
-     "just four people" splice at 17.55-19.42):
-       33.51 scene cuts in (navy graphic bg) — "You don't build this
+     "just four people" splice at 17.55-19.42; boundary re-split
+     ship, 3 Dec 2026: every staging time below shifted -1.95s with
+     the s06 head re-split):
+       31.56 scene cuts in (navy graphic bg) — "You don't build this
              alone. You build it as a team." → chain alone: inviter and
              viewer in the line, real names on their slots.
-       36.16 "And here's how we build." → Larry, Moe and Curly appear
+       34.21 "And here's how we build." → Larry, Moe and Curly appear
              at the RIGHT as named circles, connector lines running
              FROM the inviter's circle to each — the inviter's contacts.
-       37.82 "We build your first team with you, never alone." → the
+       35.87 "We build your first team with you, never alone." → the
              three MOVE down into the chain below the viewer.
-       40.12 settled hold ("Because this is what this community is
-             really about.") until the scene cuts to Chris at 44.00.
+       38.17 settled hold ("Because this is what this community is
+             really about.") until the scene cuts to Chris at 42.05.
      Names: inviter/viewer from the player's stores (fallbacks ROB /
      YOU); Larry/Moe/Curly are the fixed example contacts, first names
      only beside avatars per Rob's name-format split. Pure function of
      currentTime like the chips and acronym stacks — seek-safe, never
      blocks the film or a card. */
-  var DEMO_FROM = 33.51, DEMO_TO = 44.05;
+  var DEMO_FROM = 31.56, DEMO_TO = 42.10;
   var demoLayerEl = null, demoFrameEl = null, demoSceneEl = null, demoStateKey = "__init__";
   var AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5EA2EC'/><stop offset='1' stop-color='#2456D8'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='38' cy='33' r='13' fill='#EAF2FE'/><path d='M13 84c3-15 13-22 25-22s22 7 25 22z' fill='#EAF2FE'/><rect x='64' y='50' width='25' height='42' rx='5' fill='#0F2D5F'/><rect x='67.5' y='55' width='18' height='25' rx='2' fill='#9CC2F7'/><circle cx='76.5' cy='86' r='2.4' fill='#9CC2F7'/></svg>");
 
   function demoStageAt(t) {
     if (t < DEMO_FROM || t > DEMO_TO) return "";
-    if (t < 36.16) return "s1";
-    if (t < 37.82) return "s2";
-    if (t < 40.12) return "s3";
+    if (t < 34.21) return "s1";
+    if (t < 35.87) return "s2";
+    if (t < 38.17) return "s3";
     return "s4";
   }
 
@@ -1729,7 +1737,7 @@
 
   /* ---- B39 Addendum 2: Section 7 stacking scene (six people, act/wait) ----
      Rob's rebuild of the baked s07 stacking sequence (30 Nov 2026): a clean
-     full-frame animated graphic covering s07 161.96-197.30 — the graphic area
+     full-frame animated graphic covering s07 161.46-196.80 — the graphic area
      only (top 74.5% of the picture); the film's baked statement captions
      live in a panel BELOW that and are never covered. Six people: inviter,
      viewer, YOUR FRIEND, Larry, Moe, Curly. SETUP: friend beside the viewer,
@@ -1739,18 +1747,20 @@
      sinks, the friend ends at the very bottom. Windows from ASR of s07,
      combined-pass remap (2 Dec 2026): +4.03 through the scene (claim
      insert + cut), with a further -0.40 on beats after old 184.51;
-     lines-restored remap (3 Dec 2026): +4.93 through the scene:
-     setup 161.96 (graphic settled) - 167.06 ("start sharing your link"),
-     act 167.06 - 182.86 ("but if you choose to wait"), reset 182.86 - 184.96,
-     wait 184.96 - 193.46 (graphic gone by ~198.5, text card). */
+     lines-restored remap (3 Dec 2026): +4.93 through the scene;
+     boundary re-split ship (3 Dec 2026, later): -0.50 through the
+     scene (s07 head trim):
+     setup 161.46 (graphic settled) - 166.56 ("start sharing your link"),
+     act 166.56 - 182.36 ("but if you choose to wait"), reset 182.36 - 184.46,
+     wait 184.46 - 192.96 (graphic gone by ~198.0, text card). */
   var stackLayerEl = null, stackFrameEl = null, stackSceneEl = null, stackStateKey = null;
   var AV_GREEN = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8FE388'/><stop offset='1' stop-color='#3E7C22'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='50' cy='36' r='16' fill='#FFFFFF'/><path d='M20 86c4-18 16-26 30-26s26 8 30 26z' fill='#FFFFFF'/></svg>");
   function stackStageAt(t) {
-    if (t < 161.96 || t >= 197.30) return "";
-    if (t < 167.06) return "setup";
-    if (t < 182.86) return "act";
-    if (t < 184.96) return "wset";
-    if (t < 193.46) return "wait";
+    if (t < 161.46 || t >= 196.80) return "";
+    if (t < 166.56) return "setup";
+    if (t < 182.36) return "act";
+    if (t < 184.46) return "wset";
+    if (t < 192.96) return "wait";
     return "aset";
   }
   function buildStack() {
@@ -1848,17 +1858,18 @@
       if (sec && sec.id === "s07") { t = video.currentTime; stage = stackStageAt(t); }
     }
     /* B40 polish: connector-line landed flags. Persons transition 2.0s;
-       act travel starts 167.06 — the friend (delay 0s) lands ~169.06,
-       Larry (1.6s) ~170.66, Moe (2.2s) ~171.26, Curly (2.8s) ~171.86. The
-       friend line fades at 169.56, the inviter's branch lines at 172.36
+       act travel starts 166.56 — the friend (delay 0s) lands ~168.56,
+       Larry (1.6s) ~170.16, Moe (2.2s) ~170.76, Curly (2.8s) ~171.36. The
+       friend line fades at 169.06, the inviter's branch lines at 171.86
        (just after Curly lands). The flags ride the state key so the
        class flips mid-stage WITHOUT touching the persons' positions —
        no transition restarts. aset (the wait composition's hold) starts
        fully landed: both flags on. (Times combined-pass remapped,
        2 Dec 2026: +4.03 with the rest of the scene; lines-restored
-       remap, 3 Dec 2026: +4.93 with the rest of the scene.) */
-    var frLanded = stage === "aset" || (stage === "act" && t >= 169.56);
-    var invLanded = stage === "aset" || (stage === "act" && t >= 172.36);
+       remap, 3 Dec 2026: +4.93 with the rest of the scene; boundary
+       re-split ship, 3 Dec 2026: -0.50 with the rest of the scene.) */
+    var frLanded = stage === "aset" || (stage === "act" && t >= 169.06);
+    var invLanded = stage === "aset" || (stage === "act" && t >= 171.86);
     var key = stage + (frLanded ? "+lfr" : "") + (invLanded ? "+linv" : "");
     if (key === stackStateKey) { if (stage) layoutStackFrame(); return; }
     var snap = (stage === "wset" && stackStageOnly === "act") || (stage === "aset" && stackStageOnly === "wait");
@@ -2538,10 +2549,14 @@
    * spec reference the pre-combined-pass section start.
    * Lines-restored remap (3 Dec 2026): the restored pivot line adds
    * +0.597 inside the passage, so the cover end (and the final zoom
-   * until) move 82.7 -> 83.3; cover start and swap window unchanged. */
-  var CLOSE_COVER_START = 38.2, CLOSE_COVER_END = 83.3;
+   * until) move 82.7 -> 83.3; cover start and swap window unchanged.
+   * Boundary re-split ship (3 Dec 2026, later): s07's head 0-0.50
+   * ("you.") moved into s06's tail, so EVERY s07 window shifts -0.50:
+   * cover 37.7-82.8, swap 39.957-43.157 (clip at 40.107), zooms
+   * 40.4 / 42.4 / 45.6 / 82.8. */
+  var CLOSE_COVER_START = 37.7, CLOSE_COVER_END = 82.8;
   var CLOSE_SWAP = {
-    muteStart: 40.457, clipAt: 40.607, muteEnd: 43.657,
+    muteStart: 39.957, clipAt: 40.107, muteEnd: 43.157,
     src: "assets/audio/close-dreamline-generic.mp3"
   };
   var closeCoverEl = null, closeCoverActive = false, closeCoverDismissed = false;
@@ -2611,10 +2626,10 @@
      lands. A category with NO pick holds the full board — a
      demo/stock image never stands in for a pick. */
   var CLOSE_ZOOM = [
-    { until: 40.9, phase: "board" },
-    { until: 42.9, phase: "ride" },
-    { until: 46.1, phase: "home" },
-    { until: 83.3, phase: "board" }
+    { until: 40.4, phase: "board" },
+    { until: 42.4, phase: "ride" },
+    { until: 45.6, phase: "home" },
+    { until: 82.8, phase: "board" }
   ];
   var closeCoverPhase = null;
   function coverPhaseAt(ct) {
