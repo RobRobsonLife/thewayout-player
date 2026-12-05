@@ -206,7 +206,7 @@
    * already exists: it is reachable ONLY after the I-11 fork choice, on
    * the blue path by the viewer's explicit Continue past the fork
    * validation into the recap, and on the red path only after the s07
-   * tail and the whole s08 closing section have played through to the
+   * tail (benediction + motto card) has played through to the
    * enrollment screen. Nothing weaker (a section end, a card answer)
    * sets it. The flag persists in localStorage — a global key plus a
    * per-identity key (ref+name) — so a returning completed viewer can
@@ -1334,7 +1334,38 @@
          boundary re-split ship (3 Dec 2026; 161.96-197.30 after the
          lines-restored remap, 157.03-192.37 after the combined-pass
          remap, 153.0-188.74 before it). */
-    ];
+    ].concat(manifestNameOverlayBeats());
+  }
+
+  /* Final-pass wiring (5 Dec 2026): the s06 "Maria" overlay for the
+     RECUT film lives in manifest data (personalization.nameOverlays),
+     not in the hard-coded beats above — the windows are provisional
+     until the assembly timings map lands, and finalizing them must be
+     a data-only change. Each manifest chip names its text source:
+     viewerFirstName / viewerInitial resolve from ?name= (the neutral
+     "You" fallback above applies, so the baked placeholder can never
+     show). Geometry/style fields pass straight through to the chip
+     builder. Inert when the manifest block is absent. */
+  function manifestNameOverlayBeats() {
+    var out = [];
+    try {
+      var ov = S.manifest && S.manifest.personalization && S.manifest.personalization.nameOverlays;
+      if (!ov || !ov.windows) return out;
+      var V = viewer.name || "You";
+      var first = V.split(" ")[0];
+      ov.windows.forEach(function (w) {
+        var chips = (w.chips || []).map(function (mc) {
+          var text = mc.textFrom === "viewerInitial" ? first.charAt(0) : first;
+          return C(mc.x, mc.y, mc.w, mc.h, text, {
+            bg: mc.bg || null, color: mc.color || "#FFFFFF", fs: mc.fs || 2.7,
+            weight: mc.weight || 800, circle: !!mc.circle, align: mc.align || "left",
+            pad: mc.pad || 0, maxChars: mc.maxChars || 0
+          });
+        });
+        if (chips.length) out.push({ id: w.id, sec: ov.section || "s06", from: w.from, to: w.to, chips: chips });
+      });
+    } catch (e) { /* manifest overlay data is best-effort */ }
+    return out;
   }
 
   var chipLayerEl = null, chipFrameEl = null, chipBeatEls = [], chipActiveId = "__none__";
@@ -2109,6 +2140,14 @@
     closeCoverDismissed = false;
     closeSwap.done = false;
     closeSwap.clipPlayed = false;
+    closeSwap.dreamChain = false;
+    /* Signposts: this section may open a part — the card is offered to
+       the next playVideo() call, which shows it only if playback is at
+       the section's start (a resume seek lands past it and skips). */
+    signpostPending = partForSection(sec.id);
+    senderSwap.done = false;
+    senderSwap.clipPlayed = false;
+    if (sec.id === "s07") preloadDreamChain();
   }
 
   function updateProgress() {
@@ -2142,6 +2181,10 @@
 
   function playVideo() {
     playIntent = true;
+    /* Signposts: a part card pending for a section entered at its start
+       precedes playback — the film stays paused under the card and this
+       call resumes it when the card dismisses. */
+    if (maybeShowSignpost()) return;
     /* B32: re-assert the chosen speed on every play — some engines
        reset playbackRate when a new section's media loads. */
     applySpeed();
@@ -2566,7 +2609,88 @@
     src: "assets/audio/close-dreamline-generic.mp3"
   };
   var closeCoverEl = null, closeCoverActive = false, closeCoverDismissed = false;
-  var closeSwap = { active: false, clipPlayed: false, done: false, prevMuted: false };
+  var closeSwap = { active: false, clipPlayed: false, done: false, prevMuted: false, dreamChain: false };
+
+  /* Dream-name spoken validation (final-pass wiring, 5 Dec 2026): when
+     the viewer has Dream Board picks, the s07 dream line is ASSEMBLED
+     from the dream-name bank (manifest I-10 dreamNameClips) — frag-head
+     + the viewer's ride clip + frag-mid + their home clip (or the
+     single-pick / fallback assemblies in the bank index) — instead of
+     the generic swap clip. The chain advances on each clip's own
+     'ended' event, so the line runs at the clips' REAL durations
+     (loaded metadata, never a fixed window): the film stays muted
+     until the assembled line actually finishes, with a 9s anti-wedge
+     cap. No picks (or no bank config) -> the generic line, unchanged. */
+  function boardPickId(catId) {
+    var b = (S.answers.dream_board && S.answers.dream_board.board) || {};
+    var e = b[catId];
+    if (!e || !e.photo) return null;
+    return String(e.photo).split("/").pop().replace(/\.[^.]+$/, "");
+  }
+  function dreamNameChainUrls() {
+    var it10 = findInteractionById("I-10");
+    var cfg = it10 && it10.dreamNameClips;
+    if (!cfg || !cfg.base) return null;
+    var ride = boardPickId("ride"), home = boardPickId("home");
+    if (!ride && !home) return null;
+    var urls = [cfg.base + cfg.fragHead];
+    if (ride && home) {
+      urls.push(cfg.base + cfg.rideClipTemplate.replace("{pickId}", ride));
+      urls.push(cfg.base + cfg.fragMid);
+      urls.push(cfg.base + cfg.homeClipTemplate.replace("{pickId}", home));
+    } else if (ride) {
+      urls.push(cfg.base + cfg.rideClipTemplate.replace("{pickId}", ride));
+      urls.push(cfg.base + cfg.fragTail);
+    } else {
+      urls.push(cfg.base + cfg.homeMidClipTemplate.replace("{pickId}", home));
+      urls.push(cfg.base + cfg.fragTail);
+    }
+    return urls;
+  }
+  var dreamChainAudio = null;
+  function playDreamChain(urls, done) {
+    var finished = false;
+    function finishOnce() {
+      if (finished) return; finished = true;
+      dreamChainAudio = null;
+      if (done) done();
+    }
+    var cap = setTimeout(finishOnce, 9000);
+    if (cap && typeof cap.unref === "function") cap.unref();
+    function step(list) {
+      if (finished) return;
+      if (!list.length) { clearTimeout(cap); finishOnce(); return; }
+      if (typeof window.Audio !== "function") { clearTimeout(cap); finishOnce(); return; }
+      try {
+        var a = new window.Audio(list[0]);
+        dreamChainAudio = a;
+        /* Anti-wedge leash per clip: its REAL loaded duration + 2.5s
+           once metadata is known; 6.5s before that (the longest bank
+           clip is ~3.3s). Progression itself is by 'ended'. */
+        var leash = setTimeout(function () { step(list.slice(1)); }, 6500);
+        if (leash && typeof leash.unref === "function") leash.unref();
+        a.addEventListener("loadedmetadata", function () {
+          if (a.duration && isFinite(a.duration)) {
+            clearTimeout(leash);
+            leash = setTimeout(function () { step(list.slice(1)); }, a.duration * 1000 + 2500);
+            if (leash && typeof leash.unref === "function") leash.unref();
+          }
+        });
+        a.addEventListener("ended", function () { clearTimeout(leash); step(list.slice(1)); });
+        a.addEventListener("error", function () { clearTimeout(leash); step(list.slice(1)); });
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { clearTimeout(leash); step(list.slice(1)); });
+      } catch (e) { step(list.slice(1)); }
+    }
+    step((urls || []).slice());
+  }
+  function preloadDreamChain() {
+    var urls = dreamNameChainUrls();
+    if (!urls || typeof window.Audio !== "function") return;
+    urls.forEach(function (u) {
+      try { var a = new window.Audio(); a.preload = "auto"; a.src = u; } catch (e) { /* best-effort */ }
+    });
+  }
 
   function findInteractionById(id) {
     var found = null;
@@ -2693,6 +2817,7 @@
       /* Scrubbed back before the window: re-arm and never stay muted. */
       closeSwap.done = false;
       closeSwap.clipPlayed = false;
+      closeSwap.dreamChain = false;
       restoreFilmAudio();
       return;
     }
@@ -2701,12 +2826,152 @@
       try { video.muted = true; } catch (e) { /* shim */ }
       if (!closeSwap.clipPlayed && ct >= CLOSE_SWAP.clipAt) {
         closeSwap.clipPlayed = true;
-        playNarration(CLOSE_SWAP.src);
+        /* With board picks, the assembled dream-name line replaces the
+           generic clip; the mute then holds until the CHAIN ends (its
+           real duration), not until the generic window's end. */
+        var chain = dreamNameChainUrls();
+        if (chain) {
+          closeSwap.dreamChain = true;
+          playDreamChain(chain, function () {
+            if (closeSwap.active) { restoreFilmAudio(); closeSwap.done = true; closeSwap.dreamChain = false; }
+          });
+        } else {
+          playNarration(CLOSE_SWAP.src);
+        }
       }
-    } else if (ct >= CLOSE_SWAP.muteEnd && closeSwap.active) {
+    } else if (ct >= CLOSE_SWAP.muteEnd && closeSwap.active && !closeSwap.dreamChain) {
       restoreFilmAudio();
       closeSwap.done = true;
+    } else if (ct >= CLOSE_SWAP.muteEnd + 9 && closeSwap.active && closeSwap.dreamChain) {
+      /* Anti-wedge: a dream chain that somehow never signalled its end
+         can hold the mute at most ~9s past the generic window. */
+      restoreFilmAudio();
+      closeSwap.done = true;
+      closeSwap.dreamChain = false;
     }
+  }
+
+  /* ---------------- s03 sender-line swap (final-pass wiring, 5 Dec 2026) ----
+     Manifest-driven (personalization.senderSwap): at the sender-line
+     window in s03 the film mutes and the sender-name clip for the
+     link's ?ref= plays between the baked sentence stems. The window is
+     PROVISIONAL data — the block ships active:false, and finalizing is
+     a data-only change (window + active) once the timings map lands.
+     A ref with no clip leaves the film audio untouched at muteEnd;
+     the mechanism can never mute into silence past its window. */
+  var senderSwap = { active: false, done: false, clipPlayed: false, prevMuted: false };
+  function senderSwapCfg() {
+    var p = S.manifest && S.manifest.personalization && S.manifest.personalization.senderSwap;
+    return (p && p.active && p.window) ? p : null;
+  }
+  function restoreSenderAudio() {
+    if (senderSwap.active && video) {
+      try { video.muted = senderSwap.prevMuted; } catch (e) { /* shim */ }
+    }
+    senderSwap.active = false;
+  }
+  /* Sender-swap plan (CORRECTED 5 Dec 2026, ASR of s03-final): the film
+     BAKES "Rob" ("That's why Rob sent you this link.", Rob at
+     104.84-105.20). ref = the baked name -> NO swap. A ref listed in
+     cfg.nameRefs swaps ONLY the word "Rob" (cfg.window, 104.82-105.22)
+     with its Aria name clip; the clip plays on its own element, so a
+     slight overrun finishes over the resumed film audio — never
+     truncated, and the mute never touches "why" or "sent". Any other
+     ref uses the generic full-line Aria clip over cfg.genericWindow
+     (104.04-106.08) when that clip exists; otherwise NO swap — the
+     film audio is left untouched. */
+  function senderSwapPlan(cfg) {
+    var ref = spokenInviterKey();
+    if (ref && cfg.bakedRef && ref === cfg.bakedRef) return null;
+    if (ref && cfg.nameRefs && cfg.nameRefs.indexOf(ref) >= 0 && cfg.window) {
+      return { window: cfg.window, url: cfg.clipBase + cfg.clipTemplate.replace("{ref}", ref) };
+    }
+    if (cfg.genericClip && cfg.genericWindow) {
+      return { window: cfg.genericWindow, url: cfg.clipBase + cfg.genericClip };
+    }
+    return null;
+  }
+
+  function syncSenderSwap() {
+    var cfg = senderSwapCfg();
+    if (!cfg || !video || !S.manifest) { restoreSenderAudio(); return; }
+    var sec = currentSection();
+    if (!sec || sec.id !== (cfg.section || "s03")) { restoreSenderAudio(); return; }
+    var plan = senderSwapPlan(cfg);
+    if (!plan) { restoreSenderAudio(); return; }
+    var ct = video.currentTime, w = plan.window;
+    if (ct < w.muteStart - 1) {
+      senderSwap.done = false;
+      senderSwap.clipPlayed = false;
+      restoreSenderAudio();
+      return;
+    }
+    if (ct >= w.muteStart && ct < w.muteEnd && !senderSwap.done) {
+      if (!senderSwap.active) { senderSwap.prevMuted = !!video.muted; senderSwap.active = true; }
+      try { video.muted = true; } catch (e) { /* shim */ }
+      if (!senderSwap.clipPlayed && ct >= w.clipAt) {
+        senderSwap.clipPlayed = true;
+        if (plan.url) playSpokenClip(plan.url, null);
+      }
+    } else if (ct >= w.muteEnd && senderSwap.active) {
+      restoreSenderAudio();
+      senderSwap.done = true;
+    }
+  }
+
+  /* ---------------- signposts (final-pass wiring, 5 Dec 2026) ----
+     Five part cards (manifest signposts): The Problem / Step 1 Wealth
+     Savings / Step 2 Wealth Thinking / Step 3 Wealth Building / Taking
+     Action. The card shows when the part's first section is entered AT
+     ITS START and the film PAUSES under it for ~2s — the card precedes
+     playback, so every section-local and interaction timing (all keyed
+     to video.currentTime) is untouched. A mid-section entry (resume)
+     never sees a card. Tap dismisses early. */
+  var signpostPending = null, signpostActive = false, signpostTimer = null;
+  function partForSection(id) {
+    var sp = S.manifest && S.manifest.signposts;
+    if (!sp || !sp.parts) return null;
+    for (var i = 0; i < sp.parts.length; i++) if (sp.parts[i].startsAtSection === id) return sp.parts[i];
+    return null;
+  }
+  function maybeShowSignpost() {
+    if (!signpostPending || signpostActive) return false;
+    var sec = currentSection();
+    var p = signpostPending;
+    signpostPending = null;
+    if (!sec || !video) return false;
+    if (video.currentTime > sectionStartOffset(sec) + 0.75) return false; // mid-section entry (resume)
+    showSignpost(p);
+    return true;
+  }
+  function showSignpost(p) {
+    var box = $("signpost");
+    if (!box) { playVideo(); return; }
+    signpostActive = true;
+    box.replaceChildren();
+    box.appendChild(el("div", "signpost-kicker", p.kicker || ""));
+    var h = el("div", "signpost-title");
+    String(p.title || "").split(" ").forEach(function (w, i) {
+      if (i) h.appendChild(document.createTextNode(" "));
+      if (w === p.blueWord) h.appendChild(el("span", "blue", w));
+      else h.appendChild(document.createTextNode(w));
+    });
+    box.appendChild(h);
+    if (p.durationLabel) box.appendChild(el("div", "signpost-duration", p.durationLabel));
+    box.hidden = false;
+    try { video.pause(); } catch (e) { /* shim */ }
+    $("btn-playpause").textContent = "⏸ Pause";
+    var ms = (S.manifest.signposts && S.manifest.signposts.durationMs) || 2000;
+    signpostTimer = setTimeout(dismissSignpost, ms);
+    if (signpostTimer && typeof signpostTimer.unref === "function") signpostTimer.unref();
+  }
+  function dismissSignpost() {
+    if (!signpostActive) return;
+    signpostActive = false;
+    if (signpostTimer) { clearTimeout(signpostTimer); signpostTimer = null; }
+    var box = $("signpost");
+    if (box) box.hidden = true;
+    playVideo();
   }
 
   function closeCardAndProceed(it) {
@@ -3459,6 +3724,13 @@
         if (viewer.name) rLabel = viewer.name + " — " + rLabel;
         result.appendChild(el("div", null, rLabel));
         result.appendChild(el("div", "big", fmtMoney(mo) + "/mo · " + fmtYearlyFromMonthly(mo) + "/yr"));
+        /* Final-pass audit (5 Dec 2026): the design of record requires the
+           reveal to state explicitly that this number is money the financial
+           matrix is currently taking from the viewer and the offer is to
+           TAKE IT BACK. That framing is the manifest's resultLabel (above)
+           + takeBackLine (here) — screen text only; no voice clip speaks a
+           figure, so screen and voice can never disagree. */
+        if (it.takeBackLine) result.appendChild(el("div", "calc-takeback", it.takeBackLine));
         /* B55 (2 Dec 2026): the long written explanation paragraph that
            used to sit under the figures (the manifest's old resultNote)
            is REMOVED — the spoken explanation that now opens the card
@@ -3493,6 +3765,7 @@
           card.appendChild(el("p", "validation-text", vtext));
         }
         if (rb.bridge) card.appendChild(el("p", "validation-text", rb.bridge));
+        if (it.takeBackLine) card.appendChild(el("p", "validation-text calc-takeback", it.takeBackLine));
         /* B35 (Rob, 30 Nov 2026 — supersedes the post-response
            Continue button): once the response narration below
            finishes reading the viewer's number, the film moves
@@ -3700,8 +3973,30 @@
           armImgFallback(img, function () { full.classList.add("img-fallback"); });
           img.src = item.file;
           full.appendChild(img);
+          /* Final-pass wiring (5 Dec 2026): the pick's CLIP plays here —
+             the full-screen pick/validation view — and nowhere else. The
+             grid above renders posters only and never loads a clip. The
+             clip is muted + looped over its poster; a clip that is absent
+             from the deploy (or errors) leaves the poster standing, which
+             is the designed fallback for picks with no clip yet. */
+          if (item.clip && it.clipBase) {
+            try {
+              var cv = document.createElement("video");
+              cv.className = "dream-full-clip";
+              cv.muted = true; cv.loop = true; cv.autoplay = true;
+              cv.setAttribute("playsinline", ""); cv.setAttribute("webkit-playsinline", "");
+              cv.poster = item.file;
+              cv.addEventListener("canplay", function () { img.style.display = "none"; });
+              cv.addEventListener("error", function () { img.style.display = ""; cv.remove(); });
+              cv.src = it.clipBase + item.clip;
+              full.appendChild(cv);
+              var cp = cv.play && cv.play();
+              if (cp && cp.catch) cp.catch(function () { /* poster stands */ });
+            } catch (e) { /* poster stands */ }
+          }
           var cap = el("div", "dream-full-cap");
           cap.appendChild(el("div", "dream-full-label", item.label));
+          if (item.description) cap.appendChild(el("div", "dream-full-desc", item.description));
           var en0 = entries[cat.id];
           if (en0.photo && en0.photo.file === item.file) {
             cap.appendChild(el("div", "dream-full-picked", "Your current pick"));
@@ -4603,8 +4898,8 @@
     $("enroll-heading").textContent = viewer.name ? viewer.name + " — " + en.heading : en.heading;
     /* B40 (Rob's copy ruling, 30 Nov 2026): the RED fork response box
        lives HERE — the red choice transitions to enrollment without
-       delaying s08 playback, and "Complete your setup below" is true
-       on this screen. Text only (no spoken version — s08's film tail
+       delaying the s07 tail playback, and "Complete your setup below" is true
+       on this screen. Text only (no spoken version — s07's film tail
        already spoke the red response). Shown when the FINAL fork
        choice is red. */
     var fnote = $("enroll-fork-note");
@@ -5126,7 +5421,9 @@
     buildDemo();
     buildStack();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); requestAnimationFrame(chipLoop); };
+    var signpostEl = $("signpost");
+    if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
     }
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);

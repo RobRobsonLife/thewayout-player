@@ -1138,3 +1138,41 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .fork-sub { font-weight: 600; line-height: 1.42; }
 .fork-primary .fork-sub { font-size: .94rem; opacity: .96; }
 .fork-secondary .fork-sub { font-size: .88rem; opacity: .8; }
+
+/* ---------- final pass (5 Dec 2026): signposts, calc take-back, dream clips ---------- */
+
+/* Signpost part card: full-screen over the paused film (below the
+   interaction overlay), Prezi blue system — LIGHT Cool White ground,
+   Royal Navy headline, extra-bold italic, exactly one word in Brand
+   Blue, no gold. Shows the part's duration under the headline. */
+.signpost {
+  position: absolute; inset: 0; z-index: 4;
+  background: linear-gradient(170deg, #F5F6F8 0%, #E8EEF9 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px 18px; text-align: center; cursor: pointer;
+}
+.signpost[hidden] { display: none; }
+.signpost-kicker {
+  font-size: .78rem; font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: #0F2D5F; opacity: .75;
+}
+.signpost-title {
+  font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 900; font-style: italic;
+  text-transform: uppercase; line-height: 1.05; color: #0F2D5F;
+}
+.signpost-title .blue { color: #007BFF; }
+.signpost-duration {
+  font-size: 1rem; font-weight: 800; letter-spacing: .12em; color: #0F2D5F;
+  border: 2px solid #007BFF; border-radius: 999px; padding: 5px 16px;
+}
+
+/* Calculator take-back framing line (result box + readback). */
+.calc-takeback { font-weight: 700; line-height: 1.45; }
+
+/* Dream Board full-screen pick view: the pick's clip over its poster,
+   plus the draft choices' one-line scene under the label. */
+.dream-full-clip {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  object-fit: contain; background: #000; display: block;
+}
+.dream-full-desc { font-weight: 600; line-height: 1.45; opacity: .92; }

@@ -44,7 +44,7 @@
     <header class="player-top">
       <img class="brand-icon" src="assets/brand/way-out-jar.svg" alt="">
       <div class="progress-wrap">
-        <div class="progress-meta"><span id="section-label">Section 1 of 8</span><span id="sharer-credit" class="sharer-credit"></span></div>
+        <div class="progress-meta"><span id="section-label">Section 1 of 7</span><span id="sharer-credit" class="sharer-credit"></span></div>
         <div class="progress-bar"><div id="progress-fill"></div></div>
       </div>
     </header>
@@ -73,6 +73,13 @@
            removed its button; B52 retired the pause card that used to
            precede it). Built by player.js. -->
       <div id="close-cover" class="close-cover" hidden></div>
+
+      <!-- signpost part cards (final pass, 5 Dec 2026): a ~2s full-screen
+           marker at each part's start — The Problem / Step 1 / Step 2 /
+           Step 3 / Taking Action. The film pauses under the card, so no
+           section or interaction timing moves. Built by player.js from
+           the manifest's signposts block. -->
+      <div id="signpost" class="signpost" hidden></div>
 
       <!-- interaction overlay (cards render here) -->
       <div id="overlay" class="overlay" hidden></div>

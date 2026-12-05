@@ -192,12 +192,19 @@ what is still owed.
   most money on?" ranked by the viewer; "Smart pick." validation keeps Rob's
   superlative (his ruling) over the locked floor facts; the ranking carries
   forward into the calculator.
-- **I-09** Royal Calculator — the film's eight categories as open inputs,
-  ordered by the viewer's Tap 2 ranking; the result is computed **only from
-  the viewer's own entries** at the 2.5% floor and labeled as the minimum.
-  The $63 illustrative example ($756/yr, aligned to the film 1:1 in the
-  22 Nov 2026 war-room fix pass) and $52.80 typical-member figure never
-  appear here (calculator boundary ruling).
+- **I-09** Royal Calculator — eight SEPARATE categories, each pre-populated
+  with a typical household amount under "Typical household spending — adjust
+  for your home", each displaying its range from the 2.5% floor to that
+  category's actual high (Apparel's high is genuinely 22% — Callaway Golf),
+  each with a short reminder list of example brands/services. The result is
+  computed **only from the viewer's own entries**, per category at that
+  category's TOP rate (Rob's re-confirmed design, 25 Nov 2026 — this
+  supersedes the older floor-only description that used to stand here),
+  and the reveal frames it as money the financial matrix is currently
+  taking from the viewer that they can TAKE BACK. The $63/$756 figures are
+  the 2.5%-floor example on the pre-filled typicals and appear only where
+  no viewer number exists; screens with a viewer number always show the
+  viewer's actual computed number.
 
 **Built, with clearly marked TODO stubs where copy is still owed:**
 
