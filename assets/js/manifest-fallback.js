@@ -8523,14 +8523,19 @@ window.PLAYER_MANIFEST = {
       },
       "clipBase": "assets/sender/",
       "clipTemplate": "sender-{ref}-aria.mp3",
-      "nameRefs": [],
+      "nameRefs": [
+        "randy",
+        "andrew",
+        "michael"
+      ],
       "genericWindow": {
         "muteStart": 104.04,
         "clipAt": 104.04,
         "muteEnd": 106.08
       },
-      "genericClip": null,
-      "fallbackClip": null
+      "genericClip": "sender-generic-aria.mp3",
+      "fallbackClip": null,
+      "ariaActivatedNote": "Aria sender clips landed 5 Dec 2026 (audio agent): nameRefs + genericClip set; rob is bakedRef (no swap)."
     }
   },
   "faq": {
