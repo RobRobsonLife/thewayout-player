@@ -1176,3 +1176,56 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   object-fit: contain; background: #000; display: block;
 }
 .dream-full-desc { font-weight: 600; line-height: 1.45; opacity: .92; }
+
+/* ================= B49: FIT-TO-SCREEN STAGE + STATIC BOARD CONTROLS
+   (Rob, 5 Dec 2026) =================
+   Rob, on his MacBook Air: "the whole screen doesn't fit on the
+   screen — even when I go full screen the buttons aren't easily
+   accessible — it needs to be zoomed in a little bit so it stays
+   within the borders of the screen." Measured before this fix at
+   1440x900: the page stood 930px tall in a 900px viewport — the
+   stage took the full row width and the video's width-derived
+   aspect height (1405 -> 790) overflowed what the chrome leaves,
+   so the control deck's lower half sat below the fold and the page
+   scrolled. On 16:10 laptop screens the width-first sizing ALWAYS
+   overflows vertically. The stage is now a true 16:9 CONTAIN box:
+   its width is capped by the height actually left after the player
+   chrome (top bar + deck + gaps + padding ≈ 156px worst case, film state), it centers in the
+   leftover space, and the film + every interaction layer + the deck
+   fit inside the viewport at every laptop size, windowed and
+   fullscreen, with no page scroll and nothing outside the borders.
+   Portrait phones and short landscape phones keep the previous
+   full-bleed stage (the media query below excludes them). */
+@media (min-width: 760px) and (min-height: 501px) and (orientation: landscape) {
+  .stage {
+    flex: none;
+    width: min(100%, calc((100dvh - 160px) * 16 / 9));
+    max-height: calc(100dvh - 160px);
+    aspect-ratio: 16 / 9;
+    margin: auto;
+  }
+  .stage video { width: 100%; height: 100%; max-height: none; }
+}
+/* Dream Board static-controls discipline (Rob's directive, 5 Dec
+   2026): "The only thing you're scrolling through is the different
+   images. All of the buttons need to be on the screen all the time
+   and static." The B43 stream min-height floor (min(69cqw, 480px))
+   forced the step CARD to overflow and scroll on laptop stages,
+   carrying the in-card step navigation below the fold; the floor is
+   gone — the stream flexes to whatever height remains and is the
+   board's only scroller. The step navigation and the finished
+   board's actions now live at WRAP level (player.js), pinned below
+   the card like the safety row, so they never move, resize, or
+   scroll away in any state (browse, picked, validation, summary).
+   The summary collage may compress vertically (tiles cover-crop)
+   rather than push its actions off-screen. */
+.stream-wrap { min-height: 0; }
+.card-board .board-collage { flex: 1 1 0; min-height: 0; }
+.board-step-nav, .board-actions-pinned { flex: none; }
+/* With the collage compressing to fit, the wide-stage words tile
+   ("HOLD THAT PICTURE") gets a shorter row than its 2.4rem text was
+   sized for and the second line clipped; size it to the board's own
+   container instead so both lines always fit the tile. */
+@container (min-width: 920px) {
+  .card-board .words-text { font-size: clamp(1.25rem, 2.4cqw, 1.75rem); }
+}

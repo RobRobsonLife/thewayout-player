@@ -4038,6 +4038,18 @@
       function renderStep() {
         if (streamIo) { streamIo.disconnect(); streamIo = null; }
         card.replaceChildren();
+        /* B49 (Rob, 5 Dec 2026): the step card is board-wide from the
+           FIRST step — the card-board class used to arrive only with
+           the finished board, so the card changed width mid-flow —
+           and the previous step's wrap-level navigation row is
+           cleared here, since the nav now lives in the wrap (below),
+           outside this card rebuild. */
+        card.classList.add("card-board");
+        var wrap0 = card.parentNode;
+        if (wrap0) {
+          var staleRows = wrap0.querySelectorAll(".board-step-nav, .board-actions-pinned");
+          for (var si = 0; si < staleRows.length; si++) staleRows[si].remove();
+        }
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
         var e = entries[cat.id];
@@ -4113,6 +4125,14 @@
               cv.muted = true; cv.loop = true; cv.autoplay = true;
               cv.setAttribute("playsinline", ""); cv.setAttribute("webkit-playsinline", "");
               cv.poster = item.file;
+              /* B49: hide the poster the moment the clip element
+                 exists — the clip carries the same poster, so nothing
+                 is lost, and the two stop stacking as half-height
+                 flex siblings (poster top half, black clip bottom
+                 half) until canplay fires, which read on screen as
+                 images stacking oddly and jumping mid-browse. The
+                 error path below still restores the poster. */
+              img.style.display = "none";
               cv.addEventListener("canplay", function () { img.style.display = "none"; });
               cv.addEventListener("error", function () { img.style.display = ""; cv.remove(); });
               cv.src = it.clipBase + item.clip;
@@ -4245,7 +4265,15 @@
         next.addEventListener("click", function () { step++; renderStep(); });
         nav.appendChild(skip);
         nav.appendChild(next);
-        card.appendChild(nav);
+        /* B49: the step navigation is pinned at WRAP level, directly
+           under the card and before the safety row — Skip / Next
+           dream / See my board stay on screen, in the same place, in
+           every board state, and can never scroll away with the card
+           or be rebuilt away by a step change. */
+        nav.classList.add("board-step-nav");
+        var navWrap = card.parentNode;
+        if (navWrap) navWrap.insertBefore(nav, navWrap.querySelector(".card-fallback-row"));
+        else card.appendChild(nav);
 
         refreshStep = function () {
           var en = entries[cat.id];
@@ -4379,7 +4407,14 @@
         actions.appendChild(wallBtn);
         actions.appendChild(textBtn);
         actions.appendChild(cont);
-        card.appendChild(actions);
+        /* B49: the finished board's actions are pinned at WRAP level
+           too (same discipline as the step navigation), so Continue
+           and the save controls never scroll away with the summary
+           card. */
+        actions.classList.add("board-actions-pinned");
+        var actWrap = card.parentNode;
+        if (actWrap) actWrap.insertBefore(actions, actWrap.querySelector(".card-fallback-row"));
+        else card.appendChild(actions);
 
         var note = el("div", "textback-note");
         note.hidden = true;
@@ -4691,7 +4726,11 @@
         getEntry: function (catId) { return entries[catId]; },
         getLastExport: function () { return lastExport; },
         continue: function () {
-          var btn = card.querySelector("button.board-continue");
+          /* B49: the board's Continue lives at wrap level now (with
+             the rest of the pinned board actions), so look in the
+             wrap, not just the card. */
+          var scope = card.parentNode || card;
+          var btn = scope.querySelector("button.board-continue");
           if (btn) btn.click();
         }
       };
