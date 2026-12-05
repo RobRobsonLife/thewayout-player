@@ -1173,6 +1173,19 @@
      back and forth re-syncs them like the picture itself. */
   function inviterFirstName() { var d = refDisplay(); return d ? d.split(" ")[0] : ""; }
 
+  /* Chip factory, shared by chipBeatData() and manifestNameOverlayBeats().
+     It used to be nested inside chipBeatData(), which silently broke the
+     manifest overlay path: manifestNameOverlayBeats() called C() out of
+     scope, the ReferenceError was swallowed by its own try/catch, and the
+     manifest "Maria" windows never built a single chip (fixed 5 Dec 2026). */
+  function C(x, y, w, h, text, o) {
+    o = o || {};
+    return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
+      fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
+      circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
+      maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0 };
+  }
+
   function chipBeatData() {
     /* B40 item 2b (Rob, 30 Nov 2026): the viewer fallback is the
        neutral "You" — the demo prospect IS the viewer, so with no name
@@ -1187,13 +1200,6 @@
     var V1 = V ? V.split(" ")[0] : V;
     var STG = ["Larry Stooge", "Moe Stooge", "Curly Stooge"];
     var LIST_BG = "#F3F4F7", UI_TEXT = "#202932", HDR_BG = "#2C6CE8", PAGE_BG = "#FFFFFF", PHONE_NAVY = "#0B295B";
-    function C(x, y, w, h, text, o) {
-      o = o || {};
-      return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
-        fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
-        circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
-        maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0 };
-    }
     function listChips() {
       // B30 (28 Nov 2026): the three Stooge rows are baked into the film
       // (Larry Stooge / Moe Stooge / Curly Stooge); only the viewer's own
@@ -1279,9 +1285,12 @@
          Every s06 window/stage after the insert shifts +0.37:
          demo-activity ends 31.92, demo scene 31.93-42.47 with stages
          34.58 / 36.24 / 38.54, team-2 65.74-76.88. */
-      { id: "demo-activity", sec: "s06", from: 22.65, to: 31.92, chips: [
-        C(52.73, 8.0, 9.6, 6.0, V, { bg: "#235CDB", fs: 4.2, weight: 800, pad: 0.3, maxChars: 9 })
-      ] },
+      /* demo-activity RETIRED (5 Dec 2026): the hard-coded beat (22.65-
+         31.92, geometry measured on the pre-final film) is superseded by
+         the manifest maria-activity window, which owns the Activity
+         header for the whole shot in the final film (22.7-43.2,
+         frame-measured on s06-final). Keeping both let this stale beat
+         shadow the manifest window for its first 9 seconds. */
       { id: "team-2", sec: "s06", from: 65.74, to: 76.88, chips: teamCovers().concat(chainBStoogeCovers()) },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
@@ -1337,15 +1346,18 @@
     ].concat(manifestNameOverlayBeats());
   }
 
-  /* Final-pass wiring (5 Dec 2026): the s06 "Maria" overlay for the
-     RECUT film lives in manifest data (personalization.nameOverlays),
-     not in the hard-coded beats above — the windows are provisional
-     until the assembly timings map lands, and finalizing them must be
-     a data-only change. Each manifest chip names its text source:
-     viewerFirstName / viewerInitial resolve from ?name= (the neutral
-     "You" fallback above applies, so the baked placeholder can never
-     show). Geometry/style fields pass straight through to the chip
-     builder. Inert when the manifest block is absent. */
+  /* Final-pass wiring (5 Dec 2026): the s06 Activity-header "Maria"
+     overlay for the RECUT film lives in manifest data
+     (personalization.nameOverlays), not in the hard-coded beats above.
+     Each manifest chip names its text source: viewerFirstName /
+     viewerInitial resolve from ?name= (the neutral "You" fallback
+     above applies, so the baked placeholder can never show). Geometry/
+     style fields pass straight through to the chip builder. Inert when
+     the manifest block is absent. (The list/contact screens stay with
+     the hard-coded beats — see the manifest note. This builder called
+     the chip factory out of scope until the 5 Dec fix hoisted it, so
+     these beats silently never built; the wiring test now asserts the
+     built beats, not just the manifest data.) */
   function manifestNameOverlayBeats() {
     var out = [];
     try {
@@ -1962,6 +1974,9 @@
     if (!preloadVideo || standby.idx < 0 || standby.ready) return;
     var ov = $("overlay");
     if (ov && !ov.hidden) return;   // a card holds ALL media still
+    /* The standby is a picture buffer only — it must NEVER be an
+       audible source beside the active film. */
+    try { preloadVideo.muted = true; } catch (e) { /* shim */ }
     try { var p = preloadVideo.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* best-effort */ }
   }
 
@@ -2181,6 +2196,15 @@
 
   function playVideo() {
     playIntent = true;
+    /* AUDIO FOCUS (5 Dec 2026, Rob live): the film may not start or
+       resume over a player-owned voice clip. Every auxiliary voice
+       (narration, spoken names, the dream-name chain) is stopped
+       first — the one exception is a swap beat (close / sender),
+       where the film is deliberately playing MUTED under the clip
+       that owns the audio. */
+    var swapUnderlay = (typeof closeSwap !== "undefined" && closeSwap.active) ||
+      (typeof senderSwap !== "undefined" && senderSwap.active);
+    if (!swapUnderlay) stopAuxAudio();
     /* Signposts: a part card pending for a section entered at its start
        precedes playback — the film stays paused under the card and this
        call resumes it when the card dismisses. */
@@ -2441,21 +2465,39 @@
   /* Narration clips (per-interaction recorded audio, same-folder assets —
      the only media the player loads besides its own sections). One shared
      element; fully guarded so headless or no-audio environments skip it. */
-  var narrationAudio = null;
+  var narrationAudio = null, narrationToken = 0;
   function playNarration(src) {
+    /* AUDIO FOCUS: a narration clip takes the audio from every other
+       auxiliary voice before it makes a sound. */
+    stopSpokenAudio();
+    stopDreamChain();
     stopNarration();
     if (!src || typeof window.Audio !== "function") return;
     try {
       narrationAudio = new window.Audio(src);
+      narrationToken++;
       var p = narrationAudio.play();
       if (p && p.catch) p.catch(function () { /* autoplay policy — text is on screen regardless */ });
     } catch (e) { narrationAudio = null; }
   }
   function stopNarration() {
+    narrationToken++;
     if (narrationAudio) {
       try { narrationAudio.pause(); } catch (e) { /* already gone */ }
       narrationAudio = null;
     }
+  }
+
+  /* The single stop for every player-owned voice that is not the film
+     itself. playVideo() runs this before the film (re)starts, and each
+     voice player runs the other voices' stops before it starts — so
+     two voices can never sound at once, at the start or at any
+     boundary. (Swap beats are the designed exception: there the film
+     is MUTED under the clip, so only one voice is audible.) */
+  function stopAuxAudio() {
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
   }
 
   /* Play clips back-to-back (e.g. the calculator readback chain). */
@@ -2465,7 +2507,12 @@
     playNarration(list[0]);
     if (list.length > 1 && narrationAudio) {
       var rest = list.slice(1);
-      narrationAudio.addEventListener("ended", function () { playNarrationChain(rest); }, { once: true });
+      var a = narrationAudio, token = narrationToken;
+      a.addEventListener("ended", function () {
+        /* A superseded clip's late 'ended' must not advance a chain
+           that no longer owns the audio. */
+        if (token === narrationToken && narrationAudio === a) playNarrationChain(rest);
+      }, { once: true });
     }
   }
 
@@ -2546,27 +2593,68 @@
      element, so validations/chains are untouched). done() ALWAYS runs:
      on 'ended', on 'error', on a rejected play(), or after a hard
      timeout — a clip can never wedge the flow. */
-  var spokenAudio = null;
+  var spokenAudio = null, spokenTimer = null, spokenToken = 0;
+  /* Stop the current spoken clip WITHOUT running its done callback:
+     a superseded clip must neither advance the flow nor keep sounding. */
+  function stopSpokenAudio() {
+    spokenToken++;
+    if (spokenTimer) { clearTimeout(spokenTimer); spokenTimer = null; }
+    if (spokenAudio) {
+      try { spokenAudio.pause(); } catch (e) { /* already gone */ }
+      spokenAudio = null;
+    }
+  }
   function playSpokenClip(url, done) {
+    /* AUDIO FOCUS: take the audio from the other auxiliary voices. */
+    stopNarration();
+    stopDreamChain();
+    stopSpokenAudio();
+    var token = ++spokenToken;
     var called = false;
-    function finishOnce() { if (called) return; called = true; if (done) done(); }
+    function finishOnce() {
+      if (called || token !== spokenToken) return;
+      called = true;
+      if (spokenTimer) { clearTimeout(spokenTimer); spokenTimer = null; }
+      /* THE 5 Dec FIX: whatever ends this clip — its own 'ended', an
+         error, a rejected play(), or the anti-wedge watchdog — the
+         clip is PAUSED before done() runs. The old code ran done()
+         at a flat 2.5s while the clip kept playing: Rob's 4.8s
+         welcome_sent was still talking when the film started, and
+         the two voices stepped on each other. */
+      if (spokenAudio) { try { spokenAudio.pause(); } catch (e) { /* already gone */ } spokenAudio = null; }
+      if (done) done();
+    }
     if (!url) { finishOnce(); return; }
     spoken.played.push(url);
     if (typeof window.Audio !== "function") { finishOnce(); return; }
     try {
       var a = new window.Audio(url);
       spokenAudio = a;
-      /* B51: hard timeout cut 9s -> 2.5s (buffering-diagnosis-20261202.md
-         cause 4): a slow cross-host name clip held a frozen film frame
-         for up to 9s before its card — indistinguishable from a stall.
-         The clips are short and prefetched; 2.5s is a generous leash. */
-      var timer = setTimeout(finishOnce, 2500);
-      if (timer && typeof timer.unref === "function") timer.unref();
-      var wrap = function () { clearTimeout(timer); finishOnce(); };
-      a.addEventListener("ended", wrap);
-      a.addEventListener("error", wrap);
+      var startedAt = Date.now();
+      /* Anti-wedge watchdog, duration-aware (replaces the flat 2.5s
+         hard timeout): a clip that has metadata gets its REAL
+         duration + 2.5s of grace; a clip that never starts sounding
+         (no progress after 2.5s) is cut; a 12s absolute cap backstops
+         both. In every path finishOnce pauses the clip first, so the
+         watchdog can shorten a clip but can never overlap one. */
+      var tick = function () {
+        if (called || token !== spokenToken) return;
+        if (a.ended) { finishOnce(); return; }
+        var elapsed = Date.now() - startedAt;
+        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+        if (dur) {
+          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
+        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
+        if (elapsed >= 12000) { finishOnce(); return; }
+        spokenTimer = setTimeout(tick, 250);
+        if (spokenTimer && typeof spokenTimer.unref === "function") spokenTimer.unref();
+      };
+      spokenTimer = setTimeout(tick, 250);
+      if (spokenTimer && typeof spokenTimer.unref === "function") spokenTimer.unref();
+      a.addEventListener("ended", finishOnce);
+      a.addEventListener("error", finishOnce);
       var p = a.play();
-      if (p && p.catch) p.catch(function () { clearTimeout(timer); finishOnce(); });
+      if (p && p.catch) p.catch(function () { finishOnce(); });
     } catch (e) { finishOnce(); }
   }
   function playSpokenChain(urls, done) {
@@ -2647,39 +2735,78 @@
     }
     return urls;
   }
-  var dreamChainAudio = null;
-  function playDreamChain(urls, done) {
-    var finished = false;
-    function finishOnce() {
-      if (finished) return; finished = true;
+  var dreamChainAudio = null, dreamChainState = null;
+  /* Stop the dream-name chain WITHOUT running its done callback. */
+  function stopDreamChain() {
+    var st = dreamChainState;
+    dreamChainState = null;
+    if (st) st.cancel();
+    if (dreamChainAudio) {
+      try { dreamChainAudio.pause(); } catch (e) { /* already gone */ }
       dreamChainAudio = null;
+    }
+  }
+  function playDreamChain(urls, done) {
+    /* AUDIO FOCUS: take the audio from the other auxiliary voices. */
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
+    var state = { finished: false, cap: null, leash: null, cancel: null };
+    dreamChainState = state;
+    function clearTimers() {
+      if (state.cap) { clearTimeout(state.cap); state.cap = null; }
+      if (state.leash) { clearTimeout(state.leash); state.leash = null; }
+    }
+    state.cancel = function () {
+      if (state.finished) return;
+      state.finished = true;
+      clearTimers();
+      if (dreamChainAudio) { try { dreamChainAudio.pause(); } catch (e) { /* already gone */ } dreamChainAudio = null; }
+    };
+    function finishOnce() {
+      if (state.finished) return; state.finished = true;
+      clearTimers();
+      /* Pause before done(): the old cap path released the film's
+         audio while a wedged clip could keep sounding. */
+      if (dreamChainAudio) { try { dreamChainAudio.pause(); } catch (e) { /* already gone */ } dreamChainAudio = null; }
+      if (dreamChainState === state) dreamChainState = null;
       if (done) done();
     }
-    var cap = setTimeout(finishOnce, 9000);
-    if (cap && typeof cap.unref === "function") cap.unref();
+    state.cap = setTimeout(finishOnce, 9000);
+    if (state.cap && typeof state.cap.unref === "function") state.cap.unref();
     function step(list) {
-      if (finished) return;
-      if (!list.length) { clearTimeout(cap); finishOnce(); return; }
-      if (typeof window.Audio !== "function") { clearTimeout(cap); finishOnce(); return; }
+      if (state.finished) return;
+      if (!list.length) { finishOnce(); return; }
+      if (typeof window.Audio !== "function") { finishOnce(); return; }
       try {
         var a = new window.Audio(list[0]);
         dreamChainAudio = a;
         /* Anti-wedge leash per clip: its REAL loaded duration + 2.5s
            once metadata is known; 6.5s before that (the longest bank
-           clip is ~3.3s). Progression itself is by 'ended'. */
-        var leash = setTimeout(function () { step(list.slice(1)); }, 6500);
-        if (leash && typeof leash.unref === "function") leash.unref();
+           clip is ~3.3s). Progression itself is by 'ended'. A leash
+           advance PAUSES the current clip first — advancing may cut
+           a clip, but may never overlap the next one onto it. */
+        var advanced = false;
+        var advance = function () {
+          if (state.finished || advanced) return;
+          advanced = true;
+          if (state.leash) { clearTimeout(state.leash); state.leash = null; }
+          if (dreamChainAudio === a) { try { a.pause(); } catch (e) { /* already gone */ } dreamChainAudio = null; }
+          step(list.slice(1));
+        };
+        state.leash = setTimeout(advance, 6500);
+        if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
         a.addEventListener("loadedmetadata", function () {
           if (a.duration && isFinite(a.duration)) {
-            clearTimeout(leash);
-            leash = setTimeout(function () { step(list.slice(1)); }, a.duration * 1000 + 2500);
-            if (leash && typeof leash.unref === "function") leash.unref();
+            if (state.leash) clearTimeout(state.leash);
+            state.leash = setTimeout(advance, a.duration * 1000 + 2500);
+            if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
           }
         });
-        a.addEventListener("ended", function () { clearTimeout(leash); step(list.slice(1)); });
-        a.addEventListener("error", function () { clearTimeout(leash); step(list.slice(1)); });
+        a.addEventListener("ended", function () { if (advanced) return; advanced = true; if (state.leash) { clearTimeout(state.leash); state.leash = null; } step(list.slice(1)); });
+        a.addEventListener("error", advance);
         var p = a.play();
-        if (p && p.catch) p.catch(function () { clearTimeout(leash); step(list.slice(1)); });
+        if (p && p.catch) p.catch(advance);
       } catch (e) { step(list.slice(1)); }
     }
     step((urls || []).slice());
@@ -5315,6 +5442,10 @@
     $("btn-faqentry-start").textContent = S.manifest.faq.getStartedLabel;
     $("btn-faqentry-back").textContent = S.manifest.faq.menuBackLabel;
     faqVideoEl = $("video-faq");
+    /* AUDIO FOCUS: an FAQ video takes the audio — every auxiliary
+       voice stops before it starts. */
+    stopAuxAudio();
+    if (video) { try { video.pause(); } catch (err) { /* shim */ } }
     faqVideoEl.src = (S.manifest.presentation.mediaBase || "") + e.file;
     try { faqVideoEl.load(); } catch (err) { /* shim */ }
     /* Seek guard: each FAQ entry starts unwatched — reset its watermark. */

@@ -8405,105 +8405,26 @@ window.PLAYER_MANIFEST = {
       "fallbackNote": "Blank-{name} fallback (word map 10.1, recorded for the player build): when the prospect name is blank the passage opens with blankNameOpening and continues with the inviter sentence and the rest, unchanged. When the inviter is also blank (a generic, unshared load), the inviter sentence is omitted - 10.1 does not cover that case; no wording was invented for it."
     },
     "nameOverlays": {
-      "note": "s06 'Maria' overlay (final film, 5 Dec 2026): windows verified on the COMPLETE s06-final.mp4 (video 108.099s). Spot-checks past 46.7s (50/65/80/95/105s) show founder panels, the Go Leader slide and the closing card - no further phone/Maria screens, so the three verified windows (contacts ~5-10s, contact page ~10-17.5s, Activity ~21.5-46.5s) are the full set.",
+      "note": "s06 'Maria' overlay (final film, 5 Dec 2026; CORRECTED later 5 Dec after Rob's live catch): this block owns ONLY the Activity header. Frame-measured on the shipped s06 media: the Activity shot runs 22.7-43.2 (mosaic before, stacking scene after), the phone framing never moves inside it, and the baked 'Maria' sits at x 52.9-59.9% / y 8.6-12.8% of frame. The contacts-list and contact-page screens are covered by the player's hard-coded B28 beats (demo-list-1/2, demo-contact-1 - verified live), so the earlier maria-list / maria-contact manifest windows are retired: they never actually rendered (the manifest chip builder called a helper out of scope and failed silently - fixed in player.js), and reviving them would double-paint over the working beats. The earlier activity window (21.5-46.5) was also wrong for the final film: it started over the dream mosaic and ran past the shot into the stacking scene.",
       "provisional": false,
       "section": "s06",
       "windows": [
         {
-          "id": "maria-list",
-          "from": 5.0,
-          "to": 10.0,
+          "id": "maria-activity",
+          "from": 22.7,
+          "to": 43.2,
           "chips": [
             {
-              "x": 44.2,
-              "y": 15.2,
-              "w": 13.0,
-              "h": 4.6,
-              "bg": "#F3F4F7",
-              "color": "#202932",
-              "fs": 3.0,
-              "weight": 600,
-              "pad": 0.55,
-              "maxChars": 13,
-              "textFrom": "viewerFirstName"
-            },
-            {
-              "x": 41.9,
-              "y": 14.9,
-              "w": 3.28,
-              "h": 5.2,
-              "bg": "#3377F2",
-              "color": "#FFFFFF",
-              "fs": 2.7,
-              "weight": 700,
-              "circle": true,
-              "align": "center",
-              "textFrom": "viewerInitial"
-            }
-          ]
-        },
-        {
-          "id": "maria-contact",
-          "from": 10.0,
-          "to": 17.5,
-          "chips": [
-            {
-              "x": 39.3,
-              "y": 6.2,
-              "w": 15.5,
-              "h": 5.4,
-              "bg": "linear-gradient(90deg, #2B6DE9 0%, #245EDB 100%)",
+              "x": 52.7,
+              "y": 8.2,
+              "w": 10.1,
+              "h": 5.0,
+              "bg": "linear-gradient(90deg, #2863ED 0%, #2256DB 100%)",
               "color": "#FFFFFF",
               "fs": 4.2,
               "weight": 800,
-              "pad": 0.35,
-              "maxChars": 12,
-              "textFrom": "viewerFirstName"
-            },
-            {
-              "x": 46.25,
-              "y": 25.97,
-              "w": 7.5,
-              "h": 13.33,
-              "bg": "#3278F2",
-              "color": "#FFFFFF",
-              "fs": 6.0,
-              "weight": 800,
-              "circle": true,
-              "align": "center",
-              "textFrom": "viewerInitial"
-            },
-            {
-              "x": 43.5,
-              "y": 41.8,
-              "w": 13.0,
-              "h": 5.0,
-              "bg": "#F4F3F6",
-              "color": "#202932",
-              "fs": 3.6,
-              "weight": 800,
-              "align": "center",
-              "maxChars": 14,
-              "textFrom": "viewerFirstName"
-            }
-          ]
-        },
-        {
-          "id": "maria-activity",
-          "from": 21.5,
-          "to": 46.5,
-          "chips": [
-            {
-              "x": 52.9,
-              "y": 6.4,
-              "w": 10.5,
-              "h": 5.4,
-              "bg": "#2B6DE9",
-              "color": "#FFFFFF",
-              "fs": 4.0,
-              "weight": 800,
               "pad": 0.3,
-              "maxChars": 10,
+              "maxChars": 7,
               "textFrom": "viewerFirstName"
             }
           ]
