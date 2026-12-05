@@ -3766,8 +3766,47 @@
          readback chain (or leaving the card) replaces/stops it through
          the same stopNarration plumbing. No gating is added. */
       if (it.audio && it.audio.question) playNarration(it.audio.question);
-      card.appendChild(el("div", "card-title", it.title));
-      addQuestion(card, it, null, true);
+      /* B56 (5 Dec 2026) — Rob's calculator UX rebuild. His directives,
+         from filming the card on his MacBook and his phone:
+         (1) ENTRY IS A BINARY CHOICE. The card used to open straight
+             into eight fields with the deck's big Play sitting under
+             it and (after 60 idle seconds) the ghost skip — three
+             competing ways out, and "Play is confusing". The card now
+             opens on a gate carrying exactly two choices: "Do the
+             calculator" and "Skip this question". "That's my number"
+             exists only inside the calculator, as its confirm. (The
+             wrap-level 60s idle skip stays as the standing escape in
+             both phases — it is the same single skip choice.)
+         (2) NOTHING COVERS THE CONTROLS. There is no popup keypad:
+             amounts edit through the −/+ steppers (now full 44px
+             touch targets) or by tapping the field, which uses the
+             device's NATIVE keyboard (inputmode="numeric"); while a
+             field is focused the app tracks visualViewport so the
+             pinned action bar stays above the keyboard, and the
+             active row scrolls into view inside the rows region.
+         (3) STATIC CONTROLS. The category rows are the ONLY scrolling
+             region. A pinned action bar at the card's bottom holds
+             the live take-back total and "That's my number" — always
+             visible, never moving, in every state. The bar's copy is
+             reduced to the label line + the number big: the
+             takeBackLine paragraph that used to duplicate the claim
+             inside the box is gone from the bar (it still closes the
+             readback, as before).
+         (4) TWO-LINE ROWS, mobile-first: line 1 is the category name
+             + its brand reminder list; line 2 is the rate range, the
+             row's own live take-back figure (green), the amount field
+             and the steppers — every control exposed, no squeeze.
+         (5) NO $0 REVEAL. Submitting with every field at zero used to
+             record backMonthly = 0, and that stored zero then drove
+             the film's reveal chips and the enrollment line — a $0/mo
+             · $0/yr figure sitting next to the viewer's real category
+             values (Rob's catch). A zero entry now records NOTHING:
+             the readback plays opener + bridge only (the manifest's
+             documented zero-entry behaviour), and downstream screens
+             fall back to the film's $63/$756 example, never a zero.
+             (The reveal chips already read through calcResultMonthly,
+             where a stored 0 counts as no result; the enrollment
+             screen's calc line now takes the same guard.) */
       var cats = it.categories.slice();
       var ranked = (S.answers.tap2_spending_ranking && S.answers.tap2_spending_ranking.order) || [];
       cats.sort(function (a, b) {
@@ -3777,54 +3816,7 @@
         if (bi >= 0) return 1;
         return 0;
       });
-      var wrap = el("div", "calc-rows");
-      card.appendChild(wrap);
-      var inputs = {};
-      cats.forEach(function (c) {
-        var row = el("div", "calc-row");
-        var lab = el("label", null, c.label);
-        if (c.rateNote) {
-          /* Compact rate display (25 Nov 2026): the row shows the RANGE only
-             ("2.5% to 22%") — Rob's re-confirmed design displays the range;
-             the full note with the typical/median stays in the manifest data
-             (rateData) and in the Utilities floor wording. */
-          var rn = c.rateNote.replace(/^Cash back /, "").replace(/ — typical .*$/, "");
-          lab.appendChild(el("span", "calc-rate", " — " + rn));
-        }
-        row.appendChild(lab);
-        var money = el("span", "money", "$");
-        var inp = document.createElement("input");
-        inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal";
-        inp.placeholder = "0"; inp.setAttribute("aria-label", c.label + " monthly spend");
-        /* Item 28 (Rob, 24 Nov): pre-fill with the typical household numbers
-           that sum to the film's $2,520/mo example. */
-        if (c.default != null) inp.value = String(c.default);
-        money.appendChild(inp);
-        row.appendChild(money);
-        inp.addEventListener("focus", function () { try { inp.select(); } catch (e) { /* no-op */ } });
-        var stepper = el("span", "calc-stepper");
-        [["\u2212", -10], ["+", 10]].forEach(function (sb) {
-          var b = el("button", "step-btn", sb[0]);
-          b.setAttribute("aria-label", (sb[1] < 0 ? "Decrease " : "Increase ") + c.label + " by $10");
-          b.addEventListener("click", function () {
-            var v = (parseFloat(inp.value) || 0) + sb[1];
-            if (v < 0) v = 0;
-            inp.value = String(v);
-            updateResult();
-          });
-          stepper.appendChild(b);
-        });
-        row.appendChild(stepper);
-        if (c.reminders) {
-          row.appendChild(el("div", "calc-reminders", "Things like: " + c.reminders));
-        }
-        wrap.appendChild(row);
-        inputs[c.id] = inp;
-        inp.addEventListener("input", updateResult);
-      });
-      var result = el("div", "calc-result");
-      result.hidden = true;
-      card.appendChild(result);
+      var inputs = {}, backEls = {}, resultEl = null;
       /* Result math (Rob, re-confirmed 25 Nov 2026): each category is figured
          at that category's TOP cash-back rate (rateData.maxPct — the highest
          classified merchant rate in the category), summed across categories.
@@ -3837,50 +3829,95 @@
       function totals() {
         var amounts = {}, total = 0, back = 0;
         cats.forEach(function (c) {
-          var v = parseFloat(inputs[c.id].value) || 0;
+          var v = parseFloat(inputs[c.id] ? inputs[c.id].value : "") || 0;
           amounts[c.id] = v; total += v; back += v * catTopRate(c);
         });
         return { amounts: amounts, total: total, back: back, floorBack: total * it.floorRate };
       }
       function updateResult() {
         var t = totals();
-        if (t.total <= 0) { result.hidden = true; return; }
-        var mo = t.back;
-        result.replaceChildren();
+        cats.forEach(function (c) {
+          var bEl = backEls[c.id];
+          if (!bEl) return;
+          var v = t.amounts[c.id] || 0;
+          bEl.textContent = v > 0 ? "+" + fmtMoney(v * catTopRate(c)) + "/mo" : "";
+        });
+        if (!resultEl) return;
+        if (t.total <= 0) { resultEl.hidden = true; return; }
+        resultEl.replaceChildren();
         var rLabel = it.resultLabel || it.resultFloorLabel;
         if (viewer.name) rLabel = viewer.name + " — " + rLabel;
-        result.appendChild(el("div", null, rLabel));
-        result.appendChild(el("div", "big", fmtMoney(mo) + "/mo · " + fmtYearlyFromMonthly(mo) + "/yr"));
+        resultEl.appendChild(el("div", null, rLabel));
+        resultEl.appendChild(el("div", "big", fmtMoney(t.back) + "/mo · " + fmtYearlyFromMonthly(t.back) + "/yr"));
         /* Final-pass audit (5 Dec 2026): the design of record requires the
            reveal to state explicitly that this number is money the financial
            matrix is currently taking from the viewer and the offer is to
            TAKE IT BACK. That framing is the manifest's resultLabel (above)
-           + takeBackLine (here) — screen text only; no voice clip speaks a
-           figure, so screen and voice can never disagree. */
-        if (it.takeBackLine) result.appendChild(el("div", "calc-takeback", it.takeBackLine));
-        /* B55 (2 Dec 2026): the long written explanation paragraph that
-           used to sit under the figures (the manifest's old resultNote)
-           is REMOVED — the spoken explanation that now opens the card
-           (audio.question) carries the floor/top-rate figuring, so the
-           result box keeps only the viewer's name line and their
-           figures. */
-        result.hidden = false;
+           — screen text only; no voice clip speaks a figure, so screen and
+           voice can never disagree. (B56: the takeBackLine paragraph that
+           also sat in this box repeated the same claim a second time —
+           the duplication Rob filmed — so the bar now carries the label
+           line and the number only; the takeBackLine still closes the
+           readback below.) */
+        resultEl.hidden = false;
       }
-      updateResult();
-      var doneBtn = el("button", "btn btn-primary", "That's my number ▶");
-      doneBtn.addEventListener("click", function () {
+      /* Native-keyboard fit (B56): while a calculator field is focused,
+         the app box tracks the visual viewport, so the stage — and the
+         pinned action bar at the card's bottom — ride above the device
+         keyboard instead of being covered by it. Fully guarded: no
+         visualViewport (test shims, older browsers) means no-op, and
+         the fit disarms itself if the card ever leaves the document
+         (the keyboard closing on card exit fires the resize that runs
+         the check). */
+      var kbCleanup = null, kbArmed = false;
+      function armKeyboardFit() {
+        if (kbArmed) return;
+        var vv = null, app = $("app");
+        try { vv = window.visualViewport; } catch (e) { /* shim */ }
+        if (!vv || !vv.addEventListener || !app || !app.style) return;
+        kbArmed = true;
+        var apply = function () {
+          if (typeof document.contains === "function" && !document.contains(card)) { disarmKeyboardFit(); return; }
+          app.style.height = vv.height + "px";
+          app.style.minHeight = vv.height + "px";
+        };
+        try { vv.addEventListener("resize", apply); } catch (e) { kbArmed = false; return; }
+        kbCleanup = function () { try { vv.removeEventListener("resize", apply); } catch (e) { /* gone */ } };
+        apply();
+      }
+      function disarmKeyboardFit() {
+        if (kbCleanup) { kbCleanup(); kbCleanup = null; }
+        kbArmed = false;
+        var app = $("app");
+        if (app && app.style) { app.style.height = ""; app.style.minHeight = ""; }
+      }
+      function scrollRowIntoView(wrap, row) {
+        try {
+          if (!wrap || !row || typeof row.offsetTop !== "number") return;
+          var top = row.offsetTop, bot = top + (row.offsetHeight || 0);
+          if (top < wrap.scrollTop || bot > wrap.scrollTop + wrap.clientHeight) {
+            wrap.scrollTop = Math.max(0, top - 6);
+          }
+        } catch (e) { /* shim */ }
+      }
+      function submit() {
+        disarmKeyboardFit();
+        try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* shim */ }
         var t = totals();
         var backMo = Math.round(t.back * 100) / 100;
-        var floorMo = Math.round(t.floorBack * 100) / 100;
-        var calcBranch = calculatorBranch(backMo);
-        recordAnswer(it, { amounts: t.amounts, totalMonthly: t.total, backMonthly: backMo, floorBackMonthly: floorMo, branch: calcBranch });
-        emitEvent("calculator_completed", { monthly: backMo, annual: Math.round(backMo * 12 * 100) / 100, branch: calcBranch });
         var rb = it.resultReadback;
+        if (t.total > 0) {
+          var floorMo = Math.round(t.floorBack * 100) / 100;
+          var calcBranch = calculatorBranch(backMo);
+          recordAnswer(it, { amounts: t.amounts, totalMonthly: t.total, backMonthly: backMo, floorBackMonthly: floorMo, branch: calcBranch });
+          emitEvent("calculator_completed", { monthly: backMo, annual: Math.round(backMo * 12 * 100) / 100, branch: calcBranch });
+        }
         if (!rb) { closeCardAndProceed(it); return; }
         /* Result readback (Batch 3 draft lines): the opener plays aloud; the
            variant line is personalized TEXT — recorded audio cannot speak the
            viewer's own figures. Variant by the top-rate result (thresholds are
-           Muse's draft suggestion, flagged in the manifest). */
+           Muse's draft suggestion, flagged in the manifest). A zero entry
+           records nothing and reads opener + bridge only (B56, above). */
         var key = backMo < rb.thresholds.smallBelowMonthly ? "small"
           : (backMo <= rb.thresholds.midUpToMonthly ? "mid" : "large");
         card.replaceChildren();
@@ -3907,19 +3944,130 @@
         /* Rob, live test 26 Nov: the result must READ the response aloud,
            not just show it. The exact figures stay on screen (recorded audio
            cannot speak the viewer's own numbers); the voice reads the full
-           response around them: opener, the branch variant, the bridge. */
+           response around them: opener, the branch variant, the bridge.
+           A zero entry has no variant (text or voice) — opener + bridge. */
         var chain = [];
         if (rb.openerAudio) chain.push(rb.openerAudio);
-        if (rb.variantAudio && rb.variantAudio[key]) chain.push(rb.variantAudio[key]);
+        if (t.total > 0 && rb.variantAudio && rb.variantAudio[key]) chain.push(rb.variantAudio[key]);
         if (rb.bridgeAudio) chain.push(rb.bridgeAudio);
         if (chain.length) playNarrationChain(chain);
-      });
-      card.appendChild(doneBtn);
-      S.currentCard = { interaction: it, answer: function (amounts) {
-        cats.forEach(function (c) { if (amounts[c.id] != null) { inputs[c.id].value = String(amounts[c.id]); } });
+      }
+      function applyAmounts(amounts) {
+        cats.forEach(function (c) { if (amounts[c.id] != null && inputs[c.id]) inputs[c.id].value = String(amounts[c.id]); });
         updateResult();
-        doneBtn.click();
-      }, continue: function () { closeCardAndProceed(it); } };
+        submit();
+      }
+      function showCalculator() {
+        card.replaceChildren();
+        card.appendChild(el("div", "card-title", it.title));
+        addQuestion(card, it, null, true);
+        var wrap = el("div", "calc-rows");
+        card.appendChild(wrap);
+        inputs = {}; backEls = {};
+        cats.forEach(function (c) {
+          var row = el("div", "calc-row");
+          var top = el("div", "calc-row-top");
+          top.appendChild(el("label", null, c.label));
+          if (c.reminders) {
+            top.appendChild(el("span", "calc-reminders", "Things like: " + c.reminders));
+          }
+          row.appendChild(top);
+          var controls = el("div", "calc-row-controls");
+          if (c.rateNote) {
+            /* Compact rate display (25 Nov 2026): the row shows the RANGE only
+               ("2.5% to 22%") — Rob's re-confirmed design displays the range;
+               the full note with the typical/median stays in the manifest data
+               (rateData) and in the Utilities floor wording. */
+            var rn = c.rateNote.replace(/^Cash back /, "").replace(/ — typical .*$/, "");
+            controls.appendChild(el("span", "calc-rate", rn));
+          }
+          var back = el("span", "calc-row-back", "");
+          controls.appendChild(back);
+          var money = el("span", "money", "$");
+          var inp = document.createElement("input");
+          /* B56: the field itself carries no popup — tapping it opens the
+             device's NATIVE numeric keyboard (inputmode), never a custom
+             keypad over the controls. type=text keeps the field's value
+             handling identical across browsers; the B55 16px rule (CSS)
+             still prevents any iOS focus zoom. */
+          inp.type = "text"; inp.inputMode = "numeric"; inp.setAttribute("inputmode", "numeric");
+          inp.setAttribute("pattern", "[0-9]*"); inp.setAttribute("autocomplete", "off");
+          inp.placeholder = "0"; inp.setAttribute("aria-label", c.label + " monthly spend");
+          /* Item 28 (Rob, 24 Nov): pre-fill with the typical household numbers
+             that sum to the film's $2,520/mo example. */
+          if (c.default != null) inp.value = String(c.default);
+          money.appendChild(inp);
+          controls.appendChild(money);
+          var stepper = el("span", "calc-stepper");
+          [["\u2212", -10], ["+", 10]].forEach(function (sb) {
+            var b = el("button", "step-btn", sb[0]);
+            b.setAttribute("aria-label", (sb[1] < 0 ? "Decrease " : "Increase ") + c.label + " by $10");
+            b.addEventListener("click", function () {
+              var v = (parseFloat(inp.value) || 0) + sb[1];
+              if (v < 0) v = 0;
+              inp.value = String(v);
+              updateResult();
+            });
+            stepper.appendChild(b);
+          });
+          controls.appendChild(stepper);
+          row.appendChild(controls);
+          wrap.appendChild(row);
+          inputs[c.id] = inp;
+          backEls[c.id] = back;
+          inp.addEventListener("input", updateResult);
+          inp.addEventListener("focus", function () {
+            try { inp.select(); } catch (e) { /* no-op */ }
+            armKeyboardFit();
+            setTimeout(function () { scrollRowIntoView(wrap, row); }, 300);
+          });
+          inp.addEventListener("blur", function () {
+            setTimeout(function () {
+              var a = null;
+              try { a = document.activeElement; } catch (e) { /* shim */ }
+              if (!a || (card.contains && !card.contains(a))) disarmKeyboardFit();
+            }, 0);
+          });
+        });
+        /* The pinned action bar (B56): the live take-back total and the
+           "That's my number" confirm, one bar at the card's bottom —
+           flex:none, outside the rows scroller, visible in every state
+           of the input phase and never covered by anything. */
+        var bar = el("div", "calc-actionbar");
+        resultEl = el("div", "calc-result");
+        resultEl.hidden = true;
+        bar.appendChild(resultEl);
+        var doneBtn = el("button", "btn btn-primary calc-done", "That's my number ▶");
+        doneBtn.addEventListener("click", submit);
+        bar.appendChild(doneBtn);
+        card.appendChild(bar);
+        updateResult();
+        S.currentCard = { interaction: it, answer: applyAmounts, continue: function () { closeCardAndProceed(it); } };
+      }
+      function showGate() {
+        resultEl = null; inputs = {}; backEls = {};
+        card.replaceChildren();
+        card.appendChild(el("div", "card-title", it.title));
+        addQuestion(card, it, null, true);
+        /* B56 entry gate: exactly two choices, per Rob's directive —
+           go through the calculator, or skip the question. No Play
+           (the deck's Play under the card read as a third option and
+           confused him), no "That's my number" (it lives inside the
+           calculator as the confirm, and only there). */
+        var gate = el("div", "calc-gate");
+        var doBtn = el("button", "btn btn-primary btn-big calc-gate-do", "Do the calculator");
+        doBtn.addEventListener("click", function () { showCalculator(); });
+        gate.appendChild(doBtn);
+        var skipBtn = el("button", "btn btn-ghost calc-gate-skip", "Skip this question");
+        skipBtn.addEventListener("click", function () { disarmKeyboardFit(); closeCardAndProceed(it); });
+        gate.appendChild(skipBtn);
+        card.appendChild(gate);
+        S.currentCard = { interaction: it, answer: function (amounts) {
+          showCalculator();
+          applyAmounts(amounts);
+        }, continue: function () { showCalculator(); } };
+      }
+      showGate();
     },
 
     /* Dream Board (I-10) — one category at a time: gallery pick, own-photo
@@ -3935,9 +4083,12 @@
       var recorded = false;
       var audioPlayed = {};             // catId -> kind whose readback already played
       var refreshStep = null;
-      var streamJump = null;              // current step's rail-jump fn (B10 stream)
-      var streamIo = null;                // B36: IntersectionObserver gating stream photo loads
-      var fullEl = null;                  // open full-screen photo view, if any (B10)
+      var streamIo = null;                // B57: IntersectionObserver gating filmstrip photo loads
+      var captionOverrides = {};          // B57: catId|file -> viewer-edited headline (amendment A)
+      var focusByCat = {};                // B57: catId -> focused index within the current list
+      var boardOrder = it.categories.map(function (c) { return c.id; }); // B57 arrangement: display order
+      var boardLayoutKind = "hero";       // B57 arrangement: hero | grid | strip
+      var openCustomOnStep = null;        // B58: catId whose custom panel opens on step render (arrangement "+ Add Dream")
       var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
       it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
 
@@ -3969,17 +4120,20 @@
         return subcatOf(cat, activeSub[cat.id]);
       }
       function setSubcategory(cat, subId) {
-        /* B10: the stream shows every subcategory at once, so "selecting"
-           one now means jumping the stream to its header (and marking the
-           rail), not swapping the visible list. */
+        /* B57: switching a Ride list re-renders the step — the stage
+           and the filmstrip both belong to the newly chosen list. */
         if (!cat.subcategories || !subcatOf(cat, subId)) return;
         activeSub[cat.id] = subId;
-        if (isCurrent(cat) && streamJump) streamJump(subId);
+        focusByCat[cat.id] = null;
+        if (isCurrent(cat)) renderStep();
+      }
+      function captionFor(cat, item) {
+        return captionOverrides[cat.id + "|" + item.file] || item.label;
       }
       function entryLabel(cat) {
         var e = entries[cat.id];
         if (e.upload) return "My own photo";
-        if (e.photo) return e.photo.label;
+        if (e.photo) return captionFor(cat, e.photo);
         if (e.text) return e.text;
         return null;
       }
@@ -4035,21 +4189,32 @@
         reader.readAsDataURL(file);
       }
 
+      /* B57: clear the wrap-level pinned rows (step nav / board
+         actions) before a rebuild. Two single-class queries, never a
+         comma list — the same selector must behave identically in
+         every DOM the player runs in. */
+      function clearWrapRows() {
+        var wrap = card.parentNode;
+        if (!wrap) return;
+        [".board-step-nav", ".board-actions-pinned", ".subject-dock"].forEach(function (sel) {
+          var rows = wrap.querySelectorAll(sel);
+          for (var i = 0; i < rows.length; i++) rows[i].remove();
+        });
+      }
+
       function renderStep() {
         if (streamIo) { streamIo.disconnect(); streamIo = null; }
         card.replaceChildren();
         /* B49 (Rob, 5 Dec 2026): the step card is board-wide from the
-           FIRST step — the card-board class used to arrive only with
-           the finished board, so the card changed width mid-flow —
-           and the previous step's wrap-level navigation row is
-           cleared here, since the nav now lives in the wrap (below),
-           outside this card rebuild. */
+           FIRST step, and the previous step's wrap-level rows are
+           cleared here, since the pinned rows live in the wrap. B57:
+           card-step makes the step card a no-scroll flex column — the
+           stage is the only flexible region; header, subject rail,
+           filmstrip and the pinned control row never move. */
         card.classList.add("card-board");
-        var wrap0 = card.parentNode;
-        if (wrap0) {
-          var staleRows = wrap0.querySelectorAll(".board-step-nav, .board-actions-pinned");
-          for (var si = 0; si < staleRows.length; si++) staleRows[si].remove();
-        }
+        card.classList.add("card-step");
+        card.classList.remove("card-bento");
+        clearWrapRows();
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
         var e = entries[cat.id];
@@ -4059,65 +4224,139 @@
         var instr = cat.descriptor + ". " + (step === 0 && it.intro ? it.intro + " " : "") + (it.instruction || "");
         card.appendChild(el("div", "card-instruction", instr));
 
-        /* B10 browse stream (Rob's redesign spec, 27 Nov 2026) — replaces
-           the subcategory chip strip + thumbnail grid. The grid rendered
-           as overlapping stacks on a phone, and a pick collapsed the
-           gallery to "More like this" thumbnails with no way back to the
-           rest. Now: ONE continuous scroll per category with every photo
-           in subcategory order, subcategory names as headers in the
-           stream, a slim jump rail on the right, big single-column
-           images, and tap-to-fullscreen with pick + back — picking is
-           never a one-way door. */
-        fullEl = null;
-        streamJump = null;
-        var streamWrap = el("div", "stream-wrap");
-        var stream = el("div", "dream-stream");
-        var itemBtns = [];
-        var subHeads = {};
-        var railBtns = [];
-        function markRail() {
-          var cur = activeSub[cat.id];
-          railBtns.forEach(function (r) {
-            if (r.id === cur) r.btn.classList.add("active");
-            else r.btn.classList.remove("active");
+        /* ---- B57 stage model (Rob, 5 Dec 2026, superseding the B10
+           stream and the short-lived grid plan): the problem with every
+           earlier browse surface was real estate — "little tiny slits."
+           Now ONE dream owns the stage: a full-bleed main stage the
+           viewer flips through (arrows / swipe / filmstrip), a slim
+           pinned filmstrip of the category's choices for direct jumps,
+           and the five-subject rail — which is also the progress strip —
+           pinned above the stage. Picking is never a one-way door: the
+           stage, the strip and the labels always agree (amendment D). */
+        function currentList() {
+          var sub = activeSubcat(cat);
+          return sub ? (sub.gallery || []) : (cat.gallery || []);
+        }
+        function pickIndexIn(list) {
+          var en = entries[cat.id];
+          if (!en.photo) return -1;
+          for (var i = 0; i < list.length; i++) if (list[i].file === en.photo.file) return i;
+          return -1;
+        }
+        var list = currentList();
+        var focus = focusByCat[cat.id];
+        if (focus == null || focus >= list.length) {
+          focus = pickIndexIn(list);
+          if (focus < 0) focus = 0;
+          focusByCat[cat.id] = focus;
+        }
+        /* The stage shows the viewer's own entry (upload / typed words)
+           until they tap a gallery dream in the strip or flip. */
+        var stageCustom = !e.photo && !!(e.upload || e.text);
+
+        /* ---------- subjects: side rail (desktop) + pill dock (mobile)
+           B59 (Rob, 5 Dec 2026): the five subjects are the progress
+           strip in two skins — a side rail on wide stages, and on
+           phones a pill dock in the thumb zone (styled on the Starfish
+           app's category bar: dark pill, active subject lit azure
+           with a cyan glow), pinned directly above the control pill
+           as one static bottom cluster. Both are rendered from the
+           same state, so they can never disagree. */
+        var main = el("div", "board-main");
+        card.appendChild(main);
+        var rail = el("div", "subject-rail");
+        main.appendChild(rail);
+        var dock = el("div", "subject-dock");
+        var stageCol = el("div", "stage-col");
+        main.appendChild(stageCol);
+        function renderRail() {
+          buildSlots(rail);
+          buildSlots(dock);
+        }
+        function buildSlots(container) {
+          container.replaceChildren();
+          it.categories.forEach(function (c, ci) {
+            var en = entries[c.id];
+            var slot = el("button", "subject-slot");
+            slot.dataset.cat = c.id;
+            var src = en.upload ? en.upload.dataUrl : (en.photo ? en.photo.file : null);
+            if (src) {
+              var im = document.createElement("img");
+              im.alt = ""; im.src = src;
+              slot.appendChild(im);
+              slot.classList.add("filled");
+            } else if (en.text) {
+              slot.classList.add("filled", "text-filled");
+              slot.appendChild(el("span", "subject-initial", "“”"));
+            } else {
+              slot.appendChild(el("span", "subject-initial", shortName(c).charAt(0)));
+            }
+            slot.appendChild(el("span", "subject-label", shortName(c)));
+            if (en.photo || en.upload || en.text) slot.appendChild(el("span", "subject-check", "✓"));
+            if (ci === step) slot.classList.add("current");
+            slot.setAttribute("aria-label", c.title + (ci === step ? " (current)" : ""));
+            slot.addEventListener("click", function () {
+              if (ci !== step) { step = ci; renderStep(); }
+            });
+            container.appendChild(slot);
           });
         }
-        function jumpTo(subId) {
-          activeSub[cat.id] = subId;
-          var head = subHeads[subId];
-          if (head) {
-            /* Confine the jump to the stream (B18, 28 Nov 2026):
-               scrollIntoView also scrolls every ancestor — inside
-               Kevin's embedded frame that yanked the outer page around
-               and fought the viewer. Scroll the stream container
-               itself; fall back to scrollIntoView only where the
-               geometry APIs are missing (test shims). */
-            var jumped = false;
-            if (stream.scrollTo && head.getBoundingClientRect && stream.getBoundingClientRect) {
-              var y = head.getBoundingClientRect().top - stream.getBoundingClientRect().top + (stream.scrollTop || 0);
-              stream.scrollTo({ top: y, behavior: "smooth" });
-              jumped = true;
-            }
-            if (!jumped && head.scrollIntoView) head.scrollIntoView({ block: "start" });
-          }
-          markRail();
+        function shortName(c) {
+          var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
+          return names[c.id] || c.title.replace(/^THE\s+/i, "");
         }
-        streamJump = jumpTo;
-        function closeFull() { if (fullEl) { fullEl.remove(); fullEl = null; } }
-        function openFull(item) {
-          closeFull();
-          var full = el("div", "dream-full");
-          var img = document.createElement("img");
+
+        /* ---------- subcategory chips (Ride Top-25 lists) ----------- */
+        if (cat.subcategories && cat.subcategories.length) {
+          var chips = el("div", "subcat-chips");
+          cat.subcategories.forEach(function (s) {
+            var rb = el("button", "rail-btn", s.title);
+            rb.dataset.sub = s.id;
+            if (activeSub[cat.id] === s.id) rb.classList.add("active");
+            rb.addEventListener("click", function () { setSubcategory(cat, s.id); });
+            chips.appendChild(rb);
+          });
+          stageCol.appendChild(chips);
+        }
+
+        /* ---------- main stage -------------------------------------- */
+        var stage = el("div", "dream-stage");
+        stageCol.appendChild(stage);
+        var stageItem = null;      // gallery item currently on stage
+        var stageBadge = null;     // "Your current pick" element, if any
+        function renderStage() {
+          stage.replaceChildren();
+          stage.classList.remove("img-fallback");
+          stageItem = null;
+          stageBadge = null;
+          var en = entries[cat.id];
+          if (stageCustom && en.upload) {
+            var uimg = document.createElement("img");
+            uimg.alt = "My own photo";
+            uimg.src = en.upload.dataUrl;
+            stage.appendChild(uimg);
+            stage.appendChild(stageCap("My own photo", null, true, false));
+            return;
+          }
+          if (stageCustom && en.text) {
+            var tbox = el("div", "dream-stage-text", "“" + en.text + "”");
+            stage.appendChild(tbox);
+            stage.appendChild(stageCap(en.text, null, true, false));
+            return;
+          }
+          var item = list[focus];
+          if (!item) return;
+          stageItem = item;          var img = document.createElement("img");
           img.alt = item.label;
-          armImgFallback(img, function () { full.classList.add("img-fallback"); });
+          armImgFallback(img, function () { stage.classList.add("img-fallback"); });
           img.src = item.file;
-          full.appendChild(img);
-          /* Final-pass wiring (5 Dec 2026): the pick's CLIP plays here —
-             the full-screen pick/validation view — and nowhere else. The
-             grid above renders posters only and never loads a clip. The
-             clip is muted + looped over its poster; a clip that is absent
-             from the deploy (or errors) leaves the poster standing, which
-             is the designed fallback for picks with no clip yet. */
+          stage.appendChild(img);
+          /* Final-pass wiring (5 Dec 2026): the pick's CLIP plays on
+             this focused stage view — the pick/validation surface —
+             and nowhere else. The filmstrip renders posters only and
+             never loads a clip. The clip is muted + looped over its
+             poster; a clip absent from the deploy (or erroring) leaves
+             the poster standing, the designed fallback. */
           if (item.clip && it.clipBase) {
             try {
               var cv = document.createElement("video");
@@ -4127,46 +4366,135 @@
               cv.poster = item.file;
               /* B49: hide the poster the moment the clip element
                  exists — the clip carries the same poster, so nothing
-                 is lost, and the two stop stacking as half-height
-                 flex siblings (poster top half, black clip bottom
-                 half) until canplay fires, which read on screen as
-                 images stacking oddly and jumping mid-browse. The
-                 error path below still restores the poster. */
+                 is lost, and the two never stack as half-height flex
+                 siblings. The error path restores the poster. */
               img.style.display = "none";
               cv.addEventListener("canplay", function () { img.style.display = "none"; });
               cv.addEventListener("error", function () { img.style.display = ""; cv.remove(); });
               cv.src = it.clipBase + item.clip;
-              full.appendChild(cv);
+              stage.appendChild(cv);
               var cp = cv.play && cv.play();
               if (cp && cp.catch) cp.catch(function () { /* poster stands */ });
-            } catch (e) { /* poster stands */ }
+            } catch (err) { /* poster stands */ }
           }
-          var cap = el("div", "dream-full-cap");
-          cap.appendChild(el("div", "dream-full-label", item.label));
-          if (item.description) cap.appendChild(el("div", "dream-full-desc", item.description));
-          var en0 = entries[cat.id];
-          if (en0.photo && en0.photo.file === item.file) {
-            cap.appendChild(el("div", "dream-full-picked", "Your current pick"));
+          stage.appendChild(stageCap(captionFor(cat, item), item.description,
+            !!(en.photo && en.photo.file === item.file), true));
+          if (list.length > 1) {
+            var prev = el("button", "dream-stage-nav prev", "‹");
+            prev.setAttribute("aria-label", "Previous dream");
+            if (focus <= 0) { prev.disabled = true; prev.classList.add("off"); }
+            prev.addEventListener("click", function () { flip(-1); });
+            var nxt = el("button", "dream-stage-nav next", "›");
+            nxt.setAttribute("aria-label", "Next dream");
+            if (focus >= list.length - 1) { nxt.disabled = true; nxt.classList.add("off"); }
+            nxt.addEventListener("click", function () { flip(1); });
+            stage.appendChild(prev);
+            stage.appendChild(nxt);
+            stage.appendChild(el("div", "dream-stage-pos", (focus + 1) + " of " + list.length));
           }
-          full.appendChild(cap);
-          var bar = el("div", "dream-full-bar");
-          var back = el("button", "btn btn-ghost", "← Back");
-          back.addEventListener("click", function () { closeFull(); });
-          var pick = el("button", "btn btn-primary", "Pick this dream");
-          pick.addEventListener("click", function () { pickPhoto(cat, item); closeFull(); });
-          bar.appendChild(back);
-          bar.appendChild(pick);
-          full.appendChild(bar);
-          card.appendChild(full);
-          fullEl = full;
         }
-        /* B36: gate the stream's photo loads on proximity to the
-           stream's own viewport. The Ride step used to fire ~290
-           image requests the moment the card opened; now a photo
-           loads only when its item nears the visible scroll window
-           (600px of grace), a handful at a time. No
-           IntersectionObserver (older browser, test shim): load
-           immediately, exactly as before. */
+        function stageCap(label, desc, isPick, editable) {
+          var cap = el("div", "dream-stage-cap");
+          var lab = el("div", "dream-full-label", label);
+          if (editable) {
+            lab.title = "Tap to make this headline yours";
+            lab.addEventListener("click", function () {
+              if (stageItem) editCaption(lab, stageItem);
+            });
+          }
+          cap.appendChild(lab);
+          if (desc) cap.appendChild(el("div", "dream-full-desc", desc));
+          if (isPick) {
+            stageBadge = el("div", "dream-full-picked", "Your current pick");
+            cap.appendChild(stageBadge);
+          }
+          if (editable) cap.appendChild(el("div", "dream-full-edit-hint", "Tap the headline to make it yours"));
+          return cap;
+        }
+        /* Amendment A (part 1): the headline is a caption the viewer
+           can personalize inline — text only, the photo stays. The
+           edit attaches to the dream (per category + file), so the
+           filmstrip tile, the stage and the finished board all show
+           the same words (amendment D state sync). */
+        function editCaption(labEl, item) {
+          if (labEl.dataset.editing) return;
+          labEl.dataset.editing = "1";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.className = "dream-full-label-input";
+          input.value = captionFor(cat, item);
+          input.setAttribute("aria-label", "Edit this dream's headline");
+          var parent = labEl.parentNode;
+          if (!parent) { delete labEl.dataset.editing; return; }
+          parent.replaceChild(input, labEl);
+          if (input.focus) input.focus();
+          if (input.select) input.select();
+          var done = false;
+          function commit(save) {
+            if (done) return;
+            done = true;
+            var v = (input.value || "").trim();
+            if (save && v) captionOverrides[cat.id + "|" + item.file] = v;
+            if (input.parentNode) input.parentNode.replaceChild(labEl, input);
+            labEl.textContent = captionFor(cat, item);
+            delete labEl.dataset.editing;
+            refreshStripLabels();
+            if (refreshStep) refreshStep();
+          }
+          input.addEventListener("blur", function () { commit(true); });
+          input.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") { ev.preventDefault(); commit(true); }
+            else if (ev.key === "Escape") { ev.preventDefault(); commit(false); }
+          });
+        }
+        function flip(dir) {
+          var nf = focus + dir;
+          if (nf < 0 || nf >= list.length) return;
+          stageCustom = false;
+          focus = nf;
+          focusByCat[cat.id] = focus;
+          renderStage();
+          updateStrip();
+        }
+        /* Swipe to flip (touch + mouse drag), ignoring taps that start
+           on a control or the caption editor. */
+        var swipeX = null;
+        function swipeStart(x, target) {
+          if (!target || (target.closest && target.closest("button, input, .dream-full-label"))) { swipeX = null; return; }
+          swipeX = x;
+        }
+        function swipeEnd(x) {
+          if (swipeX == null || x == null) { swipeX = null; return; }
+          var dx = x - swipeX;
+          swipeX = null;
+          if (dx <= -40) flip(1);
+          else if (dx >= 40) flip(-1);
+        }
+        stage.addEventListener("touchstart", function (ev) {
+          swipeStart(ev.touches && ev.touches[0] ? ev.touches[0].clientX : null, ev.target);
+        }, { passive: true });
+        stage.addEventListener("touchend", function (ev) {
+          swipeEnd(ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : null);
+        }, { passive: true });
+        stage.addEventListener("pointerdown", function (ev) {
+          if (ev.pointerType === "touch") return;
+          swipeStart(ev.clientX, ev.target);
+        });
+        stage.addEventListener("pointerup", function (ev) {
+          if (ev.pointerType === "touch") return;
+          swipeEnd(ev.clientX);
+        });
+
+        /* ---------- category filmstrip ------------------------------ */
+        var strip = el("div", "filmstrip");
+        var track = el("div", "filmstrip-track");
+        strip.appendChild(track);
+        stageCol.appendChild(strip);
+        var thumbBtns = [];
+        /* B36 pattern, horizontal: gate strip photo loads on proximity
+           to the strip's own viewport so the Ride step never fires
+           hundreds of requests at open. No IntersectionObserver (older
+           browser, test shim): load immediately. */
         if (typeof IntersectionObserver === "function") {
           streamIo = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) {
@@ -4176,129 +4504,231 @@
                 if (im.dataset && im.dataset.src) im.src = im.dataset.src;
               }
             });
-          }, { root: stream, rootMargin: "600px" });
+          }, { root: track, rootMargin: "400px" });
         }
-        function deferStreamImg(img, src) {
+        function deferStripImg(img, src) {
           if (streamIo) { img.dataset.src = src; streamIo.observe(img); }
           else img.src = src;
         }
-        var groups = (cat.subcategories && cat.subcategories.length)
-          ? cat.subcategories.map(function (s) { return { id: s.id, title: s.title, items: s.gallery || [] }; })
-          : [{ id: null, title: null, items: cat.gallery || [] }];
-        groups.forEach(function (g) {
-          if (g.title) {
-            var head = el("div", "stream-head", g.title);
-            head.dataset.sub = g.id;
-            stream.appendChild(head);
-            subHeads[g.id] = head;
-          }
-          g.items.forEach(function (item) {
-            var b = el("button", "stream-item");
+        function renderStrip() {
+          track.replaceChildren();
+          thumbBtns = [];
+          list.forEach(function (item, idx) {
+            var b = el("button", "strip-thumb");
             var img = document.createElement("img");
             img.alt = item.label; img.loading = "lazy"; img.decoding = "async";
             armImgFallback(img, function () { b.classList.add("img-fallback"); });
-            deferStreamImg(img, item.file);
+            deferStripImg(img, item.file);
             b.appendChild(img);
-            b.appendChild(el("span", "g-label", item.label));
-            b.addEventListener("click", function () { openFull(item); });
-            stream.appendChild(b);
-            itemBtns.push({ item: item, btn: b });
+            var lab = el("span", "g-label", captionFor(cat, item));
+            b.appendChild(lab);
+            b.appendChild(el("span", "tile-check", "✓"));
+            if (idx === focus && !stageCustom) b.classList.add("active");
+            var en = entries[cat.id];
+            if (en.photo && en.photo.file === item.file) b.classList.add("picked");
+            b.addEventListener("click", function () {
+              stageCustom = false;
+              focus = idx;
+              focusByCat[cat.id] = focus;
+              renderStage();
+              updateStrip();
+            });
+            track.appendChild(b);
+            thumbBtns.push({ item: item, btn: b, label: lab });
           });
-        });
-        streamWrap.appendChild(stream);
-        if (cat.subcategories && cat.subcategories.length) {
-          activeSubcat(cat); // initialise the current subcategory for the rail
-          var rail = el("div", "stream-rail");
-          cat.subcategories.forEach(function (s) {
-            var rb = el("button", "rail-btn", s.title);
-            rb.dataset.sub = s.id;
-            rb.addEventListener("click", function () { jumpTo(s.id); });
-            rail.appendChild(rb);
-            railBtns.push({ id: s.id, btn: rb });
-          });
-          streamWrap.appendChild(rail);
-          markRail();
+          var customTile = el("button", "strip-thumb strip-custom");
+          customTile.appendChild(el("span", "strip-custom-plus", "+"));
+          customTile.appendChild(el("span", "g-label", "Your own"));
+          customTile.addEventListener("click", function () { openCustom(); });
+          track.appendChild(customTile);
+          scrollActiveIntoView();
         }
-        card.appendChild(streamWrap);
+        function refreshStripLabels() {
+          thumbBtns.forEach(function (r) { r.label.textContent = captionFor(cat, r.item); });
+        }
+        function updateStrip() {
+          thumbBtns.forEach(function (r, idx) {
+            if (idx === focus && !stageCustom) r.btn.classList.add("active");
+            else r.btn.classList.remove("active");
+          });
+          scrollActiveIntoView();
+        }
+        function scrollActiveIntoView() {
+          var active = track.querySelector(".strip-thumb.active");
+          if (!active || !track.scrollTo || !active.getBoundingClientRect || !track.getBoundingClientRect) return;
+          var x = active.getBoundingClientRect().left - track.getBoundingClientRect().left + (track.scrollLeft || 0)
+            - (track.clientWidth - active.getBoundingClientRect().width) / 2;
+          track.scrollTo({ left: Math.max(0, x), behavior: "smooth" });
+        }
 
-        var similar = el("div", "similar-row");
-        similar.hidden = true;
-        card.appendChild(similar);
+        /* ---------- custom dream panel (amendment A, part 2) -------- */
+        var customPanel = null;
+        function closeCustom() { if (customPanel) { customPanel.remove(); customPanel = null; } }
+        function openCustom() {
+          closeCustom();
+          var panel = el("div", "custom-panel");
+          panel.appendChild(el("div", "card-kicker", cat.title));
+          panel.appendChild(el("div", "card-title", "Your own dream"));
+          panel.appendChild(el("div", "card-instruction",
+            "Add your own dream instead — type it or upload a photo. It takes this subject's place on your board."));
+          var own = el("div", "own-row");
+          var inp = document.createElement("input");
+          inp.type = "text";
+          inp.placeholder = "Type your own dream…";
+          inp.value = entries[cat.id].text || "";
+          inp.setAttribute("aria-label", cat.title + " — your own words");
+          inp.addEventListener("input", function () {
+            setText(cat, inp.value);
+            if (entries[cat.id].text) stageCustom = true;
+            if (refreshStep) refreshStep();
+          });
+          own.appendChild(inp);
+          var upBtn = el("button", "btn btn-ghost small", "Upload your own");
+          var fileInp = document.createElement("input");
+          fileInp.type = "file"; fileInp.accept = "image/*"; fileInp.hidden = true;
+          fileInp.setAttribute("aria-label", cat.title + " — upload your own photo");
+          upBtn.addEventListener("click", function () { fileInp.click(); });
+          fileInp.addEventListener("change", function () {
+            var f = fileInp.files && fileInp.files[0];
+            if (!f) return;
+            readAndDownscale(f, function (dataUrl) {
+              if (dataUrl) { setUpload(cat, dataUrl); stageCustom = true; closeCustom(); }
+            });
+          });
+          own.appendChild(upBtn);
+          own.appendChild(fileInp);
+          panel.appendChild(own);
+          if (entries[cat.id].upload) {
+            var prev = document.createElement("img");
+            prev.className = "custom-preview";
+            prev.alt = "My own photo";
+            prev.src = entries[cat.id].upload.dataUrl;
+            panel.appendChild(prev);
+          }
+          var bar = el("div", "dream-full-bar");
+          var doneBtn = el("button", "btn btn-primary", "Done");
+          doneBtn.addEventListener("click", function () { closeCustom(); renderStage(); renderStrip(); });
+          bar.appendChild(doneBtn);
+          panel.appendChild(bar);
+          card.appendChild(panel);
+          customPanel = panel;
+        }
 
-        var own = el("div", "own-row");
-        var inp = document.createElement("input");
-        inp.type = "text";
-        inp.placeholder = "Or type your own…";
-        inp.value = e.text || "";
-        inp.setAttribute("aria-label", cat.title + " — your own words");
-        inp.addEventListener("input", function () { setText(cat, inp.value); if (refreshStep) refreshStep(); });
-        own.appendChild(inp);
-        var upBtn = el("button", "btn btn-ghost small", "Upload your own");
-        var fileInp = document.createElement("input");
-        fileInp.type = "file"; fileInp.accept = "image/*"; fileInp.hidden = true;
-        fileInp.setAttribute("aria-label", cat.title + " — upload your own photo");
-        upBtn.addEventListener("click", function () { fileInp.click(); });
-        fileInp.addEventListener("change", function () {
-          var f = fileInp.files && fileInp.files[0];
-          if (!f) return;
-          readAndDownscale(f, function (dataUrl) { if (dataUrl) setUpload(cat, dataUrl); });
-        });
-        own.appendChild(upBtn);
-        own.appendChild(fileInp);
-        card.appendChild(own);
-
+        /* ---------- status + validation (unchanged mechanics) ------- */
         var status = el("div", "pick-status");
-        card.appendChild(status);
-
+        stageCol.appendChild(status);
         var vbox = el("div", "validation");
         vbox.hidden = true;
-        card.appendChild(vbox);
+        stageCol.appendChild(vbox);
 
+        /* ---------- pinned control row (wrap level, B49) ------------ */
         var nav = el("div", "step-nav");
-        var skip = el("button", "skip-link", "Skip for now");
-        skip.addEventListener("click", function () {
-          entries[cat.id] = { photo: null, upload: null, text: "" };
-          step++; renderStep();
+        var pickBtn = el("button", "btn btn-primary board-pick", "Pick this dream");
+        pickBtn.addEventListener("click", function () {
+          if (stageItem) pickPhoto(cat, stageItem);
         });
-        var next = el("button", "btn btn-primary",
-          step === it.categories.length - 1 ? "See my board ▶" : "Next dream ▶");
-        next.addEventListener("click", function () { step++; renderStep(); });
-        nav.appendChild(skip);
+        var next = el("button", "btn btn-primary board-forward", "Next dream ▶");
+        next.addEventListener("click", function () {
+          var en = entries[cat.id];
+          if (en.photo || en.upload || en.text) {
+            /* Picked: move to the next subject still needing a pick
+               (searching forward, then wrapping); none left → board. */
+            var target = -1;
+            for (var k = step + 1; k < it.categories.length && target < 0; k++) {
+              var ek = entries[it.categories[k].id];
+              if (!ek.photo && !ek.upload && !ek.text) target = k;
+            }
+            for (var k2 = 0; k2 < step && target < 0; k2++) {
+              var ek2 = entries[it.categories[k2].id];
+              if (!ek2.photo && !ek2.upload && !ek2.text) target = k2;
+            }
+            step = target >= 0 ? target : it.categories.length;
+          } else {
+            step++;
+          }
+          renderStep();
+        });
+        nav.appendChild(pickBtn);
         nav.appendChild(next);
-        /* B49: the step navigation is pinned at WRAP level, directly
-           under the card and before the safety row — Skip / Next
-           dream / See my board stay on screen, in the same place, in
-           every board state, and can never scroll away with the card
-           or be rebuilt away by a step change. */
+        /* B49: the control row is pinned at WRAP level, directly under
+           the card and before the safety row — Pick / the forward
+           control stay on screen, in the same place, in every board
+           state, and can never scroll away or be rebuilt away. */
         nav.classList.add("board-step-nav");
         var navWrap = card.parentNode;
-        if (navWrap) navWrap.insertBefore(nav, navWrap.querySelector(".card-fallback-row"));
-        else card.appendChild(nav);
+        if (navWrap) {
+          /* B59: the subject dock sits directly above the control
+             pill — one static bottom cluster in the thumb zone. */
+          navWrap.insertBefore(dock, navWrap.querySelector(".card-fallback-row"));
+          navWrap.insertBefore(nav, navWrap.querySelector(".card-fallback-row"));
+        } else card.appendChild(nav);
 
         refreshStep = function () {
           var en = entries[cat.id];
-          itemBtns.forEach(function (r) {
+          /* A pick made outside the stage (saved-board restore, the
+             currentCard API) pulls the stage to the pick so the
+             validation moment holds the picked dream full-screen —
+             switching subcategory first if the pick lives in another
+             Ride list. */
+          if (en.photo && pickIndexIn(list) < 0 && cat.subcategories && cat.subcategories.length) {
+            var homeSub = null;
+            cat.subcategories.forEach(function (s) {
+              (s.gallery || []).forEach(function (item) { if (item.file === en.photo.file) homeSub = s; });
+            });
+            if (homeSub && homeSub.id !== activeSub[cat.id]) {
+              activeSub[cat.id] = homeSub.id;
+              renderStep();
+              return;
+            }
+          }
+          if (en.photo) {
+            var pi = pickIndexIn(list);
+            if (pi >= 0 && (!stageItem || stageItem.file !== en.photo.file)) {
+              focus = pi;
+              focusByCat[cat.id] = focus;
+              stageCustom = false;
+              renderStage();
+              updateStrip();
+            }
+          }
+          renderRail();
+          /* Strip state: active thumb + pick check always mirror the
+             stage and the entry (amendment D). */
+          thumbBtns.forEach(function (r) {
             if (en.photo && en.photo.file === r.item.file) r.btn.classList.add("picked");
             else r.btn.classList.remove("picked");
           });
           var label = entryLabel(cat);
           status.textContent = label ? "Your pick: " + label : "";
-          similar.replaceChildren();
-          var sims = similarItems(cat, en.photo);
-          if (sims.length) {
-            similar.appendChild(el("span", "similar-label", "More like this:"));
-            sims.forEach(function (item) {
-              var sb = el("button", "similar-item");
-              var im = document.createElement("img");
-              im.alt = item.label;
-              armImgFallback(im, function () { sb.hidden = true; });
-              im.src = item.file;
-              sb.appendChild(im);
-              sb.addEventListener("click", function () { pickPhoto(cat, item); });
-              similar.appendChild(sb);
+          /* Pick control: picking the dream already on stage as the
+             pick would be a no-op — say so instead. */
+          var stageIsCustomPick = !!(en.upload || (stageCustom && en.text && !en.photo));
+          if (stageIsCustomPick || (stageItem && en.photo && en.photo.file === stageItem.file)) {
+            pickBtn.disabled = true;
+            pickBtn.textContent = "This is your pick ✓";
+          } else {
+            pickBtn.disabled = false;
+            pickBtn.textContent = "Pick this dream";
+          }
+          /* Amendment C: ONE forward control, two states. Until this
+             subject has a pick/upload/custom entry it is the muted
+             "Skip this step"; with an entry it is the full-strength
+             way forward ("See my board" when nothing else is left).
+             Position and size never change. */
+          var has = !!(en.photo || en.upload || en.text);
+          if (has) {
+            var remaining = 0;
+            it.categories.forEach(function (c) {
+              if (c.id === cat.id) return;
+              var ec = entries[c.id];
+              if (!ec.photo && !ec.upload && !ec.text) remaining++;
             });
-            similar.hidden = false;
-          } else { similar.hidden = true; }
+            next.textContent = remaining === 0 ? "See my board ▶" : "Next dream ▶";
+            next.className = "btn btn-primary board-forward";
+          } else {
+            next.textContent = "Skip this step";
+            next.className = "btn btn-ghost board-forward is-skip";
+          }
           vbox.replaceChildren();
           var vtext = null;
           if (en.photo || en.upload) vtext = cat.validation;
@@ -4314,7 +4744,13 @@
             }
           }
         };
+        renderRail();
+        renderStage();
+        renderStrip();
         refreshStep();
+        /* B58: arriving from the arrangement screen's "+ Add Dream"
+           slot opens this subject's custom panel directly. */
+        if (openCustomOnStep === cat.id) { openCustomOnStep = null; openCustom(); }
       }
 
       function titleNodes(text, blueWord) {
@@ -4342,7 +4778,7 @@
         }
         var lab = el("div", "tile-label");
         lab.appendChild(el("span", "tile-cat", cat.title));
-        if (src && e.photo) lab.appendChild(el("span", "tile-pick", e.photo.label));
+        if (src && e.photo) lab.appendChild(el("span", "tile-pick", captionFor(cat, e.photo)));
         if (src && e.upload) lab.appendChild(el("span", "tile-pick", "My own photo"));
         if (src && e.text) lab.appendChild(el("span", "tile-words", "“" + e.text + "”"));
         t.appendChild(lab);
@@ -4366,21 +4802,144 @@
       function renderBoard() {
         refreshStep = null;
         card.classList.add("card-board");
+        card.classList.add("card-bento");
+        card.classList.remove("card-step");
         card.replaceChildren();
+        clearWrapRows();
+        card.appendChild(el("div", "board-badge", "My Dream Board"));
         var title = el("div", "card-title board-title");
         titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });
         card.appendChild(title);
         card.appendChild(el("div", "card-instruction",
           viewer.name ? viewer.name + " — " + it.subtitle : it.subtitle));
-        var collage = el("div", "board-collage");
-        it.categories.forEach(function (cat, i) { collage.appendChild(tileEl(cat, i)); });
-        var words = el("div", "tile words-tile s5");
-        var wp = el("div", "words-text");
-        wp.appendChild(document.createTextNode("HOLD THAT "));
-        wp.appendChild(el("span", "blue", "PICTURE"));
-        words.appendChild(wp);
-        collage.appendChild(words);
-        card.appendChild(collage);
+
+        /* B57 ARRANGEMENT (Rob, 5 Dec 2026): before the finished-board
+           actions, the viewer arranges their picks — reorder the tiles
+           (tap two to swap; drag on desktop) and choose a layout. The
+           arrangement drives the on-screen collage AND the exported
+           image (Save / Wallpaper), so what they arrange is what they
+           get. Skipped subjects keep their (empty) tile, as before. */
+        card.appendChild(el("div", "arrange-note",
+          "Arrange your board — pick a layout, or turn on Customize Order to swap dreams around."));
+        var collageBox = el("div", "board-collage-box");
+        card.appendChild(collageBox);
+        var arrangeSelected = null;
+        var arrangeEnabled = false;   // B60: reordering is opt-in (Customize Order)
+        function swapCats(a, b) {
+          var ia = boardOrder.indexOf(a), ib = boardOrder.indexOf(b);
+          if (ia < 0 || ib < 0 || ia === ib) return;
+          boardOrder[ia] = b; boardOrder[ib] = a;
+          arrangeSelected = null;
+          renderCollage();
+        }
+        function renderCollage() {
+          collageBox.replaceChildren();
+          var collage = el("div", "board-collage layout-" + boardLayoutKind);
+          boardOrder.forEach(function (catId, di) {
+            var cat = catById(catId);
+            if (!cat) return;
+            var t = tileEl(cat, di);
+            if (boardLayoutKind === "grid") t.className = t.className.replace(/ s\d+/, " lay-cell");
+            else if (boardLayoutKind === "collage") t.className = t.className.replace(/ s\d+/, " cx" + di);
+            t.dataset.cat = catId;
+            t.classList.add("arrange-tile");
+            if (arrangeSelected === catId) t.classList.add("selected");
+            t.setAttribute("draggable", "true");
+            t.addEventListener("click", function () {
+              if (!arrangeEnabled) return;
+              if (!arrangeSelected) { arrangeSelected = catId; renderCollage(); }
+              else if (arrangeSelected === catId) { arrangeSelected = null; renderCollage(); }
+              else swapCats(arrangeSelected, catId);
+            });
+            t.addEventListener("dragstart", function (ev) {
+              if (!arrangeEnabled) { if (ev.preventDefault) ev.preventDefault(); return; }
+              try { ev.dataTransfer.setData("text/plain", catId); } catch (err) { /* shim */ }
+            });
+            t.addEventListener("dragover", function (ev) { if (ev.preventDefault) ev.preventDefault(); });
+            t.addEventListener("drop", function (ev) {
+              if (ev.preventDefault) ev.preventDefault();
+              if (!arrangeEnabled) return;
+              var src = null;
+              try { src = ev.dataTransfer.getData("text/plain"); } catch (err) { /* shim */ }
+              if (src) swapCats(src, catId);
+            });
+            collage.appendChild(t);
+          });
+          var words = el("div", "tile words-tile s5");
+          if (boardLayoutKind === "grid") words.className = words.className.replace(/ s\d+/, " lay-cell");
+          else if (boardLayoutKind === "collage") words.className = words.className.replace(/ s\d+/, " cx5");
+          var wp = el("div", "words-text");
+          wp.appendChild(document.createTextNode("HOLD THAT "));
+          wp.appendChild(el("span", "blue", "PICTURE"));
+          words.appendChild(wp);
+          collage.appendChild(words);
+          collageBox.appendChild(collage);
+          var pbtns = picker.querySelectorAll("button");
+          for (var pb = 0; pb < pbtns.length; pb++) {
+            if (pbtns[pb].dataset.layout === boardLayoutKind) pbtns[pb].classList.add("active");
+            else pbtns[pb].classList.remove("active");
+          }
+          /* Keep the recorded answer in step with the arrangement —
+             the first record happens at the end of renderBoard; every
+             later swap/layout change re-records over it. */
+          if (recorded) {
+            recordAnswer(it, {
+              board: sanitizedBoard(),
+              arrangement: { order: boardOrder.slice(), layout: boardLayoutKind }
+            });
+          }
+        }
+        /* B60 (Gemini package, adjudicated): the layout switcher is a
+           pill bar with the three named presets, and reordering sits
+           behind a Customize Order toggle — off by default, so the
+           board opens calm. */
+        var controls = el("div", "composer-controls");
+        var picker = el("div", "layout-picker");
+        [["hero", "Hero Spotlight"], ["grid", "Balanced Grid"], ["collage", "Editorial Collage"]].forEach(function (opt) {
+          var b = el("button", "btn btn-ghost small layout-btn", opt[1]);
+          b.dataset.layout = opt[0];
+          b.addEventListener("click", function () {
+            boardLayoutKind = opt[0];
+            arrangeSelected = null;
+            renderCollage();
+          });
+          picker.appendChild(b);
+        });
+        controls.appendChild(picker);
+        var custBtn = el("button", "btn btn-ghost small customize-toggle", "Customize Order");
+        custBtn.setAttribute("aria-pressed", "false");
+        custBtn.addEventListener("click", function () {
+          arrangeEnabled = !arrangeEnabled;
+          arrangeSelected = null;
+          if (arrangeEnabled) custBtn.classList.add("active");
+          else custBtn.classList.remove("active");
+          custBtn.setAttribute("aria-pressed", arrangeEnabled ? "true" : "false");
+          renderCollage();
+        });
+        controls.appendChild(custBtn);
+        card.appendChild(controls);
+        renderCollage();
+
+        /* B58: a dashed "+ Add Dream" slot in the bento — the custom-
+           dream entry on the arrangement screen (the filmstrip keeps
+           its own "+ Your own" tile during picking). It returns the
+           viewer to the first subject still missing a dream — or the
+           first subject when all five are filled — with that subject's
+           custom panel open. */
+        var addSlot = el("button", "add-dream-slot");
+        addSlot.appendChild(el("span", "add-dream-plus", "+"));
+        addSlot.appendChild(el("span", "add-dream-text", "Add Dream — type it or upload a photo"));
+        addSlot.addEventListener("click", function () {
+          var target = 0;
+          for (var i = 0; i < it.categories.length; i++) {
+            var ei = entries[it.categories[i].id];
+            if (!ei.photo && !ei.upload && !ei.text) { target = i; break; }
+          }
+          openCustomOnStep = it.categories[target].id;
+          step = target;
+          renderStep();
+        });
+        card.appendChild(addSlot);
 
         var close = el("div", "validation");
         textValidation(close, it.completeLine);
@@ -4451,7 +5010,10 @@
 
         if (!recorded) {
           recorded = true;
-          recordAnswer(it, { board: sanitizedBoard() });
+          recordAnswer(it, {
+            board: sanitizedBoard(),
+            arrangement: { order: boardOrder.slice(), layout: boardLayoutKind }
+          });
         }
       }
 
@@ -4462,7 +5024,7 @@
         wallpaper: { width: 1179, height: 2556 }
       };
 
-      function boardLayout(W, H) {
+      function boardLayout(W, H, kind) {
         var pad = Math.round(W * 0.045);
         var headerH = Math.round(H * 0.12);
         var footerH = Math.round(H * 0.045);
@@ -4470,11 +5032,32 @@
         var gridX = pad, gridY = pad + headerH;
         var gridW = W - pad * 2;
         var gridH = H - gridY - footerH - pad;
-        var cols = 4, rows = 3;
-        var cellW = (gridW - gap * (cols - 1)) / cols;
-        var cellH = (gridH - gap * (rows - 1)) / rows;
-        var spans = [[2, 2], [2, 1], [1, 1], [1, 1], [2, 1], [2, 1]];
-        var origins = [[0, 0], [2, 0], [2, 1], [3, 1], [0, 2], [2, 2]];
+        /* B57: the export honors the viewer's arrangement layout.
+           hero = the original spans; grid = six equal cells (3×2);
+           strip = one row of six square tiles, vertically centered. */
+        var cols, rows, spans, origins, cellW, cellH;
+        /* B60 (Gemini package, director-adjudicated): the third
+           preset is Editorial Collage — a mosaic distinct from the
+           hero spans — replacing the short-lived strip. */
+        if (kind === "grid") {
+          cols = 3; rows = 2;
+          cellW = (gridW - gap * (cols - 1)) / cols;
+          cellH = (gridH - gap * (rows - 1)) / rows;
+          spans = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
+          origins = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
+        } else if (kind === "collage") {
+          cols = 4; rows = 3;
+          cellW = (gridW - gap * (cols - 1)) / cols;
+          cellH = (gridH - gap * (rows - 1)) / rows;
+          spans = [[2, 1], [1, 1], [1, 1], [2, 2], [1, 2], [1, 2]];
+          origins = [[0, 0], [2, 0], [3, 0], [0, 1], [2, 1], [3, 1]];
+        } else {
+          cols = 4; rows = 3;
+          cellW = (gridW - gap * (cols - 1)) / cols;
+          cellH = (gridH - gap * (rows - 1)) / rows;
+          spans = [[2, 2], [2, 1], [1, 1], [1, 1], [2, 1], [2, 1]];
+          origins = [[0, 0], [2, 0], [2, 1], [3, 1], [0, 2], [2, 2]];
+        }
         var tiles = spans.map(function (sp, i) {
           return {
             index: i,
@@ -4494,8 +5077,10 @@
 
       function exportBoard(kind) {
         var size = EXPORT_SIZES[kind] || EXPORT_SIZES.standard;
-        var spec = boardLayout(size.width, size.height);
+        var spec = boardLayout(size.width, size.height, boardLayoutKind);
         spec.kind = kind;
+        spec.layout = boardLayoutKind;
+        spec.order = boardOrder.slice();
         lastExport = spec;
         logEvent("dreamboard_export", { interaction: it.id, kind: kind, width: spec.width, height: spec.height });
         drawExport(spec);
@@ -4550,7 +5135,10 @@
         g.fillText(cat.title, tile.x + 14, tile.y + tile.h - 34);
         if (label) {
           g.fillStyle = "#F5F6F8";
-          fitFont(g, label, tile.w - 28, Math.round(spec.width * 0.02 + 10), "800");
+          /* B58: dream titles set in the editorial serif (titles only —
+             the category line above stays Montserrat). */
+          var lpx = fitFont(g, label, tile.w - 28, Math.round(spec.width * 0.02 + 10), "800");
+          g.font = "italic 700 " + lpx + "px Georgia, 'Times New Roman', serif";
           g.fillText(label, tile.x + 14, tile.y + tile.h - 12);
         }
         g.restore();
@@ -4579,7 +5167,7 @@
           var ty = spec.header.y + titlePx;
           words.forEach(function (w, i) {
             if (i) { tx += g.measureText(" ").width; }
-            g.fillStyle = w === it.titleBlueWord ? "#3377F4" : "#F5F6F8";
+            g.fillStyle = w === it.titleBlueWord ? "#007AFF" : "#F5F6F8";
             g.fillText(w, tx, ty);
             tx += g.measureText(w).width;
           });
@@ -4594,7 +5182,8 @@
 
           // tiles without photos first (text / empty), placeholders for photos
           var jobs = spec.tiles.slice(0, it.categories.length).map(function (tile, i) {
-            var cat = it.categories[i], e = entries[cat.id];
+            /* B57: tiles are in the viewer's arranged display order. */
+            var cat = (spec.order && catById(spec.order[i])) || it.categories[i], e = entries[cat.id];
             var src = e.upload ? e.upload.dataUrl : (e.photo ? e.photo.file : null);
             return { tile: tile, cat: cat, e: e, src: src };
           });
@@ -4604,12 +5193,13 @@
             g.clip();
             if (!j.src && j.e.text) {
               var tg = g.createLinearGradient(j.tile.x, j.tile.y, j.tile.x + j.tile.w, j.tile.y + j.tile.h);
-              tg.addColorStop(0, "#3377F4"); tg.addColorStop(1, "#2456D8");
+              tg.addColorStop(0, "#007AFF"); tg.addColorStop(1, "#1E66BA");
               g.fillStyle = tg;
               g.fillRect(j.tile.x, j.tile.y, j.tile.w, j.tile.h);
               g.fillStyle = "#F5F6F8";
               g.textAlign = "center";
-              fitFont(g, "“" + j.e.text + "”", j.tile.w - 36, Math.round(spec.width * 0.03), "italic 900");
+              var tpx = fitFont(g, "“" + j.e.text + "”", j.tile.w - 36, Math.round(spec.width * 0.03), "italic 900");
+              g.font = "italic 700 " + tpx + "px Georgia, 'Times New Roman', serif";
               g.fillText("“" + j.e.text + "”", j.tile.x + j.tile.w / 2, j.tile.y + j.tile.h / 2);
               g.textAlign = "left";
             } else {
@@ -4633,7 +5223,7 @@
           roundRectPath(g, wt.x, wt.y, wt.w, wt.h, 18);
           g.fillStyle = "#1B2C3E";
           g.fill();
-          g.strokeStyle = "rgba(51,119,244,0.5)";
+          g.strokeStyle = "rgba(0,122,255,0.5)";
           g.stroke();
           g.textAlign = "center";
           var wpx = fitFont(g, "HOLD THAT PICTURE", wt.w - 30, Math.round(spec.width * 0.032), "italic 900");
@@ -4643,7 +5233,7 @@
           var wx = wt.x + (wt.w - w1 - w2) / 2;
           g.fillStyle = "#F5F6F8";
           g.fillText(seg1, wx + w1 / 2, wt.y + wt.h / 2 + wpx * 0.35);
-          g.fillStyle = "#3377F4";
+          g.fillStyle = "#007AFF";
           g.fillText(seg2, wx + w1 + w2 / 2, wt.y + wt.h / 2 + wpx * 0.35);
           g.textAlign = "left";
           g.restore();
@@ -5107,7 +5697,10 @@
     var calc = S.answers.calculator_spend;
     var cl = $("enroll-calc-line");
     var calcMo = calc ? (calc.backMonthly != null ? calc.backMonthly : calc.floorBackMonthly) : null;
-    if (calc && calcMo != null) {
+    /* B56: a stored 0 is NOT a viewer number (see the calculator's
+       zero-entry rule) — the line hides rather than print $0/mo · $0/yr
+       next to the viewer's real figures. */
+    if (calc && calcMo != null && calcMo > 0) {
       cl.textContent = en.calcLineTemplate
         .replace("{monthly}", fmtMoney(calcMo))
         .replace("{yearly}", fmtYearlyFromMonthly(calcMo));
