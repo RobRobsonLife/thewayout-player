@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Way Out — Presentation</title>
 <meta name="description" content="Someone who cares about you sent you this. A short film about why the old plan never gets to the American Dream — and the three steps out of the financial jar. About 21 minutes. Sound on.">
 <meta property="og:type" content="website">
@@ -92,9 +92,52 @@
          Back 15s, Forward 15s, Full screen, Sections, Speed),
          re-housed, not rebuilt — so every standing rule (B35 forward
          clamp and reached-only sections, B34 speeds, B41 stand-downs)
-         rides along untouched, and the film gets the space back. -->
+         rides along untouched, and the film gets the space back.
+         B63.2 (Rob, 5 Dec 2026, 21:32): the giant Play button
+         CONFUSED viewers during interactions — they could not tell
+         whether it picked the dream, advanced, or resumed the film —
+         and it ate real estate. The deck is now ONE slim row of
+         small, uniform frosted pills (~44px, none predominant):
+         Play/Pause, Speed, Sections, Menu. Speed and Sections move
+         OUT of the panel into the row (the same elements, ids and
+         handlers; their menus return to the B34/B35 upward-popover
+         behavior at row level); the Menu panel keeps Restart,
+         Back 15s, Forward 15s and Full screen. Styling lives in the
+         B63.2 block of player.css; no transport JS changed.
+         B63.3 (Rob's own mock, 5 Dec 2026, 22:01): while the Dream
+         Board card is up, this row becomes the BOARD's transport —
+         a circular play/pause toggle, the subject selector pill
+         ("1 of 5 • Calendar ▲", opening the subject sheet), and the
+         Menu pill, all ~48px; Speed moves INTO the Menu panel for
+         the duration. Two extra controls below serve that mode
+         only (player.js setBoardMode shows/hides them and moves
+         the Speed control); film screens keep the B63.2 row. -->
     <footer class="player-controls">
       <button id="btn-playpause" class="btn btn-primary btn-big">⏸ Pause</button>
+      <button id="btn-playpause-board" class="board-play-toggle" type="button" aria-label="Play or pause the film" hidden>▶</button>
+      <button id="board-subject-pill" class="board-subject-pill" type="button" aria-haspopup="true" aria-expanded="false" hidden>Dream Board ▲</button>
+      <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
+           button — the rates live in a small popover menu so nothing
+           pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
+           1x / 1.25x / 1.5x, capped at 1.5x by design. B47 housed it
+           in the Menu panel (rates expanded inline); B63.2 returns
+           it to the row, where the popover behavior applies. -->
+      <span id="speed-control" class="speed-control">
+        <button id="speed-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Speed · <span id="speed-current">1×</span> <span class="speed-chev" aria-hidden="true">▾</span></button>
+        <span id="speed-menu" class="speed-menu" role="menu" aria-label="Playback speed" hidden>
+          <button class="btn btn-ghost speed-btn" data-rate="1" role="menuitem">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25" role="menuitem">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5" role="menuitem">1.5×</button>
+        </span>
+      </span>
+      <!-- Sections (B35): a drop-up in the same shape as Speed. Only
+           sections the viewer has already reached are open; on the
+           first pass everything past their furthest point stays
+           locked. Items are built by player.js when the menu opens.
+           B47 housed it in the Menu panel (list expanded inline);
+           B63.2 returns it to the row as a drop-up popover. -->
+      <span id="sections-control" class="speed-control sections-control">
+        <button id="sections-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Sections <span class="speed-chev" aria-hidden="true">▾</span></button>
+        <span id="sections-menu" class="speed-menu sections-menu" role="menu" aria-label="Sections" hidden></span>
+      </span>
       <span id="menu-control" class="menu-control">
         <button id="menu-toggle" class="btn btn-ghost menu-toggle" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
         <span id="transport-menu" class="transport-menu" role="menu" aria-label="Playback menu" hidden>
@@ -105,26 +148,6 @@
           <button id="btn-back" class="btn btn-ghost">⏪ Back 15s</button>
           <button id="btn-forward" class="btn btn-ghost" hidden>⏩ Forward 15s</button>
           <button id="btn-fullscreen" class="btn btn-ghost">⛶ Full screen</button>
-          <!-- Sections (B35): a drop-up in the same shape as Speed. Only
-               sections the viewer has already reached are open; on the
-               first pass everything past their furthest point stays
-               locked. Items are built by player.js when the menu opens.
-               B47: inside the Menu panel the list expands inline. -->
-          <span id="sections-control" class="speed-control sections-control">
-            <button id="sections-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Sections <span class="speed-chev" aria-hidden="true">▾</span></button>
-            <span id="sections-menu" class="speed-menu sections-menu" role="menu" aria-label="Sections" hidden></span>
-          </span>
-          <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"
-               button — the rates live in a small popover menu so nothing
-               pushes the viewer to hurry (Rob, 30 Nov 2026). Exactly
-               1x / 1.25x / 1.5x, capped at 1.5x by design. B47: inside
-               the Menu panel the rates expand inline as rows. -->
-          <span id="speed-control" class="speed-control">
-            <button id="speed-toggle" class="btn btn-ghost speed-toggle" aria-haspopup="true" aria-expanded="false">Speed · <span id="speed-current">1×</span> <span class="speed-chev" aria-hidden="true">▾</span></button>
-            <span id="speed-menu" class="speed-menu" role="menu" aria-label="Playback speed" hidden>
-              <button class="btn btn-ghost speed-btn" data-rate="1" role="menuitem">1×</button><button class="btn btn-ghost speed-btn" data-rate="1.25" role="menuitem">1.25×</button><button class="btn btn-ghost speed-btn" data-rate="1.5" role="menuitem">1.5×</button>
-            </span>
-          </span>
         </span>
       </span>
       <div id="controls-note" class="controls-note" hidden></div>

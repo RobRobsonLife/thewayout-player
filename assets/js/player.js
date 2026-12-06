@@ -2304,6 +2304,8 @@
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
     $("btn-playpause").textContent = "⏸ Pause";
+    /* B63.3: the board's circular toggle mirrors the same state. */
+    var bb1 = $("btn-playpause-board"); if (bb1) bb1.textContent = "❚❚";
     /* B38: any play of the film also resumes standby priming (a card
        opening pauses the standby; its close path lands here). */
     playStandby();
@@ -2313,6 +2315,8 @@
     playIntent = false;
     video.pause();
     $("btn-playpause").textContent = "▶ Play";
+    /* B63.3: the board's circular toggle mirrors the same state. */
+    var bb2 = $("btn-playpause-board"); if (bb2) bb2.textContent = "▶";
     /* B32: a pause is a natural leaving point — snapshot progress. */
     saveProgress();
     /* B44: the same snapshot rides to the CRM, immediately. */
@@ -2454,7 +2458,58 @@
     render(it);
   }
 
+  /* B63.3 (Rob's own board mock, 5 Dec 2026, 22:01): while the
+     Dream Board card is up, the player's bottom row becomes the
+     board's own transport — a circular play/pause toggle, the
+     subject selector pill, and the Menu pill — and the Speed
+     control moves INTO the Menu panel (it has no row button in
+     Rob's mock). Every element keeps its id and handler; the
+     board toggle forwards its taps to the real Play/Pause button,
+     so the B40/B41 stand-down semantics ride along untouched.
+     Any other card — and the board closing — restores the B63.2
+     film row exactly. */
+  var boardModeObserver = null;
+  function setBoardMode(on) {
+    /* The test rigs' DOM shim has no document.body — the class
+       only drives CSS, so its absence there is harmless. */
+    var rootEl = document.body || document.documentElement;
+    if (rootEl && rootEl.classList) rootEl.classList.toggle("board-mode", !!on);
+    var speed = $("speed-control"), menu = $("transport-menu"),
+        foot = null,
+        toggle = $("menu-toggle"),
+        boardPlay = $("btn-playpause-board"),
+        pill = $("board-subject-pill");
+    if (on) {
+      if (speed && menu && speed.parentNode !== menu) menu.appendChild(speed);
+      if (toggle) toggle.textContent = "Menu ☰";
+      if (boardPlay) { boardPlay.hidden = false; boardPlay.textContent = (video && video.paused) ? "▶" : "❚❚"; }
+      if (pill) pill.hidden = false;
+      if (!boardModeObserver) {
+        var ov = $("overlay");
+        if (ov && window.MutationObserver) {
+          boardModeObserver = new MutationObserver(function () {
+            if (ov.hidden) setBoardMode(false);
+          });
+          boardModeObserver.observe(ov, { attributes: true, attributeFilter: ["hidden"] });
+        }
+      }
+    } else {
+      /* The footer lookup is guarded the same way: the b31 rig's
+         document has no querySelector. */
+      try { foot = document.querySelector(".player-controls"); } catch (e) { foot = null; }
+      if (speed && foot && speed.parentNode !== foot) {
+        var sec = $("sections-control");
+        if (sec && sec.parentNode === foot) foot.insertBefore(speed, sec);
+        else foot.appendChild(speed);
+      }
+      if (toggle) toggle.textContent = "☰ Menu";
+      if (boardPlay) boardPlay.hidden = true;
+      if (pill) pill.hidden = true;
+    }
+  }
+
   function openCard(it) {
+    setBoardMode(!!(it && it.type === "dreamboard"));
     var overlay = $("overlay");
     overlay.replaceChildren();
     overlay.hidden = false;
@@ -3303,8 +3358,21 @@
        whole board — picks discarded, no I-10 event, the close fell
        back to the baked demo board.) */
     if (answered && it.type === "dreamboard" && !ov.querySelector("button.board-continue")) answered = false;
+    /* B61: on the Dream Board's review screen the board's own Continue
+       is pinned at wrap level and always visible — the B40 backstop
+       would only duplicate it (Rob's device showed TWO Continue
+       buttons at once, catalogue D9). Stand the backstop down for
+       this one state; cardSafetyProceed routes to the board's own
+       Continue anyway, so the no-trap guarantee is unchanged. */
+    var boardReviewUp = it.type === "dreamboard" && !!ov.querySelector("button.board-continue");
     var narrGate = tr.narrPlayed && (!tr.narrEndAt || now - tr.narrEndAt < 3000);
     if (answered) {
+      if (boardReviewUp) {
+        if (fbBtn) fbBtn.hidden = true;
+        if (skipBtn) skipBtn.hidden = true;
+        row.hidden = true;
+        return;
+      }
       /* Proceed backstop (B40, unchanged purpose): 8s after the card
          opened, never while narration is playing or within 3s of it
          ending, so the B35 no-Continue natural path (validation plays,
@@ -4179,6 +4247,87 @@
       var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
       it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
 
+      /* B63.3 (Rob's own mock, 5 Dec 2026): the five-slot dock is
+         retired. The subjects live behind the footer's selector
+         pill ("1 of 5 • Calendar ▲") as a pop-up sheet over the
+         stage — the same five subjects, the same line icons, the
+         same check states the dock carried, and a tap jumps exactly
+         where a dock tap jumped (step = ci; renderStep()). */
+      function boardShortName(c) {
+        var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
+        return names[c.id] || c.title.replace(/^THE\s+/i, "");
+      }
+      var SUBJECT_ICONS = {
+        calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.2" cy="14.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.8" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></svg>',
+        escape: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',
+        home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
+        ride: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.5 5.1 9.9A2 2 0 0 1 7 8.4h10a2 2 0 0 1 2 1.5l1.5 5.6"/><path d="M3 15.5h18"/><circle cx="7.4" cy="17.9" r="1.7"/><circle cx="16.6" cy="17.9" r="1.7"/><path d="M9.1 17.9h5.8M3.5 17.9h2.2M18.3 17.9h2.2"/></svg>',
+        legacy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 6.9 5.6 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.3 0 4.4 1.9 4.4 4.6 0 3.7-3.5 6.9-8.5 10.9z"/></svg>',
+        generic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/></svg>'
+      };
+      var subjectPill = $("board-subject-pill");
+      var sheetBackdrop = null, subjectSheet = null;
+      function renderSubjectSheet() {
+        if (!subjectSheet) return;
+        subjectSheet.replaceChildren();
+        it.categories.forEach(function (c, ci) {
+          var en = entries[c.id];
+          var row = el("button", "b3-subject-row");
+          if (ci === step) row.classList.add("current");
+          var ic = el("span", "b2-dock-icon");
+          try { ic.innerHTML = SUBJECT_ICONS[c.id] || SUBJECT_ICONS.generic; } catch (err) { ic.textContent = "•"; }
+          row.appendChild(ic);
+          row.appendChild(el("span", "b3-subject-name", boardShortName(c)));
+          if (en.photo || en.upload || en.text) row.appendChild(el("span", "b3-subject-check", "✓"));
+          else if (ci === step) row.appendChild(el("span", "b3-subject-state", "Current"));
+          row.setAttribute("aria-label", c.title + (ci === step ? " (current)" : ""));
+          row.addEventListener("click", function () {
+            closeSubjectSheet();
+            if (ci !== step) { step = ci; renderStep(); }
+          });
+          subjectSheet.appendChild(row);
+        });
+      }
+      function buildSubjectSheet() {
+        sheetBackdrop = el("div", "b3-sheet-backdrop");
+        sheetBackdrop.hidden = true;
+        sheetBackdrop.addEventListener("click", closeSubjectSheet);
+        subjectSheet = el("div", "b3-subject-sheet");
+        subjectSheet.hidden = true;
+        subjectSheet.setAttribute("role", "menu");
+        subjectSheet.setAttribute("aria-label", "Choose a subject");
+        ctx.overlay.appendChild(sheetBackdrop);
+        ctx.overlay.appendChild(subjectSheet);
+      }
+      function openSubjectSheet() {
+        if (!subjectSheet) buildSubjectSheet();
+        renderSubjectSheet();
+        sheetBackdrop.hidden = false;
+        subjectSheet.hidden = false;
+        if (subjectPill) subjectPill.setAttribute("aria-expanded", "true");
+      }
+      function closeSubjectSheet() {
+        if (sheetBackdrop) sheetBackdrop.hidden = true;
+        if (subjectSheet) subjectSheet.hidden = true;
+        if (subjectPill) subjectPill.setAttribute("aria-expanded", "false");
+      }
+      function updateSubjectUI() {
+        if (subjectPill) {
+          subjectPill.textContent = step < it.categories.length
+            ? (step + 1) + " of " + it.categories.length + " • " + boardShortName(it.categories[step]) + " ▲"
+            : "Dream Board ▲";
+        }
+        if (subjectSheet && !subjectSheet.hidden) renderSubjectSheet();
+      }
+      if (subjectPill) {
+        /* onclick (assignment, not addEventListener): a re-entered
+           board replaces the previous activation's handler. */
+        subjectPill.onclick = function () {
+          if (subjectSheet && !subjectSheet.hidden) closeSubjectSheet();
+          else openSubjectSheet();
+        };
+      }
+
       function catById(id) {
         for (var i = 0; i < it.categories.length; i++) if (it.categories[i].id === id) return it.categories[i];
         return null;
@@ -4292,34 +4441,53 @@
       function renderStep() {
         if (streamIo) { streamIo.disconnect(); streamIo = null; }
         card.replaceChildren();
-        /* B49 (Rob, 5 Dec 2026): the step card is board-wide from the
-           FIRST step, and the previous step's wrap-level rows are
-           cleared here, since the pinned rows live in the wrap. B57:
-           card-step makes the step card a no-scroll flex column — the
-           stage is the only flexible region; header, subject rail,
-           filmstrip and the pinned control row never move. */
+        /* B61 — Gemini-style rebuild (Rob's directive, 5 Dec 2026).
+           The step screen is Gemini's Phase 1 "Focus Stage + Dock":
+           one slim header row, one single-line subline, the stage as
+           the ONLY flexible region, the subject dock and the control
+           pill pinned below. The old stack (kicker + title + 3-line
+           instruction + subcategory chips row + filmstrip + pick-status
+           + validation box) made the stage the only shock absorber, so
+           on a real phone every chrome pixel came out of the stage —
+           the Ride stage collapsed to a ~40px slit (device catalogue
+           D1/D2). The filmstrip is retired (Gemini Phase 1 has none;
+           "+ Your own" is the last card of the flip sequence), the
+           validation moment moves INTO the stage as an overlay built
+           from the pick entry itself, and the dock carries icons at
+           every width (the desktop side rail is retired). */
         card.classList.add("card-board");
         card.classList.add("card-step");
+        card.classList.add("card-b2");
         card.classList.remove("card-bento");
         clearWrapRows();
+        var wrap0 = card.parentNode;
+        if (wrap0) wrap0.classList.add("wrap-b2");
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
         var e = entries[cat.id];
 
-        card.appendChild(el("div", "card-kicker", "Your dream board — " + (step + 1) + " of " + it.categories.length));
-        card.appendChild(el("div", "card-title", cat.title));
-        var instr = cat.descriptor + ". " + (step === 0 && it.intro ? it.intro + " " : "") + (it.instruction || "");
-        card.appendChild(el("div", "card-instruction", instr));
+        function shortName(c) {
+          var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
+          return names[c.id] || c.title.replace(/^THE\s+/i, "");
+        }
 
-        /* ---- B57 stage model (Rob, 5 Dec 2026, superseding the B10
-           stream and the short-lived grid plan): the problem with every
-           earlier browse surface was real estate — "little tiny slits."
-           Now ONE dream owns the stage: a full-bleed main stage the
-           viewer flips through (arrows / swipe / filmstrip), a slim
-           pinned filmstrip of the category's choices for direct jumps,
-           and the five-subject rail — which is also the progress strip —
-           pinned above the stage. Picking is never a one-way door: the
-           stage, the strip and the labels always agree (amendment D). */
+        /* ---------- slim header: Back · progress pill --------------
+           B63 (Rob's minimal-button vision, 5 Dec 2026): the header
+           band is gone — no center label, no instruction subline.
+           What remains is a whisper row: a borderless Back ghost and
+           the progress pill. The instruction text moves onto the
+           photo: the stage caption's own line under the headline
+           carries the guidance, and the custom card explains
+           type/upload where that choice actually lives. */
+        var head = el("div", "b2-head");
+        var backBtn = el("button", "b2-back", "‹ Back");
+        backBtn.setAttribute("aria-label", "Back — rewatch that part");
+        backBtn.addEventListener("click", function () { escapeCardBack(it); });
+        head.appendChild(backBtn);
+        head.appendChild(el("div", "b2-progress",
+          (step + 1) + " of " + it.categories.length + " • " + shortName(cat)));
+        card.appendChild(head);
+
         function currentList() {
           var sub = activeSubcat(cat);
           return sub ? (sub.gallery || []) : (cat.gallery || []);
@@ -4331,71 +4499,42 @@
           return -1;
         }
         var list = currentList();
+        /* Focus is an index into the list; list.length is the custom
+           card ("Your own") that closes every subject's sequence. */
         var focus = focusByCat[cat.id];
-        if (focus == null || focus >= list.length) {
-          focus = pickIndexIn(list);
-          if (focus < 0) focus = 0;
+        if (focus == null || focus > list.length) {
+          var pi0 = pickIndexIn(list);
+          if (e.photo && pi0 >= 0) focus = pi0;
+          else if (!e.photo && (e.upload || e.text)) focus = list.length;
+          else focus = 0;
           focusByCat[cat.id] = focus;
         }
-        /* The stage shows the viewer's own entry (upload / typed words)
-           until they tap a gallery dream in the strip or flip. */
-        var stageCustom = !e.photo && !!(e.upload || e.text);
+        var validationKey = null;   /* entry identity the validation layer was last synced to */
+        var validationDismissed = false;
 
-        /* ---------- subjects: side rail (desktop) + pill dock (mobile)
-           B59 (Rob, 5 Dec 2026): the five subjects are the progress
-           strip in two skins — a side rail on wide stages, and on
-           phones a pill dock in the thumb zone (styled on the Starfish
-           app's category bar: dark pill, active subject lit azure
-           with a cyan glow), pinned directly above the control pill
-           as one static bottom cluster. Both are rendered from the
-           same state, so they can never disagree. */
+        /* ---------- subject UI (B63.3: pill + sheet, no dock) ----- */
         var main = el("div", "board-main");
         card.appendChild(main);
-        var rail = el("div", "subject-rail");
-        main.appendChild(rail);
-        var dock = el("div", "subject-dock");
         var stageCol = el("div", "stage-col");
         main.appendChild(stageCol);
-        function renderRail() {
-          buildSlots(rail);
-          buildSlots(dock);
-        }
-        function buildSlots(container) {
-          container.replaceChildren();
-          it.categories.forEach(function (c, ci) {
-            var en = entries[c.id];
-            var slot = el("button", "subject-slot");
-            slot.dataset.cat = c.id;
-            var src = en.upload ? en.upload.dataUrl : (en.photo ? en.photo.file : null);
-            if (src) {
-              var im = document.createElement("img");
-              im.alt = ""; im.src = src;
-              slot.appendChild(im);
-              slot.classList.add("filled");
-            } else if (en.text) {
-              slot.classList.add("filled", "text-filled");
-              slot.appendChild(el("span", "subject-initial", "“”"));
-            } else {
-              slot.appendChild(el("span", "subject-initial", shortName(c).charAt(0)));
-            }
-            slot.appendChild(el("span", "subject-label", shortName(c)));
-            if (en.photo || en.upload || en.text) slot.appendChild(el("span", "subject-check", "✓"));
-            if (ci === step) slot.classList.add("current");
-            slot.setAttribute("aria-label", c.title + (ci === step ? " (current)" : ""));
-            slot.addEventListener("click", function () {
-              if (ci !== step) { step = ci; renderStep(); }
-            });
-            container.appendChild(slot);
-          });
-        }
-        function shortName(c) {
-          var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
-          return names[c.id] || c.title.replace(/^THE\s+/i, "");
+        function renderDock() {
+          /* B63.3 (Rob's mock): the five-slot dock row is retired.
+             The subjects live behind the footer's selector pill as
+             a pop-up sheet (outer scope); this refresh — called
+             everywhere the dock refresh was — keeps the pill's
+             position label and the sheet's check states current. */
+          updateSubjectUI();
         }
 
-        /* ---------- subcategory chips (Ride Top-25 lists) ----------- */
+        /* ---------- subcategory chips: an overlay ON the stage -----
+           Zero layout height, so the Ride stage is exactly as tall as
+           every other subject's (D1/D2). */
         if (cat.subcategories && cat.subcategories.length) {
-          var chips = el("div", "subcat-chips");
+          /* B62: flag the column so the position counter can drop
+             below the chip row (gate fix 2) — no chip is ever cut
+             by the counter badge. */
+          stageCol.classList.add("has-chips");
+          var chips = el("div", "b2-chips");
           cat.subcategories.forEach(function (s) {
             var rb = el("button", "rail-btn", s.title);
             rb.dataset.sub = s.id;
@@ -4407,80 +4546,25 @@
         }
 
         /* ---------- main stage -------------------------------------- */
-        var stage = el("div", "dream-stage");
+        var stage = el("div", "dream-stage b2-stage");
         stageCol.appendChild(stage);
-        var stageItem = null;      // gallery item currently on stage
-        var stageBadge = null;     // "Your current pick" element, if any
-        function renderStage() {
-          stage.replaceChildren();
-          stage.classList.remove("img-fallback");
-          stageItem = null;
-          stageBadge = null;
-          var en = entries[cat.id];
-          if (stageCustom && en.upload) {
-            var uimg = document.createElement("img");
-            uimg.alt = "My own photo";
-            uimg.src = en.upload.dataUrl;
-            stage.appendChild(uimg);
-            stage.appendChild(stageCap("My own photo", null, true, false));
-            return;
-          }
-          if (stageCustom && en.text) {
-            var tbox = el("div", "dream-stage-text", "“" + en.text + "”");
-            stage.appendChild(tbox);
-            stage.appendChild(stageCap(en.text, null, true, false));
-            return;
-          }
-          var item = list[focus];
-          if (!item) return;
-          stageItem = item;          var img = document.createElement("img");
-          img.alt = item.label;
-          armImgFallback(img, function () { stage.classList.add("img-fallback"); });
-          img.src = item.file;
-          stage.appendChild(img);
-          /* Final-pass wiring (5 Dec 2026): the pick's CLIP plays on
-             this focused stage view — the pick/validation surface —
-             and nowhere else. The filmstrip renders posters only and
-             never loads a clip. The clip is muted + looped over its
-             poster; a clip absent from the deploy (or erroring) leaves
-             the poster standing, the designed fallback. */
-          if (item.clip && it.clipBase) {
-            try {
-              var cv = document.createElement("video");
-              cv.className = "dream-full-clip";
-              cv.muted = true; cv.loop = true; cv.autoplay = true;
-              cv.setAttribute("playsinline", ""); cv.setAttribute("webkit-playsinline", "");
-              cv.poster = item.file;
-              /* B49: hide the poster the moment the clip element
-                 exists — the clip carries the same poster, so nothing
-                 is lost, and the two never stack as half-height flex
-                 siblings. The error path restores the poster. */
-              img.style.display = "none";
-              cv.addEventListener("canplay", function () { img.style.display = "none"; });
-              cv.addEventListener("error", function () { img.style.display = ""; cv.remove(); });
-              cv.src = it.clipBase + item.clip;
-              stage.appendChild(cv);
-              var cp = cv.play && cv.play();
-              if (cp && cp.catch) cp.catch(function () { /* poster stands */ });
-            } catch (err) { /* poster stands */ }
-          }
-          stage.appendChild(stageCap(captionFor(cat, item), item.description,
-            !!(en.photo && en.photo.file === item.file), true));
-          if (list.length > 1) {
-            var prev = el("button", "dream-stage-nav prev", "‹");
-            prev.setAttribute("aria-label", "Previous dream");
-            if (focus <= 0) { prev.disabled = true; prev.classList.add("off"); }
-            prev.addEventListener("click", function () { flip(-1); });
-            var nxt = el("button", "dream-stage-nav next", "›");
-            nxt.setAttribute("aria-label", "Next dream");
-            if (focus >= list.length - 1) { nxt.disabled = true; nxt.classList.add("off"); }
-            nxt.addEventListener("click", function () { flip(1); });
-            stage.appendChild(prev);
-            stage.appendChild(nxt);
-            stage.appendChild(el("div", "dream-stage-pos", (focus + 1) + " of " + list.length));
-          }
-        }
+        /* B63.3 (Rob's mock): the headline block — serif headline,
+           description, helper line — sits BELOW the photo on the
+           dark ground, not overlaid on the picture. The caption
+           node is built exactly as before (stageCap) and lands in
+           this zone under the stage; a uniform reserved height
+           keeps every subject's stage the same size. */
+        var capZone = el("div", "b3-capzone");
+        stageCol.appendChild(capZone);
+        var stageItem = null;
+        function isCustomFocus() { return focus >= list.length; }
+
         function stageCap(label, desc, isPick, editable) {
+          /* One caption node, built complete and swapped atomically
+             with the poster — two headlines can never coexist (D3),
+             and the caption zone lives at the stage's bottom, clear
+             of the position pill (top-right) and the nav arrows
+             (mid-height), so nothing prints over the headline (D4). */
           var cap = el("div", "dream-stage-cap");
           var lab = el("div", "dream-full-label", label);
           if (editable) {
@@ -4492,18 +4576,26 @@
           cap.appendChild(lab);
           if (desc) cap.appendChild(el("div", "dream-full-desc", desc));
           if (isPick) {
-            stageBadge = el("div", "dream-full-picked", "Your current pick");
-            cap.appendChild(stageBadge);
+            cap.appendChild(el("div", "dream-full-picked", "Your current pick"));
+          } else {
+            var en2 = entries[cat.id];
+            var pl = entryLabel(cat);
+            if (pl && (en2.photo || en2.upload || en2.text)) {
+              cap.appendChild(el("div", "dream-full-picked b2-yourpick", "Your pick: " + pl));
+            }
           }
           if (editable) cap.appendChild(el("div", "dream-full-edit-hint", "Tap the headline to make it yours"));
           return cap;
         }
-        /* Amendment A (part 1): the headline is a caption the viewer
-           can personalize inline — text only, the photo stays. The
-           edit attaches to the dream (per category + file), so the
-           filmstrip tile, the stage and the finished board all show
-           the same words (amendment D state sync). */
+
         function editCaption(labEl, item) {
+          /* Amendment A (part 1): the headline is a caption the viewer
+             can personalize inline — text only, the photo stays. The
+             edit attaches to the dream (per category + file), so the
+             stage and the finished board all show the same words
+             (amendment D state sync). B61: the filmstrip half of that
+             sync is retired with the strip; refreshStep re-renders the
+             stage caption from captionFor, the same source. */
           if (labEl.dataset.editing) return;
           labEl.dataset.editing = "1";
           var input = document.createElement("input");
@@ -4525,7 +4617,6 @@
             if (input.parentNode) input.parentNode.replaceChild(labEl, input);
             labEl.textContent = captionFor(cat, item);
             delete labEl.dataset.editing;
-            refreshStripLabels();
             if (refreshStep) refreshStep();
           }
           input.addEventListener("blur", function () { commit(true); });
@@ -4534,121 +4625,220 @@
             else if (ev.key === "Escape") { ev.preventDefault(); commit(false); }
           });
         }
+
+        function customEditPill(label) {
+          var b = el("button", "b2-stage-pill-btn", label);
+          b.addEventListener("click", function () { openCustom(); });
+          return b;
+        }
+
+        function appendNav() {
+          var prev = el("button", "dream-stage-nav prev", "‹");
+          prev.setAttribute("aria-label", "Previous dream");
+          if (focus <= 0) { prev.disabled = true; prev.classList.add("off"); }
+          prev.addEventListener("click", function () { flip(-1); });
+          var nxt = el("button", "dream-stage-nav next", "›");
+          nxt.setAttribute("aria-label", "Next dream");
+          if (focus >= list.length) { nxt.disabled = true; nxt.classList.add("off"); }
+          nxt.addEventListener("click", function () { flip(1); });
+          stage.appendChild(prev);
+          stage.appendChild(nxt);
+          stage.appendChild(el("div", "dream-stage-pos",
+            isCustomFocus() ? "Your own" : (focus + 1) + " of " + list.length));
+        }
+
+        function renderStage() {
+          stage.replaceChildren();
+          capZone.replaceChildren();
+          stage.classList.remove("img-fallback");
+          stageItem = null;
+          var en = entries[cat.id];
+          /* B63: the pick pill stands down on the empty custom card
+             (see refreshStep) — flips land here, not in refreshStep,
+             so the state is applied here too. pickBtn is assigned
+             before renderStage is ever invoked. */
+          if (pickBtn) {
+            if (isCustomFocus() && !en.upload && !en.text) pickBtn.classList.add("b3-off");
+            else pickBtn.classList.remove("b3-off");
+          }
+          if (isCustomFocus()) {
+            /* The custom card is the last stop of the flip sequence:
+               the "+ Your own" creation surface (panel) opens from
+               here; an existing upload/typed dream shows full-stage
+               like any other pick. */
+            if (en.upload) {
+              var uimg = document.createElement("img");
+              uimg.alt = "My own photo";
+              uimg.className = "b2-poster";
+              uimg.src = en.upload.dataUrl;
+              stage.appendChild(uimg);
+              var capU = stageCap("My own photo", "Your own picture, in this subject's place.", true, false);
+              var pillU = customEditPill("Change it");
+              pillU.classList.add("b2-cap-pill");
+              capU.appendChild(pillU);
+              capZone.appendChild(capU);
+            } else if (en.text) {
+              stage.appendChild(el("div", "dream-stage-text", "“" + en.text + "”"));
+              var capT = stageCap(en.text, null, true, false);
+              var pillT = customEditPill("Edit it");
+              pillT.classList.add("b2-cap-pill");
+              capT.appendChild(pillT);
+              capZone.appendChild(capT);
+            } else {
+              var empty = el("div", "b2-custom-empty");
+              empty.appendChild(el("div", "b2-custom-plus", "+"));
+              empty.appendChild(el("div", "b2-custom-title", "Your own dream"));
+              empty.appendChild(el("div", "b2-custom-line",
+                "None of these feel like yours? Type it in your own words, or upload a photo of your own."));
+              var addB = el("button", "btn btn-primary b2-custom-btn", "Add yours");
+              addB.addEventListener("click", function () { openCustom(); });
+              empty.appendChild(addB);
+              stage.appendChild(empty);
+            }
+            appendNav();
+            return;
+          }
+          var item = list[focus];
+          if (!item) return;
+          stageItem = item;
+          /* B50 (unchanged): the stage is a still photo browser with a
+             living layer — the focused dream's short clip plays
+             silently over its poster when the manifest carries one;
+             posters that 404 hold the slate gradient via armImgFallback
+             (the 16 Kenyon/Utah photos pending delivery). */
+          var img = document.createElement("img");
+          img.alt = item.label;
+          img.className = "b2-poster";
+          armImgFallback(img, function () { stage.classList.add("img-fallback"); });
+          img.src = item.file;
+          stage.appendChild(img);
+          if (item.clip && it.clipBase) {
+            try {
+              var cv = document.createElement("video");
+              cv.className = "dream-full-clip";
+              cv.muted = true; cv.loop = true; cv.autoplay = true;
+              cv.setAttribute("playsinline", ""); cv.setAttribute("webkit-playsinline", "");
+              cv.poster = item.file;
+              /* B61: the poster STANDS until the clip can play — the
+                 old build hid it the moment the element existed, which
+                 is the ~2s black stage on flips (D8). */
+              cv.addEventListener("canplay", function () { cv.classList.add("b2-live"); });
+              cv.addEventListener("error", function () { cv.remove(); });
+              cv.src = it.clipBase + item.clip;
+              stage.appendChild(cv);
+              var cp = cv.play && cv.play();
+              if (cp && cp.catch) cp.catch(function () { /* poster stands */ });
+            } catch (err) { /* poster stands */ }
+          }
+          capZone.appendChild(stageCap(captionFor(cat, item), item.description,
+            !!(en.photo && en.photo.file === item.file), true));
+          appendNav();
+          /* Warm the next poster's cache so a flip lands on a loaded
+             still, never on black. */
+          var nItem = list[focus + 1];
+          if (nItem && nItem.file) { try { var pre = new window.Image(); pre.src = nItem.file; } catch (err) { /* cache warm is best-effort */ } }
+        }
+
         function flip(dir) {
           var nf = focus + dir;
-          if (nf < 0 || nf >= list.length) return;
-          stageCustom = false;
+          if (nf < 0 || nf > list.length) return;
           focus = nf;
           focusByCat[cat.id] = focus;
+          validationDismissed = true;
           renderStage();
-          updateStrip();
+          updateValidation();
         }
-        /* Swipe to flip (touch + mouse drag), ignoring taps that start
-           on a control or the caption editor. */
-        var swipeX = null;
-        function swipeStart(x, target) {
-          if (!target || (target.closest && target.closest("button, input, .dream-full-label"))) { swipeX = null; return; }
-          swipeX = x;
+        /* B50: swipe the stage to browse (touch + pointer). Small
+           movements are taps; buttons, inputs and the editable
+           headline are never treated as swipes. */
+        var swipeX = null, swipeY = null;
+        function swipeStart(x, y, target) {
+          if (target && target.closest && target.closest("button, input, .dream-full-label, .b2-chips")) { swipeX = null; return; }
+          swipeX = x; swipeY = y;
         }
-        function swipeEnd(x) {
-          if (swipeX == null || x == null) { swipeX = null; return; }
-          var dx = x - swipeX;
+        function swipeEnd(x, y) {
+          if (swipeX == null) return;
+          var dx = x - swipeX, dy = y - swipeY;
           swipeX = null;
-          if (dx <= -40) flip(1);
-          else if (dx >= 40) flip(-1);
+          if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx < 0 ? 1 : -1);
         }
         stage.addEventListener("touchstart", function (ev) {
-          swipeStart(ev.touches && ev.touches[0] ? ev.touches[0].clientX : null, ev.target);
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) swipeStart(t.clientX, t.clientY, ev.target);
         }, { passive: true });
         stage.addEventListener("touchend", function (ev) {
-          swipeEnd(ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : null);
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) swipeEnd(t.clientX, t.clientY);
         }, { passive: true });
         stage.addEventListener("pointerdown", function (ev) {
           if (ev.pointerType === "touch") return;
-          swipeStart(ev.clientX, ev.target);
+          swipeStart(ev.clientX, ev.clientY, ev.target);
         });
         stage.addEventListener("pointerup", function (ev) {
           if (ev.pointerType === "touch") return;
-          swipeEnd(ev.clientX);
+          swipeEnd(ev.clientX, ev.clientY);
         });
 
-        /* ---------- category filmstrip ------------------------------ */
-        var strip = el("div", "filmstrip");
-        var track = el("div", "filmstrip-track");
-        strip.appendChild(track);
-        stageCol.appendChild(strip);
-        var thumbBtns = [];
-        /* B36 pattern, horizontal: gate strip photo loads on proximity
-           to the strip's own viewport so the Ride step never fires
-           hundreds of requests at open. No IntersectionObserver (older
-           browser, test shim): load immediately. */
-        if (typeof IntersectionObserver === "function") {
-          streamIo = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-              if (en.isIntersecting && streamIo) {
-                var im = en.target;
-                streamIo.unobserve(im);
-                if (im.dataset && im.dataset.src) im.src = im.dataset.src;
-              }
-            });
-          }, { root: track, rootMargin: "400px" });
+        /* ---------- validation overlay: the pick, full-stage -------
+           The validation moment is unchanged (pick → the picked dream
+           full-screen + validation text + the spoken line; the viewer
+           proceeds with the forward control) — but the surface is now
+           an overlay INSIDE the stage, built from the entry itself:
+           the picture is entries[cat].photo.file / the upload, and the
+           caption is entryLabel(cat) — the same source the recap
+           reads. Photo and words can never describe two different
+           dreams (catalogue addendum), and no line can be clipped
+           behind the dock because the overlay's box is the stage's
+           own box (D5/D6). */
+        var vlayer = el("div", "b2-validation");
+        vlayer.hidden = true;
+        stageCol.appendChild(vlayer);
+        vlayer.addEventListener("touchstart", function (ev) {
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) swipeStart(t.clientX, t.clientY, ev.target);
+        }, { passive: true });
+        vlayer.addEventListener("touchend", function (ev) {
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) swipeEnd(t.clientX, t.clientY);
+        }, { passive: true });
+        function entryKey(en) {
+          if (en.photo) return "photo:" + en.photo.file;
+          if (en.upload) return "upload";
+          if (en.text) return "text:" + en.text;
+          return null;
         }
-        function deferStripImg(img, src) {
-          if (streamIo) { img.dataset.src = src; streamIo.observe(img); }
-          else img.src = src;
-        }
-        function renderStrip() {
-          track.replaceChildren();
-          thumbBtns = [];
-          list.forEach(function (item, idx) {
-            var b = el("button", "strip-thumb");
-            var img = document.createElement("img");
-            img.alt = item.label; img.loading = "lazy"; img.decoding = "async";
-            armImgFallback(img, function () { b.classList.add("img-fallback"); });
-            deferStripImg(img, item.file);
-            b.appendChild(img);
-            var lab = el("span", "g-label", captionFor(cat, item));
-            b.appendChild(lab);
-            b.appendChild(el("span", "tile-check", "✓"));
-            if (idx === focus && !stageCustom) b.classList.add("active");
-            var en = entries[cat.id];
-            if (en.photo && en.photo.file === item.file) b.classList.add("picked");
-            b.addEventListener("click", function () {
-              stageCustom = false;
-              focus = idx;
-              focusByCat[cat.id] = focus;
-              renderStage();
-              updateStrip();
-            });
-            track.appendChild(b);
-            thumbBtns.push({ item: item, btn: b, label: lab });
-          });
-          var customTile = el("button", "strip-thumb strip-custom");
-          customTile.appendChild(el("span", "strip-custom-plus", "+"));
-          customTile.appendChild(el("span", "g-label", "Your own"));
-          customTile.addEventListener("click", function () { openCustom(); });
-          track.appendChild(customTile);
-          scrollActiveIntoView();
-        }
-        function refreshStripLabels() {
-          thumbBtns.forEach(function (r) { r.label.textContent = captionFor(cat, r.item); });
-        }
-        function updateStrip() {
-          thumbBtns.forEach(function (r, idx) {
-            if (idx === focus && !stageCustom) r.btn.classList.add("active");
-            else r.btn.classList.remove("active");
-          });
-          scrollActiveIntoView();
-        }
-        function scrollActiveIntoView() {
-          var active = track.querySelector(".strip-thumb.active");
-          if (!active || !track.scrollTo || !active.getBoundingClientRect || !track.getBoundingClientRect) return;
-          var x = active.getBoundingClientRect().left - track.getBoundingClientRect().left + (track.scrollLeft || 0)
-            - (track.clientWidth - active.getBoundingClientRect().width) / 2;
-          track.scrollTo({ left: Math.max(0, x), behavior: "smooth" });
+        function updateValidation() {
+          var en = entries[cat.id];
+          var key = entryKey(en);
+          if (key !== validationKey) {
+            validationKey = key;
+            if (key) validationDismissed = false;   /* a new pick surfaces its validation */
+          }
+          if (!key || validationDismissed) { vlayer.hidden = true; return; }
+          vlayer.replaceChildren();
+          var src = en.upload ? en.upload.dataUrl : (en.photo ? en.photo.file : null);
+          if (src) {
+            var vimg = document.createElement("img");
+            vimg.alt = "";
+            vimg.src = src;
+            vlayer.appendChild(vimg);
+          }
+          var vshade = el("div", "b2-val-shade");
+          vshade.appendChild(el("div", "b2-val-pick", (en.photo || en.upload) ? "Your pick" : "Your words"));
+          vshade.appendChild(el("div", "b2-val-cap", entryLabel(cat) || ""));
+          var vtext = (en.photo || en.upload) ? cat.validation : it.typedValidation;
+          if (vtext) textValidation(vshade, vtext);
+          var keep = el("button", "btn btn-ghost small b2-val-keep", "Keep looking");
+          keep.addEventListener("click", function () { validationDismissed = true; updateValidation(); });
+          vshade.appendChild(keep);
+          vlayer.appendChild(vshade);
+          vlayer.hidden = false;
         }
 
-        /* ---------- custom dream panel (amendment A, part 2) -------- */
+        /* ---------- custom dream panel ("+ Your own") ---------------
+           The shipped panel, unchanged but for the focus model: the
+           custom card is the last stop of the flip sequence, so Done
+           and an upload both land the stage on it. */
         var customPanel = null;
         function closeCustom() { if (customPanel) { customPanel.remove(); customPanel = null; } }
         function openCustom() {
@@ -4666,7 +4856,6 @@
           inp.setAttribute("aria-label", cat.title + " — your own words");
           inp.addEventListener("input", function () {
             setText(cat, inp.value);
-            if (entries[cat.id].text) stageCustom = true;
             if (refreshStep) refreshStep();
           });
           own.appendChild(inp);
@@ -4679,7 +4868,12 @@
             var f = fileInp.files && fileInp.files[0];
             if (!f) return;
             readAndDownscale(f, function (dataUrl) {
-              if (dataUrl) { setUpload(cat, dataUrl); stageCustom = true; closeCustom(); }
+              if (dataUrl) {
+                focus = list.length;
+                focusByCat[cat.id] = focus;
+                setUpload(cat, dataUrl);
+                closeCustom();
+              }
             });
           });
           own.appendChild(upBtn);
@@ -4694,27 +4888,41 @@
           }
           var bar = el("div", "dream-full-bar");
           var doneBtn = el("button", "btn btn-primary", "Done");
-          doneBtn.addEventListener("click", function () { closeCustom(); renderStage(); renderStrip(); });
+          doneBtn.addEventListener("click", function () {
+            closeCustom();
+            focus = list.length;
+            focusByCat[cat.id] = focus;
+            validationDismissed = false;
+            renderStage();
+            refreshStep();
+          });
           bar.appendChild(doneBtn);
           panel.appendChild(bar);
           card.appendChild(panel);
           customPanel = panel;
         }
 
-        /* ---------- status + validation (unchanged mechanics) ------- */
-        var status = el("div", "pick-status");
-        stageCol.appendChild(status);
-        var vbox = el("div", "validation");
-        vbox.hidden = true;
-        stageCol.appendChild(vbox);
-
-        /* ---------- pinned control row (wrap level, B49) ------------ */
-        var nav = el("div", "step-nav");
-        var pickBtn = el("button", "btn btn-primary board-pick", "Pick this dream");
+        /* ---------- controls: the action row under the headline ---
+           B63 put two small pills ON the photo; B63.3 (Rob's own
+           mock, 22:01) moves the row into the flow BELOW the
+           headline block: a wide azure pill — "Choose this Dream"
+           (Rob's label, superseding "Pick this dream" everywhere in
+           the board) — and a dark pill beside it that starts as
+           "Skip" and keeps the shipped morph semantics after a pick
+           (Next dream ▶ → See my board ▶), staying dark in every
+           state: azure is the choose action, dark is navigation. */
+        var actions = el("div", "b3-actions");
+        var pickBtn = el("button", "btn btn-primary board-pick", "Choose this Dream");
         pickBtn.addEventListener("click", function () {
-          if (stageItem) pickPhoto(cat, stageItem);
+          if (isCustomFocus()) {
+            var en2 = entries[cat.id];
+            if (!en2.upload && !en2.text) { openCustom(); return; }
+            return;   /* the custom dream on stage IS the entry */
+          }
+          if (stageItem) { validationDismissed = false; pickPhoto(cat, stageItem); }
         });
-        var next = el("button", "btn btn-primary board-forward", "Next dream ▶");
+        actions.appendChild(pickBtn);
+        var next = el("button", "btn btn-ghost board-forward is-skip", "Skip");
         next.addEventListener("click", function () {
           var en = entries[cat.id];
           if (en.photo || en.upload || en.text) {
@@ -4735,28 +4943,13 @@
           }
           renderStep();
         });
-        nav.appendChild(pickBtn);
-        nav.appendChild(next);
-        /* B49: the control row is pinned at WRAP level, directly under
-           the card and before the safety row — Pick / the forward
-           control stay on screen, in the same place, in every board
-           state, and can never scroll away or be rebuilt away. */
-        nav.classList.add("board-step-nav");
-        var navWrap = card.parentNode;
-        if (navWrap) {
-          /* B59: the subject dock sits directly above the control
-             pill — one static bottom cluster in the thumb zone. */
-          navWrap.insertBefore(dock, navWrap.querySelector(".card-fallback-row"));
-          navWrap.insertBefore(nav, navWrap.querySelector(".card-fallback-row"));
-        } else card.appendChild(nav);
+        actions.appendChild(next);
+        stageCol.appendChild(actions);
 
         refreshStep = function () {
           var en = entries[cat.id];
-          /* A pick made outside the stage (saved-board restore, the
-             currentCard API) pulls the stage to the pick so the
-             validation moment holds the picked dream full-screen —
-             switching subcategory first if the pick lives in another
-             Ride list. */
+          /* a photo pick living in another subcategory pulls the step
+             back to that subcategory (as shipped) */
           if (en.photo && pickIndexIn(list) < 0 && cat.subcategories && cat.subcategories.length) {
             var homeSub = null;
             cat.subcategories.forEach(function (s) {
@@ -4768,40 +4961,31 @@
               return;
             }
           }
+          /* a pick pulls focus to itself (as shipped) */
           if (en.photo) {
             var pi = pickIndexIn(list);
-            if (pi >= 0 && (!stageItem || stageItem.file !== en.photo.file)) {
-              focus = pi;
-              focusByCat[cat.id] = focus;
-              stageCustom = false;
-              renderStage();
-              updateStrip();
-            }
+            if (pi >= 0 && focus !== pi) { focus = pi; focusByCat[cat.id] = focus; }
           }
-          renderRail();
-          /* Strip state: active thumb + pick check always mirror the
-             stage and the entry (amendment D). */
-          thumbBtns.forEach(function (r) {
-            if (en.photo && en.photo.file === r.item.file) r.btn.classList.add("picked");
-            else r.btn.classList.remove("picked");
-          });
-          var label = entryLabel(cat);
-          status.textContent = label ? "Your pick: " + label : "";
-          /* Pick control: picking the dream already on stage as the
-             pick would be a no-op — say so instead. */
-          var stageIsCustomPick = !!(en.upload || (stageCustom && en.text && !en.photo));
+          renderStage();
+          renderDock();
+          updateValidation();
+          var stageIsCustomPick = !!(isCustomFocus() && (en.upload || (en.text && !en.photo)));
           if (stageIsCustomPick || (stageItem && en.photo && en.photo.file === stageItem.file)) {
             pickBtn.disabled = true;
             pickBtn.textContent = "This is your pick ✓";
+          } else if (isCustomFocus() && !en.upload && !en.text) {
+            pickBtn.disabled = false;
+            pickBtn.textContent = "Add your own dream";
           } else {
             pickBtn.disabled = false;
-            pickBtn.textContent = "Pick this dream";
+            pickBtn.textContent = "Choose this Dream";
           }
-          /* Amendment C: ONE forward control, two states. Until this
-             subject has a pick/upload/custom entry it is the muted
-             "Skip this step"; with an entry it is the full-strength
-             way forward ("See my board" when nothing else is left).
-             Position and size never change. */
+          /* B63: on the empty custom card the stage's own centered
+             "Add yours" is the one action — the on-photo pick pill
+             stands down there instead of duplicating it (Rob: too
+             much real estate going to buttons). */
+          if (isCustomFocus() && !en.upload && !en.text) pickBtn.classList.add("b3-off");
+          else pickBtn.classList.remove("b3-off");
           var has = !!(en.photo || en.upload || en.text);
           if (has) {
             var remaining = 0;
@@ -4811,18 +4995,14 @@
               if (!ec.photo && !ec.upload && !ec.text) remaining++;
             });
             next.textContent = remaining === 0 ? "See my board ▶" : "Next dream ▶";
-            next.className = "btn btn-primary board-forward";
+            next.className = "btn btn-ghost board-forward";
           } else {
-            next.textContent = "Skip this step";
+            next.textContent = "Skip";
             next.className = "btn btn-ghost board-forward is-skip";
           }
-          vbox.replaceChildren();
-          var vtext = null;
-          if (en.photo || en.upload) vtext = cat.validation;
-          else if (en.text) vtext = it.typedValidation;
-          if (vtext) { textValidation(vbox, vtext); vbox.hidden = false; }
-          else vbox.hidden = true;
-          /* Read the line aloud the first time it appears for this category. */
+          /* Spoken validation — mechanics unchanged: the line for the
+             kind of entry plays once per kind per category; refreshes
+             never replay it. */
           if (it.audio && it.audio.responses) {
             var kind = (en.photo || en.upload) ? cat.id : (en.text ? "typed" : null);
             if (kind && audioPlayed[cat.id] !== kind && it.audio.responses[kind]) {
@@ -4831,15 +5011,15 @@
             }
           }
         };
-        renderRail();
+
+        renderDock();
         renderStage();
-        renderStrip();
         refreshStep();
-        /* B58: arriving from the arrangement screen's "+ Add Dream"
-           slot opens this subject's custom panel directly. */
+        /* B63.3: nothing pins at wrap level anymore — the dock is
+           retired and the step controls live in the flow under the
+           headline (see .b3-actions). */
         if (openCustomOnStep === cat.id) { openCustomOnStep = null; openCustom(); }
       }
-
       function titleNodes(text, blueWord) {
         var nodes = [];
         String(text || "").split(" ").forEach(function (w, i) {
@@ -4853,6 +5033,8 @@
       function tileEl(cat, i) {
         var e = entries[cat.id];
         var t = el("div", "tile s" + i);
+        /* B61: Gemini's thin cyan top hairline on every board tile. */
+        t.appendChild(el("div", "tile-topbar"));
         var src = e.upload ? e.upload.dataUrl : (e.photo ? e.photo.file : null);
         if (src) {
           appendTilePhoto(t, src, entryLabel(cat) || cat.title);
@@ -4890,9 +5072,15 @@
         refreshStep = null;
         card.classList.add("card-board");
         card.classList.add("card-bento");
+        card.classList.add("card-b2");
         card.classList.remove("card-step");
         card.replaceChildren();
         clearWrapRows();
+        /* B63.3: the selector pill names the board itself here;
+           its sheet still jumps back to any subject. */
+        updateSubjectUI();
+        var wrapB = card.parentNode;
+        if (wrapB) wrapB.classList.add("wrap-b2");
         card.appendChild(el("div", "board-badge", "My Dream Board"));
         var title = el("div", "card-title board-title");
         titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });
@@ -4906,8 +5094,13 @@
            arrangement drives the on-screen collage AND the exported
            image (Save / Wallpaper), so what they arrange is what they
            get. Skipped subjects keep their (empty) tile, as before. */
-        card.appendChild(el("div", "arrange-note",
-          "Arrange your board — pick a layout, or turn on Customize Order to swap dreams around."));
+        var arrangeNote = el("div", "arrange-note",
+          "Arrange your board — pick a layout, or turn on Customize Order to swap dreams around.");
+        /* B61.1: the note coaches the Customize mode, so it shows
+           only while that mode is on — the board opens calm and the
+           collage gets the height (catalogue D9). */
+        arrangeNote.hidden = true;
+        card.appendChild(arrangeNote);
         var collageBox = el("div", "board-collage-box");
         card.appendChild(collageBox);
         var arrangeSelected = null;
@@ -4929,6 +5122,8 @@
             if (boardLayoutKind === "grid") t.className = t.className.replace(/ s\d+/, " lay-cell");
             else if (boardLayoutKind === "collage") t.className = t.className.replace(/ s\d+/, " cx" + di);
             t.dataset.cat = catId;
+            /* B61: Gemini's "#1 Priority" badge on the hero tile. */
+            if (boardLayoutKind === "hero" && di === 0) t.appendChild(el("div", "tile-priority", "#1 Priority"));
             t.classList.add("arrange-tile");
             if (arrangeSelected === catId) t.classList.add("selected");
             t.setAttribute("draggable", "true");
@@ -4998,6 +5193,7 @@
         custBtn.addEventListener("click", function () {
           arrangeEnabled = !arrangeEnabled;
           arrangeSelected = null;
+          arrangeNote.hidden = !arrangeEnabled;
           if (arrangeEnabled) custBtn.classList.add("active");
           else custBtn.classList.remove("active");
           custBtn.setAttribute("aria-pressed", arrangeEnabled ? "true" : "false");
@@ -5028,7 +5224,7 @@
         });
         card.appendChild(addSlot);
 
-        var close = el("div", "validation");
+        var close = el("div", "validation b2-close");
         textValidation(close, it.completeLine);
         card.appendChild(close);
         if (it.audio && it.audio.boardComplete) playNarration(it.audio.boardComplete);
@@ -6329,6 +6525,14 @@
         return;
       }
       if (video.paused) playVideo(); else pauseVideo();
+    });
+    /* B63.3: the board's circular toggle IS the Play/Pause button
+       in board dress — a tap runs the real button's handler, so
+       every stand-down and proceed rule applies identically. */
+    var boardPlayBtn = $("btn-playpause-board");
+    if (boardPlayBtn) boardPlayBtn.addEventListener("click", function () {
+      var b = $("btn-playpause");
+      if (b) b.click();
     });
     $("btn-restart-section").addEventListener("click", function () {
       if (!$("overlay").hidden || S.pendingInteraction) return; // B41: pending card owns the flow
