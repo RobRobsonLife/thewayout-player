@@ -1,6 +1,6 @@
 {
  "manifestVersion": 2,
- "buildNote": "S06 V4 SYNC + HOLDS FIX (5 Dec 2026): s06 media replaced with s06-v4.mp4 - founder spans re-measured word-by-word against the Plan source takes: the Orrin full-screen span (local 50.10-54.30) had been laid 0.21s late and is re-laid at exactly 1.0x (residual under one frame); the 0.9s freeze bridge at 54.30-55.20 is deleted and the verified in-sync hand-up inset now runs unbroken 54.30-63.77; the Chris inset 46.54-50.10 was measured in sync and is untouched. Dead-air holds broken with slow push-ins: team diagram 65.50-76.27, Go Leader slide 76.27-97.53, completed grid ~100.5-104.56, and the mid-section slide cover. Frames 3243, duration 108.0987s exact, audio bit-identical (frozen). Cleared the Gemini gate (adjudicated 5 Dec 17:22-17:25). Prior pushes in this chain: s04-v3 (lip-sync), s06-v3 (founder attribution), s07-v3 (C8 photo hold), s05-v3 (Orrin GM story). maria-activity overlay window unchanged (19.9-30.2, s06).",
+ "buildNote": "S06 V5 B-ROLL FIX (5 Dec 2026): s06 media replaced with s06-v5.mp4 - the three catalogue defects from the film-wide B-roll audit fixed. (1) The app demo's welcome screen greeted 'Alicia' in a flow that sends to Maria: inpainted and re-drawn as 'Maria' (same font weight, cap height, baseline, position; verified in-film, no seam). (2) Demo re-timed onto the narration anchors: contacts list lands 5.26 on 'imports', Maria's row highlighted 7.26 on 'finds your name', tap ripple 8.54 on 'sends', Sent check complete 9.63, welcome screen in 11.60, four Sent badges complete 16.97 on 'four people'; the static Import Contacts freeze shrank from 5.8s to 4.4s. (3) The two-team diagram now builds: second branch pops in icon-by-icon from 'you start a second team' (66.90), TEAM 1 x20 lands on the word '20' (69.16), TEAM 2 x10 on '10' (71.76), rendered in the asset's own visual language with v4's push-in re-applied. Piece surgery: only the demo and diagram pieces rebuilt; every other span bit-identical to s06-v4 (spot diffs 0.0000), so the v4 sync fixes (cand-10 re-lay, unbroken hand-up inset, push-ins) are literally untouched. Frames 3243, duration 108.0987s exact, audio bit-identical (frozen, MD5 1a07f2d56b24a3ecc0e1ff9d3d00293a). Cleared the Gemini gate (demo name consistency, screen/narration sync, diagram build, founder voice/face - all PASS, adjudicated by parent). maria-activity overlay window unchanged (19.9-30.2, s06).",
  "presentation": {
   "brand": {
    "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -8343,7 +8343,7 @@
    "id": "s06",
    "n": 6,
    "title": "The System at Work",
-   "file": "s06-v4.mp4",
+   "file": "s06-v5.mp4",
    "filmRange": "14:51.5-16:39.5",
    "interactions": [],
    "duration": 108.062
