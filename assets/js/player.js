@@ -1360,7 +1360,13 @@
          start-line band: "YOU SKIPPED THE CALCULATOR — SO HERE'S
          THE TYPICAL MEMBER'S NUMBER." Reveal-2's yearly chip also
          widens (h 30.5 -> 32.0) so a tall figure never kisses the
-         zone edge.
+         zone edge. (Placement measured on the v5 frames in the
+         drive verification: reveal-1's card header "YOUR NUMBER"
+         occupies y~18-22%, so its label rides at y11-16 — the same
+         top-of-card grammar as reveal-2's — not directly over the
+         header. The price box's own "EVERY YEAR" line occupies
+         y~47-51% inside the box, so the price label rides below it
+         at y53.5-58.5, still inside the box under the figure.)
          P-4 recap-home-1 / recap-home-1b RETIRED (below): they were
          measured on the v3 pre-echo (a lake-house flash v4 deleted)
          and fired a home photo over the NOT-THE-ONLY text card on
@@ -1368,7 +1374,7 @@
          P-6 the v5 montage moved -8f, so the pick beats shift -0.27s
          with it (ride 29.68-30.98, home-2/2b 31.08-37.48). */
       { id: "calc-reveal-1", sec: "s07", from: 9.90, to: 13.30, chips: [
-        C(24, 19.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
+        C(24, 11.0, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
         C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
         C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
@@ -1408,7 +1414,7 @@
       ] },
       { id: "calc-price", sec: "s07", from: 89.43, to: 114.60, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
-        C(59.5, 46, 33, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" })
+        C(59.5, 53.5, 33, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
@@ -1554,7 +1560,7 @@
   }
   /* Sets a dynamic beat's texts. With a stored result the chips carry
      the viewer's own figures; without one (P-2/P-3, 6 Dec 2026) they
-     carry the typical member's $52.80 through the same formatters and
+     carry the typical member's $52.80 anchor (quoted to the cent) and
      the typicalLabel / skipNote chips wake — the beat is always
      viable, and calcStartLine stays dark on the typical path on its
      own (52.80 is not below the 52.80 average). */
@@ -1567,6 +1573,13 @@
       var txt;
       if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
       else if (dc.dyn === "skipNote") txt = typical ? "YOU SKIPPED THE CALCULATOR — SO HERE'S THE TYPICAL MEMBER'S NUMBER." : "";
+      /* On the typical path the number chips quote the $52.80 anchor
+         figure itself, to the cent ($52.80 / $633.60): it is a quoted
+         statistic, not a viewer result, so the whole-dollar display
+         rounding that governs viewer pairs does not apply to it. */
+      else if (typical && dc.dyn === "calcMo") txt = "$52.80";
+      else if (typical && dc.dyn === "calcMoLine") txt = "$52.80 A MONTH × 12";
+      else if (typical && dc.dyn === "calcYr") txt = "$633.60";
       else txt = dynChipText(dc.dyn, mo);
       if (dc.node.textContent !== txt) dc.node.textContent = txt;
       /* A dyn chip whose text resolves empty (B53's start-not-finish
