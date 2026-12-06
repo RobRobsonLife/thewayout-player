@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "S04 V4 B-ROLL FIX (5 Dec 2026): s04 media replaced with s04-v4.mp4 - the Section 4 defects from the film-wide B-roll audit fixed. (1) 0.0-4.2: stray testimonial couple captioned 'PAID OUR BILLS WITH IT' under Aria's Step 2 intro removed - the section now opens on its STEP 2 card. (2) 5.7-17.2 founders intro card: the 11.4s stills hold given a slow push-in (1.00-1.08); credential builds unchanged in timing. (3) 42.4-46.3 generic crowd under the library line replaced with the film's own Financial Fitness picture (man outdoors holding the Financial Fitness book, cover readable). (4) 108.4-111.7 generic stage speakers under the MFC intro replaced with the section's own app-scroll frames; the MFC course list now starts on the first word of the program's name (112.24). (5) 33.5-38.2 billion banner: the phone scroll now starts with the banner (app screens composited into the phone's screen); the static head is gone. (6) 135.2-138.0 empty Escape beach replaced with the Dream Board Escape gallery clip (grandparents + grandkids on a beach), caption redrawn in matching style. (7) 145.7-149.7 static bedroom replaced - the areas montage now ends on the Dream Board card. Preserved: Orrin 17.2-33.5 and Chris's real testimony 62.3-108.4 at exactly 1.0x, untouched. Frames 4492, duration 149.733s, audio bit-identical (frozen; decoded MD5 edeeec26e9196e96ff26af441666ce4e). Gemini gate passed (adjudicated by parent). maria-activity overlay unchanged (19.9-30.2).",
+  "buildNote": "COMBINED B-ROLL FIX PUSH (5 Dec 2026): three gate-passed section fixes from the film-wide B-roll audit in one commit. (1) s01 media replaced with s01-v2.mp4: craftsman hands under the maker/taker lines, the buggy-to-jets cut lands on the spoken word, vault door on 'control'. (2) s05 media replaced with s05-v4.mp4: stray side caption blanked and the correct caption lands on its line at 127.6; the STEP 3 thesis is pictured; the GM span is intact and in sync. (3) s07 media replaced with s07-v4.mp4: the price build now lands on the spoken prices ($62.40/$59.28 always paired), the SOMEDAY orphan card is gone, the recap pre-echo is gone, and the Priceline flash is replaced. player.js: the calc-price dynamic chip window start moved 99.10 -> 89.43 to match the s07 v4 price build (end 114.60 unchanged; calc-reveal-1 5.95-10.55 and calc-reveal-2 10.65-23.35 untouched). All three sections: audio bit-identical (frozen); frames s01 2950 / s05 7486 / s07 7997. Gemini gate passed on all three (adjudicated by parent). maria-activity overlay unchanged (19.9-30.2).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -116,7 +116,7 @@
       "id": "s01",
       "n": 1,
       "title": "Segment 1 — The American Dream",
-      "file": "s01.mp4",
+      "file": "s01-v2.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
@@ -8334,7 +8334,7 @@
       "id": "s05",
       "n": 5,
       "title": "Step 3 — Wealth Building",
-      "file": "s05-v3.mp4",
+      "file": "s05-v4.mp4",
       "filmRange": "10:41.9-14:51.5",
       "interactions": [],
       "duration": 249.548
@@ -8352,7 +8352,7 @@
       "id": "s07",
       "n": 7,
       "title": "The Choice",
-      "file": "s07-v3.mp4",
+      "file": "s07-v4.mp4",
       "filmRange": "16:39.5-21:06.1",
       "interactions": [
         {

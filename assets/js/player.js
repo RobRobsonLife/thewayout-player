@@ -1384,7 +1384,7 @@
       { id: "recap-home-2b", sec: "s07", from: 35.65, to: 37.75, chips: [
         C(0, 0, 100, 83.5, "", { pick: "home" })
       ] },
-      { id: "calc-price", sec: "s07", from: 99.10, to: 114.60, chips: [
+      { id: "calc-price", sec: "s07", from: 89.43, to: 114.60, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
