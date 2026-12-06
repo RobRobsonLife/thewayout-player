@@ -2695,7 +2695,7 @@
    * is the rule everywhere: name/inviter missing from the index, the
    * index fetch failing, or a clip erroring all leave the existing
    * flow byte-identical. */
-  var SPOKEN_CLIP_TYPES = ["lead_belief", "lead_lids", "lead_calculator", "lead_dreamboard", "lead_recap", "lead_faq", "welcome_hi"];
+  var SPOKEN_CLIP_TYPES = ["lead_belief", "lead_lids", "lead_calculator", "lead_dreamboard", "lead_recap", "lead_faq", "welcome_hi", "lead_board_open"];
   var SPOKEN_FOR_INTERACTION = { "I-01": "lead_belief", "I-04": "lead_lids", "I-09": "lead_calculator", "I-10": "lead_dreamboard" };
   var spoken = {
     indexLoaded: false, names: null, inviters: null,
@@ -4297,6 +4297,71 @@
       var lastExport = null;
       var recorded = false;
       var audioPlayed = {};             // catId -> kind whose readback already played
+      /* B65 spoken guidance (Rob, 6 Dec 2026): the board talks a
+         first-time viewer through itself — an opening walkthrough
+         when it first opens, then a short arrival line as each later
+         subject becomes current. All of it is card-layer aux audio:
+         the film does not change, and the single audio-focus guard
+         (playNarration / playSpokenClip stop every other aux voice)
+         keeps it from ever stacking on a validation. */
+      var introPlayed = false;
+      var arrivalPlayed = {};           // catId -> arrival line already played this board session
+      var arrivalTimer = null, arrivalWaitingFor = null;
+      var boardAdvanced = false;        // the viewer has flipped at least once (retires the first-teach hint)
+      var NAV_LABELS = { calendar: "More dream days", escape: "More escapes", home: "More homes", ride: "More rides", legacy: "More legacy dreams" };
+      var ARRIVAL_CLIPS = {
+        escape: "assets/audio/board-arrive-escape.mp3",
+        home: "assets/audio/board-arrive-home.mp3",
+        ride: "assets/audio/board-arrive-ride.mp3",
+        legacy: "assets/audio/board-arrive-legacy.mp3"
+      };
+      function narrationBusy() {
+        return !!(narrationAudio && !narrationAudio.paused && !narrationAudio.ended);
+      }
+      /* The opening walkthrough: the viewer's name sentence (spoken
+         bank clip lead_board_open; generic render when the name is
+         not banked) into the how-to. Calendar's own intro rides
+         inside the how-to, so Calendar has no arrival line. */
+      function playBoardIntro() {
+        var howto = "assets/audio/board-open-howto.mp3";
+        var nameUrl = null;
+        try { nameUrl = spokenUrl("lead_board_open"); } catch (e) { nameUrl = null; }
+        if (nameUrl) {
+          playSpokenClip(nameUrl, function () { playNarration(howto); });
+        } else {
+          playNarrationChain(["assets/audio/board-open-generic.mp3", howto]);
+        }
+      }
+      /* An arrival line plays when its subject becomes current —
+         immediately when the narration channel is free, or as soon
+         as the line that is playing (usually the previous pick's
+         validation) finishes. If the viewer has already moved on,
+         the wait dissolves unplayed; landing on the subject again
+         re-queues it. Once per subject per board session. */
+      function queueArrival(catId) {
+        if (!ARRIVAL_CLIPS[catId] || arrivalPlayed[catId]) return;
+        if (!narrationBusy()) {
+          arrivalPlayed[catId] = true;
+          playNarration(ARRIVAL_CLIPS[catId]);
+          return;
+        }
+        arrivalWaitingFor = catId;
+        if (arrivalTimer) return;
+        arrivalTimer = setInterval(function () {
+          var want = arrivalWaitingFor;
+          var cur = step < it.categories.length ? it.categories[step].id : null;
+          var gone = (typeof document.contains === "function") && !document.contains(card);
+          if (!want || arrivalPlayed[want] || cur !== want || gone) {
+            clearInterval(arrivalTimer); arrivalTimer = null; arrivalWaitingFor = null;
+            return;
+          }
+          if (!narrationBusy()) {
+            clearInterval(arrivalTimer); arrivalTimer = null; arrivalWaitingFor = null;
+            arrivalPlayed[want] = true;
+            playNarration(ARRIVAL_CLIPS[want]);
+          }
+        }, 300);
+      }
       var refreshStep = null;
       var streamIo = null;                // B57: IntersectionObserver gating filmstrip photo loads
       var captionOverrides = {};          // B57: catId|file -> viewer-edited headline (amendment A)
@@ -4521,7 +4586,7 @@
         card.classList.remove("card-bento");
         clearWrapRows();
         var wrap0 = card.parentNode;
-        if (wrap0) wrap0.classList.add("wrap-b2");
+        if (wrap0) { wrap0.classList.add("wrap-b2"); wrap0.classList.add("wrap-step"); }
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
         var e = entries[cat.id];
@@ -4705,6 +4770,21 @@
           stage.appendChild(nxt);
           stage.appendChild(el("div", "dream-stage-pos",
             isCustomFocus() ? "Your own" : (focus + 1) + " of " + list.length));
+          /* B65 navigation clarity (Rob, 6 Dec 2026): a first-time
+             viewer never realised there were more dreams to flip
+             through — the arrows were small and vanished against
+             busy photos. The forward arrow now carries WORDS: a
+             per-subject label pill ("More dream days", "More
+             escapes", ...) shown whenever a next stop exists. On
+             Calendar's first dream, until the viewer's first
+             advance, a one-line teach hint sits by the arrow. */
+          if (!isCustomFocus() && focus < list.length) {
+            stage.appendChild(el("div", "dream-nav-label", NAV_LABELS[cat.id] || "More dreams"));
+          }
+          if (cat.id === "calendar" && focus === 0 && !boardAdvanced) {
+            stage.appendChild(el("div", "dream-nav-hint",
+              "Tap the arrow — more dream days you can experience when you own your days."));
+          }
         }
 
         function renderStage() {
@@ -4802,6 +4882,7 @@
         function flip(dir) {
           var nf = focus + dir;
           if (nf < 0 || nf > list.length) return;
+          boardAdvanced = true;   /* B65: the first advance retires the teach hint for good */
           focus = nf;
           focusByCat[cat.id] = focus;
           validationDismissed = true;
@@ -5122,6 +5203,20 @@
               playNarration(it.audio.responses[kind]);
             }
           }
+          /* B65 first-pick hint: on the first subject, until the
+             first pick is made anywhere on the board, the Choose
+             pill pulses gently so a first-time viewer's eye lands
+             on the way forward. */
+          var anyPick = false;
+          it.categories.forEach(function (c) {
+            var ec = entries[c.id];
+            if (ec.photo || ec.upload || ec.text) anyPick = true;
+          });
+          if (step === 0 && !anyPick && !pickBtn.disabled && !pickBtn.classList.contains("b3-off")) {
+            pickBtn.classList.add("board-pick-hint");
+          } else {
+            pickBtn.classList.remove("board-pick-hint");
+          }
         };
 
         renderDock();
@@ -5131,6 +5226,12 @@
            retired and the step controls live in the flow under the
            headline (see .b3-actions). */
         if (openCustomOnStep === cat.id) { openCustomOnStep = null; openCustom(); }
+        /* B65 spoken guidance: the opening walkthrough the first
+           time a step renders; an arrival line each time a later
+           subject becomes current (queued behind any validation
+           still playing — see queueArrival). */
+        if (!introPlayed) { introPlayed = true; playBoardIntro(); }
+        else queueArrival(cat.id);
       }
       function titleNodes(text, blueWord) {
         var nodes = [];
@@ -5192,7 +5293,7 @@
            its sheet still jumps back to any subject. */
         updateSubjectUI();
         var wrapB = card.parentNode;
-        if (wrapB) wrapB.classList.add("wrap-b2");
+        if (wrapB) { wrapB.classList.add("wrap-b2"); wrapB.classList.remove("wrap-step"); }
         card.appendChild(el("div", "board-badge", "My Dream Board"));
         var title = el("div", "card-title board-title");
         titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });

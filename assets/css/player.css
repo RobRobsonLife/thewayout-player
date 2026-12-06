@@ -2315,3 +2315,156 @@ body.board-mode .transport-menu .speed-toggle {
    otherwise hijack a mouse drag. */
 .dream-stage, .b3-capzone, .b2-validation { touch-action: pan-y; }
 .dream-stage img, .dream-stage video { -webkit-user-drag: none; user-select: none; }
+
+/* ================= B65 (6 Dec 2026) — Dream Board picking step:
+   full-bleed photo, on-photo headline, bottom-pinned compact
+   actions, big labelled nav arrows, spoken-guidance support.
+   Rob's governing direction after watching a first-time viewer
+   (Manasseh) on the board: use ALL the real estate, get rid of the
+   wasted black, make the picture as big as possible, shrink the
+   buttons and put them at the very bottom, and writing may ride on
+   the picture. This block supersedes the B63.3 below-photo layout
+   for the picking step only (.card-step); the arrangement step
+   keeps its own layout.
+   It is also the by-construction fix for the first-paint burial in
+   Rob's screenshot (Choose half-buried under a black band until a
+   click reflowed it): the old step was a flow stack of fixed
+   reservations (head + photo floor 230px + caption reservation
+   176px + action row) whose sum can exceed a short stage, pushing
+   the action row into the card's internal scroll below the visible
+   edge. The new step is ONE full-stage layer — photo absolute
+   inset 0, headline scrim over its lower portion, action row
+   absolutely pinned to its bottom edge, non-shrinkable and painted
+   above the photo layers — so there is no stack left to overflow,
+   at any viewport, on first paint or any other. */
+
+/* --- one bounded layer --- */
+.card.card-b2.card-step { position: relative; padding: 0; gap: 0; overflow: hidden; }
+.card-step .board-main { position: absolute; inset: 0; }
+.card-step .stage-col { position: absolute; inset: 0; }
+.card-step .dream-stage.b2-stage {
+  position: absolute; inset: 0; margin: 0; min-height: 0;
+  border: none; border-radius: 0; box-shadow: none;
+}
+
+/* --- top bar overlaid on the photo (Back left, progress pill
+   centred, the counter rides the photo's own top-right) --- */
+.card-step .b2-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+  min-height: 0; padding: 10px 14px 26px;
+  background: linear-gradient(to bottom, rgba(3, 6, 10, .52), rgba(3, 6, 10, 0));
+}
+
+/* --- headline block on the photo's lower portion over a scrim;
+   its bottom padding clears the pinned action row --- */
+.card-step .b3-capzone {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 7;
+  width: auto; min-height: 0; padding: 46px 16px 78px;
+  background: linear-gradient(to top, rgba(3, 6, 10, .88) 42%, rgba(3, 6, 10, 0));
+}
+
+/* --- the action row: compact pills pinned to the step's bottom
+   edge, above every photo layer, always on screen --- */
+.card-step .b3-actions {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: stretch; gap: 10px;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.card-step .b3-actions .btn {
+  pointer-events: auto; flex: 1 1 0; height: 44px; min-height: 44px;
+  border-radius: 999px; font-size: .92rem; line-height: 1.15; padding: 8px 12px;
+}
+.card-step .b3-actions .board-pick { flex: 1.9 1 0; }
+.card-step .b3-actions .board-forward {
+  flex: 1.25 1 0; white-space: nowrap; font-size: .88rem;
+  background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .25);
+  color: var(--paper); box-shadow: none;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+/* --- validation takes the same full-bleed treatment; its shade
+   pads clear of the pinned action row, which stays tappable
+   above it (z 10 over z 8), exactly as the B63 design kept the
+   way forward live under the moment --- */
+.card-step .b2-validation {
+  position: absolute; inset: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 0; z-index: 8;
+}
+.card-step .b2-val-shade { padding-bottom: 78px; }
+
+/* --- Ride subcategory chips drop below the overlaid top bar --- */
+.card-step .b2-chips { top: 54px; }
+
+/* --- big labelled arrows: 56px frosted circles that read
+   against any photo; at a sequence end the arrow hides (it used
+   to sit dimmed at .3 — a first-time viewer read it as
+   decoration, not as a dead end) --- */
+.card-step .dream-stage-nav {
+  width: 56px; height: 56px; font-size: 2rem;
+  background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.card-step .dream-stage-nav.prev { left: 12px; }
+.card-step .dream-stage-nav.next { right: 12px; }
+.card-step .dream-stage-nav.off { opacity: 0; visibility: hidden; pointer-events: none; }
+.dream-nav-label {
+  position: absolute; top: 50%; transform: translateY(-50%); right: 80px; z-index: 4;
+  font-size: .8rem; font-weight: 800; color: var(--paper); white-space: nowrap;
+  background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .22);
+  padding: 7px 12px; border-radius: 999px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.dream-nav-hint {
+  position: absolute; top: calc(50% + 44px); right: 12px; z-index: 4;
+  max-width: 248px; text-align: left;
+  font-size: .78rem; font-weight: 700; line-height: 1.35; color: var(--paper);
+  background: rgba(5, 7, 10, .62); border: 1px solid rgba(255, 255, 255, .22);
+  padding: 8px 12px; border-radius: 12px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* --- first-pick hint: a gentle azure pulse on the Choose pill
+   until the first pick is made --- */
+@keyframes boardPickPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, .5); }
+  70% { box-shadow: 0 0 0 14px rgba(0, 122, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
+}
+.board-pick-hint { animation: boardPickPulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .board-pick-hint { animation: none; }
+}
+
+/* --- the idle escape ("Skip this question" / the fallback
+   Continue) docks at the stage's top-right, just under the head
+   band — out of the card's flow entirely (the card no longer
+   shrinks when it appears), clear of the Back chip, the centred
+   progress pill, the photo counter above it, and the action row
+   at the bottom. (First placement sat IN the head band and
+   clipped the progress pill at phone width — drive screenshot
+   shots-interactions/idle-escape-dock.png, first pass.) While it
+   is up, the Ride chips step down clear of it. --- */
+.card-wrap.wrap-b2 { position: relative; }
+.card-wrap.wrap-b2 .card-fallback-row {
+  position: absolute; top: 52px; right: 12px; z-index: 40;
+  width: auto; margin: 0; justify-content: flex-end;
+}
+.card-wrap.wrap-b2:has(> .card-fallback-row:not([hidden])) .b2-chips { top: 98px; }
+
+/* B65.1 — the picking step bleeds through the overlay's vertical
+   padding as well (B63.3 already zeroed the sides in board mode):
+   the wrap pulls 14px into the padding top and bottom (player.js
+   marks the wrap .wrap-step only while a picking step is up; the
+   arrangement step keeps the padded frame), and the board's
+   overlay never scrolls — the step is overflow-hidden by
+   construction and the arrangement card scrolls internally. */
+.card-wrap.wrap-step {
+  height: calc(100% + 28px + env(safe-area-inset-bottom));
+  margin-top: -14px;
+  margin-bottom: calc(-14px - env(safe-area-inset-bottom));
+}
+body.board-mode .overlay { overflow: hidden; }
