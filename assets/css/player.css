@@ -2217,3 +2217,68 @@ body.board-mode .transport-menu .speed-toggle {
   display: flex; align-items: center; justify-content: center;
   background: var(--brand); color: #fff; font-size: .72rem; font-weight: 900;
 }
+
+/* ================= CALCFIX + B64 (6 Dec 2026) =================
+   Two fixes from Rob filming real viewers on real phones.
+
+   CALCFIX — the Royal Calculator. A viewer (Manase) worked the card
+   with the category list scrolling inside a small inner window
+   (319px of a 1188px list at 390x844): he kept trying to scroll the
+   whole screen, got stuck, could not work the amounts, and finally
+   tapped "That's my number" on the defaults. Rob's prescription:
+   the whole screen scrolls, the calculator takes almost the whole
+   screen, the empty space at the top and bottom goes, everything
+   bigger. So the rows region is no longer a scroller at all — the
+   CARD is the one scroll surface, with the take-back box and
+   "That's my number" at the end of that same scroll — and rows,
+   fields and steppers are enlarged. (These rules supersede the
+   B56 "rows are the only scrolling region / pinned action bar"
+   rules earlier in this file; the B56 gate, math and readback
+   stand.) */
+
+/* One surface: the rows flow in the card; the card scrolls. */
+.card-calc .calc-rows { flex: none; min-height: 0; overflow: visible; gap: 10px; }
+
+/* Bigger everything: roomier rows, readable lines, thumb-size controls. */
+.card-calc { gap: 10px; }
+.card-calc .calc-row { padding: 12px 14px; border-radius: 14px; row-gap: 6px; }
+.card-calc .calc-row label { font-size: 1rem; line-height: 1.25; }
+.card-calc .calc-row .calc-reminders { font-size: .8rem; line-height: 1.3; }
+.card-calc .calc-row-controls { gap: 10px; }
+.card-calc .calc-row-controls .calc-rate { font-size: .85rem; }
+.card-calc .calc-row-back { font-size: .95rem; }
+.card-calc .calc-row input { width: 104px; min-height: 48px; padding: 10px 12px; }
+.calc-stepper { gap: 8px; }
+.step-btn { width: 48px; height: 48px; }
+.card-calc .card-question { font-size: 1.22rem; line-height: 1.15; }
+.card-calc .card-instruction { font-size: .92rem; }
+.card-calc .calc-result { padding: 12px 14px; border-radius: 14px; }
+.card-calc .calc-result .big { font-size: 1.35rem; }
+.card-calc .calc-result p { font-size: .85rem; line-height: 1.35; }
+.card-calc .btn { min-height: 52px; }
+.calc-actionbar { gap: 10px; }
+
+/* Phone widths: while the calculator is open (player.js setCalcMode
+   puts .calc-open on the player screen), the progress header and the
+   transport row stand down and the stage takes the full screen —
+   no dead space above or below the card. Restored the moment the
+   card closes. */
+@media (max-width: 760px) {
+  #screen-player.calc-open { padding: 0; gap: 0; }
+  #screen-player.calc-open .player-top,
+  #screen-player.calc-open .player-controls { display: none; }
+  #screen-player.calc-open .stage { border-radius: 0; }
+  #screen-player.calc-open .overlay { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+}
+
+/* B64 — the Dream Board drag. The stage, the caption zone (the
+   headline block under the photo) and the validation layer own the
+   horizontal drag: touch-action pan-y leaves vertical scrolling to
+   the browser and delivers horizontal drags to the board's pointer
+   engine (player.js), instead of the browser claiming the gesture
+   as a pan and rubber-banding the page — the failure Rob filmed,
+   where swipes on the photo/headline never flipped the dream.
+   Stage media also gives up native image dragging, which would
+   otherwise hijack a mouse drag. */
+.dream-stage, .b3-capzone, .b2-validation { touch-action: pan-y; }
+.dream-stage img, .dream-stage video { -webkit-user-drag: none; user-select: none; }

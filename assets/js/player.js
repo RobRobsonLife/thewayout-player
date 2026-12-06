@@ -2508,8 +2508,34 @@
     }
   }
 
+  /* CALCFIX (6 Dec 2026): while the Royal Calculator card is up, the
+     player screen carries .calc-open — on phone widths the CSS stands
+     the progress header and the transport row down so the card takes
+     nearly the whole screen (Rob filmed a viewer trapped in the old
+     card's small inner scroll window). Self-cleaning exactly like
+     setBoardMode: a MutationObserver on the overlay removes the
+     class the moment the card closes, whichever exit the viewer
+     took, so no close path has to remember it. */
+  var calcModeObserver = null;
+  function setCalcMode(on) {
+    var sp = $("screen-player");
+    if (sp && sp.classList) {
+      if (on) sp.classList.add("calc-open"); else sp.classList.remove("calc-open");
+    }
+    if (on && !calcModeObserver) {
+      var ov = $("overlay");
+      if (ov && window.MutationObserver) {
+        calcModeObserver = new MutationObserver(function () {
+          if (ov.hidden) setCalcMode(false);
+        });
+        calcModeObserver.observe(ov, { attributes: true, attributeFilter: ["hidden"] });
+      }
+    }
+  }
+
   function openCard(it) {
     setBoardMode(!!(it && it.type === "dreamboard"));
+    setCalcMode(!!(it && it.type === "calculator"));
     var overlay = $("overlay");
     overlay.replaceChildren();
     overlay.hidden = false;
@@ -3962,6 +3988,24 @@
              (The reveal chips already read through calcResultMonthly,
              where a stored 0 counts as no result; the enrollment
              screen's calc line now takes the same guard.) */
+      /* CALCFIX (6 Dec 2026) — supersedes B56 points (2)/(3) in part.
+         Rob filmed a real viewer (Manase) working this card: the
+         category list scrolled inside a small inner window, he kept
+         trying to scroll the whole screen and getting stuck, could
+         not work the amounts, and finally just tapped "That's my
+         number" on the defaults. His prescription: the whole screen
+         scrolls, the calculator takes almost the whole screen, the
+         empty space at the top and bottom goes, everything bigger.
+         So: while this card is open the player screen carries
+         .calc-open (phone widths: header + transport stand down —
+         setCalcMode at openCard), the rows region no longer scrolls
+         at all, and the CARD is the single scroll surface with the
+         take-back box and "That's my number" at the end of that same
+         scroll (the pinned bar is retired — nothing is trapped
+         behind an inner scroll). Rows, fields and steppers are
+         enlarged in the CALCFIX CSS block. The gate, the math, the
+         readback and the zero-entry rule are exactly as B56 left
+         them. */
       var cats = it.categories.slice();
       var ranked = (S.answers.tap2_spending_ranking && S.answers.tap2_spending_ranking.order) || [];
       cats.sort(function (a, b) {
@@ -4047,11 +4091,25 @@
         if (app && app.style) { app.style.height = ""; app.style.minHeight = ""; }
       }
       function scrollRowIntoView(wrap, row) {
+        /* CALCFIX (6 Dec 2026): the rows region no longer scrolls —
+           the CARD is the calculator's one scroll surface — so the
+           focused row is scrolled into view inside the card. Rect
+           math first (exact in every real layout); the offsetTop
+           fallback keeps the DOM-shim rigs harmless. */
         try {
-          if (!wrap || !row || typeof row.offsetTop !== "number") return;
-          var top = row.offsetTop, bot = top + (row.offsetHeight || 0);
-          if (top < wrap.scrollTop || bot > wrap.scrollTop + wrap.clientHeight) {
-            wrap.scrollTop = Math.max(0, top - 6);
+          if (!row || !card) return;
+          if (typeof row.getBoundingClientRect === "function" &&
+              typeof card.getBoundingClientRect === "function") {
+            var rr = row.getBoundingClientRect(), cr = card.getBoundingClientRect();
+            if (rr.top < cr.top + 6) card.scrollTop -= (cr.top + 6 - rr.top);
+            else if (rr.bottom > cr.bottom - 6) card.scrollTop += (rr.bottom - (cr.bottom - 6));
+            return;
+          }
+          if (typeof row.offsetTop === "number") {
+            var top = row.offsetTop, bot = top + (row.offsetHeight || 0);
+            if (top < card.scrollTop || bot > card.scrollTop + card.clientHeight) {
+              card.scrollTop = Math.max(0, top - 6);
+            }
           }
         } catch (e) { /* shim */ }
       }
@@ -4184,10 +4242,12 @@
             }, 0);
           });
         });
-        /* The pinned action bar (B56): the live take-back total and the
-           "That's my number" confirm, one bar at the card's bottom —
-           flex:none, outside the rows scroller, visible in every state
-           of the input phase and never covered by anything. */
+        /* The action bar: the live take-back total and the "That's my
+           number" confirm. B56 pinned it under a rows scroller;
+           CALCFIX (6 Dec 2026) retired the inner scroller, so the bar
+           is simply the last stop of the card's single scroll —
+           reached by the same one surface as every category, never
+           trapped behind a scroll region of its own. */
         var bar = el("div", "calc-actionbar");
         resultEl = el("div", "calc-result");
         resultEl.hidden = true;
@@ -4748,36 +4808,93 @@
           renderStage();
           updateValidation();
         }
-        /* B50: swipe the stage to browse (touch + pointer). Small
-           movements are taps; buttons, inputs and the editable
-           headline are never treated as swipes. */
-        var swipeX = null, swipeY = null;
-        function swipeStart(x, y, target) {
-          if (target && target.closest && target.closest("button, input, .dream-full-label, .b2-chips")) { swipeX = null; return; }
-          swipeX = x; swipeY = y;
+        /* B64 (6 Dec 2026) — the stage drag, rebuilt (supersedes the
+           B50 end-delta swipe). Rob filmed a viewer swiping the photo
+           and the headline again and again: the dream NEVER flipped —
+           the whole board jiggled a few pixels and sprang back. Two
+           causes: nothing told the browser the horizontal drag
+           belonged to the board, so its native pan/rubber-band owned
+           the gesture (and on touch devices the end event the old
+           handler waited for often never arrived); and the headline
+           was excluded from swiping entirely. The fix is plumbing
+           only: the CALCFIX/B64 CSS gives the stage, the caption
+           zone and the validation layer `touch-action: pan-y` —
+           vertical scrolling stays the browser's, horizontal drags
+           are delivered as pointer events — and this engine tracks
+           the drag itself: direction lock at 10px of travel, the
+           photo follows the finger once locked horizontal, release
+           past 44px flips to the next/previous dream, anything
+           shorter settles back. A press that never locks (<10px) is
+           a tap and is never intercepted, so the headline's
+           tap-to-edit, the ‹ › arrows, Choose/Skip and the footer
+           controls behave exactly as before; a completed drag
+           swallows the one stray click it would otherwise leave
+           behind (the headline editor must not open after a swipe
+           that started on the headline). */
+        var dragSuppressAt = 0;
+        stageCol.addEventListener("click", function (ev) {
+          if (dragSuppressAt && Date.now() - dragSuppressAt < 500) {
+            dragSuppressAt = 0;
+            if (ev.stopPropagation) ev.stopPropagation();
+            if (ev.preventDefault) ev.preventDefault();
+          }
+        }, true);
+        function dragMedia() {
+          var out = [], kids = stage.children || [];
+          for (var i = 0; i < kids.length; i++) {
+            var c = kids[i];
+            if (c.classList && (c.classList.contains("b2-poster") || c.classList.contains("dream-full-clip") ||
+                c.classList.contains("dream-stage-text") || c.classList.contains("b2-custom-empty"))) out.push(c);
+          }
+          return out;
         }
-        function swipeEnd(x, y) {
-          if (swipeX == null) return;
-          var dx = x - swipeX, dy = y - swipeY;
-          swipeX = null;
-          if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx < 0 ? 1 : -1);
+        function dragPaint(dx, animate) {
+          var els = dragMedia();
+          for (var i = 0; i < els.length; i++) {
+            try {
+              els[i].style.transition = animate ? "transform .18s ease" : "none";
+              els[i].style.transform = dx ? "translateX(" + dx + "px)" : "";
+            } catch (e) { /* shim */ }
+          }
         }
-        stage.addEventListener("touchstart", function (ev) {
-          var t = ev.changedTouches && ev.changedTouches[0];
-          if (t) swipeStart(t.clientX, t.clientY, ev.target);
-        }, { passive: true });
-        stage.addEventListener("touchend", function (ev) {
-          var t = ev.changedTouches && ev.changedTouches[0];
-          if (t) swipeEnd(t.clientX, t.clientY);
-        }, { passive: true });
-        stage.addEventListener("pointerdown", function (ev) {
-          if (ev.pointerType === "touch") return;
-          swipeStart(ev.clientX, ev.clientY, ev.target);
-        });
-        stage.addEventListener("pointerup", function (ev) {
-          if (ev.pointerType === "touch") return;
-          swipeEnd(ev.clientX, ev.clientY);
-        });
+        function bindDrag(surface) {
+          if (!surface || !surface.addEventListener) return;
+          var d = null;
+          surface.addEventListener("pointerdown", function (ev) {
+            if (ev.button != null && ev.button > 0) { d = null; return; }
+            var t = ev.target;
+            if (t && t.closest && t.closest("button, input, .b2-chips")) { d = null; return; }
+            d = { x: ev.clientX || 0, y: ev.clientY || 0, dx: 0, dy: 0, lock: "" };
+          });
+          surface.addEventListener("pointermove", function (ev) {
+            if (!d) return;
+            d.dx = (ev.clientX || 0) - d.x;
+            d.dy = (ev.clientY || 0) - d.y;
+            if (!d.lock && (Math.abs(d.dx) > 10 || Math.abs(d.dy) > 10)) {
+              d.lock = Math.abs(d.dx) > Math.abs(d.dy) * 1.2 ? "h" : "v";
+            }
+            if (d.lock === "h") dragPaint(d.dx, false);
+          });
+          function finish(commit) {
+            if (!d) return;
+            var wasH = d.lock === "h", dx = d.dx;
+            d = null;
+            if (!wasH) { dragPaint(0, false); return; }
+            if (Math.abs(dx) > 10) dragSuppressAt = Date.now();
+            if (commit && Math.abs(dx) > 44) {
+              dragPaint(0, false);
+              flip(dx < 0 ? 1 : -1);
+            } else {
+              dragPaint(0, true);
+              setTimeout(function () { dragPaint(0, false); }, 200);
+            }
+          }
+          surface.addEventListener("pointerup", function () { finish(true); });
+          surface.addEventListener("pointercancel", function () { finish(false); });
+        }
+        stage.addEventListener("dragstart", function (ev) { if (ev.preventDefault) ev.preventDefault(); });
+        bindDrag(stage);
+        bindDrag(capZone);
 
         /* ---------- validation overlay: the pick, full-stage -------
            The validation moment is unchanged (pick → the picked dream
@@ -4793,14 +4910,9 @@
         var vlayer = el("div", "b2-validation");
         vlayer.hidden = true;
         stageCol.appendChild(vlayer);
-        vlayer.addEventListener("touchstart", function (ev) {
-          var t = ev.changedTouches && ev.changedTouches[0];
-          if (t) swipeStart(t.clientX, t.clientY, ev.target);
-        }, { passive: true });
-        vlayer.addEventListener("touchend", function (ev) {
-          var t = ev.changedTouches && ev.changedTouches[0];
-          if (t) swipeEnd(t.clientX, t.clientY);
-        }, { passive: true });
+        /* B64: the validation layer rides the same drag engine as
+           the stage (it covers the stage while a pick is showing). */
+        bindDrag(vlayer);
         function entryKey(en) {
           if (en.photo) return "photo:" + en.photo.file;
           if (en.upload) return "upload";
