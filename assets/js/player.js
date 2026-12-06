@@ -1342,14 +1342,43 @@
          The start-line chip on reveal-1 also moves: the v3 card's
          baked footer sits at y~86-91%, so the line takes the free
          band at y~70% (reveal-2's band was already clear). */
-      { id: "calc-reveal-1", sec: "s07", from: 5.95, to: 10.55, chips: [
+      /* S07 SLOW-POLISH CHIP PASS (6 Dec 2026; spec P-1..P-6 in
+         s07-slow-polish-progress.md): the v5 film re-timed the recap
+         head onto the frozen narration's ASR anchors and NEUTRALIZED
+         the number zones (no baked digits anywhere), so these beats
+         move to the rebuilt cards' true windows and the no-result
+         path changes sides.
+         P-1 reveal beats re-timed: reveal-1 9.90-13.30 (card
+         f297-400), reveal-2 13.37-25.17 (card f401-756); calc-price
+         unchanged (89.43-114.60).
+         P-2 the B39 dark path is dead: with no stored result,
+         refreshDynBeat renders the TYPICAL pair ($52.80 / $633.60)
+         through the same formatters instead of retiring the beat.
+         P-3 on that path only, two extra chip kinds wake: a bare
+         azure "TYPICAL MEMBER" label above each figure (and under
+         the price box's yearly figure), and a skip note in the
+         start-line band: "YOU SKIPPED THE CALCULATOR — SO HERE'S
+         THE TYPICAL MEMBER'S NUMBER." Reveal-2's yearly chip also
+         widens (h 30.5 -> 32.0) so a tall figure never kisses the
+         zone edge.
+         P-4 recap-home-1 / recap-home-1b RETIRED (below): they were
+         measured on the v3 pre-echo (a lake-house flash v4 deleted)
+         and fired a home photo over the NOT-THE-ONLY text card on
+         the v4/v5 film. The montage beats cover the real cards.
+         P-6 the v5 montage moved -8f, so the pick beats shift -0.27s
+         with it (ride 29.68-30.98, home-2/2b 31.08-37.48). */
+      { id: "calc-reveal-1", sec: "s07", from: 9.90, to: 13.30, chips: [
+        C(24, 19.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
-        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
+        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
+        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
-      { id: "calc-reveal-2", sec: "s07", from: 10.65, to: 23.35, chips: [
+      { id: "calc-reveal-2", sec: "s07", from: 13.37, to: 25.17, chips: [
+        C(24, 3.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
-        C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
-        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
+        C(18, 24.4, 64, 32.0, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
+        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
+        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
       /* Recap pick cards (5 Dec 2026, evening): the film's recap
          montage names the viewer's ride + home picks in the voice
@@ -1366,26 +1395,20 @@
          stays dark — the baked card stands — when the viewer has no
          gallery photo pick for that category. The 24.30-25.10 F-150
          mini lead-in animates and is not overlaid. */
-      { id: "recap-home-1", sec: "s07", from: 25.15, to: 27.25, chips: [
-        C(0, 0, 100, 100, "", { pick: "home" }),
-        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
-      ] },
-      { id: "recap-home-1b", sec: "s07", from: 27.30, to: 28.45, chips: [
-        C(0, 0, 100, 83.5, "", { pick: "home" })
-      ] },
-      { id: "recap-ride-1", sec: "s07", from: 29.95, to: 31.25, chips: [
+      { id: "recap-ride-1", sec: "s07", from: 29.68, to: 30.98, chips: [
         C(5.6, 19.0, 88.8, 58.0, "", { pick: "ride" }),
         C(7, 84.8, 86, 8.4, "", { bg: "#12253D", fs: 6.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
       ] },
-      { id: "recap-home-2", sec: "s07", from: 31.35, to: 35.55, chips: [
+      { id: "recap-home-2", sec: "s07", from: 31.08, to: 35.28, chips: [
         C(0, 0, 100, 100, "", { pick: "home" }),
         C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
       ] },
-      { id: "recap-home-2b", sec: "s07", from: 35.65, to: 37.75, chips: [
+      { id: "recap-home-2b", sec: "s07", from: 35.38, to: 37.48, chips: [
         C(0, 0, 100, 83.5, "", { pick: "home" })
       ] },
       { id: "calc-price", sec: "s07", from: 89.43, to: 114.60, chips: [
-        C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
+        C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
+        C(59.5, 46, 33, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
@@ -1507,9 +1530,10 @@
 
   /* B39 dynamic chip text: the viewer's stored calculator result —
      the same value the retired I-12 recap card used to read. Returns null when the
-     viewer has no result (skipped or never reached the calculator):
-     dynamic beats then stay dark and the film's baked floor example
-     stands untouched. */
+     viewer has no result (skipped or never reached the calculator);
+     refreshDynBeat then renders the typical member's pair instead
+     (P-2, 6 Dec 2026 — the dark path is retired, and the v5 film's
+     neutralized zones mean no baked example can stand in its place). */
   function calcResultMonthly() {
     var calc = S.answers && S.answers.calculator_spend;
     if (!calc) return null;
@@ -1528,14 +1552,22 @@
     if (kind === "calcStartLine") return mo < CALC_AVERAGE_MONTHLY ? "THAT'S WHERE YOU START — NOT WHERE YOU FINISH." : "";
     return "";
   }
-  /* Sets a dynamic beat's texts from the stored result; returns false
-     when there is no result to show (beat not viable). */
+  /* Sets a dynamic beat's texts. With a stored result the chips carry
+     the viewer's own figures; without one (P-2/P-3, 6 Dec 2026) they
+     carry the typical member's $52.80 through the same formatters and
+     the typicalLabel / skipNote chips wake — the beat is always
+     viable, and calcStartLine stays dark on the typical path on its
+     own (52.80 is not below the 52.80 average). */
   function refreshDynBeat(b) {
     if (!b.dynList) return true;
-    var mo = calcResultMonthly();
-    if (mo == null) return false;
+    var real = calcResultMonthly();
+    var typical = real == null;
+    var mo = typical ? CALC_AVERAGE_MONTHLY : real;
     b.dynList.forEach(function (dc) {
-      var txt = dynChipText(dc.dyn, mo);
+      var txt;
+      if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
+      else if (dc.dyn === "skipNote") txt = typical ? "YOU SKIPPED THE CALCULATOR — SO HERE'S THE TYPICAL MEMBER'S NUMBER." : "";
+      else txt = dynChipText(dc.dyn, mo);
       if (dc.node.textContent !== txt) dc.node.textContent = txt;
       /* A dyn chip whose text resolves empty (B53's start-not-finish
          line in an at/above-average world) must not render at all —
