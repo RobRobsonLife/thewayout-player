@@ -1233,19 +1233,49 @@
     /* S06 V6 (6 Dec 2026): the recipient-phone welcome insert's chips —
        the viewer's first name over the baked "Maria" in "Welcome,
        Maria" and the INVITER's first name over the baked "Rob" in
-       "Sent to you by Rob". Both sit on the welcome screen's sampled
-       navy (#092759) in its own typeface (Barlow Semi Condensed 700 —
-       Montserrat renders the name noticeably smaller than the baked
-       line), text starting 3px (pad 0.23) inside the chip's left edge
-       where the baked glyphs start; the pad is folded out of the
-       width so the painted box matches the measured glyph box. The
-       name chip starts right of the baked comma, whose tail stays
-       visible below the chip's bottom edge — as specced. */
+       "Sent to you by Rob".
+       WELCOME-CHIP TYPOGRAPHY FIX (6 Dec 2026, Rob's screenshot: the
+       painted name read as a mismatched second piece of type —
+       smaller, lighter, raised, crowding the comma): both chips were
+       re-measured against the SERVED s06 frames (1280x720; the local
+       s06-final-v10 web encode is byte-identical to the served file).
+       The baked name slot: "Maria" ink x 679-765, cap top y 363,
+       baseline y 393.5, and it IS Barlow Semi Condensed 700 — a
+       template match of the film's own glyphs scores IoU 0.963 at a
+       41px font size (cap height 30px). The old chip ran fs 4.2
+       (30px -> cap ~22px) from x 663, painting over the baked comma
+       (ink x 661-667) and floating its baseline ~7px high. The fix
+       paints the name exactly as the film paints "Maria": fs 5.69
+       (41px), text origin x 677 (pad puts the first glyph's ink at
+       679, a clean 12px after the comma), box from x 669 (right of
+       the comma; its tail still peeks below the box) to the phone
+       display's right edge (x 794; display ends ~798), box centre
+       y 377.5 so the flex-centred line box drops the baseline on
+       393.5 (Barlow's (ascent-descent)/2 at 41px = 16.0). Long names
+       shrink to stay inside the phone (maxChars 5.7: a 6-char name
+       paints at 95%, an 11-char at 52%). Background is the slot's own
+       sampled navy #042253 (the old #092759 read as a visible patch).
+       The sender line is a different face: template matching puts it
+       in Nunito (the baked "Rob" ink is 34px wide at cap 14; Barlow
+       renders 28px, Nunito 800 renders 34px, IoU 0.692 — best of 14
+       candidates), so the sender chip now renders in Nunito 800 at
+       fs 2.64 (19px, cap 14), origin x 685 (ink at 686, as baked),
+       baseline on the line's 466.5 (centre 460.0, (A-D)/2 = 6.5),
+       in the line's own sampled colour #C1DDFF (the old #D6E2F8
+       painted the name brighter than the rest of its line). */
     function welcomeChips() {
       var WFONT = "'Barlow Semi Condensed', 'Montserrat', sans-serif";
+      var NFONT = "'Nunito', 'Montserrat', sans-serif";
+      /* The maxChars shrink scales the font, and a smaller font's
+         baseline rides up toward the box centre by 16*(1-scale) px —
+         so the box grows downward by twice that (top edge pinned:
+         it must always cover the baked cap tops at y 363) and the
+         painted baseline holds at 393.5 at any name length. */
+      var sc = (V1 && V1.length > 5.7) ? 5.7 / V1.length : 1;
+      var nameH = 5.60 + 4.444 * (1 - sc);
       return [
-        C(51.80, 48.89, 10.08, 6.39, V1, { bg: "#092759", color: "#FFFFFF", fs: 4.2, weight: 700, font: WFONT, pad: 0.23 }),
-        C(53.52, 61.94, 8.36, 3.06, I, { bg: "#092759", color: "#D6E2F8", fs: 2.2, weight: 700, font: WFONT, pad: 0.23, cond: "inviter" })
+        C(52.27, 49.63, 9.77, nameH, V1, { bg: "#042253", color: "#FFFFFF", fs: 5.69, weight: 700, font: WFONT, pad: 0.63, maxChars: 5.7 }),
+        C(53.28, 62.36, 8.36, 3.06, I, { bg: "#042253", color: "#C1DDFF", fs: 2.64, weight: 800, font: NFONT, pad: 0.23, cond: "inviter", maxChars: 10 })
       ];
     }
     function teamCovers() {
