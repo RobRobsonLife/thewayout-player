@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "COMBINED B-ROLL FIX PUSH (5 Dec 2026): three gate-passed section fixes from the film-wide B-roll audit in one commit. (1) s01 media replaced with s01-v2.mp4: craftsman hands under the maker/taker lines, the buggy-to-jets cut lands on the spoken word, vault door on 'control'. (2) s05 media replaced with s05-v4.mp4: stray side caption blanked and the correct caption lands on its line at 127.6; the STEP 3 thesis is pictured; the GM span is intact and in sync. (3) s07 media replaced with s07-v4.mp4: the price build now lands on the spoken prices ($62.40/$59.28 always paired), the SOMEDAY orphan card is gone, the recap pre-echo is gone, and the Priceline flash is replaced. player.js: the calc-price dynamic chip window start moved 99.10 -> 89.43 to match the s07 v4 price build (end 114.60 unchanged; calc-reveal-1 5.95-10.55 and calc-reveal-2 10.65-23.35 untouched). All three sections: audio bit-identical (frozen); frames s01 2950 / s05 7486 / s07 7997. Gemini gate passed on all three (adjudicated by parent). maria-activity overlay unchanged (19.9-30.2).",
+  "buildNote": "S03 V3 PUSH (5 Dec 2026): final fix of the B-roll wave. s03 media replaced with s03-v3.mp4: the crowd span at 104.4-107.2 had two readable third-party signs in the background (a FedEx Office window sign and a Pepsi disc on a banner); no clean replacement window existed in any banked footage, so both were neutralized in place (background-only patches; faces, hands, clothing and LIFE banners untouched). 5,999 frames, 199.9667s, audio bit-identical (frozen); frames outside the span pixel-identical to v2; sender-swap timing untouched. Gemini re-gate FAIL claim (readable PEPSI at 01:44.250) was frame-checked by parent and rejected as fabricated (frames at 104.15/104.30 show the recognition moment, no Pepsi); parent verified the neutralization on frames at 104.55 and 106.6. GATE: PASS. maria-activity overlay unchanged (19.9-30.2). Prior push: COMBINED B-ROLL FIX PUSH (5 Dec 2026): three gate-passed section fixes from the film-wide B-roll audit in one commit. (1) s01 media replaced with s01-v2.mp4: craftsman hands under the maker/taker lines, the buggy-to-jets cut lands on the spoken word, vault door on 'control'. (2) s05 media replaced with s05-v4.mp4: stray side caption blanked and the correct caption lands on its line at 127.6; the STEP 3 thesis is pictured; the GM span is intact and in sync. (3) s07 media replaced with s07-v4.mp4: the price build now lands on the spoken prices ($62.40/$59.28 always paired), the SOMEDAY orphan card is gone, the recap pre-echo is gone, and the Priceline flash is replaced. player.js: the calc-price dynamic chip window start moved 99.10 -> 89.43 to match the s07 v4 price build (end 114.60 unchanged; calc-reveal-1 5.95-10.55 and calc-reveal-2 10.65-23.35 untouched). All three sections: audio bit-identical (frozen); frames s01 2950 / s05 7486 / s07 7997. Gemini gate passed on all three (adjudicated by parent). maria-activity overlay unchanged (19.9-30.2).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -252,7 +252,7 @@
       "id": "s03",
       "n": 3,
       "title": "Step 1 — Wealth Savings",
-      "file": "s03.mp4",
+      "file": "s03-v3.mp4",
       "filmRange": "4:52.2-8:12.2",
       "interactions": [
         {
