@@ -1183,6 +1183,7 @@
     return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
       fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
       circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
+      font: o.font || null,
       maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0,
       pick: o.pick || null, pickText: o.pickText || null };
   }
@@ -1201,26 +1202,50 @@
     var V1 = V ? V.split(" ")[0] : V;
     var STG = ["Larry Stooge", "Moe Stooge", "Curly Stooge"];
     var LIST_BG = "#F3F4F7", UI_TEXT = "#202932", HDR_BG = "#2C6CE8", PAGE_BG = "#FFFFFF", PHONE_NAVY = "#0B295B";
-    function listChips() {
+    function listChips(narrow) {
       // B30 (28 Nov 2026): the three Stooge rows are baked into the film
       // (Larry Stooge / Moe Stooge / Curly Stooge); only the viewer's own
       // row still takes a chip.
+      // S06 V6 (6 Dec 2026): geometry re-measured on the natively
+      // re-rendered list — avatar disc now y 31.70 / h 6.25 (was
+      // 31.80 / 5.83). The demo-list-2 call passes narrow: its name
+      // chip is w 12.0 instead of 13.7 so it ends at x 700 and never
+      // paints over row 1's "✓ Sent" badge (ink from x 716) once the
+      // badges pop at 15.90-16.97.
       var fills = ["#3377F2", "#2557D6", "#5B9CEE", "#1B2D3C"];
       var cys = [34.72];
       var names = [V];
       var out = [];
       cys.forEach(function (cy, i) {
         var cond = null; /* B40 2b: the viewer's row always renders (name or "You") */
-        out.push(C(42.66, cy - 2.6, 13.7, 5.2, names[i], { bg: LIST_BG, color: UI_TEXT, fs: 3.3, weight: 600, pad: 0.55, cond: cond, maxChars: 13 }));
-        out.push(C(39.06, cy - 2.92, 3.28, 5.83, names[i].charAt(0), { bg: fills[i], fs: 2.9, weight: 700, circle: true, align: "center", cond: cond }));
+        out.push(C(42.66, cy - 2.6, narrow ? 12.0 : 13.7, 5.2, names[i], { bg: LIST_BG, color: UI_TEXT, fs: 3.3, weight: 600, pad: 0.55, cond: cond, maxChars: 13 }));
+        out.push(C(39.06, cy - 3.02, 3.28, 6.25, names[i].charAt(0), { bg: fills[i], fs: 2.9, weight: 700, circle: true, align: "center", cond: cond }));
       });
       return out;
     }
     function contactChips(name, initial, avatarFill, cond) {
       return [
-        C(39.3, 8.0, 15.5, 5.0, name, { bg: "linear-gradient(90deg, #2B6DE9 0%, #245EDB 100%)", fs: 4.2, weight: 800, pad: 0.35, cond: cond, maxChars: 12 }),
+        C(39.3, 7.6, 15.5, 5.4, name, { bg: "linear-gradient(90deg, #2B6DE9 0%, #245EDB 100%)", fs: 4.2, weight: 800, pad: 0.35, cond: cond, maxChars: 12 }),
         C(46.25, 25.97, 7.5, 13.33, initial, { bg: avatarFill, fs: 6.0, weight: 800, circle: true, align: "center", cond: cond }),
         C(43.5, 41.8, 13, 5.0, name, { bg: "#F4F3F6", color: UI_TEXT, fs: 3.6, weight: 800, align: "center", cond: cond, maxChars: 14 })
+      ];
+    }
+    /* S06 V6 (6 Dec 2026): the recipient-phone welcome insert's chips —
+       the viewer's first name over the baked "Maria" in "Welcome,
+       Maria" and the INVITER's first name over the baked "Rob" in
+       "Sent to you by Rob". Both sit on the welcome screen's sampled
+       navy (#092759) in its own typeface (Barlow Semi Condensed 700 —
+       Montserrat renders the name noticeably smaller than the baked
+       line), text starting 3px (pad 0.23) inside the chip's left edge
+       where the baked glyphs start; the pad is folded out of the
+       width so the painted box matches the measured glyph box. The
+       name chip starts right of the baked comma, whose tail stays
+       visible below the chip's bottom edge — as specced. */
+    function welcomeChips() {
+      var WFONT = "'Barlow Semi Condensed', 'Montserrat', sans-serif";
+      return [
+        C(51.80, 48.89, 10.08, 6.39, V1, { bg: "#092759", color: "#FFFFFF", fs: 4.2, weight: 700, font: WFONT, pad: 0.23 }),
+        C(53.52, 61.94, 8.36, 3.06, I, { bg: "#092759", color: "#D6E2F8", fs: 2.2, weight: 700, font: WFONT, pad: 0.23, cond: "inviter" })
       ];
     }
     function teamCovers() {
@@ -1255,17 +1280,27 @@
       return which.map(function (k) { return all[k]; });
     }
     return [
-      { id: "demo-list-1", sec: "s06", from: 6.24, to: 9.20, chips: listChips() },
-      /* Boundary re-split ship (3 Dec 2026): s06's head (live 0-1.95,
-         "…and share. / We build this together.") moved to s05's tail,
-         so every s06 window shifts -1.95. The candidate's phone-demo
-         rebuild (8 states -> 5, one right hand, the left-hand
-         "Welcome, Alicia" insert removed) collapses demo-contact-1 /
-         demo-recipient / demo-contact-2 into ONE contact window over
-         candidate 9.08-17.47; demo-recipient retires with the insert
-         it covered. */
-      { id: "demo-contact-1", sec: "s06", from: 9.08, to: 17.47, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-list-2", sec: "s06", from: 17.45, to: 19.81, chips: listChips() },
+      /* S06 V6 demo beats (6 Dec 2026): the demo was re-rendered
+         natively and re-timed onto the narration with HARD CUTS at
+         every state change, so the B28 windows were re-measured on
+         s06-final-v6 and re-cut as six ABUTTING beats (frames
+         168-862) — syncChips tests [from, to), so exactly one beat
+         owns every instant. The retired windows (list-1 6.24-9.20,
+         contact-1 9.08-17.47, list-2 17.45-19.81 — authored against
+         an older cut and never re-measured after v5's re-time)
+         started ~0.5-1.0s after their pictures, so baked "Maria"
+         showed before the chips landed, and contact-1 painted
+         straight across the welcome insert it was never designed
+         for: Rob's "Maria and Manasseh fighting in every scene"
+         and the "little glitch". The welcome insert now carries its
+         own beat (demo-welcome, welcomeChips()). demo-contact-2 is
+         the 0.3s return to the contact page before list 2. Spec and
+         frame map: s06-v6-demo-rebuild-progress.md §7. */
+      { id: "demo-list-1", sec: "s06", from: 5.6, to: 8.333, chips: listChips() },
+      { id: "demo-contact-1", sec: "s06", from: 8.333, to: 11.567, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-welcome", sec: "s06", from: 11.567, to: 15.2, chips: welcomeChips() },
+      { id: "demo-contact-2", sec: "s06", from: 15.2, to: 15.5, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-list-2", sec: "s06", from: 15.5, to: 19.7, chips: listChips(true) },
       /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
          compression removed the figures-diagram shot (old s06
          21.90-25.81) from the film along with the leverage arithmetic
@@ -1489,6 +1524,7 @@
         d.style.fontSize = fs + "em";
         d.style.fontWeight = String(c.weight);
         if (c.italic) d.style.fontStyle = "italic";
+        if (c.font) d.style.fontFamily = c.font;
         d.style.justifyContent = c.align === "right" ? "flex-end" : (c.align === "center" ? "center" : "flex-start");
         if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
         if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
@@ -1633,7 +1669,11 @@
         var t = video.currentTime;
         for (var i = 0; i < chipBeatEls.length; i++) {
           var b = chipBeatEls[i];
-          if (b.sec === sec.id && t >= b.from && t <= b.to) {
+          /* [from, to): abutting beats (the s06 v6 demo set) hand over
+             cleanly at their shared boundary — with <= the outgoing
+             beat double-drew one rAF tick over the incoming picture,
+             one of the visible flicker sources (6 Dec 2026). */
+          if (b.sec === sec.id && t >= b.from && t < b.to) {
             if (b.dynList && !refreshDynBeat(b)) continue;
             if (b.pickList && !refreshPickBeat(b)) continue;
             active = b; break;
