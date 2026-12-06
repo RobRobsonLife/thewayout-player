@@ -1183,7 +1183,8 @@
     return { x: x, y: y, w: w, h: h, text: text, bg: o.bg || null, color: o.color || "#FFFFFF",
       fs: o.fs || 2.7, weight: o.weight || 800, italic: !!o.italic, upper: !!o.upper,
       circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
-      maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0 };
+      maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0,
+      pick: o.pick || null, pickText: o.pickText || null };
   }
 
   function chipBeatData() {
@@ -1325,16 +1326,65 @@
          YOU'RE ALREADY SPENDING" (baked text ends ~83%), reveal-2's
          free band between "A YEAR. EVERY YEAR." (~65%) and the footer
          band (~84%). Passive like every chip: no pause, no tap. */
-      { id: "calc-reveal-1", sec: "s07", from: 9.42, to: 17.16, chips: [
+      /* RECAP RE-MEASURE (5 Dec 2026, evening): the B39 windows above
+         were frame-measured on the pre-v2 s07 edit. The v2/v3 film
+         passes re-timed the whole recap (photo lead-in at 1.905x,
+         cards conformed to 1.20x) and the chips were never re-measured
+         — Rob's phone showed the monthly chip printing over the x12
+         card's YEAR slot, the baked $63 header beside it, and the
+         price-box chip dropping ~2.4s before the box left (his real
+         $2,160 flipping back to the baked $756 mid-card). Windows
+         below are frame-diff measured on the shipped s07-v3 media
+         (0.1s sampling): reveal-1 digits land 5.80, flip at 10.60;
+         the x12 card runs 10.60-23.40; the price box forms
+         98.0-99.0 and the card holds to ~114.7. One number source is
+         now authoritative for each card's full on-screen life.
+         The start-line chip on reveal-1 also moves: the v3 card's
+         baked footer sits at y~86-91%, so the line takes the free
+         band at y~70% (reveal-2's band was already clear). */
+      { id: "calc-reveal-1", sec: "s07", from: 5.95, to: 10.55, chips: [
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
-        C(7, 86.0, 86, 9.5, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
+        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
-      { id: "calc-reveal-2", sec: "s07", from: 17.16, to: 38.02, chips: [
+      { id: "calc-reveal-2", sec: "s07", from: 10.65, to: 23.35, chips: [
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
         C(18, 24.4, 64, 30.5, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
         C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
-      { id: "calc-price", sec: "s07", from: 98.00, to: 112.25, chips: [
+      /* Recap pick cards (5 Dec 2026, evening): the film's recap
+         montage names the viewer's ride + home picks in the voice
+         (the dream-name swap at 39.96-43.16) but its PICTURES stayed
+         the baked stock F-150 / lake house for every viewer. These
+         beats lay the viewer's actual gallery pick over the settled
+         card windows, in each card's own caption format. Measured on
+         s07-v3: lake house 25.10-28.50 (savings bar fades in over
+         the bottom at 27.30) and 31.30-37.80 (bar at 35.60); the
+         F-150 card settles 29.90-31.30 (white mat photo window
+         x5.6-94.4% / y19-77%; caption glyphs measured y86.5-90.8%,
+         card navy sampled #12253D). After each bar fade the photo chip clips
+         to the top 83.5% so the baked bar stays visible. A beat
+         stays dark — the baked card stands — when the viewer has no
+         gallery photo pick for that category. The 24.30-25.10 F-150
+         mini lead-in animates and is not overlaid. */
+      { id: "recap-home-1", sec: "s07", from: 25.15, to: 27.25, chips: [
+        C(0, 0, 100, 100, "", { pick: "home" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
+      ] },
+      { id: "recap-home-1b", sec: "s07", from: 27.30, to: 28.45, chips: [
+        C(0, 0, 100, 83.5, "", { pick: "home" })
+      ] },
+      { id: "recap-ride-1", sec: "s07", from: 29.95, to: 31.25, chips: [
+        C(5.6, 19.0, 88.8, 58.0, "", { pick: "ride" }),
+        C(7, 84.8, 86, 8.4, "", { bg: "#12253D", fs: 6.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
+      ] },
+      { id: "recap-home-2", sec: "s07", from: 31.35, to: 35.55, chips: [
+        C(0, 0, 100, 100, "", { pick: "home" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
+      ] },
+      { id: "recap-home-2b", sec: "s07", from: 35.65, to: 37.75, chips: [
+        C(0, 0, 100, 83.5, "", { pick: "home" })
+      ] },
+      { id: "calc-price", sec: "s07", from: 99.10, to: 114.60, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
@@ -1395,11 +1445,12 @@
       holder.hidden = true;
       var made = 0;
       var dynList = [];
+      var pickList = [];
       b.chips.forEach(function (c) {
         if (c.cond === "viewer" && !viewer.name) return;
         if (c.cond === "inviter" && !inviterFirstName()) return;
-        if (!c.text && !c.dyn) return;
-        var d = el("div", "nchip" + (c.circle ? " nchip-circle" : "") + (c.upper ? " nchip-upper" : ""));
+        if (!c.text && !c.dyn && !c.pick && !c.pickText) return;
+        var d = el("div", "nchip" + (c.circle ? " nchip-circle" : "") + (c.upper ? " nchip-upper" : "") + (c.pick ? " nchip-img" : ""));
         d.style.left = c.x + "%"; d.style.top = c.y + "%";
         d.style.width = c.w + "%"; d.style.height = c.h + "%";
         if (c.bg) d.style.background = c.bg;
@@ -1419,11 +1470,16 @@
           d.style.overflow = "visible";
           dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars });
         }
+        if (c.pick || c.pickText) {
+          /* recap pick chips: photo + caption resolved from the
+             viewer's Dream Board at activation (refreshPickBeat) */
+          pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars });
+        }
         holder.appendChild(d); made++;
       });
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null });
       }
     });
   }
@@ -1492,6 +1548,36 @@
     return true;
   }
 
+  /* Recap pick beats: the viewer's own Dream Board photo + name over
+     the film's stock recap cards. Resolved at activation from the
+     stored board (same source the end-screen recap reads). Returns
+     false when the viewer has no gallery photo pick for a beat's
+     category — the beat then stays dark and the baked card stands.
+     Caption formats are each card's own: the ride card reads
+     "THE {LABEL} YOU PICKED", the home card "THE {LABEL}". */
+  var PICK_CAPTION_FORMATS = { ride: "THE {label} YOU PICKED", home: "THE {label}" };
+  function refreshPickBeat(b) {
+    if (!b.pickList) return true;
+    var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+    for (var i = 0; i < b.pickList.length; i++) {
+      var pc = b.pickList[i];
+      var entry = board[pc.cat];
+      if (!entry || !entry.photo) return false;
+      if (pc.img) {
+        var url = 'url("' + entry.photo + '")';
+        if (pc.node.style.backgroundImage !== url) pc.node.style.backgroundImage = url;
+      } else {
+        var fmt = PICK_CAPTION_FORMATS[pc.cat] || "THE {label}";
+        var txt = fmt.replace("{label}", String(entry.label || "").toUpperCase());
+        if (pc.node.textContent !== txt) pc.node.textContent = txt;
+        var fs = pc.fs;
+        if (pc.fitChars && txt.length > pc.fitChars) fs = fs * pc.fitChars / txt.length;
+        pc.node.style.fontSize = fs + "em";
+      }
+    }
+    return true;
+  }
+
   function syncChips() {
     if (!chipLayerEl || !chipFrameEl) return;
     var active = null;
@@ -1504,13 +1590,14 @@
           var b = chipBeatEls[i];
           if (b.sec === sec.id && t >= b.from && t <= b.to) {
             if (b.dynList && !refreshDynBeat(b)) continue;
+            if (b.pickList && !refreshPickBeat(b)) continue;
             active = b; break;
           }
         }
       }
     }
     var key = active ? active.id : "";
-    if (key === chipActiveId) { if (active) { refreshDynBeat(active); layoutChipFrame(); } return; }
+    if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); layoutChipFrame(); } return; }
     chipActiveId = key;
     chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
     chipLayerEl.hidden = !active;

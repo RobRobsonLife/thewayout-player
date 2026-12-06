@@ -181,6 +181,7 @@ body {
 }
 .nchip-circle { border-radius: 50%; justify-content: center; }
 .nchip-upper { text-transform: uppercase; }
+.nchip-img { background-size: cover; background-position: center; background-repeat: no-repeat; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- B39 Addendum 2: Section 7 stacking scene (six people, act/wait) ---- */
