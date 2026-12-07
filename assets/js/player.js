@@ -2014,11 +2014,11 @@
      There is no spoken anchor for a NET stack in this cut; restore the
      beat only if the line is ever recorded in. */
   var ACRO_BEATS = [
-    { id: "rlaa", sec: "s04", from: 120.90, to: 124.65, rows: [
-      { letter: "R", word: "Read", at: 121.74 },
-      { letter: "L", word: "Listen", at: 122.20 },
-      { letter: "A", word: "Associate", at: 122.82 },
-      { letter: "A", word: "Action", at: 124.36 }
+    { id: "rlaa", sec: "s04", from: 115.667, to: 119.417, rows: [
+      { letter: "R", word: "Read", at: 116.507 },
+      { letter: "L", word: "Listen", at: 116.967 },
+      { letter: "A", word: "Associate", at: 117.587 },
+      { letter: "A", word: "Action", at: 119.127 }
     ] }
   ];
   var acroLayerEl = null, acroFrameEl = null, acroBeatEls = [], acroStateKey = "__none__";
