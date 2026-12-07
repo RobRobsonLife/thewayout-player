@@ -1193,7 +1193,8 @@
       circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
       font: o.font || null,
       maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0,
-      pick: o.pick || null, pickText: o.pickText || null, collage: !!o.collage };
+      pick: o.pick || null, pickText: o.pickText || null, collage: !!o.collage,
+      boardNote: !!o.boardNote };
   }
 
   function chipBeatData() {
@@ -1520,7 +1521,9 @@
          to the top 83.5% so the baked bar stays visible. A beat
          stays dark — the baked card stands — when the viewer has no
          gallery photo pick for that category. The 24.30-25.10 F-150
-         mini lead-in animates and is not overlaid. */
+         mini lead-in animates and is not overlaid. (7 Dec 2026: a
+         viewer with NO board picks at all now resolves these beats
+         from TYPICAL_BOARD instead — see refreshPickBeat.) */
       { id: "recap-ride-1", sec: "s07", from: 29.60, to: 31.03, chips: [
         C(5.6, 19.0, 88.8, 58.0, "", { pick: "ride" }),
         C(7, 84.8, 86, 8.4, "", { bg: "#12253D", fs: 6.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
@@ -1568,15 +1571,18 @@
       ] },
       { id: "board-calendar", sec: "s07", from: 44.93, to: 47.30, chips: [
         C(0, 15.5, 100, 84.5, "", { pick: "calendar" }),
-        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "calendar", fitChars: 20 })
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "calendar", fitChars: 20 }),
+        C(9, 96.1, 82, 3.9, "You skipped the Dream Board \u2014 so we picked some dreams for you.", { bg: "rgba(4,14,32,0.92)", color: "#C1DDFF", fs: 2.5, weight: 700, italic: true, align: "center", boardNote: true })
       ] },
       { id: "board-escape", sec: "s07", from: 47.30, to: 49.67, chips: [
         C(0, 15.5, 100, 84.5, "", { pick: "escape" }),
-        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "escape", fitChars: 20 })
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "escape", fitChars: 20 }),
+        C(9, 96.1, 82, 3.9, "You skipped the Dream Board \u2014 so we picked some dreams for you.", { bg: "rgba(4,14,32,0.92)", color: "#C1DDFF", fs: 2.5, weight: 700, italic: true, align: "center", boardNote: true })
       ] },
       { id: "board-legacy", sec: "s07", from: 49.67, to: 52.03, chips: [
         C(0, 15.5, 100, 84.5, "", { pick: "legacy" }),
-        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "legacy", fitChars: 20 })
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "legacy", fitChars: 20 }),
+        C(9, 96.1, 82, 3.9, "You skipped the Dream Board \u2014 so we picked some dreams for you.", { bg: "rgba(4,14,32,0.92)", color: "#C1DDFF", fs: 2.5, weight: 700, italic: true, align: "center", boardNote: true })
       ] },
       { id: "recap-flash", sec: "s07", from: 79.20, to: 82.37, chips: [], flashSteps: [
         { key: "belief", chips: [
@@ -1702,6 +1708,13 @@
         /* recap pick chips: photo + caption resolved from the
            viewer's Dream Board at activation (refreshPickBeat) */
         pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars });
+      }
+      if (c.boardNote) {
+        /* S07 typical-board note (7 Dec 2026): a static-text chip
+           whose visibility refreshPickBeat owns — it shows only on
+           the no-picks path, where the pick chips beside it resolve
+           from TYPICAL_BOARD instead of the viewer's board. */
+        pickList.push({ node: d, note: true });
       }
       holder.appendChild(d);
       return 1;
@@ -1851,18 +1864,47 @@
      Caption formats are each card's own: the ride card reads
      "THE {LABEL} YOU PICKED", the home card "THE {LABEL}". */
   var PICK_CAPTION_FORMATS = { ride: "THE {label} YOU PICKED", home: "THE {label}", calendar: "{label}", escape: "{label}", legacy: "{label}" };
+  /* S07 TYPICAL BOARD (Rob, 7 Dec 2026): a viewer who skipped the
+     Dream Board entirely used to meet empty photo mats and a bare
+     "YOUR DREAM BOARD" ground in the close — it read as a mistake.
+     Mirroring the TYPICAL MEMBER number treatment that already
+     covers a skipped calculator, the pick beats now resolve from
+     this typical board when the viewer has NO board material of
+     any kind (no photo, text or upload pick in any category — the
+     same test viewerHasBoardPicks makes). Ride + home are the old
+     baked demo pair of record (the F-150 and the lake house); the
+     other three are plain gallery picks. A viewer with ANY pick of
+     their own never sees these — their beats resolve exactly as
+     before, and a category they left empty on a partial board
+     stays dark as it does today. The board-focus beats carry a
+     boardNote chip that shows only on this path, saying plainly
+     that these were picked for them. Captions on this path never
+     claim "YOU PICKED" (the ride format drops it; the other
+     formats are bare labels already). */
+  var TYPICAL_BOARD = {
+    calendar: { photo: "assets/dreamboard/calendar/never-miss-a-game.jpg", label: "Never miss a game again", typical: true },
+    escape: { photo: "assets/dreamboard/escape/beach-week-grandkids.jpg", label: "A beach week with the grandkids", typical: true },
+    home: { photo: "assets/dreamboard/home/home-03.jpg", label: "Lake house at sunset", typical: true },
+    ride: { photo: "assets/dreamboard/ride/trucks/trucks-01.jpg", label: "F-150 King Ranch", typical: true },
+    legacy: { photo: "assets/dreamboard/legacy/college-paid-for-grandkids.jpg", label: "College paid for \u2014 every grandkid", typical: true }
+  };
   function refreshPickBeat(b) {
     if (!b.pickList) return true;
     var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+    var noPicks = !viewerHasBoardPicks();
+    var notes = [];
     for (var i = 0; i < b.pickList.length; i++) {
       var pc = b.pickList[i];
+      if (pc.note) { notes.push(pc); continue; }
       var entry = board[pc.cat];
+      if ((!entry || !entry.photo) && noPicks) entry = TYPICAL_BOARD[pc.cat] || entry;
       if (!entry || !entry.photo) return false;
       if (pc.img) {
         var url = 'url("' + entry.photo + '")';
         if (pc.node.style.backgroundImage !== url) pc.node.style.backgroundImage = url;
       } else {
         var fmt = PICK_CAPTION_FORMATS[pc.cat] || "THE {label}";
+        if (entry.typical && pc.cat === "ride") fmt = "THE {label}";
         var txt = fmt.replace("{label}", String(entry.label || "").toUpperCase());
         if (pc.node.textContent !== txt) pc.node.textContent = txt;
         var fs = pc.fs;
@@ -1870,6 +1912,7 @@
         pc.node.style.fontSize = fs + "em";
       }
     }
+    for (var n = 0; n < notes.length; n++) notes[n].node.style.display = noPicks ? "" : "none";
     return true;
   }
 
