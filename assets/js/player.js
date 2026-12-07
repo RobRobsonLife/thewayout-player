@@ -4616,13 +4616,29 @@
         ride: "assets/audio/board-arrive-ride.mp3",
         legacy: "assets/audio/board-arrive-legacy.mp3"
       };
+      /* B66 (Rob, 6 Dec 2026): the standing instruction line shown
+         at the top of the caption zone on every screen of a subject
+         (see renderStage) — plain words, one job per subject, always
+         there rather than a hint that retires after first use. */
+      var SUBJECT_INSTRUCTIONS = {
+        calendar: "Look through the days and choose the one that excites you",
+        escape: "Choose the trip you want most",
+        home: "Choose the home you want to live in",
+        ride: "Choose the car you want in your driveway",
+        legacy: "Choose the legacy you want to leave"
+      };
       function narrationBusy() {
         return !!(narrationAudio && !narrationAudio.paused && !narrationAudio.ended);
       }
-      /* The opening walkthrough: the viewer's name sentence (spoken
-         bank clip lead_board_open; generic render when the name is
-         not banked) into the how-to. Calendar's own intro rides
-         inside the how-to, so Calendar has no arrival line. */
+      /* The opening walkthrough (B66 script, Rob-approved 6 Dec
+         2026): the viewer's name sentence — bank clip lead_board_open,
+         "{Name}, welcome to your Dream Board." (generic render when
+         the name is not banked) — into the full spoken introduction
+         (board-open-howto.mp3): the five parts named in order,
+         Calendar explained first with the scroll-and-choose
+         direction and the pipeline-income line. Calendar's own intro
+         rides inside the walkthrough, so Calendar has no arrival
+         line. */
       function playBoardIntro() {
         var howto = "assets/audio/board-open-howto.mp3";
         var nameUrl = null;
@@ -5091,6 +5107,11 @@
         function renderStage() {
           stage.replaceChildren();
           capZone.replaceChildren();
+          /* B66: the subject's standing instruction line is the
+             caption zone's first line on every dream of the subject
+             (gallery and custom card alike), so a first-time viewer
+             always has the "what do I do here" in front of them. */
+          if (SUBJECT_INSTRUCTIONS[cat.id]) capZone.appendChild(el("div", "b3-instruct", SUBJECT_INSTRUCTIONS[cat.id]));
           stage.classList.remove("img-fallback");
           stageItem = null;
           var en = entries[cat.id];
