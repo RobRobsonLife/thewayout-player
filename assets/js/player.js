@@ -3052,7 +3052,7 @@
   /* Narration clips (per-interaction recorded audio, same-folder assets —
      the only media the player loads besides its own sections). One shared
      element; fully guarded so headless or no-audio environments skip it. */
-  var narrationAudio = null, narrationToken = 0;
+  var narrationAudio = null, narrationToken = 0, narrationFailed = false;
   function playNarration(src) {
     /* AUDIO FOCUS: a narration clip takes the audio from every other
        auxiliary voice before it makes a sound. */
@@ -3063,12 +3063,24 @@
     try {
       narrationAudio = new window.Audio(src);
       narrationToken++;
-      var p = narrationAudio.play();
-      if (p && p.catch) p.catch(function () { /* autoplay policy — text is on screen regardless */ });
-    } catch (e) { narrationAudio = null; }
+      narrationFailed = false;
+      var clip = narrationAudio, clipToken = narrationToken;
+      /* Failure of THIS clip (load error / rejected play()) is recorded
+         so the auto-continue watcher can tell a clip that will never
+         sound apart from one that is merely still loading — the two
+         need opposite handling (proceed promptly vs keep waiting). */
+      clip.addEventListener("error", function () {
+        if (narrationAudio === clip && narrationToken === clipToken) narrationFailed = true;
+      });
+      var p = clip.play();
+      if (p && p.catch) p.catch(function () {
+        if (narrationAudio === clip && narrationToken === clipToken) narrationFailed = true;
+      });
+    } catch (e) { narrationAudio = null; narrationFailed = true; }
   }
   function stopNarration() {
     narrationToken++;
+    narrationFailed = false;
     if (narrationAudio) {
       try { narrationAudio.pause(); } catch (e) { /* already gone */ }
       narrationAudio = null;
@@ -4103,7 +4115,13 @@
   /* Auto-continue watcher: proceed ~0.8s after the validation narration
      (including chained clips) has ended. Fallbacks: if no narration ever
      plays (autoplay blocked / headless), proceed after ~5s; hard cap 55s
-     so a stuck clip can never trap the viewer. */
+     so a stuck clip can never trap the viewer. The ~5s exit applies only
+     when there is no live clip pending: a clip that exists, has not ended
+     and has not failed is still LOADING (a cold fetch on a phone), and
+     proceeding there stops it before it can sound — Rob, 7 Dec 2026:
+     his belief validation was killed unheard at the 5s fallback and the
+     film went straight into Section 2. A pending clip gets until the
+     55s hard cap to arrive; a failed one proceeds at the ~5s exit. */
   function armAutoContinue(it) {
     var started = Date.now();
     var seenPlaying = false, endPolls = 0;
@@ -4117,7 +4135,8 @@
         if (endPolls >= 2) { closeCardAndProceed(it); return; }
       }
       var elapsed = Date.now() - started;
-      if (!seenPlaying && elapsed > 5000) { closeCardAndProceed(it); return; }
+      var pending = !!(a && !a.ended && !narrationFailed);
+      if (!seenPlaying && elapsed > 5000 && !pending) { closeCardAndProceed(it); return; }
       if (elapsed > 55000) { closeCardAndProceed(it); return; }
       setTimeout(poll, 400);
     }
