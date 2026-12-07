@@ -8497,16 +8497,10 @@ window.PLAYER_MANIFEST = {
             "duration": 122.9
           },
           {
-            "id": "d3",
-            "title": "College by the Numbers — does the degree still pay?",
-            "file": "faq/faq-d3-college-by-the-numbers-v3-20261207.mp4",
-            "duration": 190.5
-          },
-          {
-            "id": "d4",
-            "title": "Two Degrees, Two Careers — where do graduates actually land?",
-            "file": "faq/faq-d4-two-degrees-v3-20261207.mp4",
-            "duration": 220.7
+            "id": "d34",
+            "title": "Two Degrees, Still Short",
+            "file": "faq/faq-d34-two-degrees-v2-20261207.mp4",
+            "duration": 219.3
           },
           {
             "id": "d5",
