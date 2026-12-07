@@ -8578,7 +8578,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i10",
             "title": "This sounds too good to be true. What's the catch?",
-            "file": "faq/faq-i10-too-good-to-be-true-v3-20261207.mp4",
+            "file": "faq-i10-too-good-to-be-true-v5-20261207.mp4",
             "duration": 81.2
           }
         ]
