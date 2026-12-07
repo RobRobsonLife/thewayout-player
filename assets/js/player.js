@@ -1286,21 +1286,30 @@
         C(53.28, 62.36, 8.36, 3.06, I, { bg: "#042253", color: "#C1DDFF", fs: 2.64, weight: 800, font: NFONT, pad: 0.23, cond: "inviter", maxChars: 10 })
       ];
     }
+    /* S06 DIAGRAM DOUBLING FIX (6 Dec 2026, Rob's screenshot): the
+       v8-v12 film fixes settled the two-team diagram's baked labels as
+       FIRST NAMES ONLY (LARRY / MOE / CURLY, italic) and baked ROB at
+       the top of the chain — but this beat still painted its B39-era
+       covers: an inviter chip under the baked ROB, and first-name
+       Stooge covers that were authored to hide the OLD baked FULL
+       names ("LARRY STOOGE"). Every cover sat ~2-6% BELOW its baked
+       label, so each name read TWICE (Rob: "Larry Larry Mo Mo and
+       curly curly"). The inviter cover and all three Stooge covers
+       are REMOVED — the film carries those labels now. The one
+       personalization that matters stays: the YOU slot takes the
+       VIEWER's first name. Its cover is re-measured on the served
+       s06-v12 frames: baked YOU ink x 54.92-58.67% / y 49.17-51.11%
+       (cap height 15px), local navy a uniform #0D1F39 across the
+       label rows. The new box (x 53.9, y 48.3, w 12.0, h 3.7)
+       contains the ink with ~0.9% margins, centres its text on the
+       baked label's centre (50.14%), starts its ink at x 54.3%
+       (pad 0.4 — the baked ROB label's own left edge), and renders
+       in the diagram's label style (800 italic, fs 2.9 = the baked
+       15px cap height). maxChars 10 shrinks long names to fit the
+       wider box instead of clipping at its edge. */
     function teamCovers() {
       return [
-        C(53.9, 27.1, 8.5, 5.2, I, { bg: "#101F3F", fs: 2.65, upper: true, pad: 0.4, cond: "inviter", maxChars: 12 }),
-        C(53.9, 49.8, 8.5, 5.2, V1, { bg: "#0D243F", fs: 2.65, upper: true, pad: 0.4, maxChars: 12 })
-      ];
-    }
-    /* B39: the second chain's baked Stooge labels are FULL names beside
-       avatars ("LARRY STOOGE") — Rob's first-names-only rule covers
-       them with first names in the same label style, sampled local
-       navy so the covers disappear into the graphic's background. */
-    function chainBStoogeCovers() {
-      return [
-        C(34.1, 61.0, 12.9, 4.2, "Larry", { bg: "#142640", fs: 2.65, upper: true, pad: 0.4 }),
-        C(35.7, 69.4, 10.9, 4.2, "Moe", { bg: "#14263E", fs: 2.65, upper: true, pad: 0.4 }),
-        C(34.2, 77.4, 12.5, 4.4, "Curly", { bg: "#15283D", fs: 2.65, upper: true, pad: 0.4 })
+        C(53.9, 48.3, 12.0, 3.7, V1, { bg: "#0D1F39", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
       ];
     }
     function stackChips(which) {
@@ -1365,7 +1374,7 @@
          header for the whole shot in the final film (22.7-43.2,
          frame-measured on s06-final). Keeping both let this stale beat
          shadow the manifest window for its first 9 seconds. */
-      { id: "team-2", sec: "s06", from: 65.74, to: 76.88, chips: teamCovers().concat(chainBStoogeCovers()) },
+      { id: "team-2", sec: "s06", from: 65.74, to: 76.88, chips: teamCovers() },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
