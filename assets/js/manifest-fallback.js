@@ -117,7 +117,7 @@ window.PLAYER_MANIFEST = {
       "id": "s01",
       "n": 1,
       "title": "Segment 1 — The American Dream",
-      "file": "s01-v3.mp4",
+      "file": "s01-v4.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
