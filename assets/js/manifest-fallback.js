@@ -8338,7 +8338,7 @@ window.PLAYER_MANIFEST = {
       "id": "s05",
       "n": 5,
       "title": "Step 3 — Wealth Building",
-      "file": "s05-v9.mp4",
+      "file": "s05-v10.mp4",
       "filmRange": "10:43.4-14:33.4",
       "interactions": [],
       "duration": 229.967
