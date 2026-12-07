@@ -8560,8 +8560,8 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i24",
             "title": "How can you pay so much cash back? Where is it coming from?",
-            "file": "faq/faq-i24-gift-card-economics-v3-20261207.mp4",
-            "duration": 281.2
+            "file": "faq-i24-gift-card-economics-v4-20261207.mp4",
+            "duration": 283.4
           },
           {
             "id": "i4",
