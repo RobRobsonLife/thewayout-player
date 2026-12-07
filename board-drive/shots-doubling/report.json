@@ -1,0 +1,179 @@
+{
+ "s06-Dawson-66.5": {
+  "t": 66.71,
+  "chips": [
+   {
+    "text": "Dawson",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Dawson-73.5": {
+  "t": 73.5,
+  "chips": [
+   {
+    "text": "Dawson",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Dawson-76.0": {
+  "t": 76,
+  "chips": [
+   {
+    "text": "Dawson",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Christopher-66.5": {
+  "t": 66.66,
+  "chips": [
+   {
+    "text": "Christopher",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Christopher-73.5": {
+  "t": 73.5,
+  "chips": [
+   {
+    "text": "Christopher",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Christopher-76.0": {
+  "t": 76,
+  "chips": [
+   {
+    "text": "Christopher",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Rob-66.5": {
+  "t": 66.72,
+  "chips": [
+   {
+    "text": "Rob",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Rob-73.5": {
+  "t": 73.5,
+  "chips": [
+   {
+    "text": "Rob",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s06-Rob-76.0": {
+  "t": 76,
+  "chips": [
+   {
+    "text": "Rob",
+    "x": 53.9,
+    "y": 48.3,
+    "w": 12,
+    "h": 3.7,
+    "bg": "rgb(13, 31, 57)"
+   }
+  ],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack"
+  }
+ },
+ "s07-Dawson-170": {
+  "t": 170.26,
+  "chips": [],
+  "stack": {
+   "hidden": false,
+   "sceneClass": "stack act lfr"
+  }
+ },
+ "s07-Dawson-190": {
+  "t": 190,
+  "chips": [],
+  "stack": {
+   "hidden": false,
+   "sceneClass": "stack wait"
+  }
+ },
+ "s07-Dawson-205": {
+  "t": 205,
+  "chips": [],
+  "stack": {
+   "hidden": true,
+   "sceneClass": "stack wait"
+  }
+ }
+}

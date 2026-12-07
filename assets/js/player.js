@@ -1493,12 +1493,22 @@
          V6.1.1 (6 Dec 2026): the v6.1 film neutralized the montage
          cards' default-pick frames, so the pick beats re-time to
          the cards' exact frames with no gaps: ride 29.60-31.03,
-         home-2 31.03-35.30, home-2b 35.30-37.53. */
+         home-2 31.03-35.30, home-2b 35.30-37.53.
+         FOOTER-LINE DROP (7 Dec 2026, Rob's catch): on reveal-1 the
+         footer line (skip note / start-not-finish line) sat at y70
+         and its glyphs (measured 72.6-77.3% in the drive) struck
+         through the card's baked caption "EVERY MONTH · ON MONEY
+         YOU'RE ALREADY SPENDING" (baked glyphs 70.8-73.6% on
+         s07-v6.2). Reveal-2's identical line was always clean — its
+         baked "A YEAR. EVERY YEAR." ends at 66.7%, a 4.4% gap. The
+         reveal-1 line now sits at y76 (glyphs ~78.3-83.0), the same
+         ~4.7% clearance under its caption; the band below the
+         caption is empty card gradient. Reveal-2 is unchanged. */
       { id: "calc-reveal-1", sec: "s07", from: 9.90, to: 13.30, chips: [
         C(24, 11.0, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", color: "#CD362F", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
-        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
-        C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
+        C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
+        C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
       { id: "calc-reveal-2", sec: "s07", from: 13.37, to: 25.17, chips: [
         C(24, 3.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
@@ -1880,13 +1890,21 @@
      boardNote chip that shows only on this path, saying plainly
      that these were picked for them. Captions on this path never
      claim "YOU PICKED" (the ride format drops it; the other
-     formats are bare labels already). */
+     formats are bare labels already).
+     PATH FIX (7 Dec 2026, Rob's catch): the photo values below are
+     the gallery items' canonical file URLs on the media worker —
+     the same source the Dream Board itself loads. They originally
+     carried repo-relative "assets/dreamboard/..." paths; when the
+     gallery JPGs moved to R2 and the Pages tree was slimmed, those
+     paths 404'd and the fallback painted titles with no photos
+     (the build drive only asserted the backgroundImage string, so
+     it passed while Rob's phone showed blanks). */
   var TYPICAL_BOARD = {
-    calendar: { photo: "assets/dreamboard/calendar/never-miss-a-game.jpg", label: "Never miss a game again", typical: true },
-    escape: { photo: "assets/dreamboard/escape/beach-week-grandkids.jpg", label: "A beach week with the grandkids", typical: true },
-    home: { photo: "assets/dreamboard/home/home-03.jpg", label: "Lake house at sunset", typical: true },
-    ride: { photo: "assets/dreamboard/ride/trucks/trucks-01.jpg", label: "F-150 King Ranch", typical: true },
-    legacy: { photo: "assets/dreamboard/legacy/college-paid-for-grandkids.jpg", label: "College paid for \u2014 every grandkid", typical: true }
+    calendar: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/never-miss-a-game.jpg", label: "Never miss a game again", typical: true },
+    escape: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/beach-week-grandkids.jpg", label: "A beach week with the grandkids", typical: true },
+    home: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-03.jpg", label: "Lake house at sunset", typical: true },
+    ride: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-01.jpg", label: "F-150 King Ranch", typical: true },
+    legacy: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/college-paid-for-grandkids.jpg", label: "College paid for \u2014 every grandkid", typical: true }
   };
   function refreshPickBeat(b) {
     if (!b.pickList) return true;

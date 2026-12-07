@@ -1,0 +1,1041 @@
+{
+ "phase": "final",
+ "sizes": {
+  "390x844": {
+   "cold": {
+    "vw": 390,
+    "vh": 844,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlay": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlayScroll": {
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "card": {
+     "rect": {
+      "top": 66,
+      "left": 10,
+      "bottom": 760,
+      "right": 380,
+      "width": 370,
+      "height": 694
+     },
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 66,
+     "left": 10,
+     "bottom": 130,
+     "right": 380,
+     "width": 370,
+     "height": 64
+    },
+    "photo": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "capzone": {
+     "top": 514,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 246
+    },
+    "actions": {
+     "top": 698,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 62
+    },
+    "pick": {
+     "top": 706,
+     "left": 22,
+     "bottom": 750,
+     "right": 219,
+     "width": 197,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 706,
+     "left": 229,
+     "bottom": 750,
+     "right": 368,
+     "width": 139,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 385,
+     "left": 22,
+     "bottom": 441,
+     "right": 78,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 385,
+     "left": 312,
+     "bottom": 441,
+     "right": 368,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 398,
+      "left": 156,
+      "bottom": 429,
+      "right": 300,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 457,
+      "left": 120,
+      "bottom": 526,
+      "right": 368,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   },
+   "settled": {
+    "vw": 390,
+    "vh": 844,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlay": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlayScroll": {
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "card": {
+     "rect": {
+      "top": 66,
+      "left": 10,
+      "bottom": 760,
+      "right": 380,
+      "width": 370,
+      "height": 694
+     },
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 66,
+     "left": 10,
+     "bottom": 130,
+     "right": 380,
+     "width": 370,
+     "height": 64
+    },
+    "photo": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "capzone": {
+     "top": 514,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 246
+    },
+    "actions": {
+     "top": 698,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 62
+    },
+    "pick": {
+     "top": 706,
+     "left": 22,
+     "bottom": 750,
+     "right": 219,
+     "width": 197,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 706,
+     "left": 229,
+     "bottom": 750,
+     "right": 368,
+     "width": 139,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 385,
+     "left": 22,
+     "bottom": 441,
+     "right": 78,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 385,
+     "left": 312,
+     "bottom": 441,
+     "right": 368,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 398,
+      "left": 156,
+      "bottom": 429,
+      "right": 300,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 457,
+      "left": 120,
+      "bottom": 526,
+      "right": 368,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   },
+   "clicked": {
+    "vw": 390,
+    "vh": 844,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlay": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "overlayScroll": {
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "card": {
+     "rect": {
+      "top": 66,
+      "left": 10,
+      "bottom": 760,
+      "right": 380,
+      "width": 370,
+      "height": 694
+     },
+     "scrollH": 694,
+     "clientH": 694,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 66,
+     "left": 10,
+     "bottom": 130,
+     "right": 380,
+     "width": 370,
+     "height": 64
+    },
+    "photo": {
+     "top": 66,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 694
+    },
+    "capzone": {
+     "top": 514,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 246
+    },
+    "actions": {
+     "top": 698,
+     "left": 10,
+     "bottom": 760,
+     "right": 380,
+     "width": 370,
+     "height": 62
+    },
+    "pick": {
+     "top": 706,
+     "left": 22,
+     "bottom": 750,
+     "right": 219,
+     "width": 197,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 706,
+     "left": 229,
+     "bottom": 750,
+     "right": 368,
+     "width": 139,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 385,
+     "left": 22,
+     "bottom": 441,
+     "right": 78,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 385,
+     "left": 312,
+     "bottom": 441,
+     "right": 368,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 398,
+      "left": 156,
+      "bottom": 429,
+      "right": 300,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 457,
+      "left": 120,
+      "bottom": 526,
+      "right": 368,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   }
+  },
+  "1920x1080": {
+   "cold": {
+    "vw": 1920,
+    "vh": 1080,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlay": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlayScroll": {
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "card": {
+     "rect": {
+      "top": 69,
+      "left": 142,
+      "bottom": 989,
+      "right": 1778,
+      "width": 1636,
+      "height": 920
+     },
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 69,
+     "left": 142,
+     "bottom": 133,
+     "right": 1778,
+     "width": 1636,
+     "height": 64
+    },
+    "photo": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "capzone": {
+     "top": 789,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 200
+    },
+    "actions": {
+     "top": 927,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 62
+    },
+    "pick": {
+     "top": 935,
+     "left": 154,
+     "bottom": 979,
+     "right": 1114,
+     "width": 960,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 935,
+     "left": 1124,
+     "bottom": 979,
+     "right": 1766,
+     "width": 642,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 501,
+     "left": 154,
+     "bottom": 557,
+     "right": 210,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 501,
+     "left": 1710,
+     "bottom": 557,
+     "right": 1766,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 514,
+      "left": 1554,
+      "bottom": 545,
+      "right": 1698,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 573,
+      "left": 1518,
+      "bottom": 642,
+      "right": 1766,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   },
+   "settled": {
+    "vw": 1920,
+    "vh": 1080,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlay": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlayScroll": {
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "card": {
+     "rect": {
+      "top": 69,
+      "left": 142,
+      "bottom": 989,
+      "right": 1778,
+      "width": 1636,
+      "height": 920
+     },
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 69,
+     "left": 142,
+     "bottom": 133,
+     "right": 1778,
+     "width": 1636,
+     "height": 64
+    },
+    "photo": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "capzone": {
+     "top": 789,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 200
+    },
+    "actions": {
+     "top": 927,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 62
+    },
+    "pick": {
+     "top": 935,
+     "left": 154,
+     "bottom": 979,
+     "right": 1114,
+     "width": 960,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 935,
+     "left": 1124,
+     "bottom": 979,
+     "right": 1766,
+     "width": 642,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 501,
+     "left": 154,
+     "bottom": 557,
+     "right": 210,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 501,
+     "left": 1710,
+     "bottom": 557,
+     "right": 1766,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 514,
+      "left": 1554,
+      "bottom": 545,
+      "right": 1698,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 573,
+      "left": 1518,
+      "bottom": 642,
+      "right": 1766,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   },
+   "clicked": {
+    "vw": 1920,
+    "vh": 1080,
+    "screens": [
+     "screen-player"
+    ],
+    "overlayHidden": false,
+    "bodyClass": "board-mode",
+    "stage": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlay": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "overlayScroll": {
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "wrap": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "card": {
+     "rect": {
+      "top": 69,
+      "left": 142,
+      "bottom": 989,
+      "right": 1778,
+      "width": 1636,
+      "height": 920
+     },
+     "scrollH": 920,
+     "clientH": 920,
+     "scrollTop": 0
+    },
+    "head": {
+     "top": 69,
+     "left": 142,
+     "bottom": 133,
+     "right": 1778,
+     "width": 1636,
+     "height": 64
+    },
+    "photo": {
+     "top": 69,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 920
+    },
+    "capzone": {
+     "top": 789,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 200
+    },
+    "actions": {
+     "top": 927,
+     "left": 142,
+     "bottom": 989,
+     "right": 1778,
+     "width": 1636,
+     "height": 62
+    },
+    "pick": {
+     "top": 935,
+     "left": 154,
+     "bottom": 979,
+     "right": 1114,
+     "width": 960,
+     "height": 44
+    },
+    "pickInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "pickDisabled": false,
+    "pickText": "Choose this Dream",
+    "fwd": {
+     "top": 935,
+     "left": 1124,
+     "bottom": 979,
+     "right": 1766,
+     "width": 642,
+     "height": 44
+    },
+    "fwdInside": {
+     "inOverlay": true,
+     "inStage": true
+    },
+    "fwdText": "Skip",
+    "posLabel": "1 of 42",
+    "headline": "Never miss a game again",
+    "fallbackRow": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipBtn": {
+     "top": 0,
+     "left": 0,
+     "bottom": 0,
+     "right": 0,
+     "width": 0,
+     "height": 0
+    },
+    "skipHidden": true,
+    "navPrev": {
+     "top": 501,
+     "left": 154,
+     "bottom": 557,
+     "right": 210,
+     "width": 56,
+     "height": 56
+    },
+    "navNext": {
+     "top": 501,
+     "left": 1710,
+     "bottom": 557,
+     "right": 1766,
+     "width": 56,
+     "height": 56
+    },
+    "navNextOff": "dream-stage-nav next",
+    "navLabel": {
+     "rect": {
+      "top": 514,
+      "left": 1554,
+      "bottom": 545,
+      "right": 1698,
+      "width": 144,
+      "height": 31
+     },
+     "text": "More dream days"
+    },
+    "navHint": {
+     "rect": {
+      "top": 573,
+      "left": 1518,
+      "bottom": 642,
+      "right": 1766,
+      "width": 248,
+      "height": 69
+     },
+     "text": "Tap the arrow — more dream days you can experience when you own your days."
+    },
+    "pickHint": "btn btn-primary board-pick board-pick-hint",
+    "capText": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
+    "transport": null,
+    "topAtPick": "btn btn-primary board-pick board-pick-hint"
+   }
+  }
+ }
+}

@@ -1,0 +1,637 @@
+{
+  "phase": "after",
+  "lids": {
+    "1512x982": {
+      "vw": 1512,
+      "vh": 982,
+      "stage": {
+        "top": 71,
+        "left": 25,
+        "bottom": 893,
+        "right": 1487,
+        "width": 1461,
+        "height": 822
+      },
+      "overlay": {
+        "top": 71,
+        "left": 25,
+        "bottom": 893,
+        "right": 1487,
+        "width": 1461,
+        "height": 822
+      },
+      "overlayScroll": {
+        "scrollH": 822,
+        "clientH": 822,
+        "scrollTop": 0
+      },
+      "backBtn": {
+        "top": 85,
+        "left": 803,
+        "bottom": 134,
+        "right": 1076,
+        "width": 273,
+        "height": 49
+      },
+      "kicker": {
+        "top": 142,
+        "left": 436,
+        "bottom": 157,
+        "right": 1076,
+        "width": 640,
+        "height": 15
+      },
+      "question": {
+        "top": 167,
+        "left": 436,
+        "bottom": 252,
+        "right": 1076,
+        "width": 640,
+        "height": 85
+      },
+      "instruction": {
+        "top": 262,
+        "left": 436,
+        "bottom": 281,
+        "right": 1076,
+        "width": 640,
+        "height": 19
+      },
+      "grid": {
+        "rect": {
+          "top": 291,
+          "left": 436,
+          "bottom": 879,
+          "right": 1076,
+          "width": 640,
+          "height": 588
+        },
+        "scrollH": 588,
+        "clientH": 588,
+        "scrollTop": 0,
+        "overflowY": "auto",
+        "display": "grid"
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 436,
+          "bottom": 879,
+          "right": 1076,
+          "width": 640,
+          "height": 737
+        },
+        "scrollH": 737,
+        "clientH": 737,
+        "scrollTop": 0
+      },
+      "cells": [
+        {
+          "rect": {
+            "top": 293,
+            "left": 438,
+            "bottom": 580,
+            "right": 751,
+            "width": 313,
+            "height": 287
+          },
+          "title": "1. THE MONEY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 293,
+            "left": 761,
+            "bottom": 580,
+            "right": 1074,
+            "width": 313,
+            "height": 287
+          },
+          "title": "2. THE ABILITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 590,
+            "left": 438,
+            "bottom": 877,
+            "right": 751,
+            "width": 313,
+            "height": 287
+          },
+          "title": "3. THE OPPORTUNITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 590,
+            "left": 761,
+            "bottom": 877,
+            "right": 1074,
+            "width": 313,
+            "height": 287
+          },
+          "title": "4. THE GOLDEN LID",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 4
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 71,
+        "left": 62,
+        "bottom": 811,
+        "right": 1378,
+        "width": 1316,
+        "height": 740
+      },
+      "overlay": {
+        "top": 71,
+        "left": 62,
+        "bottom": 811,
+        "right": 1378,
+        "width": 1316,
+        "height": 740
+      },
+      "overlayScroll": {
+        "scrollH": 740,
+        "clientH": 740,
+        "scrollTop": 0
+      },
+      "backBtn": {
+        "top": 85,
+        "left": 767,
+        "bottom": 134,
+        "right": 1040,
+        "width": 273,
+        "height": 49
+      },
+      "kicker": {
+        "top": 142,
+        "left": 400,
+        "bottom": 157,
+        "right": 1040,
+        "width": 640,
+        "height": 15
+      },
+      "question": {
+        "top": 167,
+        "left": 400,
+        "bottom": 252,
+        "right": 1040,
+        "width": 640,
+        "height": 85
+      },
+      "instruction": {
+        "top": 262,
+        "left": 400,
+        "bottom": 281,
+        "right": 1040,
+        "width": 640,
+        "height": 19
+      },
+      "grid": {
+        "rect": {
+          "top": 291,
+          "left": 400,
+          "bottom": 797,
+          "right": 1040,
+          "width": 640,
+          "height": 506
+        },
+        "scrollH": 506,
+        "clientH": 506,
+        "scrollTop": 0,
+        "overflowY": "auto",
+        "display": "grid"
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 400,
+          "bottom": 797,
+          "right": 1040,
+          "width": 640,
+          "height": 655
+        },
+        "scrollH": 655,
+        "clientH": 655,
+        "scrollTop": 0
+      },
+      "cells": [
+        {
+          "rect": {
+            "top": 293,
+            "left": 402,
+            "bottom": 539,
+            "right": 715,
+            "width": 313,
+            "height": 246
+          },
+          "title": "1. THE MONEY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 293,
+            "left": 725,
+            "bottom": 539,
+            "right": 1038,
+            "width": 313,
+            "height": 246
+          },
+          "title": "2. THE ABILITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 549,
+            "left": 402,
+            "bottom": 795,
+            "right": 715,
+            "width": 313,
+            "height": 246
+          },
+          "title": "3. THE OPPORTUNITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 549,
+            "left": 725,
+            "bottom": 795,
+            "right": 1038,
+            "width": 313,
+            "height": 246
+          },
+          "title": "4. THE GOLDEN LID",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 4
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "stage": {
+        "top": 71,
+        "left": 143,
+        "bottom": 679,
+        "right": 1223,
+        "width": 1081,
+        "height": 608
+      },
+      "overlay": {
+        "top": 71,
+        "left": 143,
+        "bottom": 679,
+        "right": 1223,
+        "width": 1081,
+        "height": 608
+      },
+      "overlayScroll": {
+        "scrollH": 608,
+        "clientH": 608,
+        "scrollTop": 0
+      },
+      "backBtn": {
+        "top": 85,
+        "left": 730,
+        "bottom": 134,
+        "right": 1003,
+        "width": 273,
+        "height": 49
+      },
+      "kicker": {
+        "top": 142,
+        "left": 363,
+        "bottom": 157,
+        "right": 1003,
+        "width": 640,
+        "height": 15
+      },
+      "question": {
+        "top": 167,
+        "left": 363,
+        "bottom": 252,
+        "right": 1003,
+        "width": 640,
+        "height": 85
+      },
+      "instruction": {
+        "top": 262,
+        "left": 363,
+        "bottom": 281,
+        "right": 1003,
+        "width": 640,
+        "height": 19
+      },
+      "grid": {
+        "rect": {
+          "top": 291,
+          "left": 363,
+          "bottom": 665,
+          "right": 1003,
+          "width": 640,
+          "height": 374
+        },
+        "scrollH": 374,
+        "clientH": 374,
+        "scrollTop": 0,
+        "overflowY": "auto",
+        "display": "grid"
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 363,
+          "bottom": 665,
+          "right": 1003,
+          "width": 640,
+          "height": 523
+        },
+        "scrollH": 523,
+        "clientH": 523,
+        "scrollTop": 0
+      },
+      "cells": [
+        {
+          "rect": {
+            "top": 293,
+            "left": 365,
+            "bottom": 473,
+            "right": 678,
+            "width": 313,
+            "height": 180
+          },
+          "title": "1. THE MONEY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 293,
+            "left": 688,
+            "bottom": 473,
+            "right": 1001,
+            "width": 313,
+            "height": 180
+          },
+          "title": "2. THE ABILITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 483,
+            "left": 365,
+            "bottom": 663,
+            "right": 678,
+            "width": 313,
+            "height": 180
+          },
+          "title": "3. THE OPPORTUNITY LID",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 483,
+            "left": 688,
+            "bottom": 663,
+            "right": 1001,
+            "width": 313,
+            "height": 180
+          },
+          "title": "4. THE GOLDEN LID",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 4
+    }
+  },
+  "belief": {
+    "1512x982": {
+      "vw": 1512,
+      "vh": 982,
+      "stage": {
+        "top": 71,
+        "left": 25,
+        "bottom": 893,
+        "right": 1487,
+        "width": 1461,
+        "height": 822
+      },
+      "overlay": {
+        "top": 71,
+        "left": 25,
+        "bottom": 893,
+        "right": 1487,
+        "width": 1461,
+        "height": 822
+      },
+      "overlayScroll": {
+        "scrollH": 822,
+        "clientH": 822,
+        "scrollTop": 0
+      },
+      "question": {
+        "top": 173,
+        "left": 436,
+        "bottom": 258,
+        "right": 1076,
+        "width": 640,
+        "height": 85
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 436,
+          "bottom": 879,
+          "right": 1076,
+          "width": 640,
+          "height": 737
+        },
+        "scrollH": 737,
+        "clientH": 737,
+        "scrollTop": 0
+      },
+      "options": [
+        {
+          "rect": {
+            "top": 274,
+            "left": 436,
+            "bottom": 362,
+            "right": 750,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Honestly… not anymore",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 274,
+            "left": 762,
+            "bottom": 362,
+            "right": 1076,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Yes, I do",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 2,
+      "optionCount": 2
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 71,
+        "left": 62,
+        "bottom": 811,
+        "right": 1378,
+        "width": 1316,
+        "height": 740
+      },
+      "overlay": {
+        "top": 71,
+        "left": 62,
+        "bottom": 811,
+        "right": 1378,
+        "width": 1316,
+        "height": 740
+      },
+      "overlayScroll": {
+        "scrollH": 740,
+        "clientH": 740,
+        "scrollTop": 0
+      },
+      "question": {
+        "top": 173,
+        "left": 400,
+        "bottom": 258,
+        "right": 1040,
+        "width": 640,
+        "height": 85
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 400,
+          "bottom": 797,
+          "right": 1040,
+          "width": 640,
+          "height": 655
+        },
+        "scrollH": 655,
+        "clientH": 655,
+        "scrollTop": 0
+      },
+      "options": [
+        {
+          "rect": {
+            "top": 274,
+            "left": 400,
+            "bottom": 362,
+            "right": 714,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Honestly… not anymore",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 274,
+            "left": 726,
+            "bottom": 362,
+            "right": 1040,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Yes, I do",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 2,
+      "optionCount": 2
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "stage": {
+        "top": 71,
+        "left": 143,
+        "bottom": 679,
+        "right": 1223,
+        "width": 1081,
+        "height": 608
+      },
+      "overlay": {
+        "top": 71,
+        "left": 143,
+        "bottom": 679,
+        "right": 1223,
+        "width": 1081,
+        "height": 608
+      },
+      "overlayScroll": {
+        "scrollH": 608,
+        "clientH": 608,
+        "scrollTop": 0
+      },
+      "question": {
+        "top": 173,
+        "left": 363,
+        "bottom": 258,
+        "right": 1003,
+        "width": 640,
+        "height": 85
+      },
+      "card": {
+        "rect": {
+          "top": 142,
+          "left": 363,
+          "bottom": 665,
+          "right": 1003,
+          "width": 640,
+          "height": 523
+        },
+        "scrollH": 523,
+        "clientH": 523,
+        "scrollTop": 0
+      },
+      "options": [
+        {
+          "rect": {
+            "top": 274,
+            "left": 363,
+            "bottom": 362,
+            "right": 677,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Honestly… not anymore",
+          "fullyVisible": true
+        },
+        {
+          "rect": {
+            "top": 274,
+            "left": 689,
+            "bottom": 362,
+            "right": 1003,
+            "width": 314,
+            "height": 88
+          },
+          "label": "Yes, I do",
+          "fullyVisible": true
+        }
+      ],
+      "visibleCount": 2,
+      "optionCount": 2
+    }
+  }
+}

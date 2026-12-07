@@ -1,0 +1,275 @@
+{
+ "results": [
+  {
+   "name": "1440x900: chip strip gone",
+   "ok": true,
+   "extra": "chips=0"
+  },
+  {
+   "name": "1440x900: dropdown button present",
+   "ok": true,
+   "extra": "Type:Sports Cars▾"
+  },
+  {
+   "name": "1440x900: button is a big target (>=46px)",
+   "ok": true,
+   "extra": "h=48"
+  },
+  {
+   "name": "1440x900: button shows Type: + first category",
+   "ok": true,
+   "extra": "Type:Sports Cars▾"
+  },
+  {
+   "name": "1440x900: panel starts closed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: panel opens",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: panel lists every category in the data",
+   "ok": true,
+   "extra": "rows=12 expected=12"
+  },
+  {
+   "name": "1440x900: row order + counts match the data",
+   "ok": true,
+   "extra": "Sports Cars · Luxury SUVs · Trucks · Classic Cars · Convertibles · Motorcycles · Family Haulers · Off-Road Vehicles · Muscle Cars · Electric Cars · RVs & Campers · Boats & Aviation"
+  },
+  {
+   "name": "1440x900: current row marked",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: panel never reaches the Choose/Skip row",
+   "ok": true,
+   "extra": "panel.bottom=679 actions.top=747"
+  },
+  {
+   "name": "1440x900: select \"Classic Cars\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: select \"Classic Cars\" — button shows it",
+   "ok": true,
+   "extra": "current=Classic Cars"
+  },
+  {
+   "name": "1440x900: select \"Classic Cars\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=1965 Ford Mustang Fastback pos=1 of 25"
+  },
+  {
+   "name": "1440x900: select \"Sports Cars\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: select \"Sports Cars\" — button shows it",
+   "ok": true,
+   "extra": "current=Sports Cars"
+  },
+  {
+   "name": "1440x900: select \"Sports Cars\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=Porsche 911 pos=1 of 25"
+  },
+  {
+   "name": "1440x900: select \"Motorcycles\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: select \"Motorcycles\" — button shows it",
+   "ok": true,
+   "extra": "current=Motorcycles"
+  },
+  {
+   "name": "1440x900: select \"Motorcycles\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=Panigale V4 S pos=1 of 25"
+  },
+  {
+   "name": "1440x900: select \"Boats & Aviation\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: select \"Boats & Aviation\" — button shows it",
+   "ok": true,
+   "extra": "current=Boats & Aviation"
+  },
+  {
+   "name": "1440x900: select \"Boats & Aviation\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=MasterCraft XStar pos=1 of 15"
+  },
+  {
+   "name": "1440x900: tap elsewhere (backdrop) closes",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: button toggles closed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: Escape closes",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "1440x900: Home Base has no dropdown (no category data)",
+   "ok": true,
+   "extra": "btn=false chips=0"
+  },
+  {
+   "name": "1440x900: board completes end-to-end (arrangement reached)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: chip strip gone",
+   "ok": true,
+   "extra": "chips=0"
+  },
+  {
+   "name": "390x844: dropdown button present",
+   "ok": true,
+   "extra": "Type:Sports Cars▾"
+  },
+  {
+   "name": "390x844: button is a big target (>=46px)",
+   "ok": true,
+   "extra": "h=48"
+  },
+  {
+   "name": "390x844: button shows Type: + first category",
+   "ok": true,
+   "extra": "Type:Sports Cars▾"
+  },
+  {
+   "name": "390x844: panel starts closed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: panel opens",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: panel lists every category in the data",
+   "ok": true,
+   "extra": "rows=12 expected=12"
+  },
+  {
+   "name": "390x844: row order + counts match the data",
+   "ok": true,
+   "extra": "Sports Cars · Luxury SUVs · Trucks · Classic Cars · Convertibles · Motorcycles · Family Haulers · Off-Road Vehicles · Muscle Cars · Electric Cars · RVs & Campers · Boats & Aviation"
+  },
+  {
+   "name": "390x844: current row marked",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: panel never reaches the Choose/Skip row",
+   "ok": true,
+   "extra": "panel.bottom=630 actions.top=698"
+  },
+  {
+   "name": "390x844: select \"Classic Cars\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: select \"Classic Cars\" — button shows it",
+   "ok": true,
+   "extra": "current=Classic Cars"
+  },
+  {
+   "name": "390x844: select \"Classic Cars\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=1965 Ford Mustang Fastback pos=1 of 25"
+  },
+  {
+   "name": "390x844: select \"Sports Cars\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: select \"Sports Cars\" — button shows it",
+   "ok": true,
+   "extra": "current=Sports Cars"
+  },
+  {
+   "name": "390x844: select \"Sports Cars\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=Porsche 911 pos=1 of 25"
+  },
+  {
+   "name": "390x844: select \"Motorcycles\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: select \"Motorcycles\" — button shows it",
+   "ok": true,
+   "extra": "current=Motorcycles"
+  },
+  {
+   "name": "390x844: select \"Motorcycles\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=Panigale V4 S pos=1 of 25"
+  },
+  {
+   "name": "390x844: select \"Boats & Aviation\" closes the panel",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: select \"Boats & Aviation\" — button shows it",
+   "ok": true,
+   "extra": "current=Boats & Aviation"
+  },
+  {
+   "name": "390x844: select \"Boats & Aviation\" — gallery lands on its first dream",
+   "ok": true,
+   "extra": "headline=MasterCraft XStar pos=1 of 15"
+  },
+  {
+   "name": "390x844: tap elsewhere (backdrop) closes",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: button toggles closed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: Escape closes",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "390x844: Home Base has no dropdown (no category data)",
+   "ok": true,
+   "extra": "btn=false chips=0"
+  },
+  {
+   "name": "390x844: board completes end-to-end (arrangement reached)",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "failed": 0
+}

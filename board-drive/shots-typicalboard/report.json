@@ -1,0 +1,504 @@
+{
+  "skip": {
+    "recapRide": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/ride/trucks/trucks-01.jpg\")"
+          },
+          {
+            "text": "THE F-150 KING RANCH",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 30.342667
+    },
+    "recapHome": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/home/home-03.jpg\")"
+          },
+          {
+            "text": "THE LAKE HOUSE AT SUNSET",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          }
+        ]
+      ],
+      "atTime": 33
+    },
+    "recapHome2b": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/home/home-03.jpg\")"
+          }
+        ]
+      ],
+      "atTime": 36.554081
+    },
+    "belief": {
+      "layerHidden": true,
+      "beats": [],
+      "atTime": 39.718358
+    },
+    "lid": {
+      "layerHidden": true,
+      "beats": [],
+      "atTime": 40.952766
+    },
+    "calc": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "TYPICAL MEMBER",
+            "display": "",
+            "bg": ""
+          },
+          {
+            "text": "$52.80",
+            "display": "",
+            "bg": ""
+          }
+        ]
+      ],
+      "atTime": 42.109946
+    },
+    "answersRide": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/ride/trucks/trucks-01.jpg\")"
+          },
+          {
+            "text": "THE F-150 KING RANCH",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 43.409797
+    },
+    "answersHome": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/home/home-03.jpg\")"
+          },
+          {
+            "text": "THE LAKE HOUSE AT SUNSET",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          }
+        ]
+      ],
+      "atTime": 44.542413
+    },
+    "boardCal": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/calendar/never-miss-a-game.jpg\")"
+          },
+          {
+            "text": "NEVER MISS A GAME AGAIN",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 46.207461
+    },
+    "boardEsc": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/escape/beach-week-grandkids.jpg\")"
+          },
+          {
+            "text": "A BEACH WEEK WITH THE GRANDKIDS",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 48.636394
+    },
+    "boardLeg": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/legacy/college-paid-for-grandkids.jpg\")"
+          },
+          {
+            "text": "COLLEGE PAID FOR — EVERY GRANDKID",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 50.822206
+    }
+  },
+  "own": {
+    "recapRide": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/ride/trucks/trucks-19.jpg\")"
+          },
+          {
+            "text": "THE F-150 RAPTOR R YOU PICKED",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 30.507958
+    },
+    "belief": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "Yes, I do",
+            "display": "",
+            "bg": ""
+          }
+        ]
+      ],
+      "atTime": 39.698263
+    },
+    "lid": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "Money",
+            "display": "",
+            "bg": ""
+          }
+        ]
+      ],
+      "atTime": 40.872482
+    },
+    "boardCal": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/calendar/first-one-there.jpg\")"
+          },
+          {
+            "text": "FIRST ONE THERE WHEN FAMILY CALLS",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "none",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 46.194536
+    },
+    "boardEsc": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/escape/paris-with-the-one-you-love.jpg\")"
+          },
+          {
+            "text": "PARIS WITH THE ONE YOU LOVE",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "none",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 48.5
+    },
+    "boardLeg": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg\")"
+          },
+          {
+            "text": "THE MENTOR A YOUNG PERSON NEVER FORGETS",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "none",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 50.8
+    }
+  },
+  "skipCalc": {
+    "calc": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "TYPICAL MEMBER",
+            "display": "",
+            "bg": ""
+          },
+          {
+            "text": "$52.80",
+            "display": "",
+            "bg": ""
+          }
+        ]
+      ],
+      "atTime": 42.077301
+    },
+    "boardCal": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/calendar/first-one-there.jpg\")"
+          },
+          {
+            "text": "FIRST ONE THERE WHEN FAMILY CALLS",
+            "display": "",
+            "bg": "linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%)"
+          },
+          {
+            "text": "You skipped the Dream Board — so we picked some dreams for you.",
+            "display": "none",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 46.248934
+    },
+    "answersRide": {
+      "layerHidden": false,
+      "beats": [
+        [
+          {
+            "text": "",
+            "display": "",
+            "bg": "url(\"assets/dreamboard/ride/trucks/trucks-19.jpg\")"
+          },
+          {
+            "text": "THE F-150 RAPTOR R YOU PICKED",
+            "display": "",
+            "bg": "initial"
+          }
+        ]
+      ],
+      "atTime": 43.392171
+    }
+  },
+  "checks": [
+    {
+      "name": "skip: recap ride shows typical F-150 photo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: recap ride caption is THE F-150 KING RANCH (no YOU PICKED)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: recap home shows typical lake house photo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: recap home caption THE LAKE HOUSE AT SUNSET",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: recap home 2b shows lake house photo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: belief beat dark (film statement card stands)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "skip: lid beat dark (film statement card stands)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "skip: calc beat TYPICAL MEMBER + $52.80 (unchanged)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: answers ride shows typical F-150",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: answers home shows typical lake house",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: board calendar shows typical pick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: board calendar note visible with exact wording",
+      "ok": true,
+      "detail": "visible"
+    },
+    {
+      "name": "skip: board escape shows typical pick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: board escape note visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: board legacy shows typical pick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: board legacy note visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skip: flash ride/home steps resolve to typical photos",
+      "ok": true,
+      "detail": "url(\"assets/dreamboard/ride/trucks/trucks-01.jpg\") | linear-gradient(rgba(6, 20, 44, 0.55) 0%, rgba(4, 14, 32, 0.96) 100%) | url(\"assets/dreamboard/home/home-03.jpg\") | linear-gradient(rgba(6, 20, 44,"
+    },
+    {
+      "name": "own: recap ride shows OWN Raptor photo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "own: recap ride caption keeps YOU PICKED format",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "own: belief chip shows stored answer",
+      "ok": true,
+      "detail": "[{\"text\":\"Yes, I do\",\"display\":\"\",\"bg\":\"\"}]"
+    },
+    {
+      "name": "own: lid chip shows stored label",
+      "ok": true,
+      "detail": "[{\"text\":\"Money\",\"display\":\"\",\"bg\":\"\"}]"
+    },
+    {
+      "name": "own: board calendar shows OWN pick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "own: note chip hidden on own path",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "name": "own: board escape shows OWN pick + note hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "own: board legacy shows OWN pick + note hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skipcalc: calc beat TYPICAL MEMBER + $52.80 (unchanged)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skipcalc: board shows OWN pick, note hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "skipcalc: answers ride shows OWN pick",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "withResult": {
+    "reveal1": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "$180",
+            "display": ""
+          },
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "",
+            "display": "none"
+          }
+        ]
+      ],
+      "atTime": 11.33059
+    },
+    "reveal2": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "$180 A MONTH × 12",
+            "display": ""
+          },
+          {
+            "text": "$2,160",
+            "display": ""
+          },
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "",
+            "display": "none"
+          }
+        ]
+      ],
+      "atTime": 20.374665
+    },
+    "ridePick": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "",
+            "display": ""
+          },
+          {
+            "text": "THE PORSCHE 911 YOU PICKED",
+            "display": ""
+          }
+        ]
+      ],
+      "atTime": 30.648905
+    },
+    "homePick": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "",
+            "display": ""
+          },
+          {
+            "text": "THE MOUNTAIN CABIN",
+            "display": ""
+          }
+        ]
+      ],
+      "atTime": 34.359385
+    },
+    "price": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "$2,160",
+            "display": ""
+          },
+          {
+            "text": "",
+            "display": "none"
+          }
+        ]
+      ],
+      "atTime": 100.364474
+    }
+  },
+  "cover": {
+    "found": true,
+    "text": "YOUR DREAM BOARDManase — your board.THE CALENDARCooking together in the kitchenTHE ESCAPEA beach week with the grandkidsHOME BASEMountain cabinTHE RIDEPorsche 911THE LEGACYThe mentor a young person never forgetsHOLD THAT PICTURE",
+    "imgs": [
+      "assets/dreamboard/calendar/calendar-18.jpg",
+      "assets/dreamboard/calendar/calendar-18.jpg",
+      "assets/dreamboard/escape/beach-week-grandkids.jpg",
+      "assets/dreamboard/escape/beach-week-grandkids.jpg",
+      "assets/dreamboard/home/home-01.jpg",
+      "assets/dreamboard/home/home-01.jpg",
+      "assets/dreamboard/ride/sports/sports-01.jpg",
+      "assets/dreamboard/ride/sports/sports-01.jpg",
+      "assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg",
+      "assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg"
+    ],
+    "bgTiles": []
+  },
+  "fresh": {
+    "reveal1": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "TYPICAL MEMBER",
+            "display": ""
+          },
+          {
+            "text": "$52.80",
+            "display": ""
+          },
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "YOU SKIPPED THE CALCULATOR — SO HERE'S THE TYPICAL MEMBER'S NUMBER.",
+            "display": ""
+          }
+        ]
+      ],
+      "atTime": 11.340578
+    },
+    "reveal2": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "TYPICAL MEMBER",
+            "display": ""
+          },
+          {
+            "text": "$52.80 A MONTH × 12",
+            "display": ""
+          },
+          {
+            "text": "$633.60",
+            "display": ""
+          },
+          {
+            "text": "",
+            "display": "none"
+          },
+          {
+            "text": "YOU SKIPPED THE CALCULATOR — SO HERE'S THE TYPICAL MEMBER'S NUMBER.",
+            "display": ""
+          }
+        ]
+      ],
+      "atTime": 20.291834
+    },
+    "price": {
+      "layerHidden": false,
+      "visibleBeats": [
+        [
+          {
+            "text": "$633.60",
+            "display": ""
+          },
+          {
+            "text": "TYPICAL MEMBER",
+            "display": ""
+          }
+        ]
+      ],
+      "atTime": 100.36912
+    }
+  }
+}
