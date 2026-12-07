@@ -8356,7 +8356,7 @@ window.PLAYER_MANIFEST = {
       "id": "s07",
       "n": 7,
       "title": "The Choice",
-      "file": "s07-v6.2.mp4",
+      "file": "s07-v6.3.mp4",
       "filmRange": "16:21.5-20:48.1",
       "interactions": [
         {
@@ -8395,7 +8395,7 @@ window.PLAYER_MANIFEST = {
           }
         }
       ],
-      "duration": 266.564
+      "duration": 266.6
     }
   ],
   "personalization": {
