@@ -8487,32 +8487,32 @@ window.PLAYER_MANIFEST = {
           {
             "id": "d1",
             "title": "Born in Debt — how much debt is every American born into?",
-            "file": "faq/faq-d1-born-in-debt-v1-20261127.mp4",
-            "duration": 215.8
+            "file": "faq/faq-d1-born-in-debt-v2-20261207.mp4",
+            "duration": 178.5
           },
           {
             "id": "d2",
             "title": "The Printing Press — what happens when they print the money?",
-            "file": "faq/faq-d2-printing-press-v1-20261127.mp4",
-            "duration": 268.0
+            "file": "faq/faq-d2-printing-press-v2-20261207.mp4",
+            "duration": 232.1
           },
           {
             "id": "d3",
             "title": "College by the Numbers — does the degree still pay?",
-            "file": "faq/faq-d3-college-by-the-numbers-v1-20261127.mp4",
-            "duration": 229.7
+            "file": "faq/faq-d3-college-by-the-numbers-v2-20261207.mp4",
+            "duration": 190.5
           },
           {
             "id": "d4",
             "title": "Two Degrees, Two Careers — where do graduates actually land?",
-            "file": "faq/faq-d4-two-degrees-v1-20261127.mp4",
-            "duration": 262.8
+            "file": "faq/faq-d4-two-degrees-v2-20261207.mp4",
+            "duration": 220.7
           },
           {
             "id": "d5",
             "title": "The Dream Gap — what the Dream costs vs. what a degree pays",
-            "file": "faq/faq-d5-dream-gap-v1-20261127.mp4",
-            "duration": 221.4
+            "file": "faq/faq-d5-dream-gap-v2-20261207.mp4",
+            "duration": 176.0
           },
           {
             "id": "i13",
