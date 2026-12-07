@@ -443,7 +443,7 @@
        are then rebuilt so the restored name actually renders. */
     if (!viewer.name && p.name) viewer.name = p.name;
     if (!viewer.ref && p.ref) viewer.ref = p.ref;
-    if (p.name || p.ref) { buildChips(); buildDemo(); buildStack(); }
+    if (p.name || p.ref) { buildChips(); buildDemo(); }
     S.answers = p.answers || {};
     S.answerMeta = p.answerMeta || {};
     S.fired = p.fired || {};
@@ -1193,7 +1193,7 @@
       circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
       font: o.font || null,
       maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0,
-      pick: o.pick || null, pickText: o.pickText || null };
+      pick: o.pick || null, pickText: o.pickText || null, collage: !!o.collage };
   }
 
   function chipBeatData() {
@@ -1433,6 +1433,9 @@
          P-1 reveal beats re-timed: reveal-1 9.90-13.30 (card
          f297-400), reveal-2 13.37-25.17 (card f401-756); calc-price
          unchanged (89.43-114.60).
+         V6.1.1 (6 Dec 2026): calc-price now ends 105.7 — the v6.1
+         film cuts the price card at 105.80 into the Orientation
+         split, so the figure chip leaves with the card.
          P-2 the B39 dark path is dead: with no stored result,
          refreshDynBeat renders the TYPICAL pair ($52.80 / $633.60)
          through the same formatters instead of retiring the beat.
@@ -1454,17 +1457,21 @@
          and fired a home photo over the NOT-THE-ONLY text card on
          the v4/v5 film. The montage beats cover the real cards.
          P-6 the v5 montage moved -8f, so the pick beats shift -0.27s
-         with it (ride 29.68-30.98, home-2/2b 31.08-37.48). */
+         with it (ride 29.68-30.98, home-2/2b 31.08-37.48).
+         V6.1.1 (6 Dec 2026): the v6.1 film neutralized the montage
+         cards' default-pick frames, so the pick beats re-time to
+         the cards' exact frames with no gaps: ride 29.60-31.03,
+         home-2 31.03-35.30, home-2b 35.30-37.53. */
       { id: "calc-reveal-1", sec: "s07", from: 9.90, to: 13.30, chips: [
         C(24, 11.0, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
-        C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
+        C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", color: "#CD362F", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
         C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
         C(7, 70.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
       { id: "calc-reveal-2", sec: "s07", from: 13.37, to: 25.17, chips: [
         C(24, 3.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
-        C(24, 9.0, 52, 11.4, "", { bg: "#07214F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
-        C(18, 24.4, 64, 32.0, "", { bg: "#0A2049", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
+        C(24, 9.0, 52, 11.4, "", { bg: "#07214F", color: "#CD362F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
+        C(18, 24.4, 64, 32.0, "", { bg: "#0A2049", color: "#CD362F", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
         C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
         C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
@@ -1483,20 +1490,88 @@
          stays dark — the baked card stands — when the viewer has no
          gallery photo pick for that category. The 24.30-25.10 F-150
          mini lead-in animates and is not overlaid. */
-      { id: "recap-ride-1", sec: "s07", from: 29.68, to: 30.98, chips: [
+      { id: "recap-ride-1", sec: "s07", from: 29.60, to: 31.03, chips: [
         C(5.6, 19.0, 88.8, 58.0, "", { pick: "ride" }),
         C(7, 84.8, 86, 8.4, "", { bg: "#12253D", fs: 6.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
       ] },
-      { id: "recap-home-2", sec: "s07", from: 31.08, to: 35.28, chips: [
+      { id: "recap-home-2", sec: "s07", from: 31.03, to: 35.30, chips: [
         C(0, 0, 100, 100, "", { pick: "home" }),
         C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
       ] },
-      { id: "recap-home-2b", sec: "s07", from: 35.38, to: 37.48, chips: [
+      { id: "recap-home-2b", sec: "s07", from: 35.30, to: 37.53, chips: [
         C(0, 0, 100, 83.5, "", { pick: "home" })
       ] },
-      { id: "calc-price", sec: "s07", from: 89.43, to: 114.60, chips: [
+      { id: "calc-price", sec: "s07", from: 89.43, to: 105.7, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
         C(59.5, 53.5, 33, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" })
+      ] },
+      /* S07 V6.1.1 directed beats (6 Dec 2026; spec in
+         s07-final-v6.1.mp4.spec.json): the v6.1 film's recap stretch
+         carries NEUTRAL cards and grounds built for these chips —
+         the answers roll (38.90-44.93, one card per answer), the
+         board focus (44.93-52.03, the viewer's own calendar /
+         escape / legacy picks over the "YOUR DREAM BOARD" ground),
+         the flash (79.20-82.37, the viewer's material cycling at
+         ~0.53s a step over the neutral ground) and the goals
+         collage (207.37-209.37 over the film's "THE GOALS YOU
+         PICTURED" card). NUMBER RULE: every viewer figure below
+         paints RED #CD362F — the film carries the REWARDS label
+         beside each figure on these cards. */
+      { id: "answers-belief", sec: "s07", from: 38.90, to: 40.10, chips: [
+        C(10, 63, 80, 12, "", { fs: 5.0, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 })
+      ] },
+      { id: "answers-lid", sec: "s07", from: 40.10, to: 41.30, chips: [
+        C(10, 56, 80, 12, "", { fs: 5.5, weight: 800, italic: true, align: "center", dyn: "lidAnswer", fitChars: 20 })
+      ] },
+      { id: "answers-calc", sec: "s07", from: 41.30, to: 42.50, chips: [
+        C(24, 38.8, 52, 4.5, "", { fs: 3.4, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
+        C(19, 44, 62, 14, "", { fs: 12, weight: 900, italic: true, align: "center", color: "#CD362F", dyn: "calcMo", fitChars: 4 })
+      ] },
+      { id: "answers-ride", sec: "s07", from: 42.50, to: 43.73, chips: [
+        C(5.6, 19.0, 88.8, 58.0, "", { pick: "ride" }),
+        C(7, 84.8, 86, 8.4, "", { bg: "#12253D", fs: 6.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
+      ] },
+      { id: "answers-home", sec: "s07", from: 43.73, to: 44.93, chips: [
+        C(0, 0, 100, 100, "", { pick: "home" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
+      ] },
+      { id: "board-calendar", sec: "s07", from: 44.93, to: 47.30, chips: [
+        C(0, 15.5, 100, 84.5, "", { pick: "calendar" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "calendar", fitChars: 20 })
+      ] },
+      { id: "board-escape", sec: "s07", from: 47.30, to: 49.67, chips: [
+        C(0, 15.5, 100, 84.5, "", { pick: "escape" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "escape", fitChars: 20 })
+      ] },
+      { id: "board-legacy", sec: "s07", from: 49.67, to: 52.03, chips: [
+        C(0, 15.5, 100, 84.5, "", { pick: "legacy" }),
+        C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "legacy", fitChars: 20 })
+      ] },
+      { id: "recap-flash", sec: "s07", from: 79.20, to: 82.37, chips: [], flashSteps: [
+        { key: "belief", chips: [
+          C(10, 42, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 })
+        ] },
+        { key: "lid", chips: [
+          C(10, 42, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", dyn: "lidAnswer", fitChars: 20 })
+        ] },
+        { key: "number", chips: [
+          C(24, 30, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
+          C(19, 38, 62, 20, "", { fs: 16, weight: 900, italic: true, align: "center", color: "#CD362F", dyn: "calcMo", fitChars: 4 })
+        ] },
+        { key: "ride", chips: [
+          C(10, 16, 80, 66, "", { pick: "ride" }),
+          C(24, 84, 52, 9, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
+        ] },
+        { key: "home", chips: [
+          C(10, 16, 80, 66, "", { pick: "home" }),
+          C(24, 84, 52, 9, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
+        ] },
+        { key: "collage", chips: [
+          C(17, 15, 66, 0, "", { collage: true })
+        ] }
+      ] },
+      { id: "bestcase-goals", sec: "s07", from: 207.37, to: 209.37, chips: [
+        C(28, 55, 44, 0, "", { collage: true })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
@@ -1551,47 +1626,86 @@
     chipFrameEl.replaceChildren();
     chipBeatEls = [];
     chipActiveId = "__none__";
+    /* One chip node, built exactly as the beats have always built
+       them; returns 1 when a node was made (0 when the chip's cond
+       retires it) so beat holders can count their contents. */
+    function addChip(holder, c, dynList, pickList, collageList) {
+      if (c.cond === "viewer" && !viewer.name) return 0;
+      if (c.cond === "inviter" && !inviterFirstName()) return 0;
+      if (c.collage) {
+        /* S07 V6.1.1: a board-collage chip — an empty stage the
+           saved-collage renderer fills at activation
+           (refreshCollageBeat). Sized by width; the collage's own
+           16/9 aspect sets its height. */
+        var cd = el("div", "nchip-collage");
+        cd.style.position = "absolute";
+        cd.style.left = c.x + "%"; cd.style.top = c.y + "%";
+        cd.style.width = c.w + "%";
+        holder.appendChild(cd);
+        collageList.push({ node: cd, populated: false });
+        return 1;
+      }
+      if (!c.text && !c.dyn && !c.pick && !c.pickText) return 0;
+      var d = el("div", "nchip" + (c.circle ? " nchip-circle" : "") + (c.upper ? " nchip-upper" : "") + (c.pick ? " nchip-img" : ""));
+      d.style.left = c.x + "%"; d.style.top = c.y + "%";
+      d.style.width = c.w + "%"; d.style.height = c.h + "%";
+      if (c.bg) d.style.background = c.bg;
+      d.style.color = c.color;
+      var fs = c.fs;
+      if (c.maxChars && c.text.length > c.maxChars) fs = fs * c.maxChars / c.text.length;
+      d.style.fontSize = fs + "em";
+      d.style.fontWeight = String(c.weight);
+      if (c.italic) d.style.fontStyle = "italic";
+      if (c.font) d.style.fontFamily = c.font;
+      d.style.justifyContent = c.align === "right" ? "flex-end" : (c.align === "center" ? "center" : "flex-start");
+      if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
+      if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
+      d.textContent = c.text;
+      if (c.dyn) {
+        /* dynamic-number chips: the viewer's figure can be wider/taller
+           than the baked one it covers — never clip it */
+        d.style.overflow = "visible";
+        dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars });
+      }
+      if (c.pick || c.pickText) {
+        /* recap pick chips: photo + caption resolved from the
+           viewer's Dream Board at activation (refreshPickBeat) */
+        pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars });
+      }
+      holder.appendChild(d);
+      return 1;
+    }
     chipBeatData().forEach(function (b) {
       var holder = el("div", "nchip-beat");
       holder.hidden = true;
       var made = 0;
       var dynList = [];
       var pickList = [];
-      b.chips.forEach(function (c) {
-        if (c.cond === "viewer" && !viewer.name) return;
-        if (c.cond === "inviter" && !inviterFirstName()) return;
-        if (!c.text && !c.dyn && !c.pick && !c.pickText) return;
-        var d = el("div", "nchip" + (c.circle ? " nchip-circle" : "") + (c.upper ? " nchip-upper" : "") + (c.pick ? " nchip-img" : ""));
-        d.style.left = c.x + "%"; d.style.top = c.y + "%";
-        d.style.width = c.w + "%"; d.style.height = c.h + "%";
-        if (c.bg) d.style.background = c.bg;
-        d.style.color = c.color;
-        var fs = c.fs;
-        if (c.maxChars && c.text.length > c.maxChars) fs = fs * c.maxChars / c.text.length;
-        d.style.fontSize = fs + "em";
-        d.style.fontWeight = String(c.weight);
-        if (c.italic) d.style.fontStyle = "italic";
-        if (c.font) d.style.fontFamily = c.font;
-        d.style.justifyContent = c.align === "right" ? "flex-end" : (c.align === "center" ? "center" : "flex-start");
-        if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
-        if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
-        d.textContent = c.text;
-        if (c.dyn) {
-          /* dynamic-number chips: the viewer's figure can be wider/taller
-             than the baked one it covers — never clip it */
-          d.style.overflow = "visible";
-          dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars });
-        }
-        if (c.pick || c.pickText) {
-          /* recap pick chips: photo + caption resolved from the
-             viewer's Dream Board at activation (refreshPickBeat) */
-          pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars });
-        }
-        holder.appendChild(d); made++;
-      });
+      var collageList = [];
+      b.chips.forEach(function (c) { made += addChip(holder, c, dynList, pickList, collageList); });
+      /* S07 V6.1.1 flash beat: one sub-holder per step; the beat
+         cycles them inside its window (refreshFlashBeat). */
+      var flashSubs = null;
+      if (b.flashSteps) {
+        flashSubs = [];
+        b.flashSteps.forEach(function (st) {
+          var sub = el("div", "nchip-sub");
+          sub.style.position = "absolute"; sub.style.inset = "0";
+          sub.hidden = true;
+          var sd = [], sp2 = [], sc = [];
+          var smade = 0;
+          st.chips.forEach(function (c) { smade += addChip(sub, c, sd, sp2, sc); });
+          if (smade) {
+            holder.appendChild(sub);
+            flashSubs.push({ key: st.key, node: sub, dynList: sd.length ? sd : null, pickList: sp2.length ? sp2 : null, collageList: sc.length ? sc : null });
+            made += smade;
+          }
+        });
+        if (!flashSubs.length) flashSubs = null;
+      }
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
       }
     });
   }
@@ -1647,23 +1761,41 @@
      the typicalLabel / skipNote chips wake — the beat is always
      viable, and calcStartLine stays dark on the typical path on its
      own (52.80 is not below the 52.80 average). */
+  function storedAnswerText(itId) {
+    var meta = S.answerMeta && S.answerMeta[itId];
+    var v = meta && meta.value;
+    if (!v) return "";
+    if (itId === "I-01") return v.label || "";
+    if (itId === "I-04") {
+      if (v.response === "none" || !(v.labels && v.labels.length)) return "";
+      return v.labels.join(" \u00b7 ");
+    }
+    return "";
+  }
   function refreshDynBeat(b) {
     if (!b.dynList) return true;
     var real = calcResultMonthly();
     var typical = real == null;
     var mo = typical ? CALC_AVERAGE_MONTHLY : real;
+    var anyVisible = false;
     b.dynList.forEach(function (dc) {
       var txt;
-      if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
-      else if (dc.dyn === "skipNote") txt = typical ? "YOU SKIPPED THE CALCULATOR — SO HERE'S THE TYPICAL MEMBER'S NUMBER." : "";
+      /* S07 V6.1.1: the answers-roll chips resolve the viewer's
+         stored interaction answers (the same stored values the
+         end-screen recap reads). */
+      if (dc.dyn === "beliefAnswer") txt = storedAnswerText("I-01");
+      else if (dc.dyn === "lidAnswer") txt = storedAnswerText("I-04");
+      else if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
+      else if (dc.dyn === "skipNote") txt = typical ? "YOU SKIPPED THE CALCULATOR \u2014 SO HERE'S THE TYPICAL MEMBER'S NUMBER." : "";
       /* On the typical path the number chips quote the $52.80 anchor
          figure itself, to the cent ($52.80 / $633.60): it is a quoted
          statistic, not a viewer result, so the whole-dollar display
          rounding that governs viewer pairs does not apply to it. */
       else if (typical && dc.dyn === "calcMo") txt = "$52.80";
-      else if (typical && dc.dyn === "calcMoLine") txt = "$52.80 A MONTH × 12";
+      else if (typical && dc.dyn === "calcMoLine") txt = "$52.80 A MONTH \u00d7 12";
       else if (typical && dc.dyn === "calcYr") txt = "$633.60";
       else txt = dynChipText(dc.dyn, mo);
+      if (txt) anyVisible = true;
       if (dc.node.textContent !== txt) dc.node.textContent = txt;
       /* A dyn chip whose text resolves empty (B53's start-not-finish
          line in an at/above-average world) must not render at all —
@@ -1673,7 +1805,11 @@
       if (dc.fitChars && txt.length > dc.fitChars) fs = fs * dc.fitChars / txt.length;
       dc.node.style.fontSize = fs + "em";
     });
-    return true;
+    /* V6.1.1: the return now reports whether ANY chip resolved
+       visible, so a beat whose only content is a missing stored
+       answer stays dark. The calc beats are unaffected — their
+       figures always resolve (typical fallback). */
+    return anyVisible;
   }
 
   /* Recap pick beats: the viewer's own Dream Board photo + name over
@@ -1683,7 +1819,7 @@
      category — the beat then stays dark and the baked card stands.
      Caption formats are each card's own: the ride card reads
      "THE {LABEL} YOU PICKED", the home card "THE {LABEL}". */
-  var PICK_CAPTION_FORMATS = { ride: "THE {label} YOU PICKED", home: "THE {label}" };
+  var PICK_CAPTION_FORMATS = { ride: "THE {label} YOU PICKED", home: "THE {label}", calendar: "{label}", escape: "{label}", legacy: "{label}" };
   function refreshPickBeat(b) {
     if (!b.pickList) return true;
     var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
@@ -1706,6 +1842,47 @@
     return true;
   }
 
+  /* S07 V6.1.1 collage chips (the bestcase-goals beat + the flash
+     beat's collage step): the saved-board mosaic — the same
+     renderer the close cover and the end-screen recap use — fills
+     the chip stage at activation. Returns false when the viewer
+     has no board material: the beat/step then stays dark and the
+     film's own card stands. */
+  function refreshCollageBeat(b) {
+    if (!b.collageList) return true;
+    var ok = false;
+    b.collageList.forEach(function (cc) {
+      if (cc.populated) { ok = true; return; }
+      if (!viewerHasBoardPicks()) return;
+      var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+      var col = savedCollageEl(board);
+      if (col) { cc.node.appendChild(col); cc.populated = true; ok = true; }
+    });
+    return ok;
+  }
+
+  /* S07 V6.1.1 flash beat (79.20-82.37): the viewer's own material
+     cycles over the film's neutral ground at ~0.53s a step — belief
+     answer, lid answer, their number, ride pick, home pick, board
+     collage — skipping any step whose material the viewer doesn't
+     have. Returns false when nothing is available (the neutral
+     ground stands, as filmed). */
+  function refreshFlashBeat(b, t) {
+    if (!b.flashSubs) return true;
+    var avail = [];
+    b.flashSubs.forEach(function (sub) {
+      var ok = true;
+      if (sub.dynList) ok = refreshDynBeat({ dynList: sub.dynList });
+      if (ok && sub.pickList) ok = refreshPickBeat({ pickList: sub.pickList });
+      if (ok && sub.collageList) ok = refreshCollageBeat({ collageList: sub.collageList });
+      if (ok) avail.push(sub);
+    });
+    if (!avail.length) return false;
+    var idx = Math.floor((t - b.from) / 0.53) % avail.length;
+    b.flashSubs.forEach(function (sub) { sub.node.hidden = sub !== avail[idx]; });
+    return true;
+  }
+
   function syncChips() {
     if (!chipLayerEl || !chipFrameEl) return;
     var active = null;
@@ -1723,13 +1900,15 @@
           if (b.sec === sec.id && t >= b.from && t < b.to) {
             if (b.dynList && !refreshDynBeat(b)) continue;
             if (b.pickList && !refreshPickBeat(b)) continue;
+            if (b.collageList && !refreshCollageBeat(b)) continue;
+            if (b.flashSubs && !refreshFlashBeat(b, t)) continue;
             active = b; break;
           }
         }
       }
     }
     var key = active ? active.id : "";
-    if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); layoutChipFrame(); } return; }
+    if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); if (active.collageList) refreshCollageBeat(active); if (active.flashSubs) refreshFlashBeat(active, video ? video.currentTime : 0); layoutChipFrame(); } return; }
     chipActiveId = key;
     chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
     chipLayerEl.hidden = !active;
@@ -2003,156 +2182,18 @@
     }
   }
 
-  /* ---- B39 Addendum 2: Section 7 stacking scene (six people, act/wait) ----
-     Rob's rebuild of the baked s07 stacking sequence (30 Nov 2026): a clean
-     full-frame animated graphic covering s07 161.46-196.80 — the graphic area
-     only (top 74.5% of the picture); the film's baked statement captions
-     live in a panel BELOW that and are never covered. Six people: inviter,
-     viewer, YOUR FRIEND, Larry, Moe, Curly. SETUP: friend beside the viewer,
-     the three beside the inviter, connector lines from each owner. ACT: the
-     friend drops below the viewer, then the three land below the friend.
-     WAIT (after a snap reset): the three stack above the viewer, the viewer
-     sinks, the friend ends at the very bottom. Windows from ASR of s07,
-     combined-pass remap (2 Dec 2026): +4.03 through the scene (claim
-     insert + cut), with a further -0.40 on beats after old 184.51;
-     lines-restored remap (3 Dec 2026): +4.93 through the scene;
-     boundary re-split ship (3 Dec 2026, later): -0.50 through the
-     scene (s07 head trim):
-     setup 161.46 (graphic settled) - 166.56 ("start sharing your link"),
-     act 166.56 - 182.36 ("but if you choose to wait"), reset 182.36 - 184.46,
-     wait 184.46 - 192.96 (graphic gone by ~198.0, text card). */
-  var stackLayerEl = null, stackFrameEl = null, stackSceneEl = null, stackStateKey = null;
-  var AV_GREEN = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8FE388'/><stop offset='1' stop-color='#3E7C22'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='50' cy='36' r='16' fill='#FFFFFF'/><path d='M20 86c4-18 16-26 30-26s26 8 30 26z' fill='#FFFFFF'/></svg>");
-  function stackStageAt(t) {
-    if (t < 161.46 || t >= 196.80) return "";
-    if (t < 166.56) return "setup";
-    if (t < 182.36) return "act";
-    if (t < 184.46) return "wset";
-    if (t < 192.96) return "wait";
-    return "aset";
-  }
-  function buildStack() {
-    stackLayerEl = $("stack-layer");
-    stackFrameEl = $("stack-frame");
-    if (!stackLayerEl || !stackFrameEl) return;
-    var frame = stackFrameEl;
-    frame.innerHTML = "";
-    var scene = el("div", "stack");
-    scene.style.position = "absolute"; scene.style.inset = "0";
-    if (document.createElementNS) {
-      var NS = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("class", "scene-svg");
-      svg.setAttribute("viewBox", "0 0 1600 900");
-      svg.setAttribute("preserveAspectRatio", "none");
-      var spine = document.createElementNS(NS, "line");
-      spine.setAttribute("x1", "800"); spine.setAttribute("y1", "30");
-      spine.setAttribute("x2", "800"); spine.setAttribute("y2", "880");
-      spine.setAttribute("stroke", "#7FA8DC"); spine.setAttribute("stroke-width", "5");
-      spine.setAttribute("stroke-opacity", "0.55");
-      svg.appendChild(spine);
-      /* B40 polish (Rob, 30 Nov 2026): the connector lines live in TWO
-         groups so they can fade on their own schedule — the viewer's
-         line to the friend, and the inviter's three branch lines. Both
-         stay up through setup AND the act travel; each fades once its
-         people have landed (see syncStack's landed flags). Before this
-         pass all four lines shared one group shown only in setup, so
-         they vanished the moment travel started. */
-      function lineGroup(cls, pairs) {
-        var g = document.createElementNS(NS, "g");
-        g.setAttribute("class", cls);
-        pairs.forEach(function (pr) {
-          var ln = document.createElementNS(NS, "line");
-          ln.setAttribute("x1", String(pr[0])); ln.setAttribute("y1", String(pr[1]));
-          ln.setAttribute("x2", String(pr[2])); ln.setAttribute("y2", String(pr[3]));
-          ln.setAttribute("stroke", "#8FB8F5"); ln.setAttribute("stroke-width", "4.5");
-          ln.setAttribute("stroke-opacity", "0.85");
-          g.appendChild(ln);
-        });
-        return g;
-      }
-      /* inviter (800,99) -> branch lines to the three at x 1088 */
-      svg.appendChild(lineGroup("stack-lines-inv", [[847, 99, 1041, 99], [847, 99, 1041, 243], [847, 99, 1041, 387]]));
-      /* viewer (800,243) -> the friend at x 512 (the friend stands on the
-         viewer's LEFT — the right column is the inviter's three) */
-      svg.appendChild(lineGroup("stack-lines-fr", [[753, 243, 559, 243]]));
-      scene.appendChild(svg);
-    }
-    function person(cls, label, green, ringCls, branch) {
-      var p = el("div", "stack-person " + cls + (ringCls ? " " + ringCls : ""));
-      var img = document.createElement("img");
-      img.className = "scene-av";
-      img.alt = "";
-      img.src = green ? AV_GREEN : AVATAR_SVG;
-      p.appendChild(img);
-      var lb = el("span", "stack-label ll" + (branch ? " bl" : ""));
-      lb.textContent = label;
-      p.appendChild(lb);
-      scene.appendChild(p);
-    }
-    var inv = inviterFirstName() || "";
-    var vw = viewer.name ? viewer.name.split(" ")[0] : "";
-    person("p-inv", inv ? inv.toUpperCase() : "INVITER", false, "leader");
-    person("p-vw", vw ? vw.toUpperCase() : "YOU", true, "ring");
-    person("p-fr", "YOUR FRIEND", false, "");
-    person("p-la", "LARRY", false, "", true);
-    person("p-mo", "MOE", false, "", true);
-    person("p-cu", "CURLY", false, "", true);
-    frame.appendChild(scene);
-    stackSceneEl = scene;
-    stackStateKey = null;
-  }
-  function layoutStackFrame() {
-    if (!stackFrameEl || !video) return;
-    try {
-      var vr = video.getBoundingClientRect();
-      var lr = stackLayerEl.getBoundingClientRect();
-      if (!vr.width || !lr.width) return;
-      stackFrameEl.style.left = (vr.left - lr.left) + "px";
-      stackFrameEl.style.top = (vr.top - lr.top) + "px";
-      stackFrameEl.style.width = vr.width + "px";
-      stackFrameEl.style.height = (vr.height * 0.745) + "px";
-      stackFrameEl.style.fontSize = (vr.height / 100) + "px";
-    } catch (e) { /* layout is best-effort; CSS defaults hold */ }
-  }
-  var stackStageOnly = "";
-  function syncStack() {
-    if (!stackLayerEl || !stackFrameEl || !stackSceneEl) return;
-    var stage = "";
-    var t = 0;
-    var sp = $("screen-player");
-    if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
-      var sec = currentSection();
-      if (sec && sec.id === "s07") { t = video.currentTime; stage = stackStageAt(t); }
-    }
-    /* B40 polish: connector-line landed flags. Persons transition 2.0s;
-       act travel starts 166.56 — the friend (delay 0s) lands ~168.56,
-       Larry (1.6s) ~170.16, Moe (2.2s) ~170.76, Curly (2.8s) ~171.36. The
-       friend line fades at 169.06, the inviter's branch lines at 171.86
-       (just after Curly lands). The flags ride the state key so the
-       class flips mid-stage WITHOUT touching the persons' positions —
-       no transition restarts. aset (the wait composition's hold) starts
-       fully landed: both flags on. (Times combined-pass remapped,
-       2 Dec 2026: +4.03 with the rest of the scene; lines-restored
-       remap, 3 Dec 2026: +4.93 with the rest of the scene; boundary
-       re-split ship, 3 Dec 2026: -0.50 with the rest of the scene.) */
-    var frLanded = stage === "aset" || (stage === "act" && t >= 169.06);
-    var invLanded = stage === "aset" || (stage === "act" && t >= 171.86);
-    var key = stage + (frLanded ? "+lfr" : "") + (invLanded ? "+linv" : "");
-    if (key === stackStateKey) { if (stage) layoutStackFrame(); return; }
-    var snap = (stage === "wset" && stackStageOnly === "act") || (stage === "aset" && stackStageOnly === "wait");
-    stackStateKey = key;
-    stackStageOnly = stage;
-    stackLayerEl.hidden = !stage;
-    if (stage) {
-      var cls = stage === "wset" ? "setup" : (stage === "aset" ? "act" : stage);
-      if (frLanded) cls += " lfr";
-      if (invLanded) cls += " linv";
-      stackSceneEl.className = "stack " + cls + (snap ? " noanim" : "");
-      layoutStackFrame();
-      if (snap) setTimeout(function () { if (stackSceneEl) stackSceneEl.classList.remove("noanim"); }, 120);
-    }
-  }
+  /* ---- B39 Addendum 2 stacking scene: RETIRED (S07 V6.1.1, 6 Dec 2026) ----
+     The DOM stack overlay (windows 161.46-196.80) predated the
+     film's own re-rendered stack: over the v6.1 film it painted on
+     top of the worst-case card and collided with the film's baked
+     stack (its internal person labels doubling the film's). The
+     v6.1 film's in-film stack — spine, pulsing next-spot ring,
+     landings YOU 190.24 / FRIEND 199.42 / LARRY 201.20 / MOE
+     202.32 / CURLY 203.24, first names only — is the one of
+     record, so the overlay is deleted outright: buildStack /
+     syncStack / layoutStackFrame and every call site are gone.
+     The #stack-layer element in index.html stays in the DOM,
+     hidden forever. */
 
   /* ---------------- B38: standby priming + promotion ----------------
    * Diagnosis: player-section-buffering-diagnosis-20261130.md. The old
@@ -2400,7 +2441,7 @@
          A non-numeric readyState exists only in test shims; real
          engines always report a number. */
       if (labelPending && (typeof el.readyState !== "number" || el.readyState >= 2)) applySectionLabel();
-      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap();
+      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap();
       if (activeSeek() && S.manifest) {
         var secNow = currentSection();
         if (secNow && (activeSeek().max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = activeSeek().max;
@@ -2408,12 +2449,12 @@
         if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); reportProgress(false); }
       }
     });
-    el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); } });
+    el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); } });
     el.addEventListener("loadedmetadata", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
-      layoutChipFrame(); layoutAcroFrame(); layoutDemoFrame(); layoutStackFrame();
+      layoutChipFrame(); layoutAcroFrame(); layoutDemoFrame();
     });
     el.addEventListener("loadeddata", function () {
       if (el !== video) return;
@@ -3388,8 +3429,15 @@
     var sec = currentSection();
     var playerUp = $("screen-player") && !$("screen-player").hidden;
     if (video.currentTime < CLOSE_COVER_START) closeCoverDismissed = false;
+    /* S07 V6.1.1 (6 Dec 2026): the cover is retired in s07. The
+       v6.1 spec gates it off 37.53-82.38 — the stretch the film's
+       new directed beats (answers roll, board focus, flash) now
+       own — and the cover's whole window (37.7-82.8) sits inside
+       that stretch; the film cuts to the desk cutaway at 82.38, so
+       the cover has no window left to serve. */
+    var coverRetired = sec && sec.id === "s07" && video.currentTime >= 37.53;
     var inWindow = !!(sec && sec.id === "s07" && playerUp && !S.finished && $("overlay").hidden
-      && video.currentTime >= CLOSE_COVER_START && video.currentTime < CLOSE_COVER_END);
+      && video.currentTime >= CLOSE_COVER_START && video.currentTime < CLOSE_COVER_END && !coverRetired);
     if (inWindow && !closeCoverDismissed && viewerHasBoardPicks()) {
       if (!closeCoverActive) { buildCloseCover(); closeCoverActive = true; closeCoverEl.hidden = false; closeCoverPhase = null; }
       var phase = coverPhaseAt(video.currentTime);
@@ -3408,6 +3456,17 @@
     if (!video || !S.manifest) return;
     var sec = currentSection();
     if (!sec || sec.id !== "s07") { restoreFilmAudio(); return; }
+    /* S07 V6.1.1 (6 Dec 2026): the dreamline swap is retired in
+       s07. Its mute window (39.957-43.157) sits inside the stretch
+       the v6.1 film's directed beats own: the film speaks its own
+       answers-roll narration there ("Every answer was a small
+       decision..."), and the pick line the swap used to
+       personalize is now spoken by the film itself at 29.58-31.96.
+       Muting the film here would bury its narration under a
+       redundant line, so the film's audio plays through untouched.
+       The machinery below stays in place, unreached. */
+    restoreFilmAudio();
+    return;
     var ct = video.currentTime;
     if (ct < CLOSE_SWAP.muteStart - 1) {
       /* Scrubbed back before the window: re-arm and never stay muted. */
@@ -7016,9 +7075,8 @@
        sync by the rAF loop + timeupdate + seeking hooks above. */
     buildAcro();
     buildDemo();
-    buildStack();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); requestAnimationFrame(chipLoop); };
     var signpostEl = $("signpost");
     if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
@@ -7026,7 +7084,6 @@
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutChipFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutAcroFrame);
     if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutDemoFrame);
-    if (typeof window.addEventListener === "function") window.addEventListener("resize", layoutStackFrame);
     /* Seek guards (owner rule, 27 Nov 2026): the presentation element and
        the FAQ element (separate handling, native controls) each get the
        furthest-watched watermark + seek clamp. B38: BOTH stage elements
