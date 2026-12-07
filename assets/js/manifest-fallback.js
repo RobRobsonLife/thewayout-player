@@ -418,7 +418,7 @@ window.PLAYER_MANIFEST = {
       "id": "s04",
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
-      "file": "s04-v8.1.mp4",
+      "file": "s04-v8.2.mp4",
       "filmRange": "8:12.2-10:41.9",
       "interactions": [
         {
