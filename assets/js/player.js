@@ -1990,52 +1990,35 @@
   }
 
   /* ---------------- acronym stacks (B37) ----------------
-     Rob (30 Nov 2026): Section 5's opening names RLAA fast — "RLAA.
-     Read, listen, associate, and take massive action." — and two
-     sentences later lands net learning: "We call it net learning. No
-     extra time." He wants both to HIT visually: the letters stacked
-     BIG and vertical on a navy panel, each RLAA word appearing beside
-     its letter at the moment the narration speaks it; NET stacked
-     the same way with its NET LEARNING caption (no letter-by-letter
-     expansion exists for NET — the caption is the treatment).
+     Rob (30 Nov 2026): the RLAA line names the discipline fast —
+     "RLAA. Read, listen, associate, and take massive action." He wants
+     it to HIT visually: the letters stacked BIG and vertical on a navy
+     panel, each RLAA word appearing beside its letter at the moment
+     the narration speaks it.
      Passive like the chips: pointer-events none, below the card
      overlay, purely a function of currentTime — seeks, pauses and
      playback rate all stay honest, and the stack can never trap or
      block the viewer.
-     Cues are MEASURED word onsets from word-timestamped ASR of the
-     shipped s05 audio (whisper-small; the pause before "RLAA"
-     cross-checked against the waveform), s05-local seconds:
-       RLAA 12.74 · Read 13.64 · Listen 14.16 · Associate 14.84 ·
-       Action 16.46 (the spoken form is "take massive action"; the
-       A-word lands on "action") · the line ends ~17.0 and the next
-       sentence starts 17.16, so the stack clears at 17.10.
-       net 19.54 · learning 19.92 · "No extra time." ends ~21.4 and
-       the next sentence starts 21.56, so NET clears at 21.50.
-     The later Challenge callback ("You plug into RLAA. You read, you
-     listen, you associate, and you take action on a simple system.",
-     ~283s) is deliberately NOT stacked — Rob directed the beat that
-     the net-learning line follows.
-     Step 2 ship (2 Dec 2026): s05 lost its opening line "Hold that
-     picture." (Rob's amendment cutting the Dream Board intro tail;
-     0.95s head cut, waveform-measured), so every cue in ACRO_BEATS
-     below is the documented ASR value minus 0.95. */
+     RESTRUCTURE (7 Dec 2026): the RLAA block moved from s05's head into
+     s04 (Step 2, after the library/MFC line, before the hunger passage),
+     so this beat is keyed to s04. Cues are MEASURED word onsets from
+     word-timestamped ASR (whisper-medium) of the shipped audio,
+     block-relative: RLAA 7.40 · Read 8.24 · Listen 8.70 · Associate
+     9.32 · Action 10.86 ("take massive action"); the line ends ~11.02,
+     so the stack clears at 11.15. The block starts at the insertion
+     point below (s04-local), so every cue is insertion + block-relative.
+     The NET beat was REMOVED in the same pass: its line ("We call it
+     net learning, no extra time") is in the script but is NOT spoken
+     in the current film audio — verified by two ASR passes (one at
+     +12 dB) and an RMS-envelope match against a known bed-only pause.
+     There is no spoken anchor for a NET stack in this cut; restore the
+     beat only if the line is ever recorded in. */
   var ACRO_BEATS = [
-    { id: "rlaa", sec: "s05", from: 11.79, to: 16.15, rows: [
-      { letter: "R", word: "Read", at: 12.69 },
-      { letter: "L", word: "Listen", at: 13.21 },
-      { letter: "A", word: "Associate", at: 13.89 },
-      { letter: "A", word: "Action", at: 15.51 }
-    ] },
-    /* B37b (Rob, 30 Nov 2026 — reverses the original B37 spec after he
-       watched it): NET expands word by word exactly like RLAA — NO /
-       EXTRA / TIME land beside N / E / T on their spoken onsets (ASR of
-       the shipped s05: "No" 20.60, "extra" 20.72, "time" 21.00), and the
-       NET LEARNING caption stays. RLAA above is untouched — Rob's
-       verdict on it: "looks fantastic, perfect". */
-    { id: "net", sec: "s05", from: 18.59, to: 20.55, caption: "NET LEARNING", rows: [
-      { letter: "N", word: "No", at: 19.65 },
-      { letter: "E", word: "Extra", at: 19.77 },
-      { letter: "T", word: "Time", at: 20.05 }
+    { id: "rlaa", sec: "s04", from: 120.90, to: 124.65, rows: [
+      { letter: "R", word: "Read", at: 121.74 },
+      { letter: "L", word: "Listen", at: 122.20 },
+      { letter: "A", word: "Associate", at: 122.82 },
+      { letter: "A", word: "Action", at: 124.36 }
     ] }
   ];
   var acroLayerEl = null, acroFrameEl = null, acroBeatEls = [], acroStateKey = "__none__";
