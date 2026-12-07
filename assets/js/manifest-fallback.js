@@ -8344,7 +8344,7 @@ window.PLAYER_MANIFEST = {
       "id": "s06",
       "n": 6,
       "title": "The System at Work",
-      "file": "s06-v11.mp4",
+      "file": "s06-v12.mp4",
       "filmRange": "14:51.5-16:39.6",
       "interactions": [],
       "duration": 108.099
