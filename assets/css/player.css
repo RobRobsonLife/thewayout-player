@@ -841,7 +841,7 @@ body {
 .enroll-h { color: var(--ink); margin: 18px 0 6px; font-size: 1.05rem; }
 .enroll-list { text-align: left; margin: 0 auto 4px; max-width: 520px; line-height: 1.5; }
 .enroll-line { max-width: 560px; margin: 8px auto; line-height: 1.5; }
-#enroll-ids-link { color: var(--brand-light, #9DBEFF); font-weight: 700; }
+#enroll-ids-link, #enroll-more-info { color: var(--brand-light, #9DBEFF); font-weight: 700; }
 
 /* ---- above-the-fold pass (25 Nov 2026) ----
    Every interaction card fits the stage with NO page scroll at desktop

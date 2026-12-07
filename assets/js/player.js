@@ -6814,6 +6814,14 @@
     $("enroll-ids").textContent = en.idsNote;
     var ids = $("enroll-ids-link");
     ids.href = en.idsUrl; ids.textContent = en.idsLabel;
+    /* Enroll bailout (Rob, 6 Dec 2026): a viewer who reaches this
+       screen and isn't ready had no way back. A small, quiet link in
+       the IDS link's own treatment, right under it, opens the FAQ
+       library — the library's Get Started returns here, so the trip
+       is round. The click is wired once in boot (below), like the
+       other FAQ entries; this render only sets the words. */
+    var mi = $("enroll-more-info");
+    if (mi) mi.textContent = en.moreInfoLabel || "Not ready yet? Get more information";
     var btn = $("enroll-button");
     btn.href = ctaHref();
     btn.textContent = en.buttonLabel;
@@ -7470,6 +7478,15 @@
     }
 
     $("btn-faq").addEventListener("click", openFaq);
+    /* Enroll-screen bailout link (Rob, 6 Dec 2026): same FAQ library
+       the btn-faq entry opens. Null-guarded — older test rigs whose
+       DOM predates the link must still boot. */
+    var enrollMoreInfo = $("enroll-more-info");
+    if (enrollMoreInfo) enrollMoreInfo.addEventListener("click", function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      logEvent("enroll_more_info", {});
+      openFaq();
+    });
     $("btn-faq-start").addEventListener("click", faqGetStarted);
     $("btn-faq-back").addEventListener("click", faqBackAction);
     $("btn-faqentry-back").addEventListener("click", closeFaqEntry);
