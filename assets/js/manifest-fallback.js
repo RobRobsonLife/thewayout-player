@@ -8590,8 +8590,8 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i9",
             "title": "How does a member actually get paid?",
-            "file": "faq/faq-i9-how-members-get-paid-v3-20261207.mp4",
-            "duration": 232.8
+            "file": "faq-i9-how-members-get-paid-v4-20261207.mp4",
+            "duration": 229.43
           },
           {
             "id": "i16",
