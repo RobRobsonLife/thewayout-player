@@ -914,7 +914,7 @@
 
   /* ---------------- player transport ---------------- */
 
-  var video, preloadVideo;
+  var video, preloadVideo, prevVideo;
 
   /* Playback watchdog state (22 Nov 2026, stall-hardening pass). The flow
      previously depended entirely on timeupdate crossing an interaction's
@@ -951,7 +951,15 @@
      at promotion), activeSeek() is the guard of whichever element is
      currently the presentation element. */
   var preSeek = null, elMain0 = null, elPre0 = null;
-  function guardFor(el) { return (el && elPre0 && el === elPre0) ? preSeek : mainSeek; }
+  /* B66: a THIRD stage element joins the pool (the prev holder, created
+     in boot) with its own guard — guardFor still keys on the physical
+     element, so each element keeps its watermark across role swaps. */
+  var prevSeek = null, elPrev0 = null;
+  function guardFor(el) {
+    if (el && elPre0 && el === elPre0) return preSeek;
+    if (el && elPrev0 && el === elPrev0) return prevSeek;
+    return mainSeek;
+  }
   function activeSeek() { return guardFor(video) || mainSeek; }
 
   function makeSeekGuard(v, onMove, opts) {
@@ -2151,10 +2159,24 @@
    * itself the top stall cause — a standby at 99% buffered was thrown
    * away and the boundary cold-loaded anyway. Readiness is now
    * PARTIAL: the first STANDBY_HEAD_SECONDS buffered from 0 promotes,
-   * and the promoted element keeps buffering as it plays. */
+   * and the promoted element keeps buffering as it plays.
+   * B66 (section-pool, Rob 6 Dec 2026): two elements were not enough —
+   * at a forward settle the outgoing element was immediately re-primed
+   * with the NEXT section, throwing away the buffer of the section
+   * just left, so going BACK (menu jump, Back-15s across the seam)
+   * cold-loaded a section the viewer had already played — a visible
+   * ~0.5s black/buffer pause in both directions, every time. The stage
+   * now pools THREE elements (prev / current / next — never more, for
+   * mobile Safari's decoder limits): at a forward settle the outgoing
+   * element becomes the PREV holder with its buffer intact, and the
+   * old prev holder (outside the window) recycles as the next standby;
+   * at a backward settle the mirror image runs. Returning to a pooled
+   * section promotes its retained element — no src change, no load(). */
   var standby = { idx: -1, ready: false };
+  var prevHeld = { idx: -1, ready: false };
   var STANDBY_HEAD_SECONDS = 25;
   var swapPending = false;
+  var swapKind = null, swapOutgoing = null;
 
   function primeStandby(idx) {
     standby.idx = idx; standby.ready = false;
@@ -2202,6 +2224,52 @@
     }
   }
 
+  /* B66: the prev slot mirrors the standby machine — the element is
+     pointed at a section and (when it did not just play that section
+     as the active element) primed by muted play until its head is
+     buffered, then paused with the buffer retained. */
+  function primePrev(idx) {
+    prevHeld.idx = idx; prevHeld.ready = false;
+    if (!prevVideo || !S.manifest || idx < 0 || idx >= S.manifest.sections.length) return;
+    var sec = S.manifest.sections[idx];
+    try {
+      prevVideo.muted = true;
+      var want = mediaUrl(sec);
+      var have = (prevVideo.getAttribute && prevVideo.getAttribute("src")) || prevVideo.src || "";
+      if (have !== want && !String(have).endsWith(want)) {
+        prevVideo.src = want;
+        prevVideo.load();
+      }
+      playPrev();
+    } catch (e) { /* priming is best-effort */ }
+  }
+
+  function playPrev() {
+    if (!prevVideo || prevHeld.idx < 0 || prevHeld.ready) return;
+    var ov = $("overlay");
+    if (ov && !ov.hidden) return;   // a card holds ALL media still
+    try { prevVideo.muted = true; } catch (e) { /* shim */ }
+    try { var p = prevVideo.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* best-effort */ }
+  }
+
+  function checkPrev() {
+    if (prevHeld.ready || prevHeld.idx < 0 || !prevVideo) return;
+    var el = prevVideo, done = false;
+    try {
+      if (el.duration && el.buffered && el.buffered.length) {
+        var need = Math.min(el.duration - 0.5, STANDBY_HEAD_SECONDS);
+        for (var i = 0; i < el.buffered.length; i++) {
+          if (el.buffered.start(i) <= 0.05 && el.buffered.end(i) >= need) done = true;
+        }
+      }
+      if (!done && el.readyState >= 3 && el.duration && el.currentTime >= el.duration - 0.6) done = true;
+    } catch (e) { /* shim elements report nothing — never ready, cold path */ }
+    if (done) {
+      prevHeld.ready = true;
+      try { el.pause(); } catch (e) { /* best-effort */ }
+    }
+  }
+
   function tryPromote(idx, startAt) {
     if (!standby.ready || standby.idx !== idx || !preloadVideo) return false;
     /* A swap under the iOS native fullscreen player would yank the
@@ -2210,7 +2278,31 @@
     var incoming = preloadVideo, outgoing = video;
     try { outgoing.pause(); } catch (e) { /* best-effort */ }
     video = incoming; preloadVideo = outgoing;
-    swapPending = true;
+    swapPending = true; swapKind = "fwd"; swapOutgoing = outgoing;
+    try {
+      incoming.classList.add("promoting");
+      incoming.hidden = false;
+      incoming.muted = false;
+      applySpeed();
+      var g = guardFor(incoming);
+      if (g) { g.max = startAt; g.lastCT = startAt; }
+      incoming.currentTime = startAt;
+      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
+    return true;
+  }
+
+  /* B66: the backward promotion — the prev holder already carries the
+     target section (it played it, or was primed with it), so returning
+     is a role swap with NO src change and NO load(): the retained
+     buffer starts it instantly. Same fullscreen guard as forward. */
+  function tryPromotePrev(idx, startAt) {
+    if (!prevVideo || prevHeld.idx !== idx || !prevHeld.ready) return false;
+    if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
+    var incoming = prevVideo, outgoing = video;
+    try { outgoing.pause(); } catch (e) { /* best-effort */ }
+    video = incoming; prevVideo = outgoing;
+    swapPending = true; swapKind = "back"; swapOutgoing = outgoing;
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
@@ -2227,10 +2319,46 @@
   function settleSwap() {
     if (!swapPending) return;
     swapPending = false;
-    try { preloadVideo.pause(); } catch (e) { /* best-effort */ }
-    preloadVideo.hidden = true;
+    var outgoing = swapOutgoing; swapOutgoing = null;
+    var kind = swapKind; swapKind = null;
     if (video.classList) video.classList.remove("promoting");
-    primeStandby(S.sectionIndex + 1);
+    if (outgoing && outgoing !== video) {
+      try { outgoing.pause(); } catch (e) { /* best-effort */ }
+      outgoing.hidden = true;
+    }
+    /* B66 rotation — only when the pool is exactly where the promotion
+       left it (an interleaved load re-points the roles; then the
+       legacy settle below runs instead and the pool re-forms at the
+       next clean boundary). */
+    var rotated = false;
+    if (kind === "back" && outgoing && outgoing === prevVideo && preloadVideo) {
+      /* The outgoing element holds the section AFTER the current one:
+         it becomes the next standby (buffer rides along — a later
+         advance re-promotes it with no load). The element that was
+         priming two-ahead falls out of the window and recycles into
+         the prev slot, primed with the section before the current. */
+      var recycled = preloadVideo;
+      preloadVideo = outgoing;
+      standby.idx = S.sectionIndex + 1; standby.ready = false;
+      primeStandby(S.sectionIndex + 1);
+      prevVideo = recycled;
+      prevHeld.idx = -1; prevHeld.ready = false;
+      primePrev(S.sectionIndex - 1);
+      rotated = true;
+    } else if (kind !== "back" && outgoing && outgoing === preloadVideo && prevVideo) {
+      /* Forward: the outgoing element holds the section just left —
+         it becomes the prev holder, buffer intact. The old prev
+         holder falls out of the window and recycles as next standby. */
+      var oldPrev = prevVideo;
+      prevVideo = outgoing;
+      prevHeld.idx = S.sectionIndex - 1; prevHeld.ready = true;
+      preloadVideo = oldPrev;
+      primeStandby(S.sectionIndex + 1);
+      rotated = true;
+    }
+    if (!rotated) primeStandby(S.sectionIndex + 1);
+    /* B66: the header/progress flip lands WITH the new picture. */
+    applySectionLabel();
   }
 
   /* Spinner: shown only when a stall outlasts ~700ms — a primed cut
@@ -2255,7 +2383,14 @@
   function bindVideo(el) {
     el.addEventListener("timeupdate", function () {
       if (el === preloadVideo) { checkStandby(); return; }
+      if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
+      /* B66: a frame is displayable at the playhead (readyState >= 2)
+         — the header may flip now if it is still waiting on the cold
+         path (loadeddata/playing are the other two arrival signals).
+         A non-numeric readyState exists only in test shims; real
+         engines always report a number. */
+      if (labelPending && (typeof el.readyState !== "number" || el.readyState >= 2)) applySectionLabel();
       checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap();
       if (activeSeek() && S.manifest) {
         var secNow = currentSection();
@@ -2267,29 +2402,57 @@
     el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncStack(); syncCloseCover(); syncCloseSwap(); } });
     el.addEventListener("loadedmetadata", function () {
       if (el === preloadVideo) { checkStandby(); return; }
+      if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
       layoutChipFrame(); layoutAcroFrame(); layoutDemoFrame(); layoutStackFrame();
     });
-    el.addEventListener("loadeddata", function () { if (el === video) wdCanplaySeen = true; });
+    el.addEventListener("loadeddata", function () {
+      if (el !== video) return;
+      wdCanplaySeen = true;
+      /* B66: the cold path's first frame has arrived — the header may
+         flip now, with the picture. */
+      if (labelPending) applySectionLabel();
+    });
     el.addEventListener("ended", function () { if (el === video) onEnded(); });
     el.addEventListener("waiting", function () { if (el === video) armSpinner(); });
     el.addEventListener("playing", function () {
       if (el === preloadVideo) { checkStandby(); return; }
+      if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
       hideSpinner();
       if (swapPending) settleSwap();
+      if (labelPending) applySectionLabel();
     });
     el.addEventListener("canplay", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el !== video) return;
       hideSpinner(); wdCanplaySeen = true;
     });
-    el.addEventListener("progress", function () { if (el === preloadVideo) checkStandby(); });
+    el.addEventListener("progress", function () {
+      if (el === preloadVideo) { checkStandby(); return; }
+      if (el === prevVideo) checkPrev();
+    });
     el.addEventListener("error", function () {
       if (el !== video) return;
       logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
       wdStallTicks = Math.max(wdStallTicks, 3);
     });
+  }
+
+  /* B66: the section header + progress flip WITH the picture, never
+     ahead of it. loadSection only marks the label pending; it is
+     applied by settleSwap (a promotion's 'playing'), or by the active
+     element's first-frame / playing events on the cold path. */
+  var labelPending = false;
+  function applySectionLabel() {
+    if (!labelPending) return;
+    labelPending = false;
+    if (!S.manifest) return;
+    var sec = currentSection();
+    var total = S.manifest.sections.length;
+    var lbl = $("section-label");
+    if (lbl && sec) lbl.textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
+    updateProgress();
   }
 
   function loadSection(idx) {
@@ -2316,7 +2479,7 @@
        not necessarily the whole section.) Anything else takes the cold
        path below: exactly the pre-B38 behavior (guard reset, fresh
        src + load, start skip applied to the element). */
-    var promoted = tryPromote(idx, startAt);
+    var promoted = tryPromotePrev(idx, startAt) || tryPromote(idx, startAt);
     if (!promoted) {
       /* Seek guard: the watermark belongs to the section — a new
          section starts at 0, so nothing watched elsewhere can be
@@ -2330,14 +2493,22 @@
       }
     }
     updateForwardBtn();
-    var total = S.manifest.sections.length;
-    $("section-label").textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
+    /* B66: no immediate header flip — see applySectionLabel above.
+       (Rob's recording, 6 Dec 2026: the header named the new section
+       ~1s before its picture arrived.) */
+    labelPending = true;
     updateProgress();
     /* B38: prime the NEXT section for real (muted play until its head
        is buffered — B51). Skipped after a promotion — the outgoing element is
        still on screen holding the last frame; settleSwap primes the
        following section once it hides. */
-    if (!promoted) primeStandby(idx + 1);
+    if (!promoted) {
+      primeStandby(idx + 1);
+      /* B66: fill the pool's back window on cold entries too (resume,
+         menu jumps) — unless the prev holder already carries the
+         section before this one. */
+      if (prevHeld.idx !== idx - 1) primePrev(idx - 1);
+    }
     /* B40 (freeze addendum, Rob 30 Nov 2026): the recap beat's assets
        preload WITH the section — the close-swap response clip is
        fetched the moment s07 loads, ~40 seconds before it plays, so
@@ -2368,6 +2539,9 @@
   }
 
   function updateProgress() {
+    /* B66: while a section change awaits its picture, the bar holds
+       with the header — both flip together in applySectionLabel. */
+    if (labelPending) return;
     var total = S.manifest.sections.length;
     var pct = total ? (S.sectionIndex / total) * 100 : 0;
     if (video.duration && video.currentTime) {
@@ -2422,8 +2596,10 @@
     /* B63.3: the board's circular toggle mirrors the same state. */
     var bb1 = $("btn-playpause-board"); if (bb1) bb1.textContent = "❚❚";
     /* B38: any play of the film also resumes standby priming (a card
-       opening pauses the standby; its close path lands here). */
+       opening pauses the standby; its close path lands here). B66:
+       the prev holder's priming resumes on the same path. */
     playStandby();
+    playPrev();
   }
 
   function pauseVideo() {
@@ -2545,6 +2721,7 @@
        pause it explicitly so the invariant holds even if a future change
        ever starts it. */
     if (preloadVideo) { try { preloadVideo.pause(); } catch (e) { /* shim */ } }
+    if (prevVideo) { try { prevVideo.pause(); } catch (e) { /* shim */ } }
     logEvent("interaction_shown", { interaction: it.id, section: currentSection().id });
     /* B31 spoken names: a named lead-in clip plays in this pause window
        first (the direct-address moment), then the card opens exactly as
@@ -6781,6 +6958,22 @@
     elMain0 = video; elPre0 = preloadVideo;
     bindVideo(video);
     bindVideo(preloadVideo);
+    /* B66: the pool's third element — the prev holder. Created in JS
+       so index.html is untouched; the .stage video CSS covers it, and
+       it starts hidden + muted exactly like the preload element. If
+       creation ever fails, prevVideo stays null and the pool degrades
+       to the B38 two-element machine (settleSwap's legacy path). */
+    try {
+      prevVideo = document.createElement("video");
+      prevVideo.setAttribute("playsinline", "");
+      prevVideo.setAttribute("webkit-playsinline", "");
+      prevVideo.preload = "auto";
+      prevVideo.muted = true;
+      prevVideo.hidden = true;
+      if (video.parentNode && video.parentNode.appendChild) video.parentNode.appendChild(prevVideo);
+      elPrev0 = prevVideo;
+      bindVideo(prevVideo);
+    } catch (e) { prevVideo = null; }
     closeCoverEl = $("close-cover");
     /* B31 spoken names: fetch the clips index async and prefetch this
        viewer's clips quietly — never blocks boot or the film. */
@@ -6811,6 +7004,7 @@
        promotion, so the clamp always belongs to the active element. */
     mainSeek = makeSeekGuard(video, updateForwardBtn);
     preSeek = makeSeekGuard(preloadVideo, null);
+    if (prevVideo) prevSeek = makeSeekGuard(prevVideo, null);
     var faqVideo0 = $("video-faq");
     if (faqVideo0) faqSeek = makeSeekGuard(faqVideo0, null, { faq: true });
     if (typeof setInterval === "function") {
@@ -7278,12 +7472,18 @@
       options: function () { return SPEED_OPTIONS.slice(); }
     },
     fsState: function () { return { cardExit: fsCardExit, active: fsIsActive() }; },
-    /* B38 hook: standby priming/promotion state, for tests + debugging. */
+    /* B38 hook: standby priming/promotion state, for tests + debugging.
+       B66: extended with the pool's prev slot. */
     bufferState: function () {
       return {
         standbyIdx: standby.idx,
         standbyId: (standby.idx >= 0 && S.manifest && S.manifest.sections[standby.idx]) ? S.manifest.sections[standby.idx].id : null,
         standbyReady: standby.ready, swapPending: swapPending,
+        prevIdx: prevHeld.idx,
+        prevId: (prevHeld.idx >= 0 && S.manifest && S.manifest.sections[prevHeld.idx]) ? S.manifest.sections[prevHeld.idx].id : null,
+        prevReady: prevHeld.ready,
+        poolSize: prevVideo ? 3 : 2,
+        labelPending: labelPending,
         activeIsPreloadEl: !!(elPre0 && video === elPre0)
       };
     }
