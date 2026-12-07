@@ -1312,6 +1312,30 @@
         C(53.9, 48.3, 12.0, 3.7, V1, { bg: "#0D1F39", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
       ];
     }
+    /* GO LEADER NAME CHIP (7 Dec 2026, Rob): Rob caught the team-2
+       cover bleeding 0.61s onto the Go Leader slide (the slide cuts
+       in at 76.267; the beat ran to 76.88), painting the viewer's
+       name at the old YOU spot — mid-figure, across the slide's
+       "Team 2" label — for a split second. He likes the viewer
+       named as the leader on this slide, so the slide gets its OWN
+       beat for its full span (frame-measured on s06-v12: slide
+       frames 2288-2924 at 30fps = 76.267-97.500) with the chip
+       moved UP beside the leader figure's head: head centre
+       x ~50.5%, right edge ~53.7%, head band y ~35.4-47.4% across
+       the slide's slow push-in (frames 76.3 / 85 / 97). The chip
+       (x 54.5, y 38.6, w 13.5, h 3.7) starts just right of the head
+       and centres on it, covering only white ground at every zoom
+       state — "Team 2" (y >= 48.6) and the connector lines stay
+       fully readable. Same house treatment as the diagram labels
+       (navy #0D1F39 tag, 800 italic, uppercase, the viewer's first
+       name, "YOU" fallback via V1); maxChars 11 shrinks long names
+       to fit instead of clipping. Log:
+       s06-go-leader-chip-fix-log-20261207.md. */
+    function goLeaderChips() {
+      return [
+        C(54.5, 38.6, 13.5, 3.7, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 11 })
+      ];
+    }
     function stackChips(which) {
       // B30 (28 Nov 2026): stacking rebuilt in the film — four circles below
       // the viewer (friend + Larry/Moe/Curly Stooge, Stooge names baked in),
@@ -1374,7 +1398,14 @@
          header for the whole shot in the final film (22.7-43.2,
          frame-measured on s06-final). Keeping both let this stale beat
          shadow the manifest window for its first 9 seconds. */
-      { id: "team-2", sec: "s06", from: 65.74, to: 76.88, chips: teamCovers() },
+      { id: "team-2", sec: "s06", from: 65.74, to: 76.267, chips: teamCovers() },
+      /* GO LEADER (7 Dec 2026): the team-2 end moves 76.88 -> 76.267
+         (the chain picture's last frame) so its cover no longer
+         bleeds onto the slide, and this beat carries the viewer's
+         name beside the leader figure's head for the slide's whole
+         span, 76.267-97.500. [from, to): the two beats abut, so
+         exactly one owns every instant. */
+      { id: "go-leader", sec: "s06", from: 76.267, to: 97.5, chips: goLeaderChips() },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
