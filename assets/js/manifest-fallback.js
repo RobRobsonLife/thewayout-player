@@ -8566,14 +8566,14 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p1",
             "title": "I don't have time.",
-            "file": "faq/faq-p1-no-time-v1-20261127.mp4",
-            "duration": 216.3
+            "file": "faq/faq-p1-no-time-v2-20261207.mp4",
+            "duration": 179.6
           },
           {
             "id": "p6",
             "title": "I tried something like this before and it didn't work.",
-            "file": "faq/faq-p6-tried-before-v1-20261127.mp4",
-            "duration": 211.5
+            "file": "faq/faq-p6-tried-before-v2-20261207.mp4",
+            "duration": 168.4
           },
           {
             "id": "p7",
@@ -8614,14 +8614,32 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p3",
             "title": "I'm not a salesman.",
-            "file": "faq/faq-p3-not-a-salesman-v1-20261127.mp4",
-            "duration": 235.3
+            "file": "faq/faq-p3-not-a-salesman-v2-20261207.mp4",
+            "duration": 230.9
           },
           {
             "id": "p4",
             "title": "I don't know anybody.",
-            "file": "faq/faq-p4-know-anybody-v1-20261127.mp4",
-            "duration": 171.0
+            "file": "faq/faq-p4-know-anybody-v2-20261207.mp4",
+            "duration": 258.2
+          },
+          {
+            "id": "p8",
+            "title": "I don't do social media.",
+            "file": "faq/faq-p8-social-media-v2-20261207.mp4",
+            "duration": 251.9
+          },
+          {
+            "id": "p13",
+            "title": "I've been burned before.",
+            "file": "faq/faq-p13-burned-before-v2-20261207.mp4",
+            "duration": 264.9
+          },
+          {
+            "id": "p17",
+            "title": "I'm not tech-savvy.",
+            "file": "faq/faq-p17-not-tech-savvy-v2-20261207.mp4",
+            "duration": 246.5
           }
         ]
       }
