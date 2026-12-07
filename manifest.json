@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "STEP 2/3 RESTRUCTURE (7 Dec 2026, Rob approved): the RLAA block moved from s05's head into s04 (after the library/MFC line, before the hunger passage) so the Dream Board is the very end of Step 2; s05 now opens with the Step 3 recap. s04 also loses its five-areas tail (passage ends on the hunger question; the board's spoken intro covers the rest) and carries the v8.3 testimony fragment cut. s04 -> s04-v9.mp4, s05 -> s05-v9.mp4; signposts Step 2 / Step 3 durations re-rendered from the new section lengths. || FAQ BATCH 4-B2 SHIPPED (7 Dec 2026): P-18, I-5, I-7, I-8, I-14, I-19, I-25 (Category B) and P-16 (opens Category C, Meet the Community) wired in after the Gemini gate (chat 35f7ef4fc4808a98) with every claim adjudicated on frames/files. FIXES APPLIED BEFORE SHIPPING: (1) I-5 — the 'Basic Starfish' corner bug in the WTS checkout/merchants beats was clipped by the house render's center-crop + push-in (source frames show the bug complete); both beats re-rendered right-anchored, bug complete, audio bit-identical. (2) P-16 — the Life on Life ministry video's first ~0.5s carried a full video-player UI (pause/skip/AirPlay chrome) burned into the source recording's head; those frames were replaced with the source's own white fade-in beat, duration and audio bit-identical (PCM-verified). I-01 was adjudicated in the same batch but is NOT a menu tile (it is a section inside the I-1 rebuild per the 5 Dec plan), so it ships as a fixed build file only, not a manifest entry: its visa-debit beat's burned-in lower-third 'Royal Starfish pays 2.5%' (no floor framing) was covered with a compliant lower-third 'ROYAL STARFISH PAYS 2.5% — THE MINIMUM' in both loop windows, its clipped bug was restored, and the alleged truncated ending was ruled NOT REAL by ASR of the v2 audio (the final sentence completes: '...the first step can help pay for the other two'). bed16 check: none of the nine Batch 4-B2 videos use bed16-share-link-demo.mp4 (spec-level grep — bed16 appears only in P-10 and P-19, Batch 4-A). FAQ BATCH 2 SHIPPED (7 Dec 2026): the money-mechanics FAQs I-24, I-9, I-4, I-23 rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 16817f9b6700e576); every claim adjudicated on settled frames plus font-metric measurement. DOMINANT CLAIM CLASS REAL AND SYSTEMIC: statement headlines rendered at a fixed size 60 with no fit check overflowed the 1280 canvas on 10 cards across the four videos (widest measured line 1441px) — all statement cards in the four videos rebuilt with the Batch 4-B auto-fit builder (statement_fit, widest line <= 1150px); durations and decoded-audio MD5 bit-identical. Also REAL: I-24's two app-footage beats ran a Basic Starfish DEPOSIT tutorial under gift-card narration (the 10.6s source is all deposit screens) — seg15 replaced with WTS 05-checkout (the digital eGift card: 'ours are digital'), seg23 with WTS 04-merchants at the in-store merchant-list / enter-the-total span ('buy the card on your phone, standing at the register, for the exact amount'); I-23's merchants beat landed on the source tutorial's intro wipe — re-pointed to the merchant logo wall (04-merchants @ 3.6s). NOT defects: the Chris Brady lower-third 'garble' (the source footage's own staggered-letter reveal; settled frame clean), the Gap eGift in I-9 (Gemini misattributed the window — it sits under the 'real customers buying real things' beat per the plan), end-card 'overlaps' (the standard close crossfade; settled end frames clean), static-card holds (the card grammar with push-in running; freezedetect maxima 3.2–4.7s). No product prices appear in Batch 2 — correct per the price inventory (only P-2 and I-1 carry them); 2.5% wording spot-verified compliant ('MINIMUM FLOOR — never the rate'). Pushed as a Batch-2-only delta parented on HEAD 69af68e8 (4 media files + manifest + regenerated fallback). Manifest: NEW entries i24 (281.2), i9 (232.8), i4 (74.9), i23 (74.7) in Go Deeper on the Numbers after i13 — the money-mechanics cluster; the three FAQ test suites' entry-count constants updated 23 -> 30 (Batch 2 adds 4; the other 3 are Batch 4-A's p8/p13/p17 already wired locally). || FAQ BATCH 1 SHIPPED (7 Dec 2026): the five most-asked FAQs rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 6e28ca5f8298a03e; claims adjudicated on frames - 4 REAL defects fixed by single-segment rebuilds: I-1 + I-13 recap headlines auto-fit (were clipped at both edges), P-2 'FOR SOME' card note text un-clipped, and the price-pairing fix - $62.40 now never appears in writing without $59.28 beside it, incl. I-16's closing price recap which previously never showed $59.28 at all; durations + audio bit-identical). i1/p2 entries repointed to the new v2 files with corrected durations (i13 already on the v3 file); i10 + i16 are NEW library entries (the two most-asked questions that had no tile), placed directly after i1 in The Bigger Picture per the approved menu order. CAD slots on I-1/P-2 price cards ship empty by design (CAD figures unverified). || FAQ BATCH 2 SHIPPED (7 Dec 2026): the money-mechanics FAQs I-24, I-9, I-4, I-23 rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 16817f9b6700e576); every claim adjudicated on settled frames plus font-metric measurement. DOMINANT CLAIM CLASS REAL AND SYSTEMIC: statement headlines rendered at a fixed size 60 with no fit check overflowed the 1280 canvas on 10 cards across the four videos (widest measured line 1441px) — all statement cards in the four videos rebuilt with the Batch 4-B auto-fit builder (statement_fit, widest line <= 1150px); durations and decoded-audio MD5 bit-identical. Also REAL: I-24's two app-footage beats ran a Basic Starfish DEPOSIT tutorial under gift-card narration (the 10.6s source is all deposit screens) — seg15 replaced with WTS 05-checkout (the digital eGift card: 'ours are digital'), seg23 with WTS 04-merchants at the in-store merchant-list / enter-the-total span ('buy the card on your phone, standing at the register, for the exact amount'); I-23's merchants beat landed on the source tutorial's intro wipe — re-pointed to the merchant logo wall (04-merchants @ 3.6s). NOT defects: the Chris Brady lower-third 'garble' (the source footage's own staggered-letter reveal; settled frame clean), the Gap eGift in I-9 (Gemini misattributed the window — it sits under the 'real customers buying real things' beat per the plan), end-card 'overlaps' (the standard close crossfade; settled end frames clean), static-card holds (the card grammar with push-in running; freezedetect maxima 3.2–4.7s). No product prices appear in Batch 2 — correct per the price inventory (only P-2 and I-1 carry them); 2.5% wording spot-verified compliant ('MINIMUM FLOOR — never the rate'). Pushed as a Batch-2-only delta parented on HEAD 69af68e8 (4 media files + manifest + regenerated fallback). Manifest: NEW entries i24 (281.2), i9 (232.8), i4 (74.9), i23 (74.7) in Go Deeper on the Numbers after i13 — the money-mechanics cluster; the three FAQ test suites' entry-count constants updated 23 -> 30 (Batch 2 adds 4; the other 3 are Batch 4-A's p8/p13/p17 already wired locally). || FAQ BATCH 4-B1 SHIPPED (7 Dec 2026): P-10, P-9, P-19, P-7, P-11, P-12, P-14, P-15 rebuilt as Aria-narrated B-roll videos, Gemini-gated ALL CLEAN on text, symbols, picture match, prices and 2.5% (chat 65c197ecc6b449c4). The gate's only notes — opening title-card holds ~7s (P-10) / ~9s (P-9) — adjudicated BY DESIGN on frames: standard cold-open question cards with the design's slow push-in running (P-10 headline ink width grows 877->909px, +3.7%, across the card's run; P-9's question card runs 3.8s and at 9s the picture is already the second beat, the WARM MARKET statement card). One mid-video beat per video spot-verified against the plan's beat map (P-10 Plan founders footage; P-19 TRAINING rows; P-7 two-asset rows; P-11 hear-it-from-someone statement; P-12 research-map rows; P-14 negatives rows; P-15 two-doors card; P-9 WARM MARKET statement). Manifest: p10/p9/p19 repointed to v2 files with corrected durations (224.3/285.7/102.0); NEW entries p12 (90.2, after p9), p7 (92.3) + p11 (86.1, after p6), p14 (84.3) + p15 (87.2, after p19) in The Bigger Picture, placed by the approved menu order's relative ranking. Delta push parented on the live HEAD at push time; every other file pinned to its HEAD blob. || S01 V5 ANIMATIONS (7 Dec 2026): four Rob-approved animations cut into Section 1 — the opening town with fluttering flag, the 5,000-year leap in four eras (pyramids, medieval, colonial, 1800s; horse-drawn throughout), the 1776 founders signing, and the 1950s family easing into interaction. media/s01-v5.mp4 replaces s01-v4; audio bit-identical to v4 (frozen hash), 2,950 frames / 98.333s; captions re-rendered in house style on the original windows; Gemini gate adjudicated PASS 7 Dec 2026 (flags = review-window spillover + generic motion cautions on Rob-approved takes). All other files pinned to HEAD f4a39905 blobs. Prior push: S07 TYPICAL BOARD (7 Dec 2026): Rob tested the skip path himself — skip the board + some questions and the close showed blanks (empty ride mat, bare home ground, empty YOUR DREAM BOARD focus beats). Fix, mirroring the TYPICAL MEMBER number treatment: when the viewer has NO Dream Board material of any kind, every s07 pick beat (recap ride/home, answers-roll ride/home, board-focus calendar/escape/legacy, flash ride/home steps) resolves from a TYPICAL_BOARD in player.js — ride = the F-150 King Ranch and home = the lake house (the old baked demo pair), plus a calendar/escape/legacy gallery pick each — and the three board-focus beats carry a small note line, visible only on that path: \"You skipped the Dream Board — so we picked some dreams for you.\" (Muse wording in Rob's plain style, flagged for his eye.) Typical-path captions never claim YOU PICKED. A viewer with any pick of their own is untouched; partial boards keep today's per-category behavior. Answers-roll belief/lid beats checked: they never render blank (the film cards are statement cards — YOU SAID YES. / WHAT'S BEEN HOLDING YOU IN THE JAR?) and the roll's narration runs unbroken over them, so there is nothing to collapse; calc beat keeps its existing typical treatment. player.js only; manifest + regenerated fallback carry this note. Prior push: ENROLL BAILOUT LINK (6 Dec 2026, late): Rob — a viewer who reaches the enrollment screen and isn't ready had no way back. Added a small, quiet text link under the Income Disclosure link, above the enroll button — 'Not ready yet? Get more information' (Muse's wording, flagged for Rob) — same small treatment as the IDS link, wired to the player's FAQ library (openFaq); the library's Get Started returns to the enrollment screen. index.html + player.js + player.css + manifest only; all other files pinned to HEAD 753f580c blobs. Prior push: READBACK TRIM + S07 LOW-RESULT RECAP SWAP at 753f580c. || READBACK TRIM + S07 LOW-RESULT RECAP SWAP (6 Dec 2026, late): two Rob-approved changes. (1) Calculator readback trimmed: the methodology sentences are out of all three variants (text + re-rendered Aria audio) — brief forms only, each carrying the one transparency sentence 'The typical member averages $52.80 a month in Perks.'; thresholds/selection unchanged; the written resultNote paragraph verified still absent (removed in B55). (2) NEW personalization.recapSwap: viewers on the calculator 'low' branch (top-rate result under $30/mo) hear Rob's purpose-and-profit recap variant instead of the film's price-comparison block in s07 (pause at 18.78, Aria clip, resume at 28.70 onto the pick line); standard/skipped paths untouched. Media, player.css, index.html and all other files pinned to HEAD 36156d34 blobs. Prior push: S04 V8.2 PUSH (6 Dec 2026) — see git history at 36156d34. || FAQ LIBRARY RECONCILIATION (7 Dec 2026): final union push — the eight Batch 4-B2 entries (I-5, I-7, I-8, I-14, I-19, I-25, P-18 in Category B; P-16 opening Category C, Meet the Community) were wired in the local deploy folder but missing from the live manifest after the Batch 1 surgical merge; this push adds exactly those eight entries and their media on top of the live tip, nothing else changed. Library now complete at 38 entries. || FAQ I-26 SHIPPED (7 Dec 2026): i26 'My card already pays me great rewards.' (235.3s) added to Category B after I-16; media on R2 as media/faq/faq-i26-rewards-card-v1-20261207.mp4 (MD5 e68d36e197f674fb72f75494b797475f, AAC audio). Library now 39 entries. || FAQ I-27 SHIPPED (7 Dec 2026): i27 'I'm doing fine already — why would I need this?' (218.4s) added to Category B after P-15; media on R2 as media/faq/faq-i27-doing-fine-v2-20261207.mp4 (MD5 e9cfa2351ebafa2b2d4cb9b1aaf90dae, AAC audio). Library now 40 entries.",
+  "buildNote": "STEP 2/3 RESTRUCTURE (7 Dec 2026, Rob approved): the RLAA block moved from s05's head into s04 (after the library/MFC line, before the hunger passage) so the Dream Board is the very end of Step 2; s05 now opens with the Step 3 recap. s04 also loses its five-areas tail (passage ends on the hunger question; the board's spoken intro covers the rest) and carries the v8.3 testimony fragment cut. s04 -> s04-v9.mp4, s05 -> s05-v9.mp4; signposts Step 2 / Step 3 durations re-rendered from the new section lengths. || FAQ BATCH 4-B2 SHIPPED (7 Dec 2026): P-18, I-5, I-7, I-8, I-14, I-19, I-25 (Category B) and P-16 (opens Category C, Meet the Community) wired in after the Gemini gate (chat 35f7ef4fc4808a98) with every claim adjudicated on frames/files. FIXES APPLIED BEFORE SHIPPING: (1) I-5 — the 'Basic Starfish' corner bug in the WTS checkout/merchants beats was clipped by the house render's center-crop + push-in (source frames show the bug complete); both beats re-rendered right-anchored, bug complete, audio bit-identical. (2) P-16 — the Life on Life ministry video's first ~0.5s carried a full video-player UI (pause/skip/AirPlay chrome) burned into the source recording's head; those frames were replaced with the source's own white fade-in beat, duration and audio bit-identical (PCM-verified). I-01 was adjudicated in the same batch but is NOT a menu tile (it is a section inside the I-1 rebuild per the 5 Dec plan), so it ships as a fixed build file only, not a manifest entry: its visa-debit beat's burned-in lower-third 'Royal Starfish pays 2.5%' (no floor framing) was covered with a compliant lower-third 'ROYAL STARFISH PAYS 2.5% — THE MINIMUM' in both loop windows, its clipped bug was restored, and the alleged truncated ending was ruled NOT REAL by ASR of the v2 audio (the final sentence completes: '...the first step can help pay for the other two'). bed16 check: none of the nine Batch 4-B2 videos use bed16-share-link-demo.mp4 (spec-level grep — bed16 appears only in P-10 and P-19, Batch 4-A). FAQ BATCH 2 SHIPPED (7 Dec 2026): the money-mechanics FAQs I-24, I-9, I-4, I-23 rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 16817f9b6700e576); every claim adjudicated on settled frames plus font-metric measurement. DOMINANT CLAIM CLASS REAL AND SYSTEMIC: statement headlines rendered at a fixed size 60 with no fit check overflowed the 1280 canvas on 10 cards across the four videos (widest measured line 1441px) — all statement cards in the four videos rebuilt with the Batch 4-B auto-fit builder (statement_fit, widest line <= 1150px); durations and decoded-audio MD5 bit-identical. Also REAL: I-24's two app-footage beats ran a Basic Starfish DEPOSIT tutorial under gift-card narration (the 10.6s source is all deposit screens) — seg15 replaced with WTS 05-checkout (the digital eGift card: 'ours are digital'), seg23 with WTS 04-merchants at the in-store merchant-list / enter-the-total span ('buy the card on your phone, standing at the register, for the exact amount'); I-23's merchants beat landed on the source tutorial's intro wipe — re-pointed to the merchant logo wall (04-merchants @ 3.6s). NOT defects: the Chris Brady lower-third 'garble' (the source footage's own staggered-letter reveal; settled frame clean), the Gap eGift in I-9 (Gemini misattributed the window — it sits under the 'real customers buying real things' beat per the plan), end-card 'overlaps' (the standard close crossfade; settled end frames clean), static-card holds (the card grammar with push-in running; freezedetect maxima 3.2–4.7s). No product prices appear in Batch 2 — correct per the price inventory (only P-2 and I-1 carry them); 2.5% wording spot-verified compliant ('MINIMUM FLOOR — never the rate'). Pushed as a Batch-2-only delta parented on HEAD 69af68e8 (4 media files + manifest + regenerated fallback). Manifest: NEW entries i24 (281.2), i9 (232.8), i4 (74.9), i23 (74.7) in Go Deeper on the Numbers after i13 — the money-mechanics cluster; the three FAQ test suites' entry-count constants updated 23 -> 30 (Batch 2 adds 4; the other 3 are Batch 4-A's p8/p13/p17 already wired locally). || FAQ BATCH 1 SHIPPED (7 Dec 2026): the five most-asked FAQs rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 6e28ca5f8298a03e; claims adjudicated on frames - 4 REAL defects fixed by single-segment rebuilds: I-1 + I-13 recap headlines auto-fit (were clipped at both edges), P-2 'FOR SOME' card note text un-clipped, and the price-pairing fix - $62.40 now never appears in writing without $59.28 beside it, incl. I-16's closing price recap which previously never showed $59.28 at all; durations + audio bit-identical). i1/p2 entries repointed to the new v2 files with corrected durations (i13 already on the v3 file); i10 + i16 are NEW library entries (the two most-asked questions that had no tile), placed directly after i1 in The Bigger Picture per the approved menu order. CAD slots on I-1/P-2 price cards ship empty by design (CAD figures unverified). || FAQ BATCH 2 SHIPPED (7 Dec 2026): the money-mechanics FAQs I-24, I-9, I-4, I-23 rebuilt as Aria-narrated B-roll videos and Gemini-gated (chat 16817f9b6700e576); every claim adjudicated on settled frames plus font-metric measurement. DOMINANT CLAIM CLASS REAL AND SYSTEMIC: statement headlines rendered at a fixed size 60 with no fit check overflowed the 1280 canvas on 10 cards across the four videos (widest measured line 1441px) — all statement cards in the four videos rebuilt with the Batch 4-B auto-fit builder (statement_fit, widest line <= 1150px); durations and decoded-audio MD5 bit-identical. Also REAL: I-24's two app-footage beats ran a Basic Starfish DEPOSIT tutorial under gift-card narration (the 10.6s source is all deposit screens) — seg15 replaced with WTS 05-checkout (the digital eGift card: 'ours are digital'), seg23 with WTS 04-merchants at the in-store merchant-list / enter-the-total span ('buy the card on your phone, standing at the register, for the exact amount'); I-23's merchants beat landed on the source tutorial's intro wipe — re-pointed to the merchant logo wall (04-merchants @ 3.6s). NOT defects: the Chris Brady lower-third 'garble' (the source footage's own staggered-letter reveal; settled frame clean), the Gap eGift in I-9 (Gemini misattributed the window — it sits under the 'real customers buying real things' beat per the plan), end-card 'overlaps' (the standard close crossfade; settled end frames clean), static-card holds (the card grammar with push-in running; freezedetect maxima 3.2–4.7s). No product prices appear in Batch 2 — correct per the price inventory (only P-2 and I-1 carry them); 2.5% wording spot-verified compliant ('MINIMUM FLOOR — never the rate'). Pushed as a Batch-2-only delta parented on HEAD 69af68e8 (4 media files + manifest + regenerated fallback). Manifest: NEW entries i24 (281.2), i9 (232.8), i4 (74.9), i23 (74.7) in Go Deeper on the Numbers after i13 — the money-mechanics cluster; the three FAQ test suites' entry-count constants updated 23 -> 30 (Batch 2 adds 4; the other 3 are Batch 4-A's p8/p13/p17 already wired locally). || FAQ BATCH 4-B1 SHIPPED (7 Dec 2026): P-10, P-9, P-19, P-7, P-11, P-12, P-14, P-15 rebuilt as Aria-narrated B-roll videos, Gemini-gated ALL CLEAN on text, symbols, picture match, prices and 2.5% (chat 65c197ecc6b449c4). The gate's only notes — opening title-card holds ~7s (P-10) / ~9s (P-9) — adjudicated BY DESIGN on frames: standard cold-open question cards with the design's slow push-in running (P-10 headline ink width grows 877->909px, +3.7%, across the card's run; P-9's question card runs 3.8s and at 9s the picture is already the second beat, the WARM MARKET statement card). One mid-video beat per video spot-verified against the plan's beat map (P-10 Plan founders footage; P-19 TRAINING rows; P-7 two-asset rows; P-11 hear-it-from-someone statement; P-12 research-map rows; P-14 negatives rows; P-15 two-doors card; P-9 WARM MARKET statement). Manifest: p10/p9/p19 repointed to v2 files with corrected durations (224.3/285.7/102.0); NEW entries p12 (90.2, after p9), p7 (92.3) + p11 (86.1, after p6), p14 (84.3) + p15 (87.2, after p19) in The Bigger Picture, placed by the approved menu order's relative ranking. Delta push parented on the live HEAD at push time; every other file pinned to its HEAD blob. || S01 V5 ANIMATIONS (7 Dec 2026): four Rob-approved animations cut into Section 1 — the opening town with fluttering flag, the 5,000-year leap in four eras (pyramids, medieval, colonial, 1800s; horse-drawn throughout), the 1776 founders signing, and the 1950s family easing into interaction. media/s01-v5.mp4 replaces s01-v4; audio bit-identical to v4 (frozen hash), 2,950 frames / 98.333s; captions re-rendered in house style on the original windows; Gemini gate adjudicated PASS 7 Dec 2026 (flags = review-window spillover + generic motion cautions on Rob-approved takes). All other files pinned to HEAD f4a39905 blobs. Prior push: S07 TYPICAL BOARD (7 Dec 2026): Rob tested the skip path himself — skip the board + some questions and the close showed blanks (empty ride mat, bare home ground, empty YOUR DREAM BOARD focus beats). Fix, mirroring the TYPICAL MEMBER number treatment: when the viewer has NO Dream Board material of any kind, every s07 pick beat (recap ride/home, answers-roll ride/home, board-focus calendar/escape/legacy, flash ride/home steps) resolves from a TYPICAL_BOARD in player.js — ride = the F-150 King Ranch and home = the lake house (the old baked demo pair), plus a calendar/escape/legacy gallery pick each — and the three board-focus beats carry a small note line, visible only on that path: \"You skipped the Dream Board — so we picked some dreams for you.\" (Muse wording in Rob's plain style, flagged for his eye.) Typical-path captions never claim YOU PICKED. A viewer with any pick of their own is untouched; partial boards keep today's per-category behavior. Answers-roll belief/lid beats checked: they never render blank (the film cards are statement cards — YOU SAID YES. / WHAT'S BEEN HOLDING YOU IN THE JAR?) and the roll's narration runs unbroken over them, so there is nothing to collapse; calc beat keeps its existing typical treatment. player.js only; manifest + regenerated fallback carry this note. Prior push: ENROLL BAILOUT LINK (6 Dec 2026, late): Rob — a viewer who reaches the enrollment screen and isn't ready had no way back. Added a small, quiet text link under the Income Disclosure link, above the enroll button — 'Not ready yet? Get more information' (Muse's wording, flagged for Rob) — same small treatment as the IDS link, wired to the player's FAQ library (openFaq); the library's Get Started returns to the enrollment screen. index.html + player.js + player.css + manifest only; all other files pinned to HEAD 753f580c blobs. Prior push: READBACK TRIM + S07 LOW-RESULT RECAP SWAP at 753f580c. || READBACK TRIM + S07 LOW-RESULT RECAP SWAP (6 Dec 2026, late): two Rob-approved changes. (1) Calculator readback trimmed: the methodology sentences are out of all three variants (text + re-rendered Aria audio) — brief forms only, each carrying the one transparency sentence 'The typical member averages $52.80 a month in Perks.'; thresholds/selection unchanged; the written resultNote paragraph verified still absent (removed in B55). (2) NEW personalization.recapSwap: viewers on the calculator 'low' branch (top-rate result under $30/mo) hear Rob's purpose-and-profit recap variant instead of the film's price-comparison block in s07 (pause at 18.78, Aria clip, resume at 28.70 onto the pick line); standard/skipped paths untouched. Media, player.css, index.html and all other files pinned to HEAD 36156d34 blobs. Prior push: S04 V8.2 PUSH (6 Dec 2026) — see git history at 36156d34. || FAQ LIBRARY RECONCILIATION (7 Dec 2026): final union push — the eight Batch 4-B2 entries (I-5, I-7, I-8, I-14, I-19, I-25, P-18 in Category B; P-16 opening Category C, Meet the Community) were wired in the local deploy folder but missing from the live manifest after the Batch 1 surgical merge; this push adds exactly those eight entries and their media on top of the live tip, nothing else changed. Library now complete at 38 entries. || FAQ I-26 SHIPPED (7 Dec 2026): i26 'My card already pays me great rewards.' (235.3s) added to Category B after I-16; media on R2 as media/faq/faq-i26-rewards-card-v1-20261207.mp4 (MD5 e68d36e197f674fb72f75494b797475f, AAC audio). Library now 39 entries. || FAQ I-27 SHIPPED (7 Dec 2026): i27 'I'm doing fine already — why would I need this?' (218.4s) added to Category B after P-15; media on R2 as media/faq/faq-i27-doing-fine-v2-20261207.mp4 (MD5 e9cfa2351ebafa2b2d4cb9b1aaf90dae, AAC audio). Library now 40 entries. || FAQ AAC FIX (7 Dec 2026): the original 38 library encodes re-issued with AAC audio; I-26/I-27 already shipped AAC and are untouched. Detail: all 38 FAQ encodes re-issued with AAC audio (192k, 48 kHz) — the shipped encodes carried MP3-in-MP4, which iOS will not decode (picture, no sound on iPhones). Video streams copied bit-identical (frame counts verified equal), durations unchanged, audio volume-matched to source. New versioned filenames (v2 to v3, I-13 v3 to v4, Orrin review gets v2-20261207); the two files already carrying AAC (Orrin review, P-16) were re-issued with audio copied. Media served from R2 as before; manifest file fields are the only change.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -8486,67 +8486,67 @@
           {
             "id": "d1",
             "title": "Born in Debt — how much debt is every American born into?",
-            "file": "faq/faq-d1-born-in-debt-v2-20261207.mp4",
+            "file": "faq/faq-d1-born-in-debt-v3-20261207.mp4",
             "duration": 178.5
           },
           {
             "id": "d2",
             "title": "The Printing Press — what happens when they print the money?",
-            "file": "faq/faq-d2-printing-press-v2-20261207.mp4",
+            "file": "faq/faq-d2-printing-press-v3-20261207.mp4",
             "duration": 232.1
           },
           {
             "id": "d3",
             "title": "College by the Numbers — does the degree still pay?",
-            "file": "faq/faq-d3-college-by-the-numbers-v2-20261207.mp4",
+            "file": "faq/faq-d3-college-by-the-numbers-v3-20261207.mp4",
             "duration": 190.5
           },
           {
             "id": "d4",
             "title": "Two Degrees, Two Careers — where do graduates actually land?",
-            "file": "faq/faq-d4-two-degrees-v2-20261207.mp4",
+            "file": "faq/faq-d4-two-degrees-v3-20261207.mp4",
             "duration": 220.7
           },
           {
             "id": "d5",
             "title": "The Dream Gap — what the Dream costs vs. what a degree pays",
-            "file": "faq/faq-d5-dream-gap-v2-20261207.mp4",
+            "file": "faq/faq-d5-dream-gap-v3-20261207.mp4",
             "duration": 176.0
           },
           {
             "id": "i13",
             "title": "Is the money just moved around from person to person?",
-            "file": "faq/faq-i13-follow-the-dollar-v3-20261207.mp4",
+            "file": "faq/faq-i13-follow-the-dollar-v4-20261207.mp4",
             "duration": 220.5
           },
           {
             "id": "i24",
             "title": "How can you pay so much cash back? Where is it coming from?",
-            "file": "faq/faq-i24-gift-card-economics-v2-20261207.mp4",
+            "file": "faq/faq-i24-gift-card-economics-v3-20261207.mp4",
             "duration": 281.2
           },
           {
             "id": "i9",
             "title": "How does a member actually get paid?",
-            "file": "faq/faq-i9-how-members-get-paid-v2-20261207.mp4",
+            "file": "faq/faq-i9-how-members-get-paid-v3-20261207.mp4",
             "duration": 232.8
           },
           {
             "id": "i4",
             "title": "Only the people at the top make money?",
-            "file": "faq/faq-i4-only-the-top-v2-20261207.mp4",
+            "file": "faq/faq-i4-only-the-top-v3-20261207.mp4",
             "duration": 74.9
           },
           {
             "id": "i23",
             "title": "What happens when stores drop out?",
-            "file": "faq/faq-i23-stores-drop-out-v2-20261207.mp4",
+            "file": "faq/faq-i23-stores-drop-out-v3-20261207.mp4",
             "duration": 74.7
           },
           {
             "id": "p2",
             "title": "I don't have the money.",
-            "file": "faq/faq-p2-no-money-v2-20261207.mp4",
+            "file": "faq/faq-p2-no-money-v3-20261207.mp4",
             "duration": 176.3
           }
         ]
@@ -8558,20 +8558,20 @@
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-nm-validation-v2-20261207.mp4",
+            "file": "faq/faq-i1-pyramid-nm-validation-v3-20261207.mp4",
             "duration": 724.2,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
           {
             "id": "i10",
             "title": "This sounds too good to be true. What's the catch?",
-            "file": "faq/faq-i10-too-good-to-be-true-v2-20261207.mp4",
+            "file": "faq/faq-i10-too-good-to-be-true-v3-20261207.mp4",
             "duration": 81.2
           },
           {
             "id": "i16",
             "title": "What does it cost? Is there a contract? Can I get a refund?",
-            "file": "faq/faq-i16-cost-contract-refund-v2-20261207.mp4",
+            "file": "faq/faq-i16-cost-contract-refund-v3-20261207.mp4",
             "duration": 80.4
           },
           {
@@ -8583,67 +8583,67 @@
           {
             "id": "orrin",
             "title": "Is network marketing legitimate? Orrin Woodward reviews direct sales",
-            "file": "faq/faq-orrin-direct-sales-review-web-20261127.mp4",
+            "file": "faq/faq-orrin-direct-sales-review-web-v2-20261207.mp4",
             "duration": 411.6
           },
           {
             "id": "p10",
             "title": "I don't want to make money off my friends.",
-            "file": "faq/faq-p10-money-off-friends-v2-20261207.mp4",
+            "file": "faq/faq-p10-money-off-friends-v3-20261207.mp4",
             "duration": 224.3
           },
           {
             "id": "p9",
             "title": "I don't want to bother my friends and family.",
-            "file": "faq/faq-p9-bother-friends-v2-20261207.mp4",
+            "file": "faq/faq-p9-bother-friends-v3-20261207.mp4",
             "duration": 285.7
           },
           {
             "id": "p12",
             "title": "I need to think about it.",
-            "file": "faq/faq-p12-think-about-it-v2-20261207.mp4",
+            "file": "faq/faq-p12-think-about-it-v3-20261207.mp4",
             "duration": 90.2
           },
           {
             "id": "p1",
             "title": "I don't have time.",
-            "file": "faq/faq-p1-no-time-v2-20261207.mp4",
+            "file": "faq/faq-p1-no-time-v3-20261207.mp4",
             "duration": 179.6
           },
           {
             "id": "p6",
             "title": "I tried something like this before and it didn't work.",
-            "file": "faq/faq-p6-tried-before-v2-20261207.mp4",
+            "file": "faq/faq-p6-tried-before-v3-20261207.mp4",
             "duration": 168.4
           },
           {
             "id": "p7",
             "title": "I'm too old / too young for this.",
-            "file": "faq/faq-p7-too-old-too-young-v2-20261207.mp4",
+            "file": "faq/faq-p7-too-old-too-young-v3-20261207.mp4",
             "duration": 92.3
           },
           {
             "id": "p11",
             "title": "What will people think of me?",
-            "file": "faq/faq-p11-what-people-think-v2-20261207.mp4",
+            "file": "faq/faq-p11-what-people-think-v3-20261207.mp4",
             "duration": 86.1
           },
           {
             "id": "p19",
             "title": "I'm not qualified — I don't have the education or training to own a business.",
-            "file": "faq/faq-p19-not-qualified-v2-20261207.mp4",
+            "file": "faq/faq-p19-not-qualified-v3-20261207.mp4",
             "duration": 102.0
           },
           {
             "id": "p14",
             "title": "My health / circumstances won't let me.",
-            "file": "faq/faq-p14-health-circumstances-v2-20261207.mp4",
+            "file": "faq/faq-p14-health-circumstances-v3-20261207.mp4",
             "duration": 84.3
           },
           {
             "id": "p15",
             "title": "I'm happy where I am.",
-            "file": "faq/faq-p15-happy-where-i-am-v2-20261207.mp4",
+            "file": "faq/faq-p15-happy-where-i-am-v3-20261207.mp4",
             "duration": 87.2
           },
           {
@@ -8655,43 +8655,43 @@
           {
             "id": "i5",
             "title": "Isn't it saturated? Isn't everybody already in?",
-            "file": "faq/faq-i5-saturated-v2-20261207.mp4",
+            "file": "faq/faq-i5-saturated-v3-20261207.mp4",
             "duration": 70.5
           },
           {
             "id": "i7",
             "title": "Has the government gone after companies like this? What about this company?",
-            "file": "faq/faq-i7-government-ftc-v2-20261207.mp4",
+            "file": "faq/faq-i7-government-ftc-v3-20261207.mp4",
             "duration": 78.7
           },
           {
             "id": "i8",
             "title": "If this is so good, why haven't I heard of it? Why isn't everyone doing it?",
-            "file": "faq/faq-i8-why-havent-i-heard-v2-20261207.mp4",
+            "file": "faq/faq-i8-why-havent-i-heard-v3-20261207.mp4",
             "duration": 74.8
           },
           {
             "id": "i14",
             "title": "Is this brand new? Will it still be here in five years?",
-            "file": "faq/faq-i14-will-it-last-v2-20261207.mp4",
+            "file": "faq/faq-i14-will-it-last-v3-20261207.mp4",
             "duration": 76.8
           },
           {
             "id": "i19",
             "title": "Is this a get-rich-quick thing?",
-            "file": "faq/faq-i19-get-rich-quick-v2-20261207.mp4",
+            "file": "faq/faq-i19-get-rich-quick-v3-20261207.mp4",
             "duration": 84.8
           },
           {
             "id": "i25",
             "title": "Aren't you afraid they'll shut you down — or you'll wake up with a horse head in your bed?",
-            "file": "faq/faq-i25-horse-head-v2-20261207.mp4",
+            "file": "faq/faq-i25-horse-head-v3-20261207.mp4",
             "duration": 161.6
           },
           {
             "id": "p18",
             "title": "What if it doesn't work for me?",
-            "file": "faq/faq-p18-what-if-it-doesnt-work-v2-20261207.mp4",
+            "file": "faq/faq-p18-what-if-it-doesnt-work-v3-20261207.mp4",
             "duration": 87.2
           }
         ]
@@ -8703,7 +8703,7 @@
           {
             "id": "p16",
             "title": "I have hesitations about selling — ethically, or from my faith.",
-            "file": "faq/faq-p16-stand-behind-this-v2-20261207.mp4",
+            "file": "faq/faq-p16-stand-behind-this-v3-20261207.mp4",
             "duration": 177.7
           }
         ]
@@ -8715,31 +8715,31 @@
           {
             "id": "p3",
             "title": "I'm not a salesman.",
-            "file": "faq/faq-p3-not-a-salesman-v2-20261207.mp4",
+            "file": "faq/faq-p3-not-a-salesman-v3-20261207.mp4",
             "duration": 230.9
           },
           {
             "id": "p4",
             "title": "I don't know anybody.",
-            "file": "faq/faq-p4-know-anybody-v2-20261207.mp4",
+            "file": "faq/faq-p4-know-anybody-v3-20261207.mp4",
             "duration": 258.2
           },
           {
             "id": "p8",
             "title": "I don't do social media.",
-            "file": "faq/faq-p8-social-media-v2-20261207.mp4",
+            "file": "faq/faq-p8-social-media-v3-20261207.mp4",
             "duration": 251.9
           },
           {
             "id": "p13",
             "title": "I've been burned before.",
-            "file": "faq/faq-p13-burned-before-v2-20261207.mp4",
+            "file": "faq/faq-p13-burned-before-v3-20261207.mp4",
             "duration": 264.9
           },
           {
             "id": "p17",
             "title": "I'm not tech-savvy.",
-            "file": "faq/faq-p17-not-tech-savvy-v2-20261207.mp4",
+            "file": "faq/faq-p17-not-tech-savvy-v3-20261207.mp4",
             "duration": 246.5
           }
         ]
