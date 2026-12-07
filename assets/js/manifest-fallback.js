@@ -9,7 +9,7 @@ window.PLAYER_MANIFEST = {
       "royalLockupOnDark": "assets/brand/royal-starfish-lockup-prezi.png"
     },
     "id": "the-way-out",
-    "mediaBase": "media/",
+    "mediaBase": "https://thewayout-media.thewayoutlife.workers.dev/media/",
     "tagline": "A better way to pay and GET paid",
     "title": "The Way Out",
     "filmVersion": "aria-final-20261205",
@@ -38,12 +38,12 @@ window.PLAYER_MANIFEST = {
       "beat1_belief": {
         "notAnymore": {
           "text": "At the very beginning, I asked if you still believe the dream is possible for your family—and you were honest that right now, it feels out of reach. I respect that. And after what you've just seen, you know there's a real way back.",
-          "audio": "assets/audio/i01-callback-not-anymore.mp3",
+          "audio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-callback-not-anymore.mp3",
           "approved": true
         },
         "noAnswerFallback": {
           "text": "At the very beginning, I asked if you still believe the dream is possible for your family. Whatever your answer was, you're still here — and that says something. Now you've seen the way out. And seeing it is where it starts.",
-          "audio": "assets/audio/i01-callback-fallback-DRAFT.mp3",
+          "audio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-callback-fallback-DRAFT.mp3",
           "draft": true
         }
       },
@@ -51,7 +51,7 @@ window.PLAYER_MANIFEST = {
         "standardTemplate": "You saw your personalized rewards number — {monthly} a month, {yearly} a year. That's real money back on what you're already spending—but the savings are just the floor.",
         "noResult": {
           "text": "Whether your everyday spending puts fifty dollars a month back in your pocket or well over a hundred, those rewards are real money back on what you're already spending—but the savings are just the floor.",
-          "audio": "assets/audio/i09-recap-no-result.mp3",
+          "audio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-recap-no-result.mp3",
           "approved": true
         }
       },
@@ -59,7 +59,7 @@ window.PLAYER_MANIFEST = {
         "standard": "That picture on your screen? You don't build that from cash back. You build it by owning assets that pay ongoing income — and this business can be one of the most valuable assets a person ever owns.",
         "noPicture": {
           "text": "Whatever picture you're holding in your mind for your family's future — you don't build that from cash back. You build it by owning assets that pay ongoing income — and this business can be one of the most valuable assets a person ever owns.",
-          "audio": "assets/audio/i10-recap-no-picture.mp3",
+          "audio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-recap-no-picture.mp3",
           "approved": true
         }
       }
@@ -154,10 +154,10 @@ window.PLAYER_MANIFEST = {
             "yes_i_do": "That's good — hold on to that. Because everything you're about to see starts right there, with believing it's still possible."
           },
           "audio": {
-            "question": "assets/audio/i01-question.mp3",
+            "question": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-question.mp3",
             "responses": {
-              "not_anymore": "assets/audio/i01-not_anymore.mp3",
-              "yes_i_do": "assets/audio/i01-yes_i_do.mp3"
+              "not_anymore": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-not_anymore.mp3",
+              "yes_i_do": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-yes_i_do.mp3"
             },
             "audioNote": "Re-recorded 24 Nov 2026 (item 23): the question clip now speaks the QUESTION ONLY — answer options are never read aloud and appear together on screen. Response clips unchanged (approved locked lines)."
           },
@@ -177,14 +177,14 @@ window.PLAYER_MANIFEST = {
         {
           "audio": {
             "audioNote": "Split 19 Nov 2026 from the approved master interaction-audio-I04-jar-revised-20261119.mp3 (narrator voice avocado_v2:MAI_03) at the recorded line gaps; every clip transcribe-checked against the approved lines. The question clip plays when the card opens; the matching response clip plays the moment the viewer taps Done — on screen and aloud BEFORE Continue, so the response lands before the three-steps beat that opens s05 (Rob's ordering rule). B12 (27 Nov 2026): the 'golden' response clip (assets/audio/i04-golden.mp3) was rendered fresh with the same house voice (avocado_v2:MAI_03) for the fourth lid category, processed to the sibling clips' format (MP3 24 kHz mono CBR 64k, −27.8 LUFS integrated against the siblings' −27.0…−28.9), and ASR-verified word-for-word against the approved line in files/golden-lid-merged-spec-20261127.md (second take shipped — the first take's final phrase transcribed ambiguously and was rejected). B13 (27 Nov 2026): single-pick — the tapped lid's response clip now plays the moment the lid is tapped (there is no Done tap); the 'multiple' and 'none' clips are retained in place but unreachable and unreferenced by the flow.",
-            "question": "assets/audio/i04-question.mp3",
+            "question": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-question.mp3",
             "responses": {
-              "ability": "assets/audio/i04-ability.mp3",
-              "golden": "assets/audio/i04-golden.mp3",
-              "money": "assets/audio/i04-money.mp3",
-              "multiple": "assets/audio/i04-multiple.mp3",
-              "none": "assets/audio/i04-none.mp3",
-              "opportunity": "assets/audio/i04-opportunity.mp3"
+              "ability": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-ability.mp3",
+              "golden": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-golden.mp3",
+              "money": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-money.mp3",
+              "multiple": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-multiple.mp3",
+              "none": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-none.mp3",
+              "opportunity": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i04-opportunity.mp3"
             }
           },
           "capture": "scarcities",
@@ -261,7 +261,7 @@ window.PLAYER_MANIFEST = {
         {
           "audio": {
             "audioNote": "B55 (2 Dec 2026): the narrator explains the calculator while the card is open — the pre-filled typicals, the 2.5% floor, top-rate figuring, and the 'That's my number' tap. Rob's approved text, rendered in the narrator voice (Helio) and ASR-verified word-for-word before wiring. The spoken explanation replaces the old written resultNote paragraph, which this build removed from the result box (the field is gone from this entry).",
-            "question": "assets/audio/i09-explanation.mp3"
+            "question": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-explanation.mp3"
           },
           "capture": "calculator_spend",
           "categories": [
@@ -381,7 +381,7 @@ window.PLAYER_MANIFEST = {
           "resultReadback": {
             "source": "Batch 3 DRAFT lines, interaction-response-lines-drafts-20261118.md — Claude-drafted, awaiting Rob's markup.",
             "opener": "That's your number.",
-            "openerAudio": "assets/audio/i09-opener.mp3",
+            "openerAudio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-opener.mp3",
             "thresholds": {
               "smallBelowMonthly": 30,
               "midUpToMonthly": 75
@@ -396,11 +396,11 @@ window.PLAYER_MANIFEST = {
             "audioNote": "Pre-recorded audio cannot speak the viewer's own figures, so in the player the variant + bridge are personalized TEXT and only the figure-free opener is audio. The full variant readbacks with labeled example figures are recorded in the flow-test recording for the branching audit. If the viewer enters nothing ($0), the variant paragraph is skipped (opener + bridge only) — the draft lines do not cover a zero entry; flagged in the pass log. TRIMMED 6 Dec 2026: see trimNote6Dec — the variant audios now speak the brief figure-free forms of the trimmed texts.",
             "variantsNote25Nov": "Variants minimally re-worded 25 Nov 2026 so they no longer describe the result as figured at the 2.5% floor (the math changed to per-category top rates). Still Batch 3 DRAFT lines — Rob's markup pass should re-approve the wording and re-set the thresholds, which were calibrated against floor-sized results.",
             "variantAudio": {
-              "small": "assets/audio/i09-variant-small.mp3",
-              "mid": "assets/audio/i09-variant-mid.mp3",
-              "large": "assets/audio/i09-variant-large.mp3"
+              "small": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-variant-small.mp3",
+              "mid": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-variant-mid.mp3",
+              "large": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-variant-large.mp3"
             },
-            "bridgeAudio": "assets/audio/i09-readback-bridge.mp3",
+            "bridgeAudio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-readback-bridge.mp3",
             "trimNote6Dec": "READBACK TRIM (Rob, 6 Dec 2026, late): the methodology sentences (top-rate figuring, the 2.5% floor underneath it all) are OUT of all three variants, text and audio — the calculator's spoken intro/explanation now teaches the method up front, so the readback stays brief: the opener, the viewer's figures, one short closer, and one transparency sentence in every variant ('The typical member averages $52.80 a month in Perks.' — Rob: keep the average there for everyone, for transparency). Variant audios re-rendered in Aria (avocado_v2:MAI_01, speed 105, house finish at the i09 chain's 0.0901 speech RMS), ASR-verified word-for-word. Thresholds and variant selection unchanged. The old written resultNote paragraph stays out (removed in B55; verified absent from the result screen in this build)."
           },
           "ratesSource": "Item 29 (Rob, 24 Nov 2026): range = the 2.5% floor to the highest classified merchant rate; typical = the median classified merchant rate. Source: ~/workspace/social-audit/starfish-vendors-2.5pct-floor-2026-11-10.csv (490 merchants, classified by name; full audit in v41 work/checks/calculator-category-rates.json). FLAGS: Utilities has NO classified merchants (floor line only, no typical claimed); Gas (Pilot Flying J 4%) and Cell phone (U.S. Cellular 8%) typicals rest on a single merchant each; Apparel's 22% top is Callaway — real, but above the film's 20% Perks ceiling (specific merchants do pay up to 22%). STALE SENTENCE REMOVED 5 Dec 2026: an earlier draft of this note said the result math stayed at the 2.5% floor — superseded 25 Nov 2026 (see mathNote); the design of record is per-category TOP-rate math. | 25 Nov 2026: result math moved to the per-category top rates per Rob's re-confirmed design (see mathNote). Utilities stays at the 2.5% floor in the math — no classified merchant rate exists for it; flagged, not invented.",
@@ -432,7 +432,7 @@ window.PLAYER_MANIFEST = {
               "descriptor": "How your days look",
               "gallery": [
                 {
-                  "file": "assets/dreamboard/calendar/never-miss-a-game.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/never-miss-a-game.jpg",
                   "label": "Never miss a game again",
                   "description": "Front row at every game, every recital, every school play — not the highlights on someone else's phone.",
                   "clip": "calendar-never-miss-a-game-4s.mp4",
@@ -443,7 +443,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/calendar/first-one-there.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/first-one-there.jpg",
                   "label": "First one there when family calls",
                   "description": "When your kids or your parents need you, you're there within the hour — not after you beg for the day off.",
                   "clip": "calendar-first-one-there-4s.mp4",
@@ -454,7 +454,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-school-pickup-every-single-day.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-school-pickup-every-single-day.jpg",
                   "label": "School pickup, every single day",
                   "description": "Yours is the face your kids look for when the bell rings — every day, not just the days you could get away.",
                   "clip": null,
@@ -465,7 +465,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-school-pickup-every-single-day.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-coach-the-team-yourself.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-coach-the-team-yourself.jpg",
                   "label": "Coach the team yourself",
                   "description": "Your name on the roster as head coach — every practice, every game, season after season.",
                   "clip": null,
@@ -476,7 +476,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-coach-the-team-yourself.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-there-for-every-birthday.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-there-for-every-birthday.jpg",
                   "label": "There for every birthday",
                   "description": "Every candle, every party, every milestone — in the room in person, not on a video call from a job site.",
                   "clip": null,
@@ -487,7 +487,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-there-for-every-birthday.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-grandkids-get-you-any-day-they-ask.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-grandkids-get-you-any-day-they-ask.jpg",
                   "label": "Grandkids get you any day they ask",
                   "description": "No twice-a-year scheduled visit — they get Grandpa and Grandma on an ordinary Tuesday, just because.",
                   "clip": null,
@@ -498,7 +498,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-grandkids-get-you-any-day-they-ask.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/date-night-wednesday.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/date-night-wednesday.jpg",
                   "label": "Date night on a Wednesday",
                   "description": "Middle of the week, middle of the day if you want — because the calendar answers to you now.",
                   "clip": "calendar-wednesday-at-the-lake-4s.mp4",
@@ -509,7 +509,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/calendar/slow-mornings.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/slow-mornings.jpg",
                   "label": "Slow mornings, coffee on the porch",
                   "description": "The sun comes up, nobody is rushing, and breakfast takes exactly as long as it takes.",
                   "clip": "calendar-no-alarm-morning-4s.mp4",
@@ -520,7 +520,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/calendar/tuesday-feels-like-saturday.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/tuesday-feels-like-saturday.jpg",
                   "label": "A Tuesday that feels like Saturday",
                   "description": "No alarm, no commute, no permission slip — a weekday morning that belongs to you and your family.",
                   "clip": "calendar-tuesday-feels-like-saturday-4s.mp4",
@@ -531,7 +531,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-four-day-weekends-all-year-long.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-four-day-weekends-all-year-long.jpg",
                   "label": "Four-day weekends, all year long",
                   "description": "A long weekend isn't a holiday exception anymore; it's just how your weeks are built.",
                   "clip": null,
@@ -542,7 +542,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-four-day-weekends-all-year-long.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-retire-to-your-purpose-not-from-your-job.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-retire-to-your-purpose-not-from-your-job.jpg",
                   "label": "Retire to your purpose, not from your job",
                   "description": "Your strongest years spent on what you were made for — mentoring, serving, building — not just cashing a check until you can't.",
                   "clip": null,
@@ -553,7 +553,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-retire-to-your-purpose-not-from-your-job.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/draft-work-because-you-want-to-not-because-you.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/draft-work-because-you-want-to-not-because-you.jpg",
                   "label": "Work because you want to, not because you have to",
                   "description": "Projects you choose, hours you set — work that feels like a calling instead of a cage.",
                   "clip": null,
@@ -564,7 +564,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/calendar/draft-work-because-you-want-to-not-because-you.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-01.jpg",
                   "label": "Slow family breakfast",
                   "source": "https://www.cookist.com/10-foods-you-should-never-eat-in-the-morning/",
                   "tags": [
@@ -574,7 +574,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-02.jpg",
                   "label": "Dad coaching soccer",
                   "source": "https://jobs4football.com/tag/roles/",
                   "tags": [
@@ -584,7 +584,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-03.jpg",
                   "label": "Date night laughter",
                   "source": "https://www.highriskmerchantaccountprovider.com/dating-merchant-account/",
                   "tags": [
@@ -594,7 +594,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-04.jpg",
                   "label": "Dinner for two",
                   "source": "http://meetpositives.com",
                   "tags": [
@@ -604,7 +604,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-05.jpg",
                   "label": "Coffee and laptop mornings",
                   "source": "https://nazran.amberrussia.ru/blog/obzory/yantarnaya-kislota-dlya-chego-nuzhna-kak-prinimat-i-primenyat-dlya-rasteniy/",
                   "tags": [
@@ -614,7 +614,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-06.jpg",
                   "label": "Relaxed home office",
                   "source": "https://it-one.es/",
                   "tags": [
@@ -624,7 +624,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-07.jpg",
                   "label": "Family game night",
                   "source": "https://herway.net/ways-to-cope-when-your-adult-children-never-really-grow-up/",
                   "tags": [
@@ -634,7 +634,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-08.jpg",
                   "label": "Board games together",
                   "source": "https://randylemmon.com/fun-things-to-do-on-a-new-years-eve/",
                   "tags": [
@@ -644,7 +644,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-09.jpg",
                   "label": "Gardening in the backyard",
                   "source": "https://www.epicgardening.com/basics/gardening-tips/page/10/",
                   "tags": [
@@ -654,7 +654,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-10.jpg",
                   "label": "Hands in the garden",
                   "source": "http://hollandgreenhouse.ca/about",
                   "tags": [
@@ -664,7 +664,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-11.jpg",
                   "label": "Porch reading and coffee",
                   "source": "https://nestara55.com/",
                   "tags": [
@@ -674,7 +674,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-12.jpg",
                   "label": "Sunrise coffee on the deck",
                   "source": "https://bizravana.com/portfolio/luxury-villa",
                   "tags": [
@@ -684,7 +684,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-13.jpg",
                   "label": "Picnic in the park",
                   "source": "https://cowboyslifeblog.com/family-park-days/",
                   "tags": [
@@ -694,7 +694,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-14.jpg",
                   "label": "Blanket picnic lunch",
                   "source": "https://blogs.growoons.com/pl/madre-pakowanie-na-wyjazdy-z-dziecmi-po-polsce/",
                   "tags": [
@@ -704,7 +704,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-15.jpg",
                   "label": "Serving at community events",
                   "source": "https://thehungreeapp.com/rotaryd5450cares",
                   "tags": [
@@ -714,7 +714,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-16.jpg",
                   "label": "Volunteering together",
                   "source": "http://bedfordpentecostal.church",
                   "tags": [
@@ -724,7 +724,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-17.jpg",
                   "label": "Hiking the trail together",
                   "source": "https://thecampusresident.ca/",
                   "tags": [
@@ -734,7 +734,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-18.jpg",
                   "label": "Cooking together in the kitchen",
                   "source": "https://www.articlesfactory.com/articles/food/finding-the-inspiration-for-cooking.html",
                   "tags": [
@@ -744,7 +744,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-19.jpg",
                   "label": "Morning workout at home",
                   "source": "https://lovelifebefit.com/morning-workouts/",
                   "tags": [
@@ -754,7 +754,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-20.jpg",
                   "label": "Home workout energy",
                   "source": "https://selfcarego.com/blog",
                   "tags": [
@@ -764,7 +764,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-21.jpg",
                   "label": "Guitar time at home",
                   "source": "https://vancouverfamilymagazine.com/tag/dads/",
                   "tags": [
@@ -774,7 +774,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-22.jpg",
                   "label": "Music in the living room",
                   "source": "https://mullingarctc.ie",
                   "tags": [
@@ -784,7 +784,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-23.jpg",
                   "label": "Sprinkler fun in the backyard",
                   "source": "https://naturesafemosquito.com/",
                   "tags": [
@@ -794,7 +794,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-24.jpg",
                   "label": "Family bike ride",
                   "source": "https://amygblog.com/2022/05/03/how-to-get-more-active-this-spring/",
                   "tags": [
@@ -804,7 +804,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-25.jpg",
                   "label": "Camping morning breakfast",
                   "source": "https://www.loirebybike.co.uk/tsft/camping-eco-loire-mauges-sur-loire-en/",
                   "tags": [
@@ -814,7 +814,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-26.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-26.jpg",
                   "label": "Breakfast at the campsite",
                   "source": "https://storagequest.com.au/make-a-comfortable-campsite-self-storage-caroline-springs/",
                   "tags": [
@@ -824,7 +824,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-27.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-27.jpg",
                   "label": "Painting for the joy of it",
                   "source": "https://www.ahealthyliving.com/mythbusting/is-fruit-sugar-bad-for-you-the-truth-about-fructose",
                   "tags": [
@@ -834,7 +834,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-28.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-28.jpg",
                   "label": "Bike ride in the park",
                   "source": "https://www.giftory.com/blogs/things-to-do/top-fun-things-to-do-with-families",
                   "tags": [
@@ -844,7 +844,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-29.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-29.jpg",
                   "label": "Golden hour dog walk",
                   "source": "https://piwigo.1mediainvest.ru/index.php?/tags/972-собаки/3641-питомец/6642-домашние_животные/9620-домашний_любимец&display=large",
                   "tags": [
@@ -854,7 +854,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/calendar/calendar-30.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/calendar/calendar-30.jpg",
                   "label": "Fishing with the kids",
                   "source": "https://blog.joneslakemanagement.com/fish-stocking-for-community-ponds-bring-families-together-outdoors",
                   "tags": [
@@ -875,7 +875,7 @@ window.PLAYER_MANIFEST = {
               "descriptor": "The trips you take",
               "gallery": [
                 {
-                  "file": "assets/dreamboard/escape/beach-week-grandkids.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/beach-week-grandkids.jpg",
                   "label": "A beach week with the grandkids",
                   "description": "A whole week in the sand with every grandkid — you footing the bill and loving every minute of it.",
                   "clip": "escape-beach-week-grandkids-4s.mp4",
@@ -886,7 +886,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/parents-trip-never-took.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/parents-trip-never-took.jpg",
                   "label": "Take your parents on the trip they never took",
                   "description": "The vacation Mom and Dad always put off — given back to them by you, while there's still time.",
                   "clip": "escape-parents-trip-never-took-4s.mp4",
@@ -897,7 +897,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/missions-trip.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/missions-trip.jpg",
                   "label": "A missions trip that changes you",
                   "description": "Building, serving, and feeding people on the other side of the world — and coming home a different person.",
                   "clip": "escape-missions-trip-4s.mp4",
@@ -908,7 +908,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/say-yes-when-friends-call.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/say-yes-when-friends-call.jpg",
                   "label": "Say yes when friends say \"come with us\"",
                   "description": "No checking the budget, no begging for vacation days — just yes, bags packed, you're in.",
                   "clip": "escape-say-yes-when-friends-call-4s.mp4",
@@ -919,7 +919,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/christmas-somewhere-warm.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/christmas-somewhere-warm.jpg",
                   "label": "Christmas somewhere warm",
                   "description": "Sand instead of snow, the whole family together — a holiday nobody has to recover from.",
                   "clip": "escape-whole-family-one-house-4s.mp4",
@@ -930,7 +930,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/paris-with-the-one-you-love.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/paris-with-the-one-you-love.jpg",
                   "label": "Paris with the one you love",
                   "description": "Coffee under the Eiffel Tower with the person you've been promising it to for twenty years.",
                   "clip": "escape-paris-with-the-one-you-love-4s.mp4",
@@ -941,7 +941,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/road-trip-no-return-date.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/road-trip-no-return-date.jpg",
                   "label": "A road trip with no return date",
                   "description": "The RV packed, the map open, and nowhere you have to be by Monday.",
                   "clip": "escape-road-trip-no-return-date-4s.mp4",
@@ -952,7 +952,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/safari-at-sunrise.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/safari-at-sunrise.jpg",
                   "label": "Safari at sunrise",
                   "description": "Elephants on the horizon and your family right beside you — seeing the world the way it was made.",
                   "clip": "escape-safari-at-sunrise-4s.mp4",
@@ -963,7 +963,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/see-it-while-you-can-climb-it.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/see-it-while-you-can-climb-it.jpg",
                   "label": "See it while you're young enough to climb it",
                   "description": "The canyon hiked, the reef swum, the ruins climbed — now, while your knees still say yes.",
                   "clip": "escape-cappadocia-balloons-4s.mp4",
@@ -974,7 +974,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/cruise-you-always-talked-about.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/cruise-you-always-talked-about.jpg",
                   "label": "The cruise you always talked about",
                   "description": "You and your spouse on deck at sunset — the trip that was always \"someday\" is finally on the calendar.",
                   "clip": "escape-cruise-you-always-talked-about-4s.mp4",
@@ -985,7 +985,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/ancestral-homeland.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/ancestral-homeland.jpg",
                   "label": "Back to where your family came from",
                   "description": "Walking the streets of the ancestral homeland, showing your kids the ground your family's story started on.",
                   "clip": "escape-ancestral-homeland-4s.mp4",
@@ -996,7 +996,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/cabin-in-the-mountains.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/cabin-in-the-mountains.jpg",
                   "label": "A cabin in the mountains, phone off",
                   "description": "A week where the loudest sound is the lake, and nobody can reach you but family.",
                   "clip": "escape-cabin-in-the-mountains-4s.mp4",
@@ -1007,7 +1007,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-01.jpg",
                   "label": "Tropical beach escape",
                   "source": "https://clicktraveltips.com/",
                   "tags": [
@@ -1016,7 +1016,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-02.jpg",
                   "label": "Hawaii coastline",
                   "source": "https://pxpuzzles.com/featured/waimanalo-beach-todd-quam.html?product=puzzle",
                   "tags": [
@@ -1026,7 +1026,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-03.jpg",
                   "label": "Caribbean island beach",
                   "source": "https://www.pinterest.es/1virgochk/",
                   "tags": [
@@ -1036,7 +1036,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-04.jpg",
                   "label": "Paris, Eiffel Tower",
                   "source": "https://samequizy.pl/czy-kiedykolwiek-byles-w-stolice-panstw/",
                   "tags": [
@@ -1046,7 +1046,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-05.jpg",
                   "label": "Amalfi Coast, Italy",
                   "source": "https://thenaplesexplorer.com/favourites/tours/page/8/",
                   "tags": [
@@ -1056,7 +1056,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-06.jpg",
                   "label": "Mountain ski resort",
                   "source": "https://www.vrbo.com/en-gb/holiday-homes/holiday-lettings/ski-chalet/ski-chalets-france",
                   "tags": [
@@ -1066,7 +1066,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-07.jpg",
                   "label": "RV road trip",
                   "source": "https://pisgahforestrv.com/author/stephanieadmin/page/3/",
                   "tags": [
@@ -1076,7 +1076,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-08.jpg",
                   "label": "African safari elephants",
                   "source": "https://www.tapeteos.pl/tapeta/64656/slon-023",
                   "tags": [
@@ -1086,7 +1086,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-09.jpg",
                   "label": "Grand Canyon vista",
                   "source": "https://beyondthejourney.net/best-grand-canyon-viewpoints/",
                   "tags": [
@@ -1096,7 +1096,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-10.jpg",
                   "label": "Santorini, Greece",
                   "source": "https://www.musement.com/uk/santorini/",
                   "tags": [
@@ -1106,7 +1106,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-11.jpg",
                   "label": "Balloons over Cappadocia",
                   "source": "https://btt.tn",
                   "tags": [
@@ -1116,7 +1116,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-12.jpg",
                   "label": "Northern lights",
                   "source": "https://newartstore.com/shop/?product_count=40&product_view=grid&product_order=asc&product_orderby=default",
                   "tags": [
@@ -1126,7 +1126,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-13.jpg",
                   "label": "Japan cherry blossoms",
                   "source": "https://theworldliving.com/countries-in-asia-for-first-time-solo-travelers/",
                   "tags": [
@@ -1136,7 +1136,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-14.jpg",
                   "label": "Swiss Alps by train",
                   "source": "https://www.tiket.com/",
                   "tags": [
@@ -1146,7 +1146,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-15.jpg",
                   "label": "Desert dunes at sunset",
                   "source": "https://wallpapercave.com/4k-sand-wallpapers",
                   "tags": [
@@ -1156,7 +1156,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-16.jpg",
                   "label": "New York City trip",
                   "source": "https://clubtravelscape.com/2024/06/03/the-worlds-top-10-instagrammable-places/",
                   "tags": [
@@ -1166,7 +1166,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-17.jpg",
                   "label": "Ireland green coast",
                   "source": "https://www.comptoirdesvoyages.fr/voyage-tag/kerry/432",
                   "tags": [
@@ -1176,7 +1176,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-18.jpg",
                   "label": "Bali temple jungle",
                   "source": "https://edenhookah.com/media/tpost/zd8acol0k1-exploring-bali-sacred-locations-alone-a",
                   "tags": [
@@ -1186,7 +1186,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-19.jpg",
                   "label": "Rome, Colosseum",
                   "source": "http://visitrome.com/rome/travel-guides/tours-and-attractions/the-colosseum-in-rome-complete-visitor-guide",
                   "tags": [
@@ -1196,7 +1196,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-20.jpg",
                   "label": "Lake boating at sunset",
                   "source": "https://teentruth.net/guide-wrapping-up-school-year/",
                   "tags": [
@@ -1206,7 +1206,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-21.jpg",
                   "label": "Beach resort escape",
                   "source": "https://www.endless-view.gr/el/hotel-beach/",
                   "tags": [
@@ -1216,7 +1216,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-22.jpg",
                   "label": "Mountain cabin lake",
                   "source": "https://www.pinvibe.com/media/827536500318194200",
                   "tags": [
@@ -1226,7 +1226,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-23.jpg",
                   "label": "Hawaii waterfall",
                   "source": "https://theplanetd.com/best-hikes-in-hawaii/",
                   "tags": [
@@ -1236,7 +1236,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-24.jpg",
                   "label": "Cruise ship aerial",
                   "source": "https://www.foxworldtravel.com/vacation-type/ocean-cruising/",
                   "tags": [
@@ -1246,7 +1246,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-25.jpg",
                   "label": "Tropical island paradise",
                   "source": "https://www.tammystraveladventures.com/",
                   "tags": [
@@ -1256,7 +1256,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-26.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-26.jpg",
                   "label": "Boating in Montana",
                   "source": "https://roamingmontana.com/boating-in-montana/",
                   "tags": [
@@ -1266,7 +1266,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-27.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-27.jpg",
                   "label": "Balloons over valley",
                   "source": "https://www.pinterest.co.uk/ideas/autumn-hot-air-balloon-ride/937804264467/",
                   "tags": [
@@ -1276,7 +1276,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-28.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-28.jpg",
                   "label": "Grand Canyon panorama",
                   "source": "https://www.earthtrekkers.com/best-south-rim-viewpoints-grand-canyon/",
                   "tags": [
@@ -1286,7 +1286,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-29.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-29.jpg",
                   "label": "Safari elephants herd",
                   "source": "https://pixelsmerch.com/featured/three-elephants-walking-in-kenya-africa-good-focused.html?product=pouch",
                   "tags": [
@@ -1296,7 +1296,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-30.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-30.jpg",
                   "label": "Ireland lighthouse coast",
                   "source": "https://fineartamerica.com/featured/valentia-lighthouse-ireland-alida-thorpe.html?product=pouch",
                   "tags": [
@@ -1306,7 +1306,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-31.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-31.jpg",
                   "label": "Cappadocia balloons sunrise",
                   "source": "https://th.oooh.com/contents/plan/129/",
                   "tags": [
@@ -1316,7 +1316,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/escape/escape-32.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/escape/escape-32.jpg",
                   "label": "Cruise deck at sunset",
                   "source": "https://www.ncl.com/travel-blog/best-seasons-cruise",
                   "tags": [
@@ -1337,7 +1337,7 @@ window.PLAYER_MANIFEST = {
               "descriptor": "Where you live",
               "gallery": [
                 {
-                  "file": "assets/dreamboard/home/home-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-01.jpg",
                   "label": "Mountain cabin",
                   "source": "https://www.garden.eco/mountain-home-exterior-ideas",
                   "tags": [
@@ -1347,7 +1347,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-01-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-02.jpg",
                   "label": "Alpine mountain house",
                   "source": "https://www.livingidahohomes.com/",
                   "tags": [
@@ -1357,7 +1357,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-02-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-03.jpg",
                   "label": "Lake house at sunset",
                   "source": "https://articles.drinkharmonia.com/I-Run-A-Vacation-Rental",
                   "tags": [
@@ -1367,7 +1367,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-03-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-04.jpg",
                   "label": "Luxury lakefront home",
                   "source": "https://www.builderleadconverter.com/blog/home-builder-profit-margins/",
                   "tags": [
@@ -1377,7 +1377,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-04-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-05.jpg",
                   "label": "Oceanfront beach house",
                   "source": "https://suite101.com/30-cedar-shake-curb-appeal-ideas/",
                   "tags": [
@@ -1387,7 +1387,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-05-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-06.jpg",
                   "label": "Coastal beach house",
                   "source": "https://hearthandpetals.com/beach-house-exterior-inspiration-we-keep-coming-back-to/",
                   "tags": [
@@ -1397,7 +1397,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-06-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-07.jpg",
                   "label": "Modern farmhouse",
                   "source": "https://familyhomeinspo.com/bright-white-farmhouse-exterior-ideas-that-feel-fresh-without-looking-cold/",
                   "tags": [
@@ -1407,7 +1407,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-07-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-08.jpg",
                   "label": "White farmhouse with porch",
                   "source": "https://suite101.com/30-country-house-exterior-ideas/",
                   "tags": [
@@ -1417,7 +1417,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-08-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-09.jpg",
                   "label": "Log home in the mountains",
                   "source": "https://www.garden.eco/mountain-home-exterior-ideas",
                   "tags": [
@@ -1427,7 +1427,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-09-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-10.jpg",
                   "label": "Mediterranean villa",
                   "source": "https://www.archigpt.io/zh",
                   "tags": [
@@ -1437,7 +1437,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-10-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-11.jpg",
                   "label": "Luxury home at twilight",
                   "source": "https://tf20.thefoldline.com/physician-salary-actual-2025-projected-2026-velvetjobs/",
                   "tags": [
@@ -1447,7 +1447,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-11-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-12.jpg",
                   "label": "Luxury home with pool",
                   "source": "https://www.houzz.com/photos/the-modern-desert-oasis-contemporary-pool-phoenix-phvw-vp~206550003",
                   "tags": [
@@ -1457,7 +1457,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-12-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-13.jpg",
                   "label": "Ski chalet in snow",
                   "source": "https://electricallogic.com/portfolio/",
                   "tags": [
@@ -1468,7 +1468,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-13-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-14.jpg",
                   "label": "Ski chalet at dusk",
                   "source": "https://www.skiwhitecaviar.com/",
                   "tags": [
@@ -1479,7 +1479,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-14-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-15.jpg",
                   "label": "Ranch house at sunset",
                   "source": "https://www.landsearch.com/agricultural/oran-tx",
                   "tags": [
@@ -1489,7 +1489,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-15-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-16.jpg",
                   "label": "Ranch homestead at dusk",
                   "source": "https://ucranchesforsale.com/property/texas-homestead-for-sale-in-winnsboro/",
                   "tags": [
@@ -1499,7 +1499,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-16-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-17.jpg",
                   "label": "Desert modern home",
                   "source": "https://shoes-web.ru/kastomniyy/dom/",
                   "tags": [
@@ -1509,7 +1509,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-17-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-18.jpg",
                   "label": "Desert home at dusk",
                   "source": "https://houseplan.it.com/h/contemporary-desert-house-plans.html",
                   "tags": [
@@ -1519,7 +1519,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-18-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-19.jpg",
                   "label": "Penthouse city view",
                   "source": "https://apartmentstreets.com/living-basics/apartment-types/",
                   "tags": [
@@ -1529,7 +1529,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-19-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-20.jpg",
                   "label": "Penthouse at dusk",
                   "source": "https://alacritys.in/blog/penthouse-design-solutions-and-trends/",
                   "tags": [
@@ -1539,7 +1539,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-20-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-21.jpg",
                   "label": "Country farmhouse retreat",
                   "source": "https://aplushomekeeping.com/areas-we-serve/green-pastures-73151",
                   "tags": [
@@ -1549,7 +1549,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-21-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-22.jpg",
                   "label": "Colonial home in autumn",
                   "source": "https://hhomedesign.com/white-brick-house-with-black-trim/",
                   "tags": [
@@ -1559,7 +1559,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-22-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-23.jpg",
                   "label": "Classic colonial home",
                   "source": "https://sablesellshomes.com",
                   "tags": [
@@ -1569,7 +1569,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-23-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-24.jpg",
                   "label": "Tiny A-frame overlook",
                   "source": "https://homeg.org/tiny-a-frame-cabins-3050",
                   "tags": [
@@ -1579,7 +1579,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-24-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-25.jpg",
                   "label": "Rustic A-frame cabin",
                   "source": "https://homeg.org/tiny-a-frame-cabins-3050",
                   "tags": [
@@ -1589,7 +1589,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-25-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-26.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-26.jpg",
                   "label": "Craftsman home with porch",
                   "source": "https://suite101.com/30-porch-entry-ideas/",
                   "tags": [
@@ -1599,7 +1599,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-26-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-27.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-27.jpg",
                   "label": "Craftsman bungalow",
                   "source": "https://hutchmarketing.com/portfolio/",
                   "tags": [
@@ -1609,7 +1609,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-27-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-28.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-28.jpg",
                   "label": "Stone cottage garden",
                   "source": "https://wallpapercave.com/pretty-countryside-cottage-wallpapers",
                   "tags": [
@@ -1619,7 +1619,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-28-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-29.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-29.jpg",
                   "label": "Cotswold stone cottage",
                   "source": "https://airmail.news/issues/2025-6-21/the-prettiest-village-in-england",
                   "tags": [
@@ -1629,7 +1629,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "home-29-16s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/home/home-30.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/home/home-30.jpg",
                   "label": "Dream home at dusk",
                   "source": "https://window-depot.com/",
                   "tags": [
@@ -1649,7 +1649,7 @@ window.PLAYER_MANIFEST = {
               "descriptor": "The car in your driveway",
               "gallery": [
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-01.jpg",
                   "label": "Porsche 911",
                   "source": "",
                   "tags": [
@@ -1660,7 +1660,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-01-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-02.jpg",
                   "label": "Corvette Stingray",
                   "source": "https://www.carthrottle.com/about-us/authors/70923?page=53",
                   "tags": [
@@ -1671,7 +1671,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-02-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-03.jpg",
                   "label": "Corvette Z06",
                   "source": "",
                   "tags": [
@@ -1682,7 +1682,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-03-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-04.jpg",
                   "label": "Cayman GT4 RS",
                   "source": "https://dailydriver.pl/nowosci/premiery/porsche-718-cayman-gt4-rs-to-niska-masa-wielka-moc-i-pakiet-weissach/",
                   "tags": [
@@ -1693,7 +1693,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-04-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-05.jpg",
                   "label": "BMW M2",
                   "source": "https://Www.motortrend.com/news/2020-bmw-m2-cs-specs-photos-details/photos",
                   "tags": [
@@ -1704,7 +1704,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-05-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-06.jpg",
                   "label": "BMW M4 Competition",
                   "source": "https://jita.cvmusicstudio.com/specs-bmw-m4-competition.html",
                   "tags": [
@@ -1715,7 +1715,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-06-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-07.jpg",
                   "label": "AMG GT 63",
                   "source": "https://sizka.ru/mercedes/benz/amg-gt-2024/",
                   "tags": [
@@ -1726,7 +1726,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-07-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-08.jpg",
                   "label": "Aston Martin Vantage",
                   "source": "https://www.autouncle.de/pl/d/225203896-nowy-2025-aston-martin-vantage-663-km",
                   "tags": [
@@ -1737,7 +1737,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-08-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-09.jpg",
                   "label": "Ferrari 296 GTB",
                   "source": "https://prestigeimports.aandemo.com/blog/key-highlights-of-the-ferrari-296-gtb/",
                   "tags": [
@@ -1748,7 +1748,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-09-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-10.jpg",
                   "label": "Lamborghini Huracán",
                   "source": "https://www.motortrend.com/news/2016-lamborghini-huracan-adds-cylinder-deactivation/",
                   "tags": [
@@ -1759,7 +1759,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-10-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-11.jpg",
                   "label": "Lamborghini Revuelto",
                   "source": "https://wallpapercave.com/lamborghini-and-ferrari-wallpapers",
                   "tags": [
@@ -1770,7 +1770,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-11-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-12.jpg",
                   "label": "McLaren 750S",
                   "source": "https://www.hdcarwallpapers.com/mclaren_750s_spider-wallpapers",
                   "tags": [
@@ -1781,7 +1781,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-12-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-13.jpg",
                   "label": "Audi R8",
                   "source": "",
                   "tags": [
@@ -1792,7 +1792,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-13-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-14.jpg",
                   "label": "Nissan GT-R",
                   "source": "https://www.autoblog.com/tag/nissan/page/7",
                   "tags": [
@@ -1803,7 +1803,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-14-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-15.jpg",
                   "label": "Toyota GR Supra",
                   "source": "https://www.hdcarwallpapers.com/toyota_gr_supra_2_0_fuji_speedway_edition_2021_5k_2-wallpapers",
                   "tags": [
@@ -1814,7 +1814,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-15-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-16.jpg",
                   "label": "Nissan Z NISMO",
                   "source": "https://www.topspeed.sk/novinky/novy-nissan-z-nismo-ma-vyssi-vykon-prepracovany-podvozok-a-dve-zasadne-chyby/23560",
                   "tags": [
@@ -1825,7 +1825,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-16-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-17.jpg",
                   "label": "Lotus Emira",
                   "source": "https://www.thelotusforums.com/latest-news/lotus-cars-news/lotus-emira-first-edition-featuring-the-worlds-most-powerful-four-cylinder-engine/",
                   "tags": [
@@ -1836,7 +1836,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-17-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-18.jpg",
                   "label": "Maserati MC20",
                   "source": "https://www.maseratiofpittsburgh.com/2024-maserati-mc20",
                   "tags": [
@@ -1847,7 +1847,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-18-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-19.jpg",
                   "label": "Lexus LC 500",
                   "source": "https://www.cargurus.com/research/articles/best-cheap-supercars-under-100000",
                   "tags": [
@@ -1858,7 +1858,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-19-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-20.jpg",
                   "label": "Dodge Viper",
                   "source": "https://my350z.com/forum/2003-2009-nissan-350z/240188-2007-nissan-350z-info-from-carscoop.html",
                   "tags": [
@@ -1869,7 +1869,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-20-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-03.jpg",
                   "label": "Mazda MX-5 Miata",
                   "source": "https://surasmi.web.app/2018-mazda-mx-5-miata-rf.html",
                   "tags": [
@@ -1880,7 +1880,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-convertibles-03-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-22.jpg",
                   "label": "Toyota GR86",
                   "source": "https://www.cargurus.com/research/articles/2024-toyota-gr86-pricing-specs-release-date",
                   "tags": [
@@ -1891,7 +1891,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-22-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-23.jpg",
                   "label": "Acura NSX",
                   "source": "",
                   "tags": [
@@ -1902,7 +1902,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-23-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-16.jpg",
                   "label": "Mustang Dark Horse",
                   "source": "https://www.motortrend.com/features/s650-mustang/",
                   "tags": [
@@ -1913,7 +1913,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/sports/sports-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-25.jpg",
                   "label": "Bugatti Tourbillon",
                   "source": "https://topgearmag.in/news/launches/bugatti-unleashes-v16-hybrid-tourbillon-producing-1800-hp",
                   "tags": [
@@ -1924,7 +1924,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-sports-25-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-01.jpg",
                   "label": "Range Rover",
                   "source": "https://www.motortrend.com/news/land-rover-reveals-new-2013-range-rover-details-photos-257499/photos",
                   "tags": [
@@ -1935,7 +1935,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-02.jpg",
                   "label": "Range Rover Sport",
                   "source": "https://tf20.thefoldline.com/18th-birthday-wishes-grandson/",
                   "tags": [
@@ -1946,7 +1946,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-03.jpg",
                   "label": "Cadillac Escalade",
                   "source": "https://www.autogespot.com/cadillac-escalade-v/2024/12/26",
                   "tags": [
@@ -1957,7 +1957,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
                   "label": "Mercedes G-Class",
                   "source": "https://www.motortrend.com/reviews/2016-mercedes-benz-g550-review/photos",
                   "tags": [
@@ -1968,7 +1968,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-05.jpg",
                   "label": "Porsche Cayenne Turbo GT",
                   "source": "https://response.jp/article/img/2023/07/08/373036/1907373.html",
                   "tags": [
@@ -1979,7 +1979,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-06.jpg",
                   "label": "BMW X7 M60i",
                   "source": "https://www.overstockedcars.com/car/2023-bmw-x7-m60i/5UX33EM07P9R10759",
                   "tags": [
@@ -1990,7 +1990,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-07.jpg",
                   "label": "BMW X5 M",
                   "source": "https://telegra.ph/Bmv-H5-Seryj-Foto-02-23",
                   "tags": [
@@ -2001,7 +2001,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-08.jpg",
                   "label": "Genesis GV80",
                   "source": "https://uae.yallamotor.com/new-cars/amp/genesis/gv80/2022",
                   "tags": [
@@ -2012,7 +2012,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-09.jpg",
                   "label": "Genesis GV70",
                   "source": "https://wwc.inf.biz.id/blg-immobilier-avis/",
                   "tags": [
@@ -2023,7 +2023,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-10.jpg",
                   "label": "Lincoln Navigator",
                   "source": "",
                   "tags": [
@@ -2034,7 +2034,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
                   "label": "Lexus GX 550",
                   "source": "https://money.smt.docomo.ne.jp/column-detail/1925438",
                   "tags": [
@@ -2045,7 +2045,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-12.jpg",
                   "label": "Lexus LX 600",
                   "source": "https://www.carexpert.com.au/car-news/2022-lexus-lx-range-detailed",
                   "tags": [
@@ -2056,7 +2056,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-13.jpg",
                   "label": "Lexus RX",
                   "source": "https://www.lexuscollection.com.br/modelos/rx-500h",
                   "tags": [
@@ -2067,7 +2067,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-14.jpg",
                   "label": "Mercedes GLE",
                   "source": "https://www.driveninja.com/make/mfr-mercedes-benz/model/mdl-mercedes-benz-gle/trim-level/tl-mercedes-benz-gle-v167-2021-350-4matic/",
                   "tags": [
@@ -2078,7 +2078,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-15.jpg",
                   "label": "Mercedes GLS / Maybach",
                   "source": "https://telegra.ph/Novyj-Gls-2026-Foto-12-29",
                   "tags": [
@@ -2089,7 +2089,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-16.jpg",
                   "label": "Audi Q7",
                   "source": "https://www.autouncle.de/ro/outgoing_link/audi/222859516/411880880",
                   "tags": [
@@ -2100,7 +2100,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-17.jpg",
                   "label": "Audi RS Q8",
                   "source": "https://www.motorsport24.nl/product-categorie/audi/",
                   "tags": [
@@ -2111,7 +2111,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-23.jpg",
                   "label": "Volvo XC90",
                   "source": "",
                   "tags": [
@@ -2122,7 +2122,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-19.jpg",
                   "label": "Acura MDX Type S",
                   "source": "https://cardrav.com/2026-acura-mdx-type-s-overview/",
                   "tags": [
@@ -2133,7 +2133,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-20.jpg",
                   "label": "Porsche Macan",
                   "source": "",
                   "tags": [
@@ -2144,7 +2144,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-03.jpg",
                   "label": "Land Rover Defender",
                   "source": "",
                   "tags": [
@@ -2155,7 +2155,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-22.jpg",
                   "label": "Aston Martin DBX707",
                   "source": "https://avitqahu.ru/avtonovosti/aston-martin/57218-aston-martin-dbx707-samyj-moschnyj-ljuksovyj-suv-v-mire-i-vozmozhno-samyj-bystryj-aston-martin.html",
                   "tags": [
@@ -2166,7 +2166,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-23.jpg",
                   "label": "Lamborghini Urus SE",
                   "source": "https://www.thestreet.com/investing/stocks/lamborghini-revs-up-competition-with-brand-new-urus-super-suv-14494299",
                   "tags": [
@@ -2177,7 +2177,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-24.jpg",
                   "label": "Bentley Bentayga",
                   "source": "https://www.autoexpress.co.uk/bentley/bentayga/352628/new-2020-bentley-bentayga-unites-line-radical-facelift-pictures",
                   "tags": [
@@ -2188,7 +2188,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-25.jpg",
                   "label": "Rolls-Royce Cullinan",
                   "source": "",
                   "tags": [
@@ -2199,7 +2199,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-01.jpg",
                   "label": "F-150 King Ranch",
                   "source": "",
                   "tags": [
@@ -2210,7 +2210,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-01-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-02.jpg",
                   "label": "Ram 1500 Tungsten",
                   "source": "https://www.motoringnz.com/news/2024/10/25/ram-going-to-six-pot-turbo-bam",
                   "tags": [
@@ -2221,7 +2221,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-02-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-03.jpg",
                   "label": "Sierra 1500 Denali Ultimate",
                   "source": "",
                   "tags": [
@@ -2232,7 +2232,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-03-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-04.jpg",
                   "label": "Silverado 1500 High Country",
                   "source": "https://www.motorbiscuit.com/gm-chevrolet-same-manufacturer/",
                   "tags": [
@@ -2243,7 +2243,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-04-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-05.jpg",
                   "label": "Tundra Capstone",
                   "source": "https://www.motorbiscuit.com/2023-toyota-tundra-review-comfortable-and-capable-yet-lacking/",
                   "tags": [
@@ -2254,7 +2254,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-05-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-06.jpg",
                   "label": "Tacoma TRD Pro",
                   "source": "",
                   "tags": [
@@ -2265,7 +2265,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-06-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-07.jpg",
                   "label": "Ranger Raptor",
                   "source": "",
                   "tags": [
@@ -2276,7 +2276,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-07-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-08.jpg",
                   "label": "Colorado ZR2",
                   "source": "",
                   "tags": [
@@ -2287,7 +2287,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-08-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-09.jpg",
                   "label": "Canyon AT4X",
                   "source": "",
                   "tags": [
@@ -2298,7 +2298,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-09-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-10.jpg",
                   "label": "Maverick Lariat / Tremor",
                   "source": "",
                   "tags": [
@@ -2309,7 +2309,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-10-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-11.jpg",
                   "label": "Santa Cruz",
                   "source": "https://autonxt.net/2022-hyundai-santa-cruz-first-drive-review/",
                   "tags": [
@@ -2320,7 +2320,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-11-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-12.jpg",
                   "label": "Ridgeline Black Edition",
                   "source": "https://www.findit.lk/item/honda-ridgeline",
                   "tags": [
@@ -2331,7 +2331,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-12-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-13.jpg",
                   "label": "Frontier PRO-4X",
                   "source": "",
                   "tags": [
@@ -2342,7 +2342,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-13-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-14.jpg",
                   "label": "Gladiator Mojave / Rubicon",
                   "source": "",
                   "tags": [
@@ -2353,7 +2353,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-14-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-15.jpg",
                   "label": "Super Duty King Ranch",
                   "source": "https://gomotors.net/Ford/Ford-F_250-King-Ranch-Super-Duty-4x4/photos.html",
                   "tags": [
@@ -2364,7 +2364,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-15-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-16.jpg",
                   "label": "Ram 2500 Power Wagon",
                   "source": "",
                   "tags": [
@@ -2375,7 +2375,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-16-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-17.jpg",
                   "label": "Sierra 2500HD Denali Ultimate",
                   "source": "https://www.autoinfluence.com/gmc-sierra-2500-hd-keeps-getting-better/",
                   "tags": [
@@ -2386,7 +2386,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-17-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-18.jpg",
                   "label": "Silverado 2500HD ZR2",
                   "source": "https://www.motortrend.com/reviews/2024-chevy-2500-hd-zr2-bison-first-off-road-drive/photos",
                   "tags": [
@@ -2397,7 +2397,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-18-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-19.jpg",
                   "label": "F-150 Raptor R",
                   "source": "",
                   "tags": [
@@ -2408,7 +2408,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-19-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-20.jpg",
                   "label": "Ram 1500 RHO",
                   "source": "https://www.autoweb.com.ar/2024/04/25/ram-presenta-la-1500-rho-heredera-de-la-trx/",
                   "tags": [
@@ -2419,7 +2419,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-20-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-21.jpg",
                   "label": "Rivian R1T",
                   "source": "",
                   "tags": [
@@ -2430,7 +2430,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-21-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-22.jpg",
                   "label": "F-150 Lightning Platinum",
                   "source": "",
                   "tags": [
@@ -2441,7 +2441,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-22-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-23.jpg",
                   "label": "Sierra EV Denali",
                   "source": "",
                   "tags": [
@@ -2452,7 +2452,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-23-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-24.jpg",
                   "label": "Silverado EV RST",
                   "source": "",
                   "tags": [
@@ -2463,7 +2463,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-24-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/trucks/trucks-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-25.jpg",
                   "label": "Cybertruck Cyberbeast",
                   "source": "",
                   "tags": [
@@ -2474,7 +2474,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-trucks-25-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-01.jpg",
                   "label": "1965 Ford Mustang Fastback",
                   "source": "https://www.sportscarmarket.com/profile/1965-ford-mustang-fastback",
                   "tags": [
@@ -2484,7 +2484,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-01-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-02.jpg",
                   "label": "1965 Corvette Sting Ray",
                   "source": "https://rmsothebys.com/auctions/dd13/lots/r113-1965-chevrolet-corvette-sting-ray-fuelinjected-coupe/",
                   "tags": [
@@ -2494,7 +2494,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-02-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-03.jpg",
                   "label": "1962 Jaguar E-Type",
                   "source": "https://www.carandclassic.com/car/C2019007",
                   "tags": [
@@ -2504,7 +2504,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-03-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-04.jpg",
                   "label": "Porsche 911 (Air-Cooled)",
                   "source": "https://www.fcpeuro.com/blog/air-cooled-porsche-911-generations-explained",
                   "tags": [
@@ -2514,7 +2514,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-04-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-05.jpg",
                   "label": "1957 Chevrolet Bel Air",
                   "source": "https://aclmotors.com/1957chevroletbelair-4569091",
                   "tags": [
@@ -2524,7 +2524,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-05-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-06.jpg",
                   "label": "1971 Datsun 240Z",
                   "source": "https://oldcarsdata.com/datsun/z/1971",
                   "tags": [
@@ -2534,7 +2534,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-06-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-07.jpg",
                   "label": "1955 Mercedes 300SL Gullwing",
                   "source": "https://www.hotcars.com/classic-coupes-wed-remortgage-the-house-for/",
                   "tags": [
@@ -2544,7 +2544,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-07-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-08.jpg",
                   "label": "1964 Aston Martin DB5",
                   "source": "https://www.historics.co.uk/auction/lot/160-1964-aston-martin-db5/?lot=4146&sd=1",
                   "tags": [
@@ -2554,7 +2554,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-08-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-09.jpg",
                   "label": "1970 Ford Bronco",
                   "source": "https://www.hagerty.com/valuation-tools/past-sales/1970-ford-bronco/U15GLG80683/e87d15e0-5317-4f51-a386-65f6184cada1",
                   "tags": [
@@ -2564,7 +2564,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-09-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-10.jpg",
                   "label": "Toyota Land Cruiser FJ40",
                   "source": "",
                   "tags": [
@@ -2574,7 +2574,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-10-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-11.jpg",
                   "label": "1970 Chevrolet C10",
                   "source": "https://www.hagerty.com/valuation-tools/past-sales/1970-chevrolet-c10/CE140B160583/94c5f758-982f-4eff-8991-79e233fe7f2b",
                   "tags": [
@@ -2584,7 +2584,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-11-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-12.jpg",
                   "label": "1971 Lamborghini Miura",
                   "source": "https://www.supercars.net/blog/1971%e2%86%921973-lamborghini-miura-p400-sv/",
                   "tags": [
@@ -2594,7 +2594,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-12-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-13.jpg",
                   "label": "1962 Ferrari 250 GTO",
                   "source": "https://theferrari.netlify.app/ferrari-250-gto-new",
                   "tags": [
@@ -2604,7 +2604,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-13-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-14.jpg",
                   "label": "1989 Ferrari F40",
                   "source": "https://www.tomhartleyjnr.com/de/car/previously-sold/1989/ferrari/f40/ferrari-f40-17/",
                   "tags": [
@@ -2614,7 +2614,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-14-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-15.jpg",
                   "label": "Lamborghini Countach",
                   "source": "https://hdwallsbox.com/lamborghini-countach-quattrovalvole-auto-wallpaper-69851/",
                   "tags": [
@@ -2624,7 +2624,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-15-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-16.jpg",
                   "label": "1997 Toyota Supra Turbo",
                   "source": "https://collectingcars.com/it/for-sale/1997-toyota-supra-mk4-rz-s-twin-turbo-2",
                   "tags": [
@@ -2634,7 +2634,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-16-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-17.jpg",
                   "label": "Nissan Skyline GT-R R34",
                   "source": "https://www.garashe.com/nl/m/nissan/skyline-gt-r",
                   "tags": [
@@ -2644,7 +2644,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-17-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-18.jpg",
                   "label": "1995 Acura NSX",
                   "source": "https://www.mecum.com/lots/1161480/1995-acura-nsx-t/",
                   "tags": [
@@ -2654,7 +2654,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-18-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-19.jpg",
                   "label": "1989 BMW M3 (E30)",
                   "source": "https://www.enthusiastauto.com/inventory/1989-johnny-cecotto-e30-m3",
                   "tags": [
@@ -2664,7 +2664,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-19-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-20.jpg",
                   "label": "1970 Alfa Romeo GTV",
                   "source": "https://www.carandclassic.com/car/C1656752",
                   "tags": [
@@ -2674,7 +2674,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-20-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-25.jpg",
                   "label": "Volkswagen Type 2 Bus",
                   "source": "https://canoo.ca/",
                   "tags": [
@@ -2684,7 +2684,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-22.jpg",
                   "label": "1959 Cadillac Eldorado Biarritz",
                   "source": "http://rmsothebys.com/auctions/hf26/lots/r0078-1959-cadillac-eldorado-biarritz/",
                   "tags": [
@@ -2694,7 +2694,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-22-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-23.jpg",
                   "label": "1965 Shelby Cobra 427",
                   "source": "https://rmsothebys.com/auctions/ca17/lots/r0139-1965-shelby-427-sc-cobra/",
                   "tags": [
@@ -2704,7 +2704,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-23-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-24.jpg",
                   "label": "DeLorean DMC-12",
                   "source": "https://zephr.autocar.co.uk/car-news/used-cars-used-car-buying-guides/used-car-buying-guide-delorean-dmc-12",
                   "tags": [
@@ -2714,7 +2714,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-24-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/classics/classics-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-25.jpg",
                   "label": "1968 Mercedes 280SL Pagoda",
                   "source": "https://rmsothebys.com/auctions/am16/lots/r118-1968-mercedesbenz-280-sl-pagoda/",
                   "tags": [
@@ -2724,7 +2724,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-classics-25-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-01.jpg",
                   "label": "Porsche 911 Cabriolet",
                   "source": "https://joegucci.f1rstmotors.com/specs/Porsche/PORSCHE-911-Carrera-4-Cabriolet/PORSCHE-911-Carrera-4-Cabriolet-2012/2012/porsche-911-carrera-4-cabriolet",
                   "tags": [
@@ -2735,7 +2735,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-convertibles-01-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-02.jpg",
                   "label": "Porsche 718 Boxster Spyder RS",
                   "source": "https://amp.guideautoweb.com/articles/71493/porsche-718-boxster-spyder-rs-le-meilleur-pour-la-fin/",
                   "tags": [
@@ -2746,7 +2746,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-convertibles-02-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-04.jpg",
                   "label": "Corvette Convertible",
                   "source": "https://motorweek.org/this_just_in/2020-chevrolet-corvette-looks-even-cooler-as-a-convertible/",
                   "tags": [
@@ -2757,7 +2757,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-convertibles-04-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-05.jpg",
                   "label": "Mercedes-AMG SL 63",
                   "source": "",
                   "tags": [
@@ -2768,7 +2768,7 @@ window.PLAYER_MANIFEST = {
                   "clip": "ride-convertibles-05-4s.mp4"
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-06.jpg",
                   "label": "BMW Z4 M40i",
                   "source": "https://www.guideautoweb.com/en/galleries/49453/five-things-to-know-about-the-2019-bmw-z4/?im=2",
                   "tags": [
@@ -2779,7 +2779,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-07.jpg",
                   "label": "BMW M4 Competition Convertible",
                   "source": "https://www.autoblog.com.uy/2021/05/y-con-esa-parrilla-que-ustedes-odian.html?m=1",
                   "tags": [
@@ -2790,7 +2790,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-08.jpg",
                   "label": "BMW M8 Convertible",
                   "source": "https://www.autoexpress.co.uk/bmw/8-series/107041/new-2019-bmw-m8-competition-storms-in-with-616bhp-pictures",
                   "tags": [
@@ -2801,7 +2801,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-09.jpg",
                   "label": "Lexus LC 500 Convertible",
                   "source": "https://qesot.com/cars/de/product/41595/",
                   "tags": [
@@ -2812,7 +2812,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-10.jpg",
                   "label": "Ford Mustang GT Convertible",
                   "source": "https://hdqwalls.com/wallpaper/2560x1700/ford-mustang-gt-convertible-2019-4k",
                   "tags": [
@@ -2823,7 +2823,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-11.jpg",
                   "label": "Ferrari Roma Spider",
                   "source": "https://www.dooddot.com/ferrari-roma-spider-2023/",
                   "tags": [
@@ -2834,7 +2834,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-12.jpg",
                   "label": "Ferrari 296 GTS",
                   "source": "https://www.hdcarwallpapers.com/ferrari_296_gts_assetto_fiorano_2022_4k_3-wallpapers",
                   "tags": [
@@ -2845,7 +2845,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-13.jpg",
                   "label": "Lamborghini Huracán EVO Spyder",
                   "source": "",
                   "tags": [
@@ -2856,7 +2856,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-14.jpg",
                   "label": "McLaren 750S Spider",
                   "source": "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/mclaren/super-series/2generation/328667/",
                   "tags": [
@@ -2867,7 +2867,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-15.jpg",
                   "label": "Aston Martin Vantage Roadster",
                   "source": "",
                   "tags": [
@@ -2878,7 +2878,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-16.jpg",
                   "label": "Aston Martin DB12 Volante",
                   "source": "https://www.carsales.com.au/editorial/details/2024-aston-martin-db12-volante-debuts-early-142027/",
                   "tags": [
@@ -2889,7 +2889,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-17.jpg",
                   "label": "Bentley Continental GTC",
                   "source": "https://www.motortrend.com/news/bentley-continental-gt-and-flying-spur-facelifts-heading-for-geneva/photos",
                   "tags": [
@@ -2900,7 +2900,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-18.jpg",
                   "label": "Rolls-Royce Dawn",
                   "source": "https://www.topspeed.com/cars/rolls-royce/2016-rolls-royce-dawn-by-spofec/",
                   "tags": [
@@ -2911,7 +2911,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-19.jpg",
                   "label": "Mercedes-AMG CLE 53 Cabriolet",
                   "source": "https://www.moniteurautomobile.be/essais-auto/premier-essai/mercedes-amg-cle-53-4matic-cabriolet-2025.html?utm_source=site-MA-3_1&utm_medium=testdrive_competitors&utm_content=competitor",
                   "tags": [
@@ -2922,7 +2922,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-01.jpg",
                   "label": "Jeep Wrangler Rubicon",
                   "source": "https://hdqwalls.com/download/1280x800/jeep-wrangler-offroading",
                   "tags": [
@@ -2933,7 +2933,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-21.jpg",
                   "label": "MINI Cooper S Convertible",
                   "source": "https://www.topspeed.com/cars/mini/2016-mini-cooper-convertible-ar161100.html",
                   "tags": [
@@ -2944,7 +2944,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-22.jpg",
                   "label": "Maserati GranCabrio",
                   "source": "",
                   "tags": [
@@ -2955,7 +2955,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-23.jpg",
                   "label": "Honda S2000",
                   "source": "https://pictngamukjpodib.blogspot.com/2022/03/99-nissan-s-2000-719250-nissan-s2000.html",
                   "tags": [
@@ -2966,7 +2966,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-24.jpg",
                   "label": "Fiat 124 Spider Abarth",
                   "source": "https://www.test.guideautoweb.com/en/makes/fiat/124-spider/2019/gallery/",
                   "tags": [
@@ -2977,7 +2977,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/convertibles/convertibles-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-25.jpg",
                   "label": "Chevrolet Camaro Convertible",
                   "source": "https://allbizplan.ru/edet-ili-edet-po-doroge/",
                   "tags": [
@@ -2988,7 +2988,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-01.jpg",
                   "label": "Panigale V4 S",
                   "source": "https://www.topspeed.com/motorcycles/motorcycle-reviews/ducati/2021-ducati-panigale-v4s-ar191748.html",
                   "tags": [
@@ -2999,7 +2999,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-02.jpg",
                   "label": "S 1000 RR",
                   "source": "https://wallpapercave.com/w/wp15532571",
                   "tags": [
@@ -3010,7 +3010,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-03.jpg",
                   "label": "R 1300 GS Adventure",
                   "source": "https://www.cyclenews.com/2024/11/article/2025-bmw-r-1300-gs-adventure-review/",
                   "tags": [
@@ -3021,7 +3021,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-04.jpg",
                   "label": "Street Glide",
                   "source": "https://wallpaperaccess.com/street-glide",
                   "tags": [
@@ -3032,7 +3032,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-05.jpg",
                   "label": "CVO Road Glide ST",
                   "source": "https://www.ergo-hdis.de/preisbeispiel/cvo-road-glide-st",
                   "tags": [
@@ -3043,7 +3043,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-06.jpg",
                   "label": "101 Scout",
                   "source": "https://www.indianmotorcycle.co.uk/101-scout",
                   "tags": [
@@ -3054,7 +3054,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-07.jpg",
                   "label": "Chief Dark Horse",
                   "source": "https://telegra.ph/Indian-chief-dark-08-24",
                   "tags": [
@@ -3065,7 +3065,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-08.jpg",
                   "label": "Bonneville T120",
                   "source": "https://www.cycleworld.com/2016/03/14/2016-triumph-bonneville-t120-black-standard-motorcycle-review-first-ride/",
                   "tags": [
@@ -3076,7 +3076,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-09.jpg",
                   "label": "Speed Triple 1200 RS",
                   "source": "https://www.motorcycledaily.com/2021/01/triumph-looks-for-super-naked-crown-with-new-speed-triple-1200-rs/",
                   "tags": [
@@ -3087,7 +3087,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-10.jpg",
                   "label": "YZF-R1",
                   "source": "https://autocart.biz/yamaha-yzf-r1/",
                   "tags": [
@@ -3098,7 +3098,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-11.jpg",
                   "label": "MT-09 SP",
                   "source": "https://yamahamotorsports.com/models/23_mt-09-sp/features",
                   "tags": [
@@ -3109,7 +3109,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-12.jpg",
                   "label": "Ninja H2",
                   "source": "https://www.autocarpro.in/news-national/india-kawasaki-launch-hot-ninja-h2-sportsbike-april-8007?amp=1",
                   "tags": [
@@ -3120,7 +3120,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-13.jpg",
                   "label": "Z900RS",
                   "source": "https://seastarsuperbikes.co.uk/kawasaki/models/modern-classic/z900rs-2022/",
                   "tags": [
@@ -3131,7 +3131,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-14.jpg",
                   "label": "Gold Wing Tour",
                   "source": "https://www.powersports.com/Vehicle/2025-Honda-Gold+Wing+Automatic+DCT-642f5db6-7304-46a4-ba08-d658d0030d99",
                   "tags": [
@@ -3142,7 +3142,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-15.jpg",
                   "label": "CBR1000RR-R Fireblade SP",
                   "source": "https://doanhnhanplus.vn/honda-cbr1000rr-r-fireblade-2020-ra-mat-gia-tu-949-trieu-dong-520783.html",
                   "tags": [
@@ -3153,7 +3153,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-16.jpg",
                   "label": "Rebel 1100",
                   "source": "https://www.hondaws.com/majorunit/2026_HONDA_Rebel_1100T_DCT/263564",
                   "tags": [
@@ -3164,7 +3164,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-17.jpg",
                   "label": "Hayabusa",
                   "source": "https://www.globalsuzuki.com/motorcycle/smgs/products/specialsite/2022hayabusa/",
                   "tags": [
@@ -3175,7 +3175,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-18.jpg",
                   "label": "GSX-8R",
                   "source": "https://www.venci.bg/suzuki/motorcycles/gsx8r/",
                   "tags": [
@@ -3186,7 +3186,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-19.jpg",
                   "label": "RSV4 Factory",
                   "source": "https://sanatoriikavkaza.ru/top/apriliya",
                   "tags": [
@@ -3197,7 +3197,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-20.jpg",
                   "label": "Monster",
                   "source": "https://moto.zombdrive.com/ducati/2014-ducati-monster-796.html",
                   "tags": [
@@ -3208,7 +3208,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-21.jpg",
                   "label": "Multistrada V4 Pikes Peak",
                   "source": "https://www.motormillionaire.com/content/53242/%e0%b8%94%e0%b8%b9%e0%b8%84%e0%b8%b2%e0%b8%95%e0%b8%b4-%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%b1%e0%b8%a7%e0%b8%9a%e0%b8%b4%e0%b9%8a%e0%b8%81%e0%b9%84%e0%b8%9a%e0%b8%84%e0%b9%8c%e0%b8%a3%e0%b8%b8%e0%b9%88%e0%b8%99%e0%b9%83%e0%b8%ab%e0%b8%a1%e0%b9%88%e0%b8%a5%e0%b9%88%e0%b8%b2%e0%b8%aa%e0%b8%b8%e0%b8%94%e0%b8%9e%e0%b8%a3%e0%b9%89%e0%b8%ad%e0%b8%a1%e0%b8%81%e0%b8%b1%e0%b8%99%e0%b8%96%e0%b8%b6%e0%b8%87-10-%e0%b8%a3%e0%b8%b8%e0%b9%88%e0%b8%99-%e0%b9%80%e0%b8%aa%e0%b8%a3%e0%b8%b4%e0%b8%a1%e0%b9%81%e0%b8%81%e0%b8%a3%e0%b9%88%e0%b8%87%e0%b8%9a%e0%b8%a3%e0%b8%b4%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%ab%e0%b8%a5%e0%b8%b1%e0%b8%87%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%82%e0%b8%b2%e0%b8%a2-%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%a3%e0%b8%b1%e0%b8%9a%e0%b8%94%e0%b8%b5%e0%b8%a5%e0%b9%80%e0%b8%a5%e0%b8%ad%e0%b8%a3%e0%b9%8c%e0%b9%83%e0%b8%ab%e0%b8%a1%e0%b9%88%e0%b8%97%e0%b8%b1%e0%b9%88%e0%b8%a7%e0%b8%9b%e0%b8%a3%e0%b8%b0%e0%b9%80%e0%b8%97%e0%b8%a8-",
                   "tags": [
@@ -3219,7 +3219,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-22.jpg",
                   "label": "1390 Super Adventure R",
                   "source": "https://www.cyclenews.com/2026/01/article/2026-ktm-1390-super-adventure-r-specs-and-price/",
                   "tags": [
@@ -3230,7 +3230,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-23.jpg",
                   "label": "R 12 G/S",
                   "source": "https://www.motorcycledaily.com/2025/03/bmw-introduces-r-12-g-s-beautiful-and-capable-retro-enduro/",
                   "tags": [
@@ -3241,7 +3241,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-24.jpg",
                   "label": "Continental GT 650",
                   "source": "https://www.webbikeworld.com/2023-royal-enfield-continental-gt-650/",
                   "tags": [
@@ -3252,7 +3252,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/motorcycles/motorcycles-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-25.jpg",
                   "label": "S2 Del Mar",
                   "source": "https://pandulaju.com.my/motosikal-ev-livewire-s2-del-mar-2023-lancar-dengan-jarak-tunggang-165km-harga-rm70-4k/",
                   "tags": [
@@ -3263,7 +3263,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-01.jpg",
                   "label": "Grand Highlander Hybrid",
                   "source": "",
                   "tags": [
@@ -3274,7 +3274,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-02.jpg",
                   "label": "Palisade",
                   "source": "",
                   "tags": [
@@ -3285,7 +3285,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-03.jpg",
                   "label": "Telluride",
                   "source": "",
                   "tags": [
@@ -3296,7 +3296,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-04.jpg",
                   "label": "Sienna Platinum",
                   "source": "",
                   "tags": [
@@ -3307,7 +3307,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-05.jpg",
                   "label": "Odyssey Elite",
                   "source": "",
                   "tags": [
@@ -3318,7 +3318,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-06.jpg",
                   "label": "Carnival Hybrid",
                   "source": "",
                   "tags": [
@@ -3329,7 +3329,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-07.jpg",
                   "label": "Pacifica Pinnacle",
                   "source": "",
                   "tags": [
@@ -3340,7 +3340,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-08.jpg",
                   "label": "Tahoe High Country",
                   "source": "",
                   "tags": [
@@ -3351,7 +3351,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-09.jpg",
                   "label": "Suburban",
                   "source": "",
                   "tags": [
@@ -3362,7 +3362,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-10.jpg",
                   "label": "Yukon Denali",
                   "source": "",
                   "tags": [
@@ -3373,7 +3373,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-11.jpg",
                   "label": "Expedition Platinum",
                   "source": "",
                   "tags": [
@@ -3384,7 +3384,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-12.jpg",
                   "label": "Sequoia Capstone",
                   "source": "",
                   "tags": [
@@ -3395,7 +3395,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-13.jpg",
                   "label": "Pilot TrailSport",
                   "source": "",
                   "tags": [
@@ -3406,7 +3406,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-14.jpg",
                   "label": "CX-90",
                   "source": "",
                   "tags": [
@@ -3417,7 +3417,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-15.jpg",
                   "label": "Ascent",
                   "source": "https://www.valleysubaru.com/blog/new-2021-subaru-ascent-boulder-co-overview",
                   "tags": [
@@ -3428,7 +3428,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-16.jpg",
                   "label": "Atlas",
                   "source": "",
                   "tags": [
@@ -3439,7 +3439,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-17.jpg",
                   "label": "Traverse RS",
                   "source": "",
                   "tags": [
@@ -3450,7 +3450,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-18.jpg",
                   "label": "Grand Cherokee L",
                   "source": "",
                   "tags": [
@@ -3461,7 +3461,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-19.jpg",
                   "label": "Grand Wagoneer",
                   "source": "",
                   "tags": [
@@ -3472,7 +3472,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-20.jpg",
                   "label": "RAV4 Hybrid",
                   "source": "",
                   "tags": [
@@ -3483,7 +3483,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-21.jpg",
                   "label": "CR-V Hybrid",
                   "source": "",
                   "tags": [
@@ -3494,7 +3494,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-22.jpg",
                   "label": "Outback",
                   "source": "",
                   "tags": [
@@ -3505,7 +3505,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-24.jpg",
                   "label": "TX 500h",
                   "source": "",
                   "tags": [
@@ -3516,7 +3516,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/family/family-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-25.jpg",
                   "label": "ID. Buzz",
                   "source": "",
                   "tags": [
@@ -3527,7 +3527,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-02.jpg",
                   "label": "Ford Bronco Raptor",
                   "source": "",
                   "tags": [
@@ -3538,7 +3538,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-04.jpg",
                   "label": "Toyota Land Cruiser",
                   "source": "https://motorsportmayhem.com/icon-2024-toyota-land-cruiser-250-series-lexus-gx550-0-3in-lift-rear-v-s-2-0-series-shock-absorber-56520/",
                   "tags": [
@@ -3549,7 +3549,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-05.jpg",
                   "label": "Toyota 4Runner TRD Pro",
                   "source": "",
                   "tags": [
@@ -3560,7 +3560,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-07.jpg",
                   "label": "INEOS Grenadier",
                   "source": "https://www.autoexpress.co.uk/ineos/grenadier/355268/ineos-grenadier-prototype-2022-review",
                   "tags": [
@@ -3571,7 +3571,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-05.jpg",
                   "label": "Rivian R1S",
                   "source": "https://www.engadget.com/rivian-r1s-suv-ev-review-video-160029394.html?src=rss",
                   "tags": [
@@ -3582,7 +3582,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-19.jpg",
                   "label": "Subaru Outback Wilderness",
                   "source": "https://rpmweb.ca/actualites-et-chroniques/chroniques/question-du-jour/les-declinaisons-wilderness-de-subaru-sont-elles-plus-gourmandes-en-carburant",
                   "tags": [
@@ -3593,7 +3593,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-20.jpg",
                   "label": "Subaru Crosstrek Wilderness",
                   "source": "https://www.dsf.my/2023/04/new-subaru-crosstrek-wilderness-for-us-market/",
                   "tags": [
@@ -3604,7 +3604,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-21.jpg",
                   "label": "Honda Passport TrailSport",
                   "source": "https://gearjunkie.com/motors/2025-ford-expedition-tremor-review",
                   "tags": [
@@ -3615,7 +3615,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-22.jpg",
                   "label": "Nissan Armada PRO-4X",
                   "source": "https://www.autoblog.com/features/the-most-reliable-full-size-suvs-are-still-shockingly-unreliable",
                   "tags": [
@@ -3626,7 +3626,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-23.jpg",
                   "label": "GMC Hummer EV",
                   "source": "",
                   "tags": [
@@ -3637,7 +3637,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-24.jpg",
                   "label": "Porsche 911 Dakar",
                   "source": "https://www.autoblog.nl/nieuws/offroad-porsche-911-heet-dakar-3414894",
                   "tags": [
@@ -3648,7 +3648,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/offroad/offroad-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-25.jpg",
                   "label": "Mercedes-Benz Unimog",
                   "source": "https://multevo.co.uk/products/unimog-extreme-off-roader/",
                   "tags": [
@@ -3659,7 +3659,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-01.jpg",
                   "label": "1969 Dodge Charger R/T",
                   "source": "https://zabnalog.ru/charger-69/",
                   "tags": [
@@ -3670,7 +3670,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-02.jpg",
                   "label": "1970 Chevelle SS 454",
                   "source": "https://gmauthority.com/blog/2019/06/perfect-1970-chevelle-ss-454-with-rare-ls6-engine-up-for-grabs/1970-chevrolet-chevelle-ss454-with-ls6-engine-exterior-002/",
                   "tags": [
@@ -3681,7 +3681,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-03.jpg",
                   "label": "1969 Camaro SS",
                   "source": "https://www.hotrod.com/features/unrestored-day-two-1969-chevrolet-camaro-ss396-perfectly-preserved-1970s-glory",
                   "tags": [
@@ -3692,7 +3692,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-04.jpg",
                   "label": "1970 Plymouth Hemi 'Cuda",
                   "source": "https://www.hotcars.com/8-cool-classic-cars-you-should-never-buy-2-that-are-worth-every-dollar/",
                   "tags": [
@@ -3703,7 +3703,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-05.jpg",
                   "label": "1969 Pontiac GTO",
                   "source": "https://listifyhub.com/list.php?page=499&ipp=10&",
                   "tags": [
@@ -3714,7 +3714,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-06.jpg",
                   "label": "1969 Mustang Boss 429",
                   "source": "https://motor-junkie.com/10-classic-muscle-cars-with-the-highest-torque-figures/76979/",
                   "tags": [
@@ -3725,7 +3725,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-07.jpg",
                   "label": "1970 Dodge Challenger R/T",
                   "source": "https://wallpapercave.com/modern-muscle-cars-wallpapers",
                   "tags": [
@@ -3736,7 +3736,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-08.jpg",
                   "label": "1970 Buick GSX",
                   "source": "https://motor-junkie.com/20-muscle-cars-so-rare-youll-only-see-them-in-museums/72700/",
                   "tags": [
@@ -3747,7 +3747,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-09.jpg",
                   "label": "1970 Oldsmobile 442 W-30",
                   "source": "https://www.mecum.com/lots/498423/1970-oldsmobile-442-w-30/w_900",
                   "tags": [
@@ -3758,7 +3758,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-10.jpg",
                   "label": "1977 Pontiac Trans Am",
                   "source": "https://onlyhdwallpapers.com/gold-pontiac-trans-am-showcase",
                   "tags": [
@@ -3769,7 +3769,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-11.jpg",
                   "label": "1969 Plymouth Road Runner",
                   "source": "https://oldcarsdata.com/plymouth/road-runner/1969",
                   "tags": [
@@ -3780,7 +3780,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-12.jpg",
                   "label": "1967 Shelby GT500",
                   "source": "https://mavink.com/explore/Old-Shelby-GT500",
                   "tags": [
@@ -3791,7 +3791,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-13.jpg",
                   "label": "1987 Buick GNX",
                   "source": "https://www.sportscarmarket.com/profile/1987-buick-gnx-2",
                   "tags": [
@@ -3802,7 +3802,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-14.jpg",
                   "label": "1969 AMC AMX",
                   "source": "https://www.mecum.com/lots/1153017/1969-amc-amx-fastback/",
                   "tags": [
@@ -3813,7 +3813,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-15.jpg",
                   "label": "1970 Ford Torino Cobra",
                   "source": "https://www.hotcars.com/author/james-fossdyke/",
                   "tags": [
@@ -3824,7 +3824,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-17.jpg",
                   "label": "Mustang Shelby GT500 (S550)",
                   "source": "https://www.steeda.com/s550-everything-you-need-to-know",
                   "tags": [
@@ -3835,7 +3835,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-18.jpg",
                   "label": "Ford Mustang GTD",
                   "source": "https://www.bluerecordstudio.com/2024/05/2025-ford-gt-mustang-review-2025-ford.html",
                   "tags": [
@@ -3847,7 +3847,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-19.jpg",
                   "label": "Challenger SRT Demon 170",
                   "source": "https://en.wheelz.me/2023-dodge-challenger-srt-demon-170-4/",
                   "tags": [
@@ -3858,7 +3858,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-20.jpg",
                   "label": "Charger SRT Hellcat Widebody",
                   "source": "http://sml.com.kh/shopdetail/2892466637",
                   "tags": [
@@ -3869,7 +3869,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-21.jpg",
                   "label": "Dodge Charger Daytona (EV)",
                   "source": "https://moparinsiders.com/meet-the-all-new-all-electric-2024-dodge-charger-daytona/",
                   "tags": [
@@ -3880,7 +3880,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-22.jpg",
                   "label": "Camaro ZL1 1LE",
                   "source": "https://www.motortrend.com/reviews/2018-chevrolet-camaro-zl1-1le-first-test-review/photos",
                   "tags": [
@@ -3891,7 +3891,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-23.jpg",
                   "label": "Cadillac CT5-V Blackwing",
                   "source": "https://en.wheelz.me/cadillac-ct5-v-blackwing-2025/",
                   "tags": [
@@ -3902,7 +3902,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-24.jpg",
                   "label": "Cadillac CT4-V Blackwing",
                   "source": "https://gmauthority.com/blog/2022/07/2023-cadillac-ct4-v-blackwing-pricing-revealed/",
                   "tags": [
@@ -3913,7 +3913,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/muscle/muscle-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-25.jpg",
                   "label": "1969 Dodge Charger Daytona",
                   "source": "https://www.hotrod.com/mecum-auctions/",
                   "tags": [
@@ -3924,7 +3924,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-01.jpg",
                   "label": "Model Y",
                   "source": "https://www.carscoops.com/2023/06/tesla-model-y-steering-wheels-might-fall-off-again-leading-to-yet-another-recall/",
                   "tags": [
@@ -3935,7 +3935,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-02.jpg",
                   "label": "Model 3 Performance",
                   "source": "https://www.autoreview.nl/nieuws/id/37123/vette-korting-tesla-model-3",
                   "tags": [
@@ -3946,7 +3946,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-03.jpg",
                   "label": "Model S Plaid",
                   "source": "https://news.dupontregistry.com/tesla/tesla-model-s-plaid-revealed-by-elon-musk-0-to-60-in-1-99-seconds/",
                   "tags": [
@@ -3957,7 +3957,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-04.jpg",
                   "label": "Model X Plaid",
                   "source": "https://www.elektrischeauto.nl/database/tesla/tesla-model-x-plaid",
                   "tags": [
@@ -3968,7 +3968,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-06.jpg",
                   "label": "R2",
                   "source": "https://rpmweb.ca/actualites-et-chroniques/actualites/nouvelles/rivian-construit-son-premier-centre-de-service-permanent-a-laval",
                   "tags": [
@@ -3979,7 +3979,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-07.jpg",
                   "label": "Taycan Turbo GT",
                   "source": "https://robbreport.ph/cars/the-50-greatest-porsches-ever-ranked/",
                   "tags": [
@@ -3990,7 +3990,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-08.jpg",
                   "label": "Macan Electric",
                   "source": "https://www.autoreview.nl/nieuws/id/34566/elektrische-porsche-macan-is-nu-goedkoper-dan-ooit",
                   "tags": [
@@ -4001,7 +4001,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-09.jpg",
                   "label": "IONIQ 5 N",
                   "source": "https://www.MOTORTREND.com/news/drift-king-keiichi-tsuchiya-takes-hyundai-ioniq-5-n-drifting/photos",
                   "tags": [
@@ -4012,7 +4012,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-10.jpg",
                   "label": "IONIQ 9",
                   "source": "https://www.terminalen.dk/nye-biler/hyundai/hyundai-ioniq-9",
                   "tags": [
@@ -4023,7 +4023,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-11.jpg",
                   "label": "EV9 GT-Line",
                   "source": "https://www.autoliveris.gr/page/230/?doing_wp_cron=1780205891.7452299594879150390625",
                   "tags": [
@@ -4034,7 +4034,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-12.jpg",
                   "label": "EV6 GT",
                   "source": "https://www.autoexpress.co.uk/kia/ev6/357725/new-kia-ev6-gt-ride-review-pictures",
                   "tags": [
@@ -4045,7 +4045,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-13.jpg",
                   "label": "Lucid Air Sapphire",
                   "source": "https://auto.motosaller.cz/jakou-baterii-pouziva-lucid/",
                   "tags": [
@@ -4056,7 +4056,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-14.jpg",
                   "label": "i4 M50",
                   "source": "https://evkx.net/fr/models/bmw/i4/i4_m50/specifications/",
                   "tags": [
@@ -4067,7 +4067,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-15.jpg",
                   "label": "i7",
                   "source": "https://carbuzz.com/cars/bmw/i7/2026/",
                   "tags": [
@@ -4078,7 +4078,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-16.jpg",
                   "label": "RS e-tron GT",
                   "source": "https://daxstreet.com/cars/407602/10-production-cars-with-the-largest-factory-brake-rotors/",
                   "tags": [
@@ -4089,7 +4089,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-17.jpg",
                   "label": "Q6 e-tron",
                   "source": "https://www.poncenter.nl/audi/modellen/q6-e-tron",
                   "tags": [
@@ -4100,7 +4100,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-18.jpg",
                   "label": "Lyriq",
                   "source": "https://rpmweb.ca/actualites-et-chroniques/actualites/p90",
                   "tags": [
@@ -4111,7 +4111,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-19.jpg",
                   "label": "Escalade IQ",
                   "source": "https://www.CADILLAC.com/suvs",
                   "tags": [
@@ -4122,7 +4122,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-20.jpg",
                   "label": "Mustang Mach-E GT",
                   "source": "https://www.drivingelectric.com/ford/mustang-mach-e-gt/41273/ford-mustang-mach-e-gt-uk-review-pictures",
                   "tags": [
@@ -4133,7 +4133,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-21.jpg",
                   "label": "Equinox EV",
                   "source": "https://es.chevrolet.com/equinox-models?cmp=OLA_DISPLAY_32908754_410966966_617290425_237609392",
                   "tags": [
@@ -4144,7 +4144,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-22.jpg",
                   "label": "Polestar 3",
                   "source": "https://www.polestar.com/au/polestar-3/performance/",
                   "tags": [
@@ -4155,7 +4155,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/electric/electric-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-25.jpg",
                   "label": "Spectre",
                   "source": "https://www.autoblog.com/cars/rolls-royce/spectre/2025",
                   "tags": [
@@ -4166,7 +4166,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-01.jpg",
                   "label": "Winnebago Revel",
                   "source": "https://www.outdoorsy.com/rv-rental/san-francisco_ca/2023_winnebago_revel_338749-listing",
                   "tags": [
@@ -4177,7 +4177,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-02.jpg",
                   "label": "Storyteller Overland MODE",
                   "source": "https://newatlas.com/automotive/storyteller-crew-mode-5-berth-camper-van/",
                   "tags": [
@@ -4188,7 +4188,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-03.jpg",
                   "label": "Airstream Interstate 24X",
                   "source": "https://www.lazydays.com/rvs/knoxville-(airstream)-tn/class-b/new/2023/airstream-interstate-24x-21096038",
                   "tags": [
@@ -4199,7 +4199,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-04.jpg",
                   "label": "Leisure Travel Vans Unity",
                   "source": "https://www.rvguide.com/specs/leisure-travel-vans/class-c/2024/unity/u24fx.html",
                   "tags": [
@@ -4210,7 +4210,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-05.jpg",
                   "label": "Winnebago Travato",
                   "source": "https://www.rvparkstore.com/rvs/6766096-2022-travato-59k-for-sale-in-roy-wa",
                   "tags": [
@@ -4221,7 +4221,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-06.jpg",
                   "label": "Pleasure-Way Plateau",
                   "source": "https://beachcitiesrv.com/listing/new-2026-pleasure-way-plateau-xltw/",
                   "tags": [
@@ -4232,7 +4232,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-07.jpg",
                   "label": "Noovo Plus",
                   "source": "https://design-milk.com/images/2024/12/BestoftheBest-Top10-9-Noovo-Plus-High-Roof-Camper-Van.jpg",
                   "tags": [
@@ -4243,7 +4243,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-08.jpg",
                   "label": "Grand Design Lineage",
                   "source": "https://cw-security-scan.herokuapp.com/rvdetails/new-class-c-rvs/2026-grand-design-lineage-series-m-25tk-front-living-250k-GBAY2575843",
                   "tags": [
@@ -4254,7 +4254,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-09.jpg",
                   "label": "Winnebago EKKO",
                   "source": "https://www.autocamper.jp/news-column/56540/",
                   "tags": [
@@ -4265,7 +4265,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-10.jpg",
                   "label": "Winnebago View / Navion",
                   "source": "https://jonathandetailstuartflorida.com/camper-cleaning-services-fort-pierce/",
                   "tags": [
@@ -4275,7 +4275,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-11.jpg",
                   "label": "Tiffin Wayfarer",
                   "source": "https://rv.campingworld.com/rv/2018-tiffin-wayfarer-24fw-2729774p-akron-oh",
                   "tags": [
@@ -4286,7 +4286,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-12.jpg",
                   "label": "Jayco Greyhawk",
                   "source": "https://www.consumeraffairs.com/recalls/jayco-recalls-various-motorhomes-with-leveling-issue-092920.html",
                   "tags": [
@@ -4297,7 +4297,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-13.jpg",
                   "label": "Entegra Accolade XL",
                   "source": "https://rv.campingworld.com/rv/2025-entegra-coach-accolade-xl-37m-2526968-elkhart-in",
                   "tags": [
@@ -4308,7 +4308,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-14.jpg",
                   "label": "Dynamax Isata 5",
                   "source": "https://www.northtrailrv.com/showroom/dynamax/isata5-2021/",
                   "tags": [
@@ -4319,7 +4319,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-15.jpg",
                   "label": "Tiffin Allegro Bus",
                   "source": "https://cw-security-scan.herokuapp.com/rvdetails/used-class-a-diesel-rvs/2011-tiffin-allegro-bus-40qxp-front-living-90k-TPA2639999",
                   "tags": [
@@ -4330,7 +4330,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-16.jpg",
                   "label": "Newmar Dutch Star",
                   "source": "https://www.northtrailrv.com/showroom/newmar/dutch-star/18857-1/",
                   "tags": [
@@ -4341,7 +4341,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-17.jpg",
                   "label": "Newmar Bay Star",
                   "source": "https://www.davesrvcenter.com/2027-newmar-bay-star-3640-new-class-a-danbury-ct-06810-i5140268",
                   "tags": [
@@ -4352,7 +4352,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-18.jpg",
                   "label": "Entegra Cornerstone",
                   "source": "https://www.coachviewer.com/listing/2021-45-entegra-cornerstone-45r-for-sale-in-andover-kansas/",
                   "tags": [
@@ -4363,7 +4363,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-19.jpg",
                   "label": "Prevost Marathon Coach",
                   "source": "https://gossrv.com/coaches/prevost-marathon-1255-rn",
                   "tags": [
@@ -4374,7 +4374,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-20.jpg",
                   "label": "Airstream Classic",
                   "source": "https://www.airstream.com/explore-products/travel-trailers/dual-axle/classic/",
                   "tags": [
@@ -4385,7 +4385,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-21.jpg",
                   "label": "Airstream Basecamp 20X",
                   "source": "https://www.artofit.org/ideas/can-we-justify-this",
                   "tags": [
@@ -4396,7 +4396,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-22.jpg",
                   "label": "Grand Design Solitude",
                   "source": "https://www.rvezy.com/fr/campground/523548c5-b872-4010-82a5-42a03da40747",
                   "tags": [
@@ -4407,7 +4407,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-23.jpg",
                   "label": "Bruder EXP-6",
                   "source": "https://silodrome.com/wp-content/uploads/2026/01/Bruder-EXP-6-Off-Road-Camper-1-1600x1066.jpg",
                   "tags": [
@@ -4418,7 +4418,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/rvs/rvs-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-24.jpg",
                   "label": "Oliver Legacy Elite II",
                   "source": "https://perfectorhair.blogspot.com/2021/08/all-in-one-camping-trailer-9-reasons.html",
                   "tags": [
@@ -4429,7 +4429,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-01.jpg",
                   "label": "MasterCraft XStar",
                   "source": "https://www.myangelscove.com/photo-gallery",
                   "tags": [
@@ -4440,7 +4440,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-02.jpg",
                   "label": "Nautique G23",
                   "source": "https://onlyinboards.com/inboard-boats/2026-nautique-g23",
                   "tags": [
@@ -4451,7 +4451,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-03.jpg",
                   "label": "Malibu Wakesetter 23 LSV",
                   "source": "https://www.malibuboats.com/boat/lsv-series/wakesetter-23-lsv",
                   "tags": [
@@ -4462,7 +4462,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-04.jpg",
                   "label": "Boston Whaler 280 Dauntless",
                   "source": "https://boatingmag.com/boats/2023-boston-whaler-280-dauntless-boat-test/",
                   "tags": [
@@ -4473,7 +4473,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-05.jpg",
                   "label": "Grady-White Canyon 336",
                   "source": "https://www.denisonyachtsales.com/yachts-for-sale/33-grady-white-CXII",
                   "tags": [
@@ -4484,7 +4484,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-06.jpg",
                   "label": "Bennington QX Pontoon",
                   "source": "https://www.boats.za.net/bennington/qx",
                   "tags": [
@@ -4495,7 +4495,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-07.jpg",
                   "label": "Ranger Z521R",
                   "source": "https://www.thayersmarine.com/inventory/2026-ranger-boats-z521r-cup-equipped-21130/",
                   "tags": [
@@ -4506,7 +4506,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-08.jpg",
                   "label": "Sea Ray SLX 280",
                   "source": "https://no.yachtworld.com/bater-til-salgs/alle-ny/produsent-sea-ray/land-forente-stater/stat-michigan/by-harrison-township/",
                   "tags": [
@@ -4517,7 +4517,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-09.jpg",
                   "label": "Sea Ray Sundancer 370",
                   "source": "https://float-finance.com/boats/sea-ray-boats/sea-ray-sundancer-370-outboard/",
                   "tags": [
@@ -4528,7 +4528,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-10.jpg",
                   "label": "Beneteau Oceanis 40.1",
                   "source": "https://www.instantsailing.com/it/charter-yacht-details/noleggio-barca-a-vela-oceanis-40-1-2022-marmaris-turchia-53251",
                   "tags": [
@@ -4539,7 +4539,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-11.jpg",
                   "label": "Cessna 172 Skyhawk",
                   "source": "https://www.ftnonline.co.uk/2024/04/23/pilot-cost-sharing-uk-caa/cessnaskyhawk/",
                   "tags": [
@@ -4550,7 +4550,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-12.jpg",
                   "label": "Cirrus SR22",
                   "source": "https://www.linearair.com/planes/",
                   "tags": [
@@ -4561,7 +4561,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-13.jpg",
                   "label": "ICON A5",
                   "source": "https://www.guysgab.com/the-icon-a5-amphibious-personal-aircraft-makes-flying-easy-and-fun/",
                   "tags": [
@@ -4572,7 +4572,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-14.jpg",
                   "label": "Robinson R44",
                   "source": "https://www.hqaviation.co.uk/",
                   "tags": [
@@ -4583,7 +4583,7 @@ window.PLAYER_MANIFEST = {
                   "clip": null
                 },
                 {
-                  "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-15.jpg",
                   "label": "Cirrus Vision Jet SF50",
                   "source": "https://ngstage.aviationweek.com/business-aviation-week/galleries/latest-business-aircraft-make-their-marks",
                   "tags": [
@@ -4600,7 +4600,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-01.jpg",
                       "label": "Porsche 911",
                       "source": "",
                       "tags": [
@@ -4611,7 +4611,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-01-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-02.jpg",
                       "label": "Corvette Stingray",
                       "source": "https://www.carthrottle.com/about-us/authors/70923?page=53",
                       "tags": [
@@ -4622,7 +4622,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-02-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-03.jpg",
                       "label": "Corvette Z06",
                       "source": "",
                       "tags": [
@@ -4633,7 +4633,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-03-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-04.jpg",
                       "label": "Cayman GT4 RS",
                       "source": "https://dailydriver.pl/nowosci/premiery/porsche-718-cayman-gt4-rs-to-niska-masa-wielka-moc-i-pakiet-weissach/",
                       "tags": [
@@ -4644,7 +4644,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-04-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-05.jpg",
                       "label": "BMW M2",
                       "source": "https://Www.motortrend.com/news/2020-bmw-m2-cs-specs-photos-details/photos",
                       "tags": [
@@ -4655,7 +4655,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-05-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-06.jpg",
                       "label": "BMW M4 Competition",
                       "source": "https://jita.cvmusicstudio.com/specs-bmw-m4-competition.html",
                       "tags": [
@@ -4666,7 +4666,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-06-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-07.jpg",
                       "label": "AMG GT 63",
                       "source": "https://sizka.ru/mercedes/benz/amg-gt-2024/",
                       "tags": [
@@ -4677,7 +4677,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-07-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-08.jpg",
                       "label": "Aston Martin Vantage",
                       "source": "https://www.autouncle.de/pl/d/225203896-nowy-2025-aston-martin-vantage-663-km",
                       "tags": [
@@ -4688,7 +4688,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-08-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-09.jpg",
                       "label": "Ferrari 296 GTB",
                       "source": "https://prestigeimports.aandemo.com/blog/key-highlights-of-the-ferrari-296-gtb/",
                       "tags": [
@@ -4699,7 +4699,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-09-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-10.jpg",
                       "label": "Lamborghini Huracán",
                       "source": "https://www.motortrend.com/news/2016-lamborghini-huracan-adds-cylinder-deactivation/",
                       "tags": [
@@ -4710,7 +4710,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-10-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-11.jpg",
                       "label": "Lamborghini Revuelto",
                       "source": "https://wallpapercave.com/lamborghini-and-ferrari-wallpapers",
                       "tags": [
@@ -4721,7 +4721,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-11-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-12.jpg",
                       "label": "McLaren 750S",
                       "source": "https://www.hdcarwallpapers.com/mclaren_750s_spider-wallpapers",
                       "tags": [
@@ -4732,7 +4732,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-12-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-13.jpg",
                       "label": "Audi R8",
                       "source": "",
                       "tags": [
@@ -4743,7 +4743,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-13-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-14.jpg",
                       "label": "Nissan GT-R",
                       "source": "https://www.autoblog.com/tag/nissan/page/7",
                       "tags": [
@@ -4754,7 +4754,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-14-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-15.jpg",
                       "label": "Toyota GR Supra",
                       "source": "https://www.hdcarwallpapers.com/toyota_gr_supra_2_0_fuji_speedway_edition_2021_5k_2-wallpapers",
                       "tags": [
@@ -4765,7 +4765,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-15-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-16.jpg",
                       "label": "Nissan Z NISMO",
                       "source": "https://www.topspeed.sk/novinky/novy-nissan-z-nismo-ma-vyssi-vykon-prepracovany-podvozok-a-dve-zasadne-chyby/23560",
                       "tags": [
@@ -4776,7 +4776,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-16-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-17.jpg",
                       "label": "Lotus Emira",
                       "source": "https://www.thelotusforums.com/latest-news/lotus-cars-news/lotus-emira-first-edition-featuring-the-worlds-most-powerful-four-cylinder-engine/",
                       "tags": [
@@ -4787,7 +4787,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-17-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-18.jpg",
                       "label": "Maserati MC20",
                       "source": "https://www.maseratiofpittsburgh.com/2024-maserati-mc20",
                       "tags": [
@@ -4798,7 +4798,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-18-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-19.jpg",
                       "label": "Lexus LC 500",
                       "source": "https://www.cargurus.com/research/articles/best-cheap-supercars-under-100000",
                       "tags": [
@@ -4809,7 +4809,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-19-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-20.jpg",
                       "label": "Dodge Viper",
                       "source": "https://my350z.com/forum/2003-2009-nissan-350z/240188-2007-nissan-350z-info-from-carscoop.html",
                       "tags": [
@@ -4820,7 +4820,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-20-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-03.jpg",
                       "label": "Mazda MX-5 Miata",
                       "source": "https://surasmi.web.app/2018-mazda-mx-5-miata-rf.html",
                       "tags": [
@@ -4831,7 +4831,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-03-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-22.jpg",
                       "label": "Toyota GR86",
                       "source": "https://www.cargurus.com/research/articles/2024-toyota-gr86-pricing-specs-release-date",
                       "tags": [
@@ -4842,7 +4842,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-22-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-23.jpg",
                       "label": "Acura NSX",
                       "source": "",
                       "tags": [
@@ -4853,7 +4853,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-sports-23-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-16.jpg",
                       "label": "Mustang Dark Horse",
                       "source": "https://www.motortrend.com/features/s650-mustang/",
                       "tags": [
@@ -4864,7 +4864,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/sports/sports-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/sports/sports-25.jpg",
                       "label": "Bugatti Tourbillon",
                       "source": "https://topgearmag.in/news/launches/bugatti-unleashes-v16-hybrid-tourbillon-producing-1800-hp",
                       "tags": [
@@ -4881,7 +4881,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-01.jpg",
                       "label": "Range Rover",
                       "source": "https://www.motortrend.com/news/land-rover-reveals-new-2013-range-rover-details-photos-257499/photos",
                       "tags": [
@@ -4892,7 +4892,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-02.jpg",
                       "label": "Range Rover Sport",
                       "source": "https://tf20.thefoldline.com/18th-birthday-wishes-grandson/",
                       "tags": [
@@ -4903,7 +4903,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-03.jpg",
                       "label": "Cadillac Escalade",
                       "source": "https://www.autogespot.com/cadillac-escalade-v/2024/12/26",
                       "tags": [
@@ -4914,7 +4914,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
                       "label": "Mercedes G-Class",
                       "source": "https://www.motortrend.com/reviews/2016-mercedes-benz-g550-review/photos",
                       "tags": [
@@ -4925,7 +4925,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-05.jpg",
                       "label": "Porsche Cayenne Turbo GT",
                       "source": "https://response.jp/article/img/2023/07/08/373036/1907373.html",
                       "tags": [
@@ -4936,7 +4936,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-06.jpg",
                       "label": "BMW X7 M60i",
                       "source": "https://www.overstockedcars.com/car/2023-bmw-x7-m60i/5UX33EM07P9R10759",
                       "tags": [
@@ -4947,7 +4947,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-07.jpg",
                       "label": "BMW X5 M",
                       "source": "https://telegra.ph/Bmv-H5-Seryj-Foto-02-23",
                       "tags": [
@@ -4958,7 +4958,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-08.jpg",
                       "label": "Genesis GV80",
                       "source": "https://uae.yallamotor.com/new-cars/amp/genesis/gv80/2022",
                       "tags": [
@@ -4969,7 +4969,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-09.jpg",
                       "label": "Genesis GV70",
                       "source": "https://wwc.inf.biz.id/blg-immobilier-avis/",
                       "tags": [
@@ -4980,7 +4980,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-10.jpg",
                       "label": "Lincoln Navigator",
                       "source": "",
                       "tags": [
@@ -4991,7 +4991,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
                       "label": "Lexus GX 550",
                       "source": "https://money.smt.docomo.ne.jp/column-detail/1925438",
                       "tags": [
@@ -5002,7 +5002,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-12.jpg",
                       "label": "Lexus LX 600",
                       "source": "https://www.carexpert.com.au/car-news/2022-lexus-lx-range-detailed",
                       "tags": [
@@ -5013,7 +5013,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-13.jpg",
                       "label": "Lexus RX",
                       "source": "https://www.lexuscollection.com.br/modelos/rx-500h",
                       "tags": [
@@ -5024,7 +5024,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-14.jpg",
                       "label": "Mercedes GLE",
                       "source": "https://www.driveninja.com/make/mfr-mercedes-benz/model/mdl-mercedes-benz-gle/trim-level/tl-mercedes-benz-gle-v167-2021-350-4matic/",
                       "tags": [
@@ -5035,7 +5035,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-15.jpg",
                       "label": "Mercedes GLS / Maybach",
                       "source": "https://telegra.ph/Novyj-Gls-2026-Foto-12-29",
                       "tags": [
@@ -5046,7 +5046,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-16.jpg",
                       "label": "Audi Q7",
                       "source": "https://www.autouncle.de/ro/outgoing_link/audi/222859516/411880880",
                       "tags": [
@@ -5057,7 +5057,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-17.jpg",
                       "label": "Audi RS Q8",
                       "source": "https://www.motorsport24.nl/product-categorie/audi/",
                       "tags": [
@@ -5068,7 +5068,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-23.jpg",
                       "label": "Volvo XC90",
                       "source": "",
                       "tags": [
@@ -5079,7 +5079,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-19.jpg",
                       "label": "Acura MDX Type S",
                       "source": "https://cardrav.com/2026-acura-mdx-type-s-overview/",
                       "tags": [
@@ -5090,7 +5090,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-20.jpg",
                       "label": "Porsche Macan",
                       "source": "",
                       "tags": [
@@ -5101,7 +5101,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-03.jpg",
                       "label": "Land Rover Defender",
                       "source": "",
                       "tags": [
@@ -5112,7 +5112,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-22.jpg",
                       "label": "Aston Martin DBX707",
                       "source": "https://avitqahu.ru/avtonovosti/aston-martin/57218-aston-martin-dbx707-samyj-moschnyj-ljuksovyj-suv-v-mire-i-vozmozhno-samyj-bystryj-aston-martin.html",
                       "tags": [
@@ -5123,7 +5123,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-23.jpg",
                       "label": "Lamborghini Urus SE",
                       "source": "https://www.thestreet.com/investing/stocks/lamborghini-revs-up-competition-with-brand-new-urus-super-suv-14494299",
                       "tags": [
@@ -5134,7 +5134,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-24.jpg",
                       "label": "Bentley Bentayga",
                       "source": "https://www.autoexpress.co.uk/bentley/bentayga/352628/new-2020-bentley-bentayga-unites-line-radical-facelift-pictures",
                       "tags": [
@@ -5145,7 +5145,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-25.jpg",
                       "label": "Rolls-Royce Cullinan",
                       "source": "",
                       "tags": [
@@ -5162,7 +5162,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-01.jpg",
                       "label": "F-150 King Ranch",
                       "source": "",
                       "tags": [
@@ -5173,7 +5173,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-01-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-02.jpg",
                       "label": "Ram 1500 Tungsten",
                       "source": "https://www.motoringnz.com/news/2024/10/25/ram-going-to-six-pot-turbo-bam",
                       "tags": [
@@ -5184,7 +5184,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-02-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-03.jpg",
                       "label": "Sierra 1500 Denali Ultimate",
                       "source": "",
                       "tags": [
@@ -5195,7 +5195,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-03-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-04.jpg",
                       "label": "Silverado 1500 High Country",
                       "source": "https://www.motorbiscuit.com/gm-chevrolet-same-manufacturer/",
                       "tags": [
@@ -5206,7 +5206,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-04-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-05.jpg",
                       "label": "Tundra Capstone",
                       "source": "https://www.motorbiscuit.com/2023-toyota-tundra-review-comfortable-and-capable-yet-lacking/",
                       "tags": [
@@ -5217,7 +5217,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-05-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-06.jpg",
                       "label": "Tacoma TRD Pro",
                       "source": "",
                       "tags": [
@@ -5228,7 +5228,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-06-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-07.jpg",
                       "label": "Ranger Raptor",
                       "source": "",
                       "tags": [
@@ -5239,7 +5239,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-07-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-08.jpg",
                       "label": "Colorado ZR2",
                       "source": "",
                       "tags": [
@@ -5250,7 +5250,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-08-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-09.jpg",
                       "label": "Canyon AT4X",
                       "source": "",
                       "tags": [
@@ -5261,7 +5261,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-09-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-10.jpg",
                       "label": "Maverick Lariat / Tremor",
                       "source": "",
                       "tags": [
@@ -5272,7 +5272,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-10-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-11.jpg",
                       "label": "Santa Cruz",
                       "source": "https://autonxt.net/2022-hyundai-santa-cruz-first-drive-review/",
                       "tags": [
@@ -5283,7 +5283,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-11-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-12.jpg",
                       "label": "Ridgeline Black Edition",
                       "source": "https://www.findit.lk/item/honda-ridgeline",
                       "tags": [
@@ -5294,7 +5294,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-12-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-13.jpg",
                       "label": "Frontier PRO-4X",
                       "source": "",
                       "tags": [
@@ -5305,7 +5305,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-13-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-14.jpg",
                       "label": "Gladiator Mojave / Rubicon",
                       "source": "",
                       "tags": [
@@ -5316,7 +5316,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-14-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-15.jpg",
                       "label": "Super Duty King Ranch",
                       "source": "https://gomotors.net/Ford/Ford-F_250-King-Ranch-Super-Duty-4x4/photos.html",
                       "tags": [
@@ -5327,7 +5327,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-15-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-16.jpg",
                       "label": "Ram 2500 Power Wagon",
                       "source": "",
                       "tags": [
@@ -5338,7 +5338,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-16-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-17.jpg",
                       "label": "Sierra 2500HD Denali Ultimate",
                       "source": "https://www.autoinfluence.com/gmc-sierra-2500-hd-keeps-getting-better/",
                       "tags": [
@@ -5349,7 +5349,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-17-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-18.jpg",
                       "label": "Silverado 2500HD ZR2",
                       "source": "https://www.motortrend.com/reviews/2024-chevy-2500-hd-zr2-bison-first-off-road-drive/photos",
                       "tags": [
@@ -5360,7 +5360,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-18-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-19.jpg",
                       "label": "F-150 Raptor R",
                       "source": "",
                       "tags": [
@@ -5371,7 +5371,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-19-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-20.jpg",
                       "label": "Ram 1500 RHO",
                       "source": "https://www.autoweb.com.ar/2024/04/25/ram-presenta-la-1500-rho-heredera-de-la-trx/",
                       "tags": [
@@ -5382,7 +5382,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-20-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-21.jpg",
                       "label": "Rivian R1T",
                       "source": "",
                       "tags": [
@@ -5393,7 +5393,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-21-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-22.jpg",
                       "label": "F-150 Lightning Platinum",
                       "source": "",
                       "tags": [
@@ -5404,7 +5404,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-22-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-23.jpg",
                       "label": "Sierra EV Denali",
                       "source": "",
                       "tags": [
@@ -5415,7 +5415,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-23-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-24.jpg",
                       "label": "Silverado EV RST",
                       "source": "",
                       "tags": [
@@ -5426,7 +5426,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-24-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-25.jpg",
                       "label": "Cybertruck Cyberbeast",
                       "source": "",
                       "tags": [
@@ -5443,7 +5443,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-01.jpg",
                       "label": "1965 Ford Mustang Fastback",
                       "source": "https://www.sportscarmarket.com/profile/1965-ford-mustang-fastback",
                       "tags": [
@@ -5453,7 +5453,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-01-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-02.jpg",
                       "label": "1965 Corvette Sting Ray",
                       "source": "https://rmsothebys.com/auctions/dd13/lots/r113-1965-chevrolet-corvette-sting-ray-fuelinjected-coupe/",
                       "tags": [
@@ -5463,7 +5463,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-02-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-03.jpg",
                       "label": "1962 Jaguar E-Type",
                       "source": "https://www.carandclassic.com/car/C2019007",
                       "tags": [
@@ -5473,7 +5473,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-03-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-04.jpg",
                       "label": "Porsche 911 (Air-Cooled)",
                       "source": "https://www.fcpeuro.com/blog/air-cooled-porsche-911-generations-explained",
                       "tags": [
@@ -5483,7 +5483,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-04-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-05.jpg",
                       "label": "1957 Chevrolet Bel Air",
                       "source": "https://aclmotors.com/1957chevroletbelair-4569091",
                       "tags": [
@@ -5493,7 +5493,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-05-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-06.jpg",
                       "label": "1971 Datsun 240Z",
                       "source": "https://oldcarsdata.com/datsun/z/1971",
                       "tags": [
@@ -5503,7 +5503,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-06-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-07.jpg",
                       "label": "1955 Mercedes 300SL Gullwing",
                       "source": "https://www.hotcars.com/classic-coupes-wed-remortgage-the-house-for/",
                       "tags": [
@@ -5513,7 +5513,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-07-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-08.jpg",
                       "label": "1964 Aston Martin DB5",
                       "source": "https://www.historics.co.uk/auction/lot/160-1964-aston-martin-db5/?lot=4146&sd=1",
                       "tags": [
@@ -5523,7 +5523,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-08-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-09.jpg",
                       "label": "1970 Ford Bronco",
                       "source": "https://www.hagerty.com/valuation-tools/past-sales/1970-ford-bronco/U15GLG80683/e87d15e0-5317-4f51-a386-65f6184cada1",
                       "tags": [
@@ -5533,7 +5533,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-09-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-10.jpg",
                       "label": "Toyota Land Cruiser FJ40",
                       "source": "",
                       "tags": [
@@ -5543,7 +5543,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-10-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-11.jpg",
                       "label": "1970 Chevrolet C10",
                       "source": "https://www.hagerty.com/valuation-tools/past-sales/1970-chevrolet-c10/CE140B160583/94c5f758-982f-4eff-8991-79e233fe7f2b",
                       "tags": [
@@ -5553,7 +5553,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-11-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-12.jpg",
                       "label": "1971 Lamborghini Miura",
                       "source": "https://www.supercars.net/blog/1971%e2%86%921973-lamborghini-miura-p400-sv/",
                       "tags": [
@@ -5563,7 +5563,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-12-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-13.jpg",
                       "label": "1962 Ferrari 250 GTO",
                       "source": "https://theferrari.netlify.app/ferrari-250-gto-new",
                       "tags": [
@@ -5573,7 +5573,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-13-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-14.jpg",
                       "label": "1989 Ferrari F40",
                       "source": "https://www.tomhartleyjnr.com/de/car/previously-sold/1989/ferrari/f40/ferrari-f40-17/",
                       "tags": [
@@ -5583,7 +5583,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-14-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-15.jpg",
                       "label": "Lamborghini Countach",
                       "source": "https://hdwallsbox.com/lamborghini-countach-quattrovalvole-auto-wallpaper-69851/",
                       "tags": [
@@ -5593,7 +5593,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-15-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-16.jpg",
                       "label": "1997 Toyota Supra Turbo",
                       "source": "https://collectingcars.com/it/for-sale/1997-toyota-supra-mk4-rz-s-twin-turbo-2",
                       "tags": [
@@ -5603,7 +5603,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-16-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-17.jpg",
                       "label": "Nissan Skyline GT-R R34",
                       "source": "https://www.garashe.com/nl/m/nissan/skyline-gt-r",
                       "tags": [
@@ -5613,7 +5613,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-17-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-18.jpg",
                       "label": "1995 Acura NSX",
                       "source": "https://www.mecum.com/lots/1161480/1995-acura-nsx-t/",
                       "tags": [
@@ -5623,7 +5623,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-18-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-19.jpg",
                       "label": "1989 BMW M3 (E30)",
                       "source": "https://www.enthusiastauto.com/inventory/1989-johnny-cecotto-e30-m3",
                       "tags": [
@@ -5633,7 +5633,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-19-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-20.jpg",
                       "label": "1970 Alfa Romeo GTV",
                       "source": "https://www.carandclassic.com/car/C1656752",
                       "tags": [
@@ -5643,7 +5643,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-20-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-25.jpg",
                       "label": "Volkswagen Type 2 Bus",
                       "source": "https://canoo.ca/",
                       "tags": [
@@ -5653,7 +5653,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-22.jpg",
                       "label": "1959 Cadillac Eldorado Biarritz",
                       "source": "http://rmsothebys.com/auctions/hf26/lots/r0078-1959-cadillac-eldorado-biarritz/",
                       "tags": [
@@ -5663,7 +5663,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-22-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-23.jpg",
                       "label": "1965 Shelby Cobra 427",
                       "source": "https://rmsothebys.com/auctions/ca17/lots/r0139-1965-shelby-427-sc-cobra/",
                       "tags": [
@@ -5673,7 +5673,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-23-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-24.jpg",
                       "label": "DeLorean DMC-12",
                       "source": "https://zephr.autocar.co.uk/car-news/used-cars-used-car-buying-guides/used-car-buying-guide-delorean-dmc-12",
                       "tags": [
@@ -5683,7 +5683,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-classics-24-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/classics/classics-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/classics/classics-25.jpg",
                       "label": "1968 Mercedes 280SL Pagoda",
                       "source": "https://rmsothebys.com/auctions/am16/lots/r118-1968-mercedesbenz-280-sl-pagoda/",
                       "tags": [
@@ -5699,7 +5699,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-01.jpg",
                       "label": "Porsche 911 Cabriolet",
                       "source": "https://joegucci.f1rstmotors.com/specs/Porsche/PORSCHE-911-Carrera-4-Cabriolet/PORSCHE-911-Carrera-4-Cabriolet-2012/2012/porsche-911-carrera-4-cabriolet",
                       "tags": [
@@ -5710,7 +5710,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-01-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-02.jpg",
                       "label": "Porsche 718 Boxster Spyder RS",
                       "source": "https://amp.guideautoweb.com/articles/71493/porsche-718-boxster-spyder-rs-le-meilleur-pour-la-fin/",
                       "tags": [
@@ -5721,7 +5721,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-02-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-03.jpg",
                       "label": "Mazda MX-5 Miata",
                       "source": "https://surasmi.web.app/2018-mazda-mx-5-miata-rf.html",
                       "tags": [
@@ -5732,7 +5732,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-03-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-04.jpg",
                       "label": "Corvette Convertible",
                       "source": "https://motorweek.org/this_just_in/2020-chevrolet-corvette-looks-even-cooler-as-a-convertible/",
                       "tags": [
@@ -5743,7 +5743,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-04-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-05.jpg",
                       "label": "Mercedes-AMG SL 63",
                       "source": "",
                       "tags": [
@@ -5754,7 +5754,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-convertibles-05-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-06.jpg",
                       "label": "BMW Z4 M40i",
                       "source": "https://www.guideautoweb.com/en/galleries/49453/five-things-to-know-about-the-2019-bmw-z4/?im=2",
                       "tags": [
@@ -5765,7 +5765,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-07.jpg",
                       "label": "BMW M4 Competition Convertible",
                       "source": "https://www.autoblog.com.uy/2021/05/y-con-esa-parrilla-que-ustedes-odian.html?m=1",
                       "tags": [
@@ -5776,7 +5776,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-08.jpg",
                       "label": "BMW M8 Convertible",
                       "source": "https://www.autoexpress.co.uk/bmw/8-series/107041/new-2019-bmw-m8-competition-storms-in-with-616bhp-pictures",
                       "tags": [
@@ -5787,7 +5787,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-09.jpg",
                       "label": "Lexus LC 500 Convertible",
                       "source": "https://qesot.com/cars/de/product/41595/",
                       "tags": [
@@ -5798,7 +5798,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-10.jpg",
                       "label": "Ford Mustang GT Convertible",
                       "source": "https://hdqwalls.com/wallpaper/2560x1700/ford-mustang-gt-convertible-2019-4k",
                       "tags": [
@@ -5809,7 +5809,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-11.jpg",
                       "label": "Ferrari Roma Spider",
                       "source": "https://www.dooddot.com/ferrari-roma-spider-2023/",
                       "tags": [
@@ -5820,7 +5820,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-12.jpg",
                       "label": "Ferrari 296 GTS",
                       "source": "https://www.hdcarwallpapers.com/ferrari_296_gts_assetto_fiorano_2022_4k_3-wallpapers",
                       "tags": [
@@ -5831,7 +5831,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-13.jpg",
                       "label": "Lamborghini Huracán EVO Spyder",
                       "source": "",
                       "tags": [
@@ -5842,7 +5842,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-14.jpg",
                       "label": "McLaren 750S Spider",
                       "source": "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/mclaren/super-series/2generation/328667/",
                       "tags": [
@@ -5853,7 +5853,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-15.jpg",
                       "label": "Aston Martin Vantage Roadster",
                       "source": "",
                       "tags": [
@@ -5864,7 +5864,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-16.jpg",
                       "label": "Aston Martin DB12 Volante",
                       "source": "https://www.carsales.com.au/editorial/details/2024-aston-martin-db12-volante-debuts-early-142027/",
                       "tags": [
@@ -5875,7 +5875,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-17.jpg",
                       "label": "Bentley Continental GTC",
                       "source": "https://www.motortrend.com/news/bentley-continental-gt-and-flying-spur-facelifts-heading-for-geneva/photos",
                       "tags": [
@@ -5886,7 +5886,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-18.jpg",
                       "label": "Rolls-Royce Dawn",
                       "source": "https://www.topspeed.com/cars/rolls-royce/2016-rolls-royce-dawn-by-spofec/",
                       "tags": [
@@ -5897,7 +5897,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-19.jpg",
                       "label": "Mercedes-AMG CLE 53 Cabriolet",
                       "source": "https://www.moniteurautomobile.be/essais-auto/premier-essai/mercedes-amg-cle-53-4matic-cabriolet-2025.html?utm_source=site-MA-3_1&utm_medium=testdrive_competitors&utm_content=competitor",
                       "tags": [
@@ -5908,7 +5908,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-01.jpg",
                       "label": "Jeep Wrangler Rubicon",
                       "source": "https://hdqwalls.com/download/1280x800/jeep-wrangler-offroading",
                       "tags": [
@@ -5919,7 +5919,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-21.jpg",
                       "label": "MINI Cooper S Convertible",
                       "source": "https://www.topspeed.com/cars/mini/2016-mini-cooper-convertible-ar161100.html",
                       "tags": [
@@ -5930,7 +5930,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-22.jpg",
                       "label": "Maserati GranCabrio",
                       "source": "",
                       "tags": [
@@ -5941,7 +5941,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-23.jpg",
                       "label": "Honda S2000",
                       "source": "https://pictngamukjpodib.blogspot.com/2022/03/99-nissan-s-2000-719250-nissan-s2000.html",
                       "tags": [
@@ -5952,7 +5952,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-24.jpg",
                       "label": "Fiat 124 Spider Abarth",
                       "source": "https://www.test.guideautoweb.com/en/makes/fiat/124-spider/2019/gallery/",
                       "tags": [
@@ -5963,7 +5963,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/convertibles/convertibles-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/convertibles/convertibles-25.jpg",
                       "label": "Chevrolet Camaro Convertible",
                       "source": "https://allbizplan.ru/edet-ili-edet-po-doroge/",
                       "tags": [
@@ -5980,7 +5980,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-01.jpg",
                       "label": "Panigale V4 S",
                       "source": "https://www.topspeed.com/motorcycles/motorcycle-reviews/ducati/2021-ducati-panigale-v4s-ar191748.html",
                       "tags": [
@@ -5991,7 +5991,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-02.jpg",
                       "label": "S 1000 RR",
                       "source": "https://wallpapercave.com/w/wp15532571",
                       "tags": [
@@ -6002,7 +6002,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-03.jpg",
                       "label": "R 1300 GS Adventure",
                       "source": "https://www.cyclenews.com/2024/11/article/2025-bmw-r-1300-gs-adventure-review/",
                       "tags": [
@@ -6013,7 +6013,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-04.jpg",
                       "label": "Street Glide",
                       "source": "https://wallpaperaccess.com/street-glide",
                       "tags": [
@@ -6024,7 +6024,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-05.jpg",
                       "label": "CVO Road Glide ST",
                       "source": "https://www.ergo-hdis.de/preisbeispiel/cvo-road-glide-st",
                       "tags": [
@@ -6035,7 +6035,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-06.jpg",
                       "label": "101 Scout",
                       "source": "https://www.indianmotorcycle.co.uk/101-scout",
                       "tags": [
@@ -6046,7 +6046,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-07.jpg",
                       "label": "Chief Dark Horse",
                       "source": "https://telegra.ph/Indian-chief-dark-08-24",
                       "tags": [
@@ -6057,7 +6057,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-08.jpg",
                       "label": "Bonneville T120",
                       "source": "https://www.cycleworld.com/2016/03/14/2016-triumph-bonneville-t120-black-standard-motorcycle-review-first-ride/",
                       "tags": [
@@ -6068,7 +6068,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-09.jpg",
                       "label": "Speed Triple 1200 RS",
                       "source": "https://www.motorcycledaily.com/2021/01/triumph-looks-for-super-naked-crown-with-new-speed-triple-1200-rs/",
                       "tags": [
@@ -6079,7 +6079,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-10.jpg",
                       "label": "YZF-R1",
                       "source": "https://autocart.biz/yamaha-yzf-r1/",
                       "tags": [
@@ -6090,7 +6090,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-11.jpg",
                       "label": "MT-09 SP",
                       "source": "https://yamahamotorsports.com/models/23_mt-09-sp/features",
                       "tags": [
@@ -6101,7 +6101,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-12.jpg",
                       "label": "Ninja H2",
                       "source": "https://www.autocarpro.in/news-national/india-kawasaki-launch-hot-ninja-h2-sportsbike-april-8007?amp=1",
                       "tags": [
@@ -6112,7 +6112,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-13.jpg",
                       "label": "Z900RS",
                       "source": "https://seastarsuperbikes.co.uk/kawasaki/models/modern-classic/z900rs-2022/",
                       "tags": [
@@ -6123,7 +6123,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-14.jpg",
                       "label": "Gold Wing Tour",
                       "source": "https://www.powersports.com/Vehicle/2025-Honda-Gold+Wing+Automatic+DCT-642f5db6-7304-46a4-ba08-d658d0030d99",
                       "tags": [
@@ -6134,7 +6134,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-15.jpg",
                       "label": "CBR1000RR-R Fireblade SP",
                       "source": "https://doanhnhanplus.vn/honda-cbr1000rr-r-fireblade-2020-ra-mat-gia-tu-949-trieu-dong-520783.html",
                       "tags": [
@@ -6145,7 +6145,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-16.jpg",
                       "label": "Rebel 1100",
                       "source": "https://www.hondaws.com/majorunit/2026_HONDA_Rebel_1100T_DCT/263564",
                       "tags": [
@@ -6156,7 +6156,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-17.jpg",
                       "label": "Hayabusa",
                       "source": "https://www.globalsuzuki.com/motorcycle/smgs/products/specialsite/2022hayabusa/",
                       "tags": [
@@ -6167,7 +6167,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-18.jpg",
                       "label": "GSX-8R",
                       "source": "https://www.venci.bg/suzuki/motorcycles/gsx8r/",
                       "tags": [
@@ -6178,7 +6178,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-19.jpg",
                       "label": "RSV4 Factory",
                       "source": "https://sanatoriikavkaza.ru/top/apriliya",
                       "tags": [
@@ -6189,7 +6189,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-20.jpg",
                       "label": "Monster",
                       "source": "https://moto.zombdrive.com/ducati/2014-ducati-monster-796.html",
                       "tags": [
@@ -6200,7 +6200,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-21.jpg",
                       "label": "Multistrada V4 Pikes Peak",
                       "source": "https://www.motormillionaire.com/content/53242/%e0%b8%94%e0%b8%b9%e0%b8%84%e0%b8%b2%e0%b8%95%e0%b8%b4-%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%b1%e0%b8%a7%e0%b8%9a%e0%b8%b4%e0%b9%8a%e0%b8%81%e0%b9%84%e0%b8%9a%e0%b8%84%e0%b9%8c%e0%b8%a3%e0%b8%b8%e0%b9%88%e0%b8%99%e0%b9%83%e0%b8%ab%e0%b8%a1%e0%b9%88%e0%b8%a5%e0%b9%88%e0%b8%b2%e0%b8%aa%e0%b8%b8%e0%b8%94%e0%b8%9e%e0%b8%a3%e0%b9%89%e0%b8%ad%e0%b8%a1%e0%b8%81%e0%b8%b1%e0%b8%99%e0%b8%96%e0%b8%b6%e0%b8%87-10-%e0%b8%a3%e0%b8%b8%e0%b9%88%e0%b8%99-%e0%b9%80%e0%b8%aa%e0%b8%a3%e0%b8%b4%e0%b8%a1%e0%b9%81%e0%b8%81%e0%b8%a3%e0%b9%88%e0%b8%87%e0%b8%9a%e0%b8%a3%e0%b8%b4%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%ab%e0%b8%a5%e0%b8%b1%e0%b8%87%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%82%e0%b8%b2%e0%b8%a2-%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%a3%e0%b8%b1%e0%b8%9a%e0%b8%94%e0%b8%b5%e0%b8%a5%e0%b9%80%e0%b8%a5%e0%b8%ad%e0%b8%a3%e0%b9%8c%e0%b9%83%e0%b8%ab%e0%b8%a1%e0%b9%88%e0%b8%97%e0%b8%b1%e0%b9%88%e0%b8%a7%e0%b8%9b%e0%b8%a3%e0%b8%b0%e0%b9%80%e0%b8%97%e0%b8%a8-",
                       "tags": [
@@ -6211,7 +6211,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-22.jpg",
                       "label": "1390 Super Adventure R",
                       "source": "https://www.cyclenews.com/2026/01/article/2026-ktm-1390-super-adventure-r-specs-and-price/",
                       "tags": [
@@ -6222,7 +6222,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-23.jpg",
                       "label": "R 12 G/S",
                       "source": "https://www.motorcycledaily.com/2025/03/bmw-introduces-r-12-g-s-beautiful-and-capable-retro-enduro/",
                       "tags": [
@@ -6233,7 +6233,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-24.jpg",
                       "label": "Continental GT 650",
                       "source": "https://www.webbikeworld.com/2023-royal-enfield-continental-gt-650/",
                       "tags": [
@@ -6244,7 +6244,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/motorcycles/motorcycles-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/motorcycles/motorcycles-25.jpg",
                       "label": "S2 Del Mar",
                       "source": "https://pandulaju.com.my/motosikal-ev-livewire-s2-del-mar-2023-lancar-dengan-jarak-tunggang-165km-harga-rm70-4k/",
                       "tags": [
@@ -6261,7 +6261,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/family/family-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-01.jpg",
                       "label": "Grand Highlander Hybrid",
                       "source": "",
                       "tags": [
@@ -6272,7 +6272,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-02.jpg",
                       "label": "Palisade",
                       "source": "",
                       "tags": [
@@ -6283,7 +6283,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-03.jpg",
                       "label": "Telluride",
                       "source": "",
                       "tags": [
@@ -6294,7 +6294,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-04.jpg",
                       "label": "Sienna Platinum",
                       "source": "",
                       "tags": [
@@ -6305,7 +6305,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-05.jpg",
                       "label": "Odyssey Elite",
                       "source": "",
                       "tags": [
@@ -6316,7 +6316,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-06.jpg",
                       "label": "Carnival Hybrid",
                       "source": "",
                       "tags": [
@@ -6327,7 +6327,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-07.jpg",
                       "label": "Pacifica Pinnacle",
                       "source": "",
                       "tags": [
@@ -6338,7 +6338,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-08.jpg",
                       "label": "Tahoe High Country",
                       "source": "",
                       "tags": [
@@ -6349,7 +6349,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-09.jpg",
                       "label": "Suburban",
                       "source": "",
                       "tags": [
@@ -6360,7 +6360,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-10.jpg",
                       "label": "Yukon Denali",
                       "source": "",
                       "tags": [
@@ -6371,7 +6371,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-11.jpg",
                       "label": "Expedition Platinum",
                       "source": "",
                       "tags": [
@@ -6382,7 +6382,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-12.jpg",
                       "label": "Sequoia Capstone",
                       "source": "",
                       "tags": [
@@ -6393,7 +6393,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-13.jpg",
                       "label": "Pilot TrailSport",
                       "source": "",
                       "tags": [
@@ -6404,7 +6404,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-14.jpg",
                       "label": "CX-90",
                       "source": "",
                       "tags": [
@@ -6415,7 +6415,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-15.jpg",
                       "label": "Ascent",
                       "source": "https://www.valleysubaru.com/blog/new-2021-subaru-ascent-boulder-co-overview",
                       "tags": [
@@ -6426,7 +6426,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-16.jpg",
                       "label": "Atlas",
                       "source": "",
                       "tags": [
@@ -6437,7 +6437,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-17.jpg",
                       "label": "Traverse RS",
                       "source": "",
                       "tags": [
@@ -6448,7 +6448,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-18.jpg",
                       "label": "Grand Cherokee L",
                       "source": "",
                       "tags": [
@@ -6459,7 +6459,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-19.jpg",
                       "label": "Grand Wagoneer",
                       "source": "",
                       "tags": [
@@ -6470,7 +6470,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-20.jpg",
                       "label": "RAV4 Hybrid",
                       "source": "",
                       "tags": [
@@ -6481,7 +6481,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-21.jpg",
                       "label": "CR-V Hybrid",
                       "source": "",
                       "tags": [
@@ -6492,7 +6492,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-22.jpg",
                       "label": "Outback",
                       "source": "",
                       "tags": [
@@ -6503,7 +6503,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-23.jpg",
                       "label": "XC90",
                       "source": "",
                       "tags": [
@@ -6514,7 +6514,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-24.jpg",
                       "label": "TX 500h",
                       "source": "",
                       "tags": [
@@ -6525,7 +6525,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-25.jpg",
                       "label": "ID. Buzz",
                       "source": "",
                       "tags": [
@@ -6542,7 +6542,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-01.jpg",
                       "label": "Jeep Wrangler Rubicon",
                       "source": "https://hdqwalls.com/download/1280x800/jeep-wrangler-offroading",
                       "tags": [
@@ -6553,7 +6553,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-02.jpg",
                       "label": "Ford Bronco Raptor",
                       "source": "",
                       "tags": [
@@ -6564,7 +6564,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-03.jpg",
                       "label": "Land Rover Defender",
                       "source": "",
                       "tags": [
@@ -6575,7 +6575,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-04.jpg",
                       "label": "Toyota Land Cruiser",
                       "source": "https://motorsportmayhem.com/icon-2024-toyota-land-cruiser-250-series-lexus-gx550-0-3in-lift-rear-v-s-2-0-series-shock-absorber-56520/",
                       "tags": [
@@ -6586,7 +6586,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-05.jpg",
                       "label": "Toyota 4Runner TRD Pro",
                       "source": "",
                       "tags": [
@@ -6597,7 +6597,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-04.jpg",
                       "label": "Mercedes-Benz G-Class",
                       "source": "https://www.motortrend.com/reviews/2016-mercedes-benz-g550-review/photos",
                       "tags": [
@@ -6608,7 +6608,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-07.jpg",
                       "label": "INEOS Grenadier",
                       "source": "https://www.autoexpress.co.uk/ineos/grenadier/355268/ineos-grenadier-prototype-2022-review",
                       "tags": [
@@ -6619,7 +6619,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/luxury-suvs/luxury-suvs-11.jpg",
                       "label": "Lexus GX 550 Overtrail+",
                       "source": "https://money.smt.docomo.ne.jp/column-detail/1925438",
                       "tags": [
@@ -6630,7 +6630,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-19.jpg",
                       "label": "Ford F-150 Raptor",
                       "source": "",
                       "tags": [
@@ -6641,7 +6641,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-19-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-06.jpg",
                       "label": "Toyota Tacoma TRD Pro",
                       "source": "",
                       "tags": [
@@ -6652,7 +6652,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-06-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-05.jpg",
                       "label": "Rivian R1S",
                       "source": "https://www.engadget.com/rivian-r1s-suv-ev-review-video-160029394.html?src=rss",
                       "tags": [
@@ -6663,7 +6663,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-21.jpg",
                       "label": "Rivian R1T",
                       "source": "",
                       "tags": [
@@ -6674,7 +6674,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-21-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-08.jpg",
                       "label": "Chevrolet Colorado ZR2 Bison",
                       "source": "",
                       "tags": [
@@ -6685,7 +6685,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-08-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-09.jpg",
                       "label": "GMC Canyon AT4X AEV",
                       "source": "",
                       "tags": [
@@ -6696,7 +6696,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-09-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-07.jpg",
                       "label": "Ford Ranger Raptor",
                       "source": "",
                       "tags": [
@@ -6707,7 +6707,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-07-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-14.jpg",
                       "label": "Jeep Gladiator Rubicon",
                       "source": "",
                       "tags": [
@@ -6718,7 +6718,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-14-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-20.jpg",
                       "label": "Ram 1500 RHO",
                       "source": "https://www.autoweb.com.ar/2024/04/25/ram-presenta-la-1500-rho-heredera-de-la-trx/",
                       "tags": [
@@ -6729,7 +6729,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-20-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-16.jpg",
                       "label": "Ram 2500 Power Wagon",
                       "source": "",
                       "tags": [
@@ -6740,7 +6740,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-16-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-19.jpg",
                       "label": "Subaru Outback Wilderness",
                       "source": "https://rpmweb.ca/actualites-et-chroniques/chroniques/question-du-jour/les-declinaisons-wilderness-de-subaru-sont-elles-plus-gourmandes-en-carburant",
                       "tags": [
@@ -6751,7 +6751,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-20.jpg",
                       "label": "Subaru Crosstrek Wilderness",
                       "source": "https://www.dsf.my/2023/04/new-subaru-crosstrek-wilderness-for-us-market/",
                       "tags": [
@@ -6762,7 +6762,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-21.jpg",
                       "label": "Honda Passport TrailSport",
                       "source": "https://gearjunkie.com/motors/2025-ford-expedition-tremor-review",
                       "tags": [
@@ -6773,7 +6773,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-22.jpg",
                       "label": "Nissan Armada PRO-4X",
                       "source": "https://www.autoblog.com/features/the-most-reliable-full-size-suvs-are-still-shockingly-unreliable",
                       "tags": [
@@ -6784,7 +6784,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-23.jpg",
                       "label": "GMC Hummer EV",
                       "source": "",
                       "tags": [
@@ -6795,7 +6795,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-24.jpg",
                       "label": "Porsche 911 Dakar",
                       "source": "https://www.autoblog.nl/nieuws/offroad-porsche-911-heet-dakar-3414894",
                       "tags": [
@@ -6806,7 +6806,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/offroad/offroad-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/offroad/offroad-25.jpg",
                       "label": "Mercedes-Benz Unimog",
                       "source": "https://multevo.co.uk/products/unimog-extreme-off-roader/",
                       "tags": [
@@ -6823,7 +6823,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-01.jpg",
                       "label": "1969 Dodge Charger R/T",
                       "source": "https://zabnalog.ru/charger-69/",
                       "tags": [
@@ -6834,7 +6834,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-02.jpg",
                       "label": "1970 Chevelle SS 454",
                       "source": "https://gmauthority.com/blog/2019/06/perfect-1970-chevelle-ss-454-with-rare-ls6-engine-up-for-grabs/1970-chevrolet-chevelle-ss454-with-ls6-engine-exterior-002/",
                       "tags": [
@@ -6845,7 +6845,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-03.jpg",
                       "label": "1969 Camaro SS",
                       "source": "https://www.hotrod.com/features/unrestored-day-two-1969-chevrolet-camaro-ss396-perfectly-preserved-1970s-glory",
                       "tags": [
@@ -6856,7 +6856,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-04.jpg",
                       "label": "1970 Plymouth Hemi 'Cuda",
                       "source": "https://www.hotcars.com/8-cool-classic-cars-you-should-never-buy-2-that-are-worth-every-dollar/",
                       "tags": [
@@ -6867,7 +6867,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-05.jpg",
                       "label": "1969 Pontiac GTO",
                       "source": "https://listifyhub.com/list.php?page=499&ipp=10&",
                       "tags": [
@@ -6878,7 +6878,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-06.jpg",
                       "label": "1969 Mustang Boss 429",
                       "source": "https://motor-junkie.com/10-classic-muscle-cars-with-the-highest-torque-figures/76979/",
                       "tags": [
@@ -6889,7 +6889,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-07.jpg",
                       "label": "1970 Dodge Challenger R/T",
                       "source": "https://wallpapercave.com/modern-muscle-cars-wallpapers",
                       "tags": [
@@ -6900,7 +6900,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-08.jpg",
                       "label": "1970 Buick GSX",
                       "source": "https://motor-junkie.com/20-muscle-cars-so-rare-youll-only-see-them-in-museums/72700/",
                       "tags": [
@@ -6911,7 +6911,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-09.jpg",
                       "label": "1970 Oldsmobile 442 W-30",
                       "source": "https://www.mecum.com/lots/498423/1970-oldsmobile-442-w-30/w_900",
                       "tags": [
@@ -6922,7 +6922,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-10.jpg",
                       "label": "1977 Pontiac Trans Am",
                       "source": "https://onlyhdwallpapers.com/gold-pontiac-trans-am-showcase",
                       "tags": [
@@ -6933,7 +6933,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-11.jpg",
                       "label": "1969 Plymouth Road Runner",
                       "source": "https://oldcarsdata.com/plymouth/road-runner/1969",
                       "tags": [
@@ -6944,7 +6944,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-12.jpg",
                       "label": "1967 Shelby GT500",
                       "source": "https://mavink.com/explore/Old-Shelby-GT500",
                       "tags": [
@@ -6955,7 +6955,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-13.jpg",
                       "label": "1987 Buick GNX",
                       "source": "https://www.sportscarmarket.com/profile/1987-buick-gnx-2",
                       "tags": [
@@ -6966,7 +6966,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-14.jpg",
                       "label": "1969 AMC AMX",
                       "source": "https://www.mecum.com/lots/1153017/1969-amc-amx-fastback/",
                       "tags": [
@@ -6977,7 +6977,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-15.jpg",
                       "label": "1970 Ford Torino Cobra",
                       "source": "https://www.hotcars.com/author/james-fossdyke/",
                       "tags": [
@@ -6988,7 +6988,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-16.jpg",
                       "label": "Ford Mustang Dark Horse",
                       "source": "https://www.motortrend.com/features/s650-mustang/",
                       "tags": [
@@ -7000,7 +7000,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-17.jpg",
                       "label": "Mustang Shelby GT500 (S550)",
                       "source": "https://www.steeda.com/s550-everything-you-need-to-know",
                       "tags": [
@@ -7011,7 +7011,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-18.jpg",
                       "label": "Ford Mustang GTD",
                       "source": "https://www.bluerecordstudio.com/2024/05/2025-ford-gt-mustang-review-2025-ford.html",
                       "tags": [
@@ -7023,7 +7023,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-19.jpg",
                       "label": "Challenger SRT Demon 170",
                       "source": "https://en.wheelz.me/2023-dodge-challenger-srt-demon-170-4/",
                       "tags": [
@@ -7034,7 +7034,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-20.jpg",
                       "label": "Charger SRT Hellcat Widebody",
                       "source": "http://sml.com.kh/shopdetail/2892466637",
                       "tags": [
@@ -7045,7 +7045,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-21.jpg",
                       "label": "Dodge Charger Daytona (EV)",
                       "source": "https://moparinsiders.com/meet-the-all-new-all-electric-2024-dodge-charger-daytona/",
                       "tags": [
@@ -7056,7 +7056,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-22.jpg",
                       "label": "Camaro ZL1 1LE",
                       "source": "https://www.motortrend.com/reviews/2018-chevrolet-camaro-zl1-1le-first-test-review/photos",
                       "tags": [
@@ -7067,7 +7067,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-23.jpg",
                       "label": "Cadillac CT5-V Blackwing",
                       "source": "https://en.wheelz.me/cadillac-ct5-v-blackwing-2025/",
                       "tags": [
@@ -7078,7 +7078,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-24.jpg",
                       "label": "Cadillac CT4-V Blackwing",
                       "source": "https://gmauthority.com/blog/2022/07/2023-cadillac-ct4-v-blackwing-pricing-revealed/",
                       "tags": [
@@ -7089,7 +7089,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/muscle/muscle-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/muscle/muscle-25.jpg",
                       "label": "1969 Dodge Charger Daytona",
                       "source": "https://www.hotrod.com/mecum-auctions/",
                       "tags": [
@@ -7106,7 +7106,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-01.jpg",
                       "label": "Model Y",
                       "source": "https://www.carscoops.com/2023/06/tesla-model-y-steering-wheels-might-fall-off-again-leading-to-yet-another-recall/",
                       "tags": [
@@ -7117,7 +7117,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-02.jpg",
                       "label": "Model 3 Performance",
                       "source": "https://www.autoreview.nl/nieuws/id/37123/vette-korting-tesla-model-3",
                       "tags": [
@@ -7128,7 +7128,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-03.jpg",
                       "label": "Model S Plaid",
                       "source": "https://news.dupontregistry.com/tesla/tesla-model-s-plaid-revealed-by-elon-musk-0-to-60-in-1-99-seconds/",
                       "tags": [
@@ -7139,7 +7139,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-04.jpg",
                       "label": "Model X Plaid",
                       "source": "https://www.elektrischeauto.nl/database/tesla/tesla-model-x-plaid",
                       "tags": [
@@ -7150,7 +7150,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-05.jpg",
                       "label": "R1S",
                       "source": "https://www.engadget.com/rivian-r1s-suv-ev-review-video-160029394.html?src=rss",
                       "tags": [
@@ -7162,7 +7162,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-06.jpg",
                       "label": "R2",
                       "source": "https://rpmweb.ca/actualites-et-chroniques/actualites/nouvelles/rivian-construit-son-premier-centre-de-service-permanent-a-laval",
                       "tags": [
@@ -7173,7 +7173,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-07.jpg",
                       "label": "Taycan Turbo GT",
                       "source": "https://robbreport.ph/cars/the-50-greatest-porsches-ever-ranked/",
                       "tags": [
@@ -7184,7 +7184,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-08.jpg",
                       "label": "Macan Electric",
                       "source": "https://www.autoreview.nl/nieuws/id/34566/elektrische-porsche-macan-is-nu-goedkoper-dan-ooit",
                       "tags": [
@@ -7195,7 +7195,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-09.jpg",
                       "label": "IONIQ 5 N",
                       "source": "https://www.MOTORTREND.com/news/drift-king-keiichi-tsuchiya-takes-hyundai-ioniq-5-n-drifting/photos",
                       "tags": [
@@ -7206,7 +7206,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-10.jpg",
                       "label": "IONIQ 9",
                       "source": "https://www.terminalen.dk/nye-biler/hyundai/hyundai-ioniq-9",
                       "tags": [
@@ -7217,7 +7217,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-11.jpg",
                       "label": "EV9 GT-Line",
                       "source": "https://www.autoliveris.gr/page/230/?doing_wp_cron=1780205891.7452299594879150390625",
                       "tags": [
@@ -7228,7 +7228,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-12.jpg",
                       "label": "EV6 GT",
                       "source": "https://www.autoexpress.co.uk/kia/ev6/357725/new-kia-ev6-gt-ride-review-pictures",
                       "tags": [
@@ -7239,7 +7239,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-13.jpg",
                       "label": "Lucid Air Sapphire",
                       "source": "https://auto.motosaller.cz/jakou-baterii-pouziva-lucid/",
                       "tags": [
@@ -7250,7 +7250,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-14.jpg",
                       "label": "i4 M50",
                       "source": "https://evkx.net/fr/models/bmw/i4/i4_m50/specifications/",
                       "tags": [
@@ -7261,7 +7261,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-15.jpg",
                       "label": "i7",
                       "source": "https://carbuzz.com/cars/bmw/i7/2026/",
                       "tags": [
@@ -7272,7 +7272,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-16.jpg",
                       "label": "RS e-tron GT",
                       "source": "https://daxstreet.com/cars/407602/10-production-cars-with-the-largest-factory-brake-rotors/",
                       "tags": [
@@ -7283,7 +7283,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-17.jpg",
                       "label": "Q6 e-tron",
                       "source": "https://www.poncenter.nl/audi/modellen/q6-e-tron",
                       "tags": [
@@ -7294,7 +7294,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-18.jpg",
                       "label": "Lyriq",
                       "source": "https://rpmweb.ca/actualites-et-chroniques/actualites/p90",
                       "tags": [
@@ -7305,7 +7305,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-19.jpg",
                       "label": "Escalade IQ",
                       "source": "https://www.CADILLAC.com/suvs",
                       "tags": [
@@ -7316,7 +7316,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-20.jpg",
                       "label": "Mustang Mach-E GT",
                       "source": "https://www.drivingelectric.com/ford/mustang-mach-e-gt/41273/ford-mustang-mach-e-gt-uk-review-pictures",
                       "tags": [
@@ -7327,7 +7327,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-21.jpg",
                       "label": "Equinox EV",
                       "source": "https://es.chevrolet.com/equinox-models?cmp=OLA_DISPLAY_32908754_410966966_617290425_237609392",
                       "tags": [
@@ -7338,7 +7338,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-22.jpg",
                       "label": "Polestar 3",
                       "source": "https://www.polestar.com/au/polestar-3/performance/",
                       "tags": [
@@ -7349,7 +7349,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/trucks/trucks-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-22.jpg",
                       "label": "F-150 Lightning",
                       "source": "",
                       "tags": [
@@ -7360,7 +7360,7 @@ window.PLAYER_MANIFEST = {
                       "clip": "ride-trucks-22-4s.mp4"
                     },
                     {
-                      "file": "assets/dreamboard/ride/family/family-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/family/family-25.jpg",
                       "label": "ID. Buzz",
                       "source": "",
                       "tags": [
@@ -7371,7 +7371,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/electric/electric-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/electric/electric-25.jpg",
                       "label": "Spectre",
                       "source": "https://www.autoblog.com/cars/rolls-royce/spectre/2025",
                       "tags": [
@@ -7388,7 +7388,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-01.jpg",
                       "label": "Winnebago Revel",
                       "source": "https://www.outdoorsy.com/rv-rental/san-francisco_ca/2023_winnebago_revel_338749-listing",
                       "tags": [
@@ -7399,7 +7399,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-02.jpg",
                       "label": "Storyteller Overland MODE",
                       "source": "https://newatlas.com/automotive/storyteller-crew-mode-5-berth-camper-van/",
                       "tags": [
@@ -7410,7 +7410,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-03.jpg",
                       "label": "Airstream Interstate 24X",
                       "source": "https://www.lazydays.com/rvs/knoxville-(airstream)-tn/class-b/new/2023/airstream-interstate-24x-21096038",
                       "tags": [
@@ -7421,7 +7421,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-04.jpg",
                       "label": "Leisure Travel Vans Unity",
                       "source": "https://www.rvguide.com/specs/leisure-travel-vans/class-c/2024/unity/u24fx.html",
                       "tags": [
@@ -7432,7 +7432,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-05.jpg",
                       "label": "Winnebago Travato",
                       "source": "https://www.rvparkstore.com/rvs/6766096-2022-travato-59k-for-sale-in-roy-wa",
                       "tags": [
@@ -7443,7 +7443,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-06.jpg",
                       "label": "Pleasure-Way Plateau",
                       "source": "https://beachcitiesrv.com/listing/new-2026-pleasure-way-plateau-xltw/",
                       "tags": [
@@ -7454,7 +7454,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-07.jpg",
                       "label": "Noovo Plus",
                       "source": "https://design-milk.com/images/2024/12/BestoftheBest-Top10-9-Noovo-Plus-High-Roof-Camper-Van.jpg",
                       "tags": [
@@ -7465,7 +7465,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-08.jpg",
                       "label": "Grand Design Lineage",
                       "source": "https://cw-security-scan.herokuapp.com/rvdetails/new-class-c-rvs/2026-grand-design-lineage-series-m-25tk-front-living-250k-GBAY2575843",
                       "tags": [
@@ -7476,7 +7476,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-09.jpg",
                       "label": "Winnebago EKKO",
                       "source": "https://www.autocamper.jp/news-column/56540/",
                       "tags": [
@@ -7487,7 +7487,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-10.jpg",
                       "label": "Winnebago View / Navion",
                       "source": "https://jonathandetailstuartflorida.com/camper-cleaning-services-fort-pierce/",
                       "tags": [
@@ -7497,7 +7497,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-11.jpg",
                       "label": "Tiffin Wayfarer",
                       "source": "https://rv.campingworld.com/rv/2018-tiffin-wayfarer-24fw-2729774p-akron-oh",
                       "tags": [
@@ -7508,7 +7508,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-12.jpg",
                       "label": "Jayco Greyhawk",
                       "source": "https://www.consumeraffairs.com/recalls/jayco-recalls-various-motorhomes-with-leveling-issue-092920.html",
                       "tags": [
@@ -7519,7 +7519,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-13.jpg",
                       "label": "Entegra Accolade XL",
                       "source": "https://rv.campingworld.com/rv/2025-entegra-coach-accolade-xl-37m-2526968-elkhart-in",
                       "tags": [
@@ -7530,7 +7530,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-14.jpg",
                       "label": "Dynamax Isata 5",
                       "source": "https://www.northtrailrv.com/showroom/dynamax/isata5-2021/",
                       "tags": [
@@ -7541,7 +7541,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-15.jpg",
                       "label": "Tiffin Allegro Bus",
                       "source": "https://cw-security-scan.herokuapp.com/rvdetails/used-class-a-diesel-rvs/2011-tiffin-allegro-bus-40qxp-front-living-90k-TPA2639999",
                       "tags": [
@@ -7552,7 +7552,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-16.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-16.jpg",
                       "label": "Newmar Dutch Star",
                       "source": "https://www.northtrailrv.com/showroom/newmar/dutch-star/18857-1/",
                       "tags": [
@@ -7563,7 +7563,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-17.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-17.jpg",
                       "label": "Newmar Bay Star",
                       "source": "https://www.davesrvcenter.com/2027-newmar-bay-star-3640-new-class-a-danbury-ct-06810-i5140268",
                       "tags": [
@@ -7574,7 +7574,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-18.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-18.jpg",
                       "label": "Entegra Cornerstone",
                       "source": "https://www.coachviewer.com/listing/2021-45-entegra-cornerstone-45r-for-sale-in-andover-kansas/",
                       "tags": [
@@ -7585,7 +7585,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-19.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-19.jpg",
                       "label": "Prevost Marathon Coach",
                       "source": "https://gossrv.com/coaches/prevost-marathon-1255-rn",
                       "tags": [
@@ -7596,7 +7596,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-20.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-20.jpg",
                       "label": "Airstream Classic",
                       "source": "https://www.airstream.com/explore-products/travel-trailers/dual-axle/classic/",
                       "tags": [
@@ -7607,7 +7607,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-21.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-21.jpg",
                       "label": "Airstream Basecamp 20X",
                       "source": "https://www.artofit.org/ideas/can-we-justify-this",
                       "tags": [
@@ -7618,7 +7618,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-22.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-22.jpg",
                       "label": "Grand Design Solitude",
                       "source": "https://www.rvezy.com/fr/campground/523548c5-b872-4010-82a5-42a03da40747",
                       "tags": [
@@ -7629,7 +7629,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-23.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-23.jpg",
                       "label": "Bruder EXP-6",
                       "source": "https://silodrome.com/wp-content/uploads/2026/01/Bruder-EXP-6-Off-Road-Camper-1-1600x1066.jpg",
                       "tags": [
@@ -7640,7 +7640,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-24.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-24.jpg",
                       "label": "Oliver Legacy Elite II",
                       "source": "https://perfectorhair.blogspot.com/2021/08/all-in-one-camping-trailer-9-reasons.html",
                       "tags": [
@@ -7651,7 +7651,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/rvs/rvs-25.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/rvs/rvs-25.jpg",
                       "label": "Volkswagen Westfalia Camper",
                       "source": "https://canoo.ca/",
                       "tags": [
@@ -7668,7 +7668,7 @@ window.PLAYER_MANIFEST = {
                 {
                   "gallery": [
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-01.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-01.jpg",
                       "label": "MasterCraft XStar",
                       "source": "https://www.myangelscove.com/photo-gallery",
                       "tags": [
@@ -7679,7 +7679,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-02.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-02.jpg",
                       "label": "Nautique G23",
                       "source": "https://onlyinboards.com/inboard-boats/2026-nautique-g23",
                       "tags": [
@@ -7690,7 +7690,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-03.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-03.jpg",
                       "label": "Malibu Wakesetter 23 LSV",
                       "source": "https://www.malibuboats.com/boat/lsv-series/wakesetter-23-lsv",
                       "tags": [
@@ -7701,7 +7701,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-04.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-04.jpg",
                       "label": "Boston Whaler 280 Dauntless",
                       "source": "https://boatingmag.com/boats/2023-boston-whaler-280-dauntless-boat-test/",
                       "tags": [
@@ -7712,7 +7712,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-05.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-05.jpg",
                       "label": "Grady-White Canyon 336",
                       "source": "https://www.denisonyachtsales.com/yachts-for-sale/33-grady-white-CXII",
                       "tags": [
@@ -7723,7 +7723,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-06.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-06.jpg",
                       "label": "Bennington QX Pontoon",
                       "source": "https://www.boats.za.net/bennington/qx",
                       "tags": [
@@ -7734,7 +7734,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-07.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-07.jpg",
                       "label": "Ranger Z521R",
                       "source": "https://www.thayersmarine.com/inventory/2026-ranger-boats-z521r-cup-equipped-21130/",
                       "tags": [
@@ -7745,7 +7745,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-08.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-08.jpg",
                       "label": "Sea Ray SLX 280",
                       "source": "https://no.yachtworld.com/bater-til-salgs/alle-ny/produsent-sea-ray/land-forente-stater/stat-michigan/by-harrison-township/",
                       "tags": [
@@ -7756,7 +7756,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-09.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-09.jpg",
                       "label": "Sea Ray Sundancer 370",
                       "source": "https://float-finance.com/boats/sea-ray-boats/sea-ray-sundancer-370-outboard/",
                       "tags": [
@@ -7767,7 +7767,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-10.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-10.jpg",
                       "label": "Beneteau Oceanis 40.1",
                       "source": "https://www.instantsailing.com/it/charter-yacht-details/noleggio-barca-a-vela-oceanis-40-1-2022-marmaris-turchia-53251",
                       "tags": [
@@ -7778,7 +7778,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-11.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-11.jpg",
                       "label": "Cessna 172 Skyhawk",
                       "source": "https://www.ftnonline.co.uk/2024/04/23/pilot-cost-sharing-uk-caa/cessnaskyhawk/",
                       "tags": [
@@ -7789,7 +7789,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-12.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-12.jpg",
                       "label": "Cirrus SR22",
                       "source": "https://www.linearair.com/planes/",
                       "tags": [
@@ -7800,7 +7800,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-13.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-13.jpg",
                       "label": "ICON A5",
                       "source": "https://www.guysgab.com/the-icon-a5-amphibious-personal-aircraft-makes-flying-easy-and-fun/",
                       "tags": [
@@ -7811,7 +7811,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-14.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-14.jpg",
                       "label": "Robinson R44",
                       "source": "https://www.hqaviation.co.uk/",
                       "tags": [
@@ -7822,7 +7822,7 @@ window.PLAYER_MANIFEST = {
                       "clip": null
                     },
                     {
-                      "file": "assets/dreamboard/ride/boats-aviation/boats-aviation-15.jpg",
+                      "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/boats-aviation/boats-aviation-15.jpg",
                       "label": "Cirrus Vision Jet SF50",
                       "source": "https://ngstage.aviationweek.com/business-aviation-week/galleries/latest-business-aircraft-make-their-marks",
                       "tags": [
@@ -7845,7 +7845,7 @@ window.PLAYER_MANIFEST = {
               "descriptor": "What you leave behind",
               "gallery": [
                 {
-                  "file": "assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg",
                   "label": "The mentor a young person never forgets",
                   "description": "Somewhere, a kid tells the story of the one person who believed in them — and that person is you.",
                   "clip": null,
@@ -7856,7 +7856,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-the-mentor-a-young-person-never-forgets.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-feed-the-hungry-in-your-own-city.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-feed-the-hungry-in-your-own-city.jpg",
                   "label": "Feed the hungry in your own city",
                   "description": "A standing table where nobody in your town goes hungry — funded by your family, run by your family.",
                   "clip": null,
@@ -7867,7 +7867,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-feed-the-hungry-in-your-own-city.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-homes-built-by-your-hands-and-your-walle.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-homes-built-by-your-hands-and-your-walle.jpg",
                   "label": "Homes built by your hands and your wallet",
                   "description": "Keys handed to a family who thought they'd never own a home — and your grandkids helped raise the walls.",
                   "clip": null,
@@ -7878,7 +7878,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-homes-built-by-your-hands-and-your-walle.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-hope-for-families-fighting-cancer.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-hope-for-families-fighting-cancer.jpg",
                   "label": "Hope for families fighting cancer",
                   "description": "Families in the hardest fight of their lives, helped by a gift your family gave on purpose.",
                   "clip": null,
@@ -7889,7 +7889,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-hope-for-families-fighting-cancer.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-your-kids-start-life-debt-free.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-your-kids-start-life-debt-free.jpg",
                   "label": "Your kids start life debt-free",
                   "description": "No student loans, no credit-card hole, no financial jar — your children start where you had to climb to.",
                   "clip": null,
@@ -7900,7 +7900,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-your-kids-start-life-debt-free.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/college-paid-for-grandkids.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/college-paid-for-grandkids.jpg",
                   "label": "College paid for — every grandkid",
                   "description": "Each grandchild opens an acceptance letter knowing the education is already handled — because you handled it.",
                   "clip": "legacy-college-paid-grandkid-4s.mp4",
@@ -7911,7 +7911,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-fifty-years-of-marriage-celebrated-big.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-fifty-years-of-marriage-celebrated-big.jpg",
                   "label": "Fifty years of marriage, celebrated big",
                   "description": "A love that lasted, honored by generations — living proof to your grandkids of what's possible.",
                   "clip": null,
@@ -7922,7 +7922,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-fifty-years-of-marriage-celebrated-big.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/story-grandkids-tell.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/story-grandkids-tell.jpg",
                   "label": "The story your grandkids tell about you",
                   "description": "Long after you're gone, your name means courage, generosity, and faith — the inheritance that never spends down.",
                   "clip": "legacy-story-grandkids-tell-4s.mp4",
@@ -7933,7 +7933,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/legacy/well-in-africa.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/well-in-africa.jpg",
                   "label": "A well in Africa with your family's name on it",
                   "description": "A village drinking clean water for the first time — and your grandkids knowing exactly why it happened.",
                   "clip": "legacy-well-in-africa-4s.mp4",
@@ -7944,7 +7944,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "poster extracted from the wired clip (frame at 0.5s)"
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-pass-the-business-down-stronger.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-pass-the-business-down-stronger.jpg",
                   "label": "Pass the business down, stronger",
                   "description": "Your children and grandchildren running something you built — the values and the work ethic passed down with it.",
                   "clip": null,
@@ -7955,7 +7955,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-pass-the-business-down-stronger.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-a-safety-net-under-the-whole-family.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-a-safety-net-under-the-whole-family.jpg",
                   "label": "A safety net under the whole family",
                   "description": "When life hits one of yours — a lost job, a diagnosis, a storm — the family doesn't fall, because you built the net.",
                   "clip": null,
@@ -7966,7 +7966,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-a-safety-net-under-the-whole-family.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/draft-a-family-foundation-that-outlives-you.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/draft-a-family-foundation-that-outlives-you.jpg",
                   "label": "A family foundation that outlives you",
                   "description": "Giving that keeps giving for a hundred years — scholarships, shelters, second chances, with your family's name on the mission.",
                   "clip": null,
@@ -7977,7 +7977,7 @@ window.PLAYER_MANIFEST = {
                   "posterNote": "APPROXIMATE poster: nearest existing gallery photo — this draft choice has no clip/poster of its own yet Poster stored as its own copy (assets/dreamboard/legacy/draft-a-family-foundation-that-outlives-you.jpg) of the matched photo so board-link encoding stays unambiguous."
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-01.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-01.jpg",
                   "label": "Three generations, one park day",
                   "source": "https://weareinamerica.com/gifts-for-mothers-day-214/",
                   "tags": [
@@ -7987,7 +7987,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-02.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-02.jpg",
                   "label": "Three generations together smiling",
                   "source": "https://silviadomingo.com/descubre-que-significa-sonar-con-una-familia-ajena-a-la-tuya/",
                   "tags": [
@@ -7996,7 +7996,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-03.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-03.jpg",
                   "label": "Three generations in the park",
                   "source": "https://www.klimosteo.ru/",
                   "tags": [
@@ -8006,7 +8006,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-04.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-04.jpg",
                   "label": "Three generations, one table",
                   "source": "https://hcprosonline.com/family-gatherings-with-an-elderly-loved-one/",
                   "tags": [
@@ -8016,7 +8016,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-05.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-05.jpg",
                   "label": "Volunteers sharing food with neighbours",
                   "source": "https://www.ishvenues.uk/how-to-host-a-charity-event-that-makes-a-difference/",
                   "tags": [
@@ -8026,7 +8026,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-06.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-06.jpg",
                   "label": "Serving meals, sharing kindness",
                   "source": "https://www.lubyscs.com/about/testimonials/",
                   "tags": [
@@ -8036,7 +8036,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-07.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-07.jpg",
                   "label": "A mentor who listens first",
                   "source": "https://www.bridgefamilycenter.org/youth-teen-services",
                   "tags": [
@@ -8046,7 +8046,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-08.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-08.jpg",
                   "label": "Guidance in the school hallway",
                   "source": "https://www.bostonmagazine.com/sponsor-content/education-insider/",
                   "tags": [
@@ -8056,7 +8056,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-09.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-09.jpg",
                   "label": "Mentor guiding a young learner",
                   "source": "https://skillsgapp.com/blog/rules-for-engaging-underrepresented-youth-in-workforce-development-2-of-3",
                   "tags": [
@@ -8066,7 +8066,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-10.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-10.jpg",
                   "label": "Passing the business down",
                   "source": "https://www.taxrightaccountants.com.au/tax-finance-news-updates",
                   "tags": [
@@ -8076,7 +8076,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-11.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-11.jpg",
                   "label": "Proud family, graduation day",
                   "source": "https://typingadventure.com/career-in-health-care/",
                   "tags": [
@@ -8086,7 +8086,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-12.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-12.jpg",
                   "label": "Graduate surrounded by family pride",
                   "source": "https://www.lovetoknow.com/quotes-quips/special-occasions/thank-you-notes-graduation-gifts",
                   "tags": [
@@ -8096,7 +8096,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-13.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-13.jpg",
                   "label": "Graduation joy, family close",
                   "source": "https://whitestonefinejewelry.com/blogs/news-events/memorable-gifts-for-graduates",
                   "tags": [
@@ -8106,7 +8106,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-14.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-14.jpg",
                   "label": "Proud embrace, graduation moment",
                   "source": "https://www.vbjusa.com/focus-sections/law/experts-call-daca-cancellation-detriment-community/?amp",
                   "tags": [
@@ -8115,7 +8115,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-15.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-15.jpg",
                   "label": "Father teaching son the craft",
                   "source": "https://rodina247.cz/rodinne-tradice-proc-je-dobre-je-vytvaret-a-jak-zacit/",
                   "tags": [
@@ -8125,7 +8125,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-16.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-16.jpg",
                   "label": "Hands learning the family trade",
                   "source": "https://demabrico.it/",
                   "tags": [
@@ -8135,7 +8135,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-17.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-17.jpg",
                   "label": "Big family reunion picnic",
                   "source": "https://francaiseapps.fr/categorie2/page/18/?et_blog",
                   "tags": [
@@ -8145,7 +8145,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-18.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-18.jpg",
                   "label": "Planting a tree for tomorrow",
                   "source": "http://www.stanfordecholab.com/blog",
                   "tags": [
@@ -8155,7 +8155,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-19.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-19.jpg",
                   "label": "Reunion generations at long tables",
                   "source": "http://genealogysstar.blogspot.com/2026/01/what-is-family-genealogical-conundrum.html",
                   "tags": [
@@ -8165,7 +8165,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-20.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-20.jpg",
                   "label": "Volunteers framing a new home",
                   "source": "https://www.habitatqc.org/145.html",
                   "tags": [
@@ -8175,7 +8175,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-21.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-21.jpg",
                   "label": "Building a house, building hope",
                   "source": "https://lubbockhabitat.org/about",
                   "tags": [
@@ -8185,7 +8185,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-22.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-22.jpg",
                   "label": "Volunteers raising the walls",
                   "source": "https://www.wagnerreese.com/blog/wagner-reese-participates-in-habitat-for-humanity/",
                   "tags": [
@@ -8195,7 +8195,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-23.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-23.jpg",
                   "label": "Anniversary cake, decades of love",
                   "source": "https://www.1800.or.kr/sub_01/3120?sst=wr_hit&page=23",
                   "tags": [
@@ -8205,7 +8205,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-24.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-24.jpg",
                   "label": "A lifetime love, family watching",
                   "source": "https://projetonoivinha.com.br/bodas-de-diamante-casal-celebra-75-anos-de-casamento-ao-lado-dos-filhos-netos-e-bisnetos/",
                   "tags": [
@@ -8215,7 +8215,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-25.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-25.jpg",
                   "label": "Seventy years, honoured together",
                   "source": "https://songdep.com.vn/xuc-dong-khoanh-khac-vo-chong-u90-o-hung-yen-ky-niem-70-nam-ben-nhau-d27439.html",
                   "tags": [
@@ -8225,7 +8225,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-26.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-26.jpg",
                   "label": "Coach teaching young players",
                   "source": "https://unicervantes.edu.co/pregrado/administracion-deportiva/",
                   "tags": [
@@ -8235,7 +8235,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-27.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-27.jpg",
                   "label": "Coach and players, game plan",
                   "source": "https://www.usf.edu/education/for-students/undergraduate/athletic-coaching-and-physical-activity-leadership.aspx",
                   "tags": [
@@ -8245,7 +8245,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-28.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-28.jpg",
                   "label": "Holding hands, still smiling",
                   "source": "https://caringene.com/blog/how-to-find-dementia-care-in-kent-wa",
                   "tags": [
@@ -8255,7 +8255,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-29.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-29.jpg",
                   "label": "Community cleanup, everyone pitching in",
                   "source": "https://voluntouring.org/2024/09/20/today-is-world-cleanup-day-2024/",
                   "tags": [
@@ -8265,7 +8265,7 @@ window.PLAYER_MANIFEST = {
                   ]
                 },
                 {
-                  "file": "assets/dreamboard/legacy/legacy-30.jpg",
+                  "file": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/legacy-30.jpg",
                   "label": "Hands held for a lifetime",
                   "source": "http://www.artofit.org/image-gallery/430164201915362197/%D0%9F%D1%80%D0%B0%D0%B2%D0%B0-%D0%B8-%D0%BB%D1%8C%D0%B3%D0%BE%D1%82%D1%8B-%D0%BF%D0%B5%D0%BD%D1%81%D0%B8%D0%BE%D0%BD%D0%B5%D1%80%D0%BE%D0%B2-%D0%BA%D0%BE%D1%82%D0%BE%D1%80%D1%8B%D0%B5-%D0%B7%D0%BD%D0%B0%D1%8E%D1%82-%D0%B4%D0%B0%D0%BB%D0%B5%D0%BA%D0%BE-%D0%BD%D0%B5-%D0%B2%D1%81%D0%B5-%D0%BE-%D0%BD%D0%B8%D1%85-%D1%81%D1%82%D0%B0%D1%80%D0%B0%D1%8E%D1%82%D1%81%D1%8F-%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D1%82%D1%8C/",
                   "tags": [
@@ -8306,21 +8306,21 @@ window.PLAYER_MANIFEST = {
           "typedValidation": "You typed your own — even better. Nobody can dream your dream for you. And if you can picture it clearly enough to write it down, you can build toward it.",
           "audio": {
             "responses": {
-              "ride": "assets/audio/i10-ride.mp3",
-              "home": "assets/audio/i10-home.mp3",
-              "escape": "assets/audio/i10-escape.mp3",
-              "calendar": "assets/audio/i10-calendar.mp3",
-              "legacy": "assets/audio/i10-legacy.mp3",
-              "typed": "assets/audio/i10-typed.mp3"
+              "ride": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-ride.mp3",
+              "home": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-home.mp3",
+              "escape": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-escape.mp3",
+              "calendar": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-calendar.mp3",
+              "legacy": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-legacy.mp3",
+              "typed": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-typed.mp3"
             },
-            "boardComplete": "assets/audio/i10-complete.mp3",
+            "boardComplete": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i10-complete.mp3",
             "audioNote": "Recorded 22 Nov 2026 (TTS avocado_v2:MAI_03) from the Batch 3 DRAFT lines (Rob's markup pending). A category's line plays when its validation first appears; the board-complete line plays when the finished board renders."
           },
-          "clipBase": "assets/dreamboard/clips/",
+          "clipBase": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/clips/",
           "clipNote": "Final load (5 Dec 2026): all 127 manifest-referenced produced clips copied from ~/workspace/your_files/dream-board-clips/ into assets/dreamboard/clips/ (598.9 MB total: homes 16s x30, ride 77, escape 12, calendar 5, legacy 3). Grid renders posters only; a pick's clip plays on the full-screen pick view.",
           "dreamNameClips": {
             "note": "Dream-name spoken validation (bank index, 3 Dec 2026): the s07 dream line is assembled from the viewer's OWN board picks — frag-head + ride clip + frag-mid + home clip (both picks); frag-head + ride clip + frag-tail (ride only); frag-head + home-mid clip + frag-tail (home only); fallback-board (neither). Clips live in assets/dreamname/ (copied from ~/workspace/your_files/dream-name-clips/, mp3). Playback chains the clips' ended events, so the assembled line runs at each clip's REAL duration — never a fixed window; the film stays muted until the chain actually ends (safety cap 9s).",
-            "base": "assets/dreamname/",
+            "base": "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamname/",
             "fragHead": "frag-head.mp3",
             "fragMid": "frag-mid.mp3",
             "fragTail": "frag-tail.mp3",
@@ -8386,7 +8386,7 @@ window.PLAYER_MANIFEST = {
             }
           ],
           "blueValidation": "Fair enough — take a look around first. Just remember: your spot doesn’t freeze while you think it over, and anyone who acts while you wait stacks ahead of you. Below are straight answers to the biggest questions people ask — and since {inviterFirst} already has your recap, expect a quick call or text to see what stood out (or reach out to {inviterFirst} first when you’re ready).",
-          "blueAudio": "assets/audio/i11-blue.mp3",
+          "blueAudio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i11-blue.mp3",
           "blueAudioNote": "Re-rendered 30 Nov 2026 (B40) to Rob’s new blue copy in the house narrator voice (avocado_v2:MAI_03, /opt/hatch/bin/tts), ASR-verified against the copy. The two inviter-name slots are spoken generically (“the person who shared this with you”) because the clip is one flat file for every inviter’s link — the written box substitutes the actual first name at runtime. Per-inviter fork-blue clips are a flagged follow-up if Rob wants literal word-for-word on personal links.",
           "redValidation": "Smart move — let’s lock in your spot. {inviterFirst} has already been notified and has your recap ready to help you get started smoothly. Complete your setup below, and expect a quick call or text from {inviterFirst} to welcome you aboard and answer any quick questions.",
           "redNote": "RED PATH NOTE (final film, 5 Dec 2026): the redValidation text box is TEXT ONLY - the film's own spoken red response plays in the s07 tail immediately after a red tap (Chris's benediction, s07-local 258.24-266.0, then the music tail and motto end card), so no spoken duplicate is rendered. The box sits on the ENROLLMENT screen, which follows when s07 ends.",
@@ -8445,7 +8445,7 @@ window.PLAYER_MANIFEST = {
         "clipAt": 104.82,
         "muteEnd": 105.22
       },
-      "clipBase": "assets/sender/",
+      "clipBase": "https://thewayout-media.thewayoutlife.workers.dev/assets/sender/",
       "clipTemplate": "sender-{ref}-aria.mp3",
       "nameRefs": [
         "randy",
@@ -8468,7 +8468,7 @@ window.PLAYER_MANIFEST = {
       "branch": "low",
       "startAt": 18.78,
       "resumeAt": 28.7,
-      "src": "assets/audio/i09-recap-low.mp3",
+      "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-recap-low.mp3",
       "text": "Hold on to that number. Cash back is just the beginning. We're taking money away from the financial matrix and giving it back to families instead. And that's just your first step out of the jar. Leveraging that money toward your wealth savings and wealth building can turn even a small amount into freedom. The people in your network bring their own spending with them, and they stack underneath you, not over you. That's the way out of the jar."
     }
   },
