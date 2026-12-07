@@ -2585,7 +2585,10 @@
     signpostPending = partForSection(sec.id);
     senderSwap.done = false;
     senderSwap.clipPlayed = false;
-    if (sec.id === "s07") preloadDreamChain();
+    if (recapSwap.active) cancelRecapSwap();
+    recapSwap.done = false;
+    recapSwap.clipPlayed = false;
+    if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); }
   }
 
   function updateProgress() {
@@ -3008,6 +3011,7 @@
     stopNarration();
     stopSpokenAudio();
     stopDreamChain();
+    stopRecapSwapClip();
   }
 
   /* Play clips back-to-back (e.g. the calculator readback chain). */
@@ -3571,6 +3575,169 @@
     } else if (ct >= w.muteEnd && senderSwap.active) {
       restoreSenderAudio();
       senderSwap.done = true;
+    }
+  }
+
+  /* ---------------- s07 recap LOW-RESULT swap (Rob, 6 Dec 2026, late) ----
+     Manifest-driven (personalization.recapSwap): for a viewer whose
+     calculator branch is "low" (calculatorBranch(): top-rate result
+     under $30/mo — Dawson's $5 + $5 test case), the film's s07 recap
+     block ("Hold on to that number. / In about a minute, I'm going to
+     set it right next to the price of starting. / Watch which one's
+     bigger. / The average member gets back $52.80 a month in perks.",
+     s07-local 18.86-28.62 in the shipped film) is a losing frame: the
+     price dwarfs a tiny number by design. Rob's variant (dictated
+     23:22, purpose-and-profit framing) replaces it. The variant runs
+     ~26s against the block's ~10s, so a mute-window swap cannot hold
+     it — the film PAUSES at startAt (18.78, just before "Hold"), the
+     clip plays over the held reveal card (the viewer's own number,
+     REWARDS label and, for this branch, the "THAT'S WHERE YOU START"
+     line are all on screen), and on the clip's end the film seeks to
+     resumeAt (28.70) and resumes, landing on the silent "THAT'S NOT
+     THE ONLY THING YOU SHOWED US" card and the pick line at 29.80.
+     Nothing is buried and no film timing shifts. Standard and skipped
+     paths never arm it. A viewer action that stops the clip (Play tap
+     -> playVideo -> stopAuxAudio) aborts the swap quietly and the
+     film's own block plays — viewer intent wins. */
+  var recapSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false };
+  var recapAudio = null, recapToken = 0, recapTimer = null;
+  function recapSwapCfg() {
+    var p = S.manifest && S.manifest.personalization && S.manifest.personalization.recapSwap;
+    return (p && p.active && p.src) ? p : null;
+  }
+  function recapSwapEligible() {
+    var mo = calcResultMonthly();
+    return mo != null && calculatorBranch(mo) === "low";
+  }
+  function stopRecapSwapClip() {
+    recapToken++;
+    if (recapTimer) { clearTimeout(recapTimer); recapTimer = null; }
+    if (recapAudio) {
+      try { recapAudio.pause(); } catch (e) { /* already gone */ }
+      recapAudio = null;
+    }
+  }
+  function preloadRecapSwap() {
+    var cfg = recapSwapCfg();
+    if (!cfg || recapSwap.preloaded || typeof window.Audio !== "function") return;
+    if (!recapSwapEligible()) return;
+    recapSwap.preloaded = true;
+    try { var a = new window.Audio(); a.preload = "auto"; a.src = cfg.src; } catch (e) { /* best-effort */ }
+  }
+  function finishRecapSwap() {
+    /* Clip over (or unrecoverable): land past the block and resume. */
+    var cfg = recapSwapCfg();
+    if (!cfg) { recapSwap.active = false; return; }
+    recapSwap.finishing = true;
+    stopRecapSwapClip();
+    recapSwap.active = false;
+    recapSwap.done = true;
+    recapSwap.finishing = false;
+    try { if (video && video.currentTime < cfg.resumeAt) video.currentTime = cfg.resumeAt; } catch (e) { /* shim */ }
+    playVideo();
+  }
+  function abortRecapSwap() {
+    /* The clip was stopped from outside (viewer intent) while the
+       film is already playing: the film's own block owns the moment;
+       never re-fire. */
+    stopRecapSwapClip();
+    recapSwap.active = false;
+    recapSwap.done = true;
+  }
+  function cancelRecapSwap() {
+    /* Section changed under the swap: stop the clip, drop the hold.
+       The incoming section's own load path owns playback from here. */
+    stopRecapSwapClip();
+    recapSwap.active = false;
+    recapSwap.done = false;
+    recapSwap.clipPlayed = false;
+  }
+  function playRecapSwapClip(cfg) {
+    /* AUDIO FOCUS: take the audio from every other auxiliary voice. */
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
+    stopRecapSwapClip();
+    var token = ++recapToken;
+    var called = false;
+    function finishOnce() {
+      if (called || token !== recapToken) return;
+      called = true;
+      finishRecapSwap();
+    }
+    recapSwap.clipPlayed = true;
+    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    try {
+      var a = new window.Audio(cfg.src);
+      recapAudio = a;
+      var startedAt = Date.now();
+      /* Duration-aware watchdog (the playSpokenClip pattern, sized
+         for a ~26s clip): real duration + 2.5s of grace once known,
+         a 60s absolute cap behind it. finishOnce pauses the clip
+         first (inside finishRecapSwap's stop), so the watchdog can
+         shorten the hold but can never overlap the resumed film. */
+      var tick = function () {
+        if (called || token !== recapToken) return;
+        if (a.ended) { finishOnce(); return; }
+        var elapsed = Date.now() - startedAt;
+        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+        if (dur) {
+          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
+        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
+        if (elapsed >= 60000) { finishOnce(); return; }
+        recapTimer = setTimeout(tick, 250);
+        if (recapTimer && typeof recapTimer.unref === "function") recapTimer.unref();
+      };
+      recapTimer = setTimeout(tick, 250);
+      if (recapTimer && typeof recapTimer.unref === "function") recapTimer.unref();
+      a.addEventListener("ended", finishOnce);
+      a.addEventListener("error", finishOnce);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { finishOnce(); });
+    } catch (e) { finishOnce(); }
+  }
+  function syncRecapSwap() {
+    var cfg = recapSwapCfg();
+    if (!cfg || !video || !S.manifest) { if (recapSwap.active) cancelRecapSwap(); return; }
+    var sec = currentSection();
+    if (!sec || sec.id !== (cfg.section || "s07")) { if (recapSwap.active) cancelRecapSwap(); return; }
+    var ct = video.currentTime;
+    if (recapSwap.active) {
+      if (ct < cfg.startAt - 0.5 || ct >= cfg.resumeAt) {
+        /* The playhead left the window while the clip held the film
+           (a viewer seek): the seek owns the moment — stop the clip,
+           stand down, and leave playback as the viewer set it (a
+           paused film resumes: the hold was ours, not theirs). */
+        var wasHeld = !!video.paused;
+        stopRecapSwapClip();
+        recapSwap.active = false;
+        recapSwap.done = true;
+        if (wasHeld) playVideo();
+        return;
+      }
+      if (!recapAudio && !recapSwap.finishing) {
+        /* The clip died without finishing (an outside stopAuxAudio —
+           a Play tap, a card, a section nav): if the film is playing,
+           its own block owns the moment; if it is still held, land
+           the designed resume rather than sit in silence. */
+        if (video.paused) finishRecapSwap(); else abortRecapSwap();
+      }
+      return;
+    }
+    if (recapSwap.done) {
+      if (ct < cfg.startAt - 1) recapSwap.done = false; // scrubbed back: re-arm
+      return;
+    }
+    if (ct >= cfg.resumeAt) { recapSwap.done = true; return; } // window passed (seek or standard path)
+    if (ct >= cfg.startAt && !video.paused && recapSwapEligible()) {
+      recapSwap.active = true;
+      try { video.pause(); } catch (e) { /* shim */ }
+      playIntent = false;
+      try {
+        $("btn-playpause").textContent = "\u25B6 Play";
+        var bb = $("btn-playpause-board"); if (bb) bb.textContent = "\u25B6";
+      } catch (e) { /* label is cosmetic */ }
+      playRecapSwapClip(cfg);
     }
   }
 
@@ -5027,23 +5194,75 @@
           updateSubjectUI();
         }
 
-        /* ---------- subcategory chips: an overlay ON the stage -----
-           Zero layout height, so the Ride stage is exactly as tall as
-           every other subject's (D1/D2). */
+        /* ---------- category dropdown: an overlay ON the stage ---
+           B67 (Rob, 6 Dec 2026): the subcategory chip strip is
+           retired. On his Mac the strip would not scroll, so the
+           later Ride types (Boats & Aviation among them) were
+           unreachable, and the pills did not read as a control.
+           In their place: ONE obvious dropdown at the top of the
+           step — a labelled button ("Type: Classic Cars ▾") that
+           opens a panel listing every type in the data. A tap on a
+           row jumps the gallery to that type (setSubcategory, the
+           same jump the chips made); the panel closes on the pick,
+           on a tap anywhere else (the backdrop takes it), or on
+           Escape. Zero layout height, like the chips before it, so
+           the Ride stage stays exactly as tall as every other
+           subject's (D1/D2). Any subject whose data grows
+           subcategories gets the same control. */
         if (cat.subcategories && cat.subcategories.length) {
-          /* B62: flag the column so the position counter can drop
-             below the chip row (gate fix 2) — no chip is ever cut
-             by the counter badge. */
+          /* the counter still steps below the control (was: chips) */
           stageCol.classList.add("has-chips");
-          var chips = el("div", "b2-chips");
+          var curSub = activeSubcat(cat);
+          var catBackdrop = el("div", "b2-catmenu-backdrop");
+          catBackdrop.hidden = true;
+          var catMenu = el("div", "b2-catmenu");
+          var catBtn = el("button", "b2-catmenu-btn");
+          catBtn.setAttribute("aria-haspopup", "true");
+          catBtn.setAttribute("aria-expanded", "false");
+          catBtn.setAttribute("aria-label",
+            "Choose a type — currently " + (curSub ? curSub.title : ""));
+          catBtn.appendChild(el("span", "b2-catmenu-tag", "Type:"));
+          catBtn.appendChild(el("span", "b2-catmenu-current", curSub ? curSub.title : ""));
+          var catCaret = el("span", "b2-catmenu-caret", "▾");
+          catCaret.setAttribute("aria-hidden", "true");
+          catBtn.appendChild(catCaret);
+          var catPanel = el("div", "b2-catmenu-panel");
+          catPanel.hidden = true;
+          catPanel.setAttribute("role", "menu");
+          catPanel.setAttribute("aria-label", "Types");
           cat.subcategories.forEach(function (s) {
-            var rb = el("button", "rail-btn", s.title);
-            rb.dataset.sub = s.id;
-            if (activeSub[cat.id] === s.id) rb.classList.add("active");
-            rb.addEventListener("click", function () { setSubcategory(cat, s.id); });
-            chips.appendChild(rb);
+            var row = el("button", "b2-catmenu-row");
+            row.dataset.sub = s.id;
+            if (activeSub[cat.id] === s.id) row.classList.add("current");
+            row.appendChild(el("span", "b2-catmenu-name", s.title));
+            row.appendChild(el("span", "b2-catmenu-count", String((s.gallery || []).length)));
+            if (activeSub[cat.id] === s.id) row.appendChild(el("span", "b2-catmenu-check", "✓"));
+            row.addEventListener("click", function () { closeCatMenu(); setSubcategory(cat, s.id); });
+            catPanel.appendChild(row);
           });
-          stageCol.appendChild(chips);
+          var closeCatMenu = function () {
+            catPanel.hidden = true;
+            catBackdrop.hidden = true;
+            catBtn.setAttribute("aria-expanded", "false");
+          };
+          var openCatMenu = function () {
+            catPanel.hidden = false;
+            catBackdrop.hidden = false;
+            catBtn.setAttribute("aria-expanded", "true");
+          };
+          catBtn.addEventListener("click", function () {
+            if (catPanel.hidden) openCatMenu(); else closeCatMenu();
+          });
+          catBackdrop.addEventListener("click", closeCatMenu);
+          var catMenuKey = function (ev) {
+            if (ev.key === "Escape") { ev.preventDefault(); closeCatMenu(); }
+          };
+          catBtn.addEventListener("keydown", catMenuKey);
+          catPanel.addEventListener("keydown", catMenuKey);
+          catMenu.appendChild(catBtn);
+          stageCol.appendChild(catBackdrop);
+          stageCol.appendChild(catMenu);
+          stageCol.appendChild(catPanel);
         }
 
         /* ---------- main stage -------------------------------------- */
@@ -7076,7 +7295,7 @@
     buildAcro();
     buildDemo();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); requestAnimationFrame(chipLoop); };
     var signpostEl = $("signpost");
     if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
