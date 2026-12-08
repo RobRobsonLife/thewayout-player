@@ -6003,6 +6003,7 @@
           var nxt = el("button", "dream-stage-nav next", "›");
           nxt.setAttribute("aria-label", "Next dream");
           if (focus >= list.length) { nxt.disabled = true; nxt.classList.add("off"); }
+          if (!boardAdvanced) nxt.classList.add("pulse");
           nxt.addEventListener("click", function () { flip(1); });
           stage.appendChild(prev);
           stage.appendChild(nxt);
@@ -6017,7 +6018,16 @@
              Calendar's first dream, until the viewer's first
              advance, a one-line teach hint sits by the arrow. */
           if (!isCustomFocus() && focus < list.length) {
-            stage.appendChild(el("div", "dream-nav-label", NAV_LABELS[cat.id] || "More dreams"));
+            /* NAVBUG fix (8 Dec 2026): the label pill is a real
+               button wired to the same advance as the arrow. It
+               used to be a pointer-events:none div — the words a
+               first-time viewer naturally taps ("More dream days")
+               were dead, and taps fell through to the photo/video
+               and did nothing (Wendy Shipley, live viewer). */
+            var navLab = el("button", "dream-nav-label", NAV_LABELS[cat.id] || "More dreams");
+            navLab.setAttribute("aria-label", "Next dream");
+            navLab.addEventListener("click", function () { flip(1); });
+            stage.appendChild(navLab);
           }
           if (cat.id === "calendar" && focus === 0 && !boardAdvanced) {
             stage.appendChild(el("div", "dream-nav-hint",
@@ -6131,6 +6141,27 @@
           validationDismissed = true;
           renderStage();
           updateValidation();
+          /* NAVBUG fix 2 (8 Dec 2026): refreshStep owns the Choose
+             button's state, but flip never called it (its focus-pull
+             would undo the flip) — so after picking a dream and
+             flipping to another, the button stayed disabled on
+             "This is your pick ✓" and the viewer could NOT change
+             her pick. Re-apply refreshStep's button state here,
+             without the focus pull. */
+          if (pickBtn) {
+            var enF = entries[cat.id];
+            var stageIsCustomPickF = !!(isCustomFocus() && (enF.upload || (enF.text && !enF.photo)));
+            if (stageIsCustomPickF || (stageItem && enF.photo && enF.photo.file === stageItem.file)) {
+              pickBtn.disabled = true;
+              pickBtn.textContent = "This is your pick ✓";
+            } else if (isCustomFocus() && !enF.upload && !enF.text) {
+              pickBtn.disabled = false;
+              pickBtn.textContent = "Add your own dream";
+            } else {
+              pickBtn.disabled = false;
+              pickBtn.textContent = "Choose this Dream";
+            }
+          }
         }
         /* B64 (6 Dec 2026) — the stage drag, rebuilt (supersedes the
            B50 end-delta swipe). Rob filmed a viewer swiping the photo

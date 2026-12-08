@@ -2423,30 +2423,49 @@ body.board-mode .transport-menu .speed-toggle {
 /* --- Ride subcategory chips drop below the overlaid top bar --- */
 .card-step .b2-chips { top: 54px; }
 
-/* --- big labelled arrows: 56px frosted circles that read
-   against any photo; at a sequence end the arrow hides (it used
-   to sit dimmed at .3 — a first-time viewer read it as
-   decoration, not as a dead end) --- */
+/* --- big labelled arrows: at a sequence end the arrow hides
+   (it used to sit dimmed at .3 — a first-time viewer read it as
+   decoration, not as a dead end). NAVBUG fix (8 Dec 2026): the
+   next arrow grows to 68px in the brand azure gradient with a
+   gentle pulse until the first advance, and the "More ..." label
+   pill is a live button (it was a pointer-events:none div whose
+   taps fell through to the photo and did nothing) --- */
 .card-step .dream-stage-nav {
-  width: 56px; height: 56px; font-size: 2rem;
+  width: 68px; height: 68px; font-size: 2.3rem;
   background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .3);
   box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .card-step .dream-stage-nav.prev { left: 12px; }
-.card-step .dream-stage-nav.next { right: 12px; }
+.card-step .dream-stage-nav.next {
+  right: 12px;
+  background: linear-gradient(160deg, #38BDF8, #007AFF);
+  border-color: rgba(255, 255, 255, .55); color: #fff;
+  box-shadow: 0 6px 22px rgba(0, 122, 255, .5);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+@keyframes boardNavPulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, .55), 0 6px 22px rgba(0, 122, 255, .5); }
+  70% { box-shadow: 0 0 0 16px rgba(56, 189, 248, 0), 0 6px 22px rgba(0, 122, 255, .5); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 6px 22px rgba(0, 122, 255, .5); }
+}
+.card-step .dream-stage-nav.next.pulse { animation: boardNavPulse 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card-step .dream-stage-nav.next.pulse { animation: none; }
+}
 .card-step .dream-stage-nav.off { opacity: 0; visibility: hidden; pointer-events: none; }
 .dream-nav-label {
-  position: absolute; top: 50%; transform: translateY(-50%); right: 80px; z-index: 4;
-  font-size: .8rem; font-weight: 800; color: var(--paper); white-space: nowrap;
-  background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .22);
-  padding: 7px 12px; border-radius: 999px;
+  position: absolute; top: 50%; transform: translateY(-50%); right: 92px; z-index: 4;
+  font-family: inherit; font-size: .85rem; font-weight: 800; color: var(--paper); white-space: nowrap;
+  background: rgba(5, 7, 10, .62); border: 1px solid rgba(56, 189, 248, .65);
+  padding: 10px 14px; border-radius: 999px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  pointer-events: none;
+  pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .dream-nav-hint {
-  position: absolute; top: calc(50% + 44px); right: 12px; z-index: 4;
-  max-width: 248px; text-align: left;
+  position: absolute; top: calc(50% + 50px); right: 12px; z-index: 4;
+  max-width: 232px; text-align: left;
   font-size: .78rem; font-weight: 700; line-height: 1.35; color: var(--paper);
   background: rgba(5, 7, 10, .62); border: 1px solid rgba(255, 255, 255, .22);
   padding: 8px 12px; border-radius: 12px;
