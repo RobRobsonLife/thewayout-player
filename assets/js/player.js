@@ -57,7 +57,11 @@
        button sent him to Kevin's holding page — "as if I didn't have a
        live enrollment link in the system" — because the button was
        built from the Kevin template and never knew about ours. */
-    enroll: (params.get("enroll") || "").trim()
+    enroll: (params.get("enroll") || "").trim(),
+    /* I-00 v7 (8 Dec 2026): the link's country picks the hook's Dream
+       wording — "North American Dream" for Canada (?country=CA),
+       "American Dream" otherwise. */
+    country: (params.get("country") || "").trim()
   };
   if (viewer.enroll && viewer.enroll.indexOf("https://") !== 0) viewer.enroll = "";
   /* The one place the enrollment action's address is decided: the
@@ -703,7 +707,7 @@
   var OUTBOX_KEY = "twayout.player.outbox.v1";
   var PLAYER_VERSION = "v1";
   var TAP_NAMES = {
-    "I-01": "belief", "I-04": "jar_lids",
+    "I-00": "hook", "I-01": "belief", "I-04": "jar_lids",
     "I-09": "calculator", "I-10": "dreamboard", "I-11": "fork"
   };
 
@@ -2663,7 +2667,10 @@
     if (recapSwap.active) cancelRecapSwap();
     recapSwap.done = false;
     recapSwap.clipPlayed = false;
-    if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); }
+    if (hookTie.active) cancelHookTieback();
+    hookTie.done = false;
+    hookTie.clipPlayed = false;
+    if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); preloadHookTieback(); }
   }
 
   function updateProgress() {
@@ -2813,6 +2820,306 @@
       }
       playVideo();
     }
+  }
+
+  /* ---------------- opening hook (I-00, 7 Dec 2026) ----------------
+   * Rob's pre-s01 hook: a spoken, personalized opening (his script of
+   * record, hook-spec-rob-20261207.md) played over a statement-style
+   * stage, ending in the I-00 choice card. The hook is NOT a section:
+   * it lives in the manifest's top-level "hook" block, runs in the
+   * pause window between the start tap and Section 1 (s01 is loaded
+   * and held at its start), and its card is an ordinary interaction
+   * in every framework sense — recordAnswer, validations, the
+   * auto-continue watcher, the card-safety net — with timing mode
+   * "prelude": closing it starts the film instead of advancing a
+   * section. While the spoken hook plays, the interaction is PENDING
+   * (the B41 pattern), so the transport, the watchdog and the section
+   * triggers all stand down exactly as they do for a lead-in clip.
+   * The welcome stitch does NOT run on a hook start — the hook's own
+   * spoken line carries both names (the stitch remains the opening
+   * for any manifest without a hook block, byte-identical). */
+  function hookIt() {
+    var h = S.manifest && S.manifest.hook;
+    return (h && h.id && h.spoken && h.spoken.body) ? h : null;
+  }
+
+  /* The hook chain player: the dream-chain pattern (advance on each
+     clip's own 'ended'; a per-clip leash of real duration + 3s once
+     metadata is known, 8s before that; a 120s total cap) sized for a
+     ~60s spoken passage instead of a 3s name line. The LAST clip is
+     the body (or the single fallback line): while it plays, its
+     currentTime drives the statement-stage cues via onBodyTick. A
+     clip that errors advances silently — a missing name clip costs
+     nothing and can never wedge the opening. */
+  var hookAudio = null, hookChainState = null;
+  function stopHookChain() {
+    var st = hookChainState;
+    hookChainState = null;
+    if (st) st.cancel();
+    if (hookAudio) {
+      try { hookAudio.pause(); } catch (e) { /* already gone */ }
+      hookAudio = null;
+    }
+  }
+  /* HARD STOP for a narration clip (Rob, 7 Dec 2026 — two voices
+     heard over each other when a choice was tapped while the hook
+     card's question was still sounding): stopNarration's pause alone
+     leaves a mid-clip element whose pending play() can still sound
+     it late on some browsers. This silences the clip outright —
+     pause, rewind, and release the source — so it can never sound
+     again, late or otherwise. */
+  function silenceNarrationHard() {
+    var a = narrationAudio;
+    stopNarration();
+    if (a) {
+      try { a.pause(); } catch (e) { /* already gone */ }
+      try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
+      try { a.removeAttribute("src"); a.load(); } catch (e) { /* best-effort */ }
+    }
+  }
+  function playHookChain(urls, onBodyTick, done) {
+    /* AUDIO FOCUS: the hook takes the audio from every other voice,
+       including the hook's own tie-back clip — one hook voice at a
+       time, always. */
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
+    stopHookChain();
+    stopHookTiebackClip();
+    var state = { finished: false, cap: null, leash: null, tickTimer: null, cancel: null };
+    hookChainState = state;
+    function clearTimers() {
+      if (state.cap) { clearTimeout(state.cap); state.cap = null; }
+      if (state.leash) { clearTimeout(state.leash); state.leash = null; }
+      if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+    }
+    state.cancel = function () {
+      if (state.finished) return;
+      state.finished = true;
+      clearTimers();
+      if (hookAudio) { try { hookAudio.pause(); } catch (e) { /* already gone */ } hookAudio = null; }
+    };
+    function finishOnce() {
+      if (state.finished) return;
+      state.finished = true;
+      clearTimers();
+      if (hookAudio) { try { hookAudio.pause(); } catch (e) { /* already gone */ } hookAudio = null; }
+      if (hookChainState === state) hookChainState = null;
+      if (done) done();
+    }
+    state.cap = setTimeout(finishOnce, 120000);
+    if (state.cap && typeof state.cap.unref === "function") state.cap.unref();
+    var lastIdx = (urls || []).length - 1;
+    function step(list, idx) {
+      if (state.finished) return;
+      if (!list.length) { finishOnce(); return; }
+      if (typeof window.Audio !== "function") { finishOnce(); return; }
+      try {
+        var a = new window.Audio(list[0]);
+        hookAudio = a;
+        var advanced = false;
+        var advance = function () {
+          if (state.finished || advanced) return;
+          advanced = true;
+          if (state.leash) { clearTimeout(state.leash); state.leash = null; }
+          if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+          if (hookAudio === a) { try { a.pause(); } catch (e) { /* already gone */ } hookAudio = null; }
+          step(list.slice(1), idx + 1);
+        };
+        state.leash = setTimeout(advance, 8000);
+        if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
+        a.addEventListener("loadedmetadata", function () {
+          if (a.duration && isFinite(a.duration)) {
+            if (state.leash) clearTimeout(state.leash);
+            state.leash = setTimeout(advance, a.duration * 1000 + 3000);
+            if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
+          }
+        });
+        a.addEventListener("ended", function () {
+          if (advanced) return;
+          advanced = true;
+          if (state.leash) { clearTimeout(state.leash); state.leash = null; }
+          if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+          step(list.slice(1), idx + 1);
+        });
+        a.addEventListener("error", advance);
+        if (idx === lastIdx && onBodyTick) {
+          var tickFn = function () {
+            if (state.finished || advanced) return;
+            try { onBodyTick(a.currentTime || 0, a); } catch (e) { /* cues are cosmetic */ }
+            state.tickTimer = setTimeout(tickFn, 200);
+            if (state.tickTimer && typeof state.tickTimer.unref === "function") state.tickTimer.unref();
+          };
+          state.tickTimer = setTimeout(tickFn, 150);
+          if (state.tickTimer && typeof state.tickTimer.unref === "function") state.tickTimer.unref();
+        }
+        var p = a.play();
+        if (p && p.catch) p.catch(advance);
+      } catch (e) { step(list.slice(1), idx + 1); }
+    }
+    step((urls || []).slice(), 0);
+  }
+
+  /* Assembly (the spoken-names rule — SILENT SKIP everywhere): the
+     greeting clip exists only for a viewer whose first name is in the
+     clips index AND whose hook_hi clip was rendered into the bank;
+     the inviter stem likewise. A known name with an unknown inviter
+     gets the generic stem ("Someone flagged this for you"); a viewer
+     with neither gets the single pre-rendered fallback line, exactly
+     as the dream bank falls back to fallback-board.mp3. A clip the
+     bank doesn't hold errors and advances — the body always plays. */
+  /* I-00 v8 (8 Dec 2026): the link's country picks the Dream wording —
+     Canada hears "North American Dream" in the hook's full/fallback
+     clips and on its stage lines. */
+  function hookCountryCA() {
+    var c = (viewer.country || "").trim().toUpperCase();
+    return c === "CA" || c === "CANADA";
+  }
+  function hookStageLines(vis) {
+    if (hookCountryCA() && vis.linesCA) return vis.linesCA;
+    return vis.lines || [];
+  }
+
+  /* Assembly (v8 — Rob's dictated hook, 8 Dec 2026): ONE flowing
+     personalized piece. The greeting clip ("<Name> — hi <Name>.")
+     plays only for a covered viewer name; the remainder is a single
+     per-inviter render because the inviter is named twice inside it.
+     No covered name: the fallback clip splices the neutral "Hi."
+     greeting onto the same remainder. No known inviter either: the
+     generic remainder (no second inviter mention). Canadian links
+     take the -ca renders throughout. Cues are measured per delivered
+     clip (the chain's LAST clip) and keyed in visuals.cuesByKey. */
+  function hookChainUrls(h) {
+    var cfg = h.spoken;
+    var vis = h.visuals || {};
+    var ca = hookCountryCA();
+    var nk = spokenNameKey(), ik = spokenInviterKey();
+    var covered = !!(nk && spoken.indexLoaded && spoken.names && spoken.names.indexOf(nk) >= 0 && cfg.hiTemplate);
+    var knownInv = !!(ik && cfg.inviterKeys && cfg.inviterKeys.indexOf(ik) >= 0);
+    var urls = [], key;
+    if (covered && knownInv) {
+      urls = [cfg.hiTemplate.replace("{name}", encodeURIComponent(nk)),
+        (ca ? cfg.fullTemplateCA : cfg.fullTemplate).replace("{inviter}", encodeURIComponent(ik))];
+      key = ik;
+    } else if (covered) {
+      urls = [cfg.hiTemplate.replace("{name}", encodeURIComponent(nk)),
+        ca ? cfg.fullGenericCA : cfg.fullGeneric];
+      key = "generic";
+    } else if (knownInv) {
+      urls = [(ca ? cfg.fbTemplateCA : cfg.fbTemplate).replace("{inviter}", encodeURIComponent(ik))];
+      key = "fb-" + ik;
+    } else {
+      urls = [ca ? cfg.fbGenericCA : cfg.fbGeneric];
+      key = "fb-generic";
+    }
+    var cues = null;
+    if (vis.cuesByKey) cues = vis.cuesByKey[(ca ? "ca:" : "") + key] || null;
+    if (!cues) cues = vis.cues || [];
+    return { urls: urls, cues: cues };
+  }
+
+  /* The statement stage: navy ground, extra-bold italic lines in the
+     house system, one blue word per line, the spoken numbers lighting
+     as they are spoken. Lines and cue times are manifest data
+     (hook.visuals), measured from the shipped body render's own word
+     timestamps — the stage is a pure function of the body clip's
+     currentTime, so a leash-advanced or erroring body can only make
+     the stage plainer, never wrong. */
+  var hookStageEl = null, hookCueState = null, hookStackLines = {};
+  function buildHookStage(h) {
+    hookStageEl = $("hook-stage");
+    if (!hookStageEl) return;
+    hookStageEl.replaceChildren();
+    hookStageEl.classList.remove("no-kicker");
+    hookStackLines = {};
+    var vis = h.visuals || {};
+    hookStageEl.appendChild(el("div", "hook-kicker", vis.kicker || "THE WAY OUT"));
+    var holder = el("div", "hook-lines");
+    hookStageLines(vis).forEach(function (ln) {
+      var d = el("div", "hook-line");
+      d.id = "hook-line-" + ln.id;
+      /* Parts group into ROWS: a part flagged `block` OPENS a new
+         row and the parts after it join that row until the next
+         `block`. (The first build put display:block on the flagged
+         span itself, which split every step across two lines —
+         WEALTH / SAVINGS / WEALTH / THINKING — and let the tall
+         stack overflow the lines holder over the kicker.) */
+      var blocks = 0, row = null;
+      (ln.parts || []).forEach(function (pt) {
+        if (pt.block) blocks++;
+        if (!row || pt.block) { row = el("div", "hook-row"); d.appendChild(row); }
+        var s = el("span", pt.blue ? "hook-blue" : null, pt.t);
+        if (pt.hot) { s.classList.add("hook-num"); s.classList.add("hook-hot-" + pt.hot); }
+        row.appendChild(s);
+      });
+      if (blocks >= 3) { d.classList.add("hook-line-stack"); hookStackLines[ln.id] = true; }
+      if (ln.id === "stats") d.classList.add("hook-line-stats");
+      holder.appendChild(d);
+    });
+    hookStageEl.appendChild(holder);
+    hookCueState = { applied: {}, line: null };
+  }
+  function showHookLine(id) {
+    if (!hookStageEl || !hookCueState || hookCueState.line === id) return;
+    hookCueState.line = id;
+    /* The steps stack owns the stage alone: the kicker clears as
+       the stack comes in (and returns with the next statement). */
+    hookStageEl.classList.toggle("no-kicker", !!hookStackLines[id]);
+    var kids = hookStageEl.querySelectorAll(".hook-line");
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].classList.toggle("on", kids[i].id === "hook-line-" + id);
+    }
+  }
+  function hookCueTick(h, cueSet) {
+    var vis = h.visuals || {};
+    var cues = cueSet || [];
+    var lines = hookStageLines(vis);
+    var firstLine = lines && lines[0] ? lines[0].id : null;
+    return function (t) {
+      if (!hookCueState) return;
+      if (firstLine && !hookCueState.line) showHookLine(firstLine);
+      cues.forEach(function (c, i) {
+        if (hookCueState.applied[i] || t < c.at) return;
+        hookCueState.applied[i] = true;
+        if (c.line) showHookLine(c.line);
+        if (c.hot && hookStageEl) {
+          var ss = hookStageEl.querySelectorAll(".hook-hot-" + c.hot);
+          for (var j = 0; j < ss.length; j++) ss[j].classList.add("hot");
+        }
+      });
+    };
+  }
+  function showHookStage(h) {
+    buildHookStage(h);
+    if (hookStageEl) hookStageEl.hidden = false;
+    var vis = h.visuals || {};
+    var lines = hookStageLines(vis);
+    if (lines && lines[0]) showHookLine(lines[0].id);
+  }
+  function hideHookStage() {
+    if (hookStageEl) { hookStageEl.hidden = true; hookStageEl.classList.remove("no-kicker"); }
+    hookCueState = null;
+  }
+
+  function startHook() {
+    var it = hookIt();
+    if (!it) return false;
+    /* The B41 pending pattern, from the first frame: until the card
+       renders, every transport and trigger stands down. */
+    S.fired[it.id] = true;
+    S.pendingInteraction = it;
+    closeSpeedMenu();
+    closeSectionsMenu();
+    fsExitForCard();
+    pauseVideo();
+    saveProgress();
+    logEvent("interaction_shown", { interaction: it.id, section: "pre-s01" });
+    showHookStage(it);
+    var asm = hookChainUrls(it);
+    playHookChain(asm.urls, hookCueTick(it, asm.cues), function () {
+      if (S.pendingInteraction === it) renderInteraction(it);
+    });
+    return true;
   }
 
   /* ---------------- interaction framework ---------------- */
@@ -2977,7 +3284,10 @@
     var rw = el("button", "btn btn-ghost card-back-btn", "\u2190 Back \u2014 rewatch that part");
     rw.addEventListener("click", function () { escapeCardBack(it); });
     rwRow.appendChild(rw);
-    wrap.appendChild(rwRow);
+    /* I-00 hook: there is no film before the hook to rewatch — the
+       card carries no Back row (manifest noBack). Every other card
+       is unchanged. */
+    if (!it.noBack) wrap.appendChild(rwRow);
     wrap.appendChild(card);
     /* B40 (30 Nov 2026): the guaranteed-exit row — the second wrap-level
        row, BELOW the card. It starts hidden; the card-safety watcher
@@ -3099,6 +3409,8 @@
     stopSpokenAudio();
     stopDreamChain();
     stopRecapSwapClip();
+    stopHookChain();
+    stopHookTiebackClip();
   }
 
   /* Play clips back-to-back (e.g. the calculator readback chain). */
@@ -3828,6 +4140,182 @@
     }
   }
 
+  /* ---------------- s07 hook tie-back (I-00, 7 Dec 2026) ----
+     Manifest-driven (personalization.hookTieback): the opening hook's
+     answer comes back in Section 7's recap. Just before the answers
+     roll (the film's own "every answer was a small decision" passage,
+     whose first answer card lands at s07-local 38.90), the film PAUSES
+     and the choice-keyed Aria echo line plays over the held frame with
+     the line shown as a statement caption; on the clip's end the film
+     resumes IN PLACE — nothing is muted, skipped or re-timed, and the
+     s07 media file is untouched. The recap-swap hold pattern, with no
+     block to jump over. A viewer with no hook answer (skipped the
+     card, or a manifest without the hook) never arms it. A viewer
+     action that stops the clip (Play tap -> playVideo -> stopAuxAudio)
+     aborts the hold quietly and the film's own recap owns the moment —
+     viewer intent wins, exactly as the recap swap rules it. */
+  var hookTie = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false };
+  var hookTieAudio = null, hookTieToken = 0, hookTieTimer = null;
+  function hookTiebackCfg() {
+    var p = S.manifest && S.manifest.personalization && S.manifest.personalization.hookTieback;
+    return (p && p.active && p.lines) ? p : null;
+  }
+  function hookTiebackLine() {
+    var cfg = hookTiebackCfg();
+    if (!cfg) return null;
+    var meta = S.answerMeta["I-00"];
+    var opt = meta && meta.value ? meta.value.option : null;
+    return (opt && cfg.lines[opt] && cfg.lines[opt].src) ? cfg.lines[opt] : null;
+  }
+  function stopHookTiebackClip() {
+    hookTieToken++;
+    if (hookTieTimer) { clearTimeout(hookTieTimer); hookTieTimer = null; }
+    if (hookTieAudio) {
+      try { hookTieAudio.pause(); } catch (e) { /* already gone */ }
+      hookTieAudio = null;
+    }
+  }
+  function showHookTieCaption(text) {
+    var cap = $("tieback-caption");
+    if (!cap) return;
+    cap.replaceChildren();
+    cap.appendChild(el("div", "tieback-kicker", "WHEN YOU STARTED"));
+    cap.appendChild(el("div", "tieback-line", text || ""));
+    cap.hidden = false;
+  }
+  function hideHookTieCaption() {
+    var cap = $("tieback-caption");
+    if (cap) cap.hidden = true;
+  }
+  function preloadHookTieback() {
+    var line = hookTiebackLine();
+    if (!line || hookTie.preloaded || typeof window.Audio !== "function") return;
+    hookTie.preloaded = true;
+    try { var a = new window.Audio(); a.preload = "auto"; a.src = line.src; } catch (e) { /* best-effort */ }
+  }
+  function finishHookTieback() {
+    /* Clip over (or unrecoverable): lift the caption and resume the
+       film exactly where it held — no seek, nothing skipped. */
+    hookTie.finishing = true;
+    stopHookTiebackClip();
+    hideHookTieCaption();
+    hookTie.active = false;
+    hookTie.done = true;
+    hookTie.finishing = false;
+    playVideo();
+  }
+  function abortHookTieback() {
+    /* The clip was stopped from outside (viewer intent) while the
+       film is already playing: the film's own recap owns the moment;
+       never re-fire. */
+    stopHookTiebackClip();
+    hideHookTieCaption();
+    hookTie.active = false;
+    hookTie.done = true;
+  }
+  function cancelHookTieback() {
+    /* Section changed under the hold: stop the clip, drop the
+       caption; the incoming section's own load path owns playback. */
+    stopHookTiebackClip();
+    hideHookTieCaption();
+    hookTie.active = false;
+    hookTie.done = false;
+    hookTie.clipPlayed = false;
+  }
+  function playHookTiebackClip(line) {
+    /* AUDIO FOCUS: take the audio from every other auxiliary voice. */
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
+    stopHookChain();
+    stopHookTiebackClip();
+    var token = ++hookTieToken;
+    var called = false;
+    function finishOnce() {
+      if (called || token !== hookTieToken) return;
+      called = true;
+      finishHookTieback();
+    }
+    hookTie.clipPlayed = true;
+    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    try {
+      var a = new window.Audio(line.src);
+      hookTieAudio = a;
+      var startedAt = Date.now();
+      /* Duration-aware watchdog (the recap-swap pattern): real
+         duration + 2.5s of grace once known, a 30s absolute cap
+         behind it. finishOnce pauses the clip first (inside
+         finishHookTieback's stop), so the watchdog can shorten the
+         hold but can never overlap the resumed film. */
+      var tick = function () {
+        if (called || token !== hookTieToken) return;
+        if (a.ended) { finishOnce(); return; }
+        var elapsed = Date.now() - startedAt;
+        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+        if (dur) {
+          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
+        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
+        if (elapsed >= 30000) { finishOnce(); return; }
+        hookTieTimer = setTimeout(tick, 250);
+        if (hookTieTimer && typeof hookTieTimer.unref === "function") hookTieTimer.unref();
+      };
+      hookTieTimer = setTimeout(tick, 250);
+      if (hookTieTimer && typeof hookTieTimer.unref === "function") hookTieTimer.unref();
+      a.addEventListener("ended", finishOnce);
+      a.addEventListener("error", finishOnce);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { finishOnce(); });
+    } catch (e) { finishOnce(); }
+  }
+  function syncHookTieback() {
+    var cfg = hookTiebackCfg();
+    if (!cfg || !video || !S.manifest) { if (hookTie.active) cancelHookTieback(); return; }
+    var sec = currentSection();
+    if (!sec || sec.id !== (cfg.section || "s07")) { if (hookTie.active) cancelHookTieback(); return; }
+    var ct = video.currentTime;
+    if (hookTie.active) {
+      if (ct < cfg.startAt - 0.5 || ct >= cfg.startAt + 2.5) {
+        /* The playhead left the hold window (a viewer seek): the
+           seek owns the moment — stop the clip, lift the caption,
+           and leave playback as the viewer set it (a film still held
+           by our pause resumes: the hold was ours, not theirs). */
+        var wasHeld = !!video.paused;
+        stopHookTiebackClip();
+        hideHookTieCaption();
+        hookTie.active = false;
+        hookTie.done = true;
+        if (wasHeld) playVideo();
+        return;
+      }
+      if (!hookTieAudio && !hookTie.finishing) {
+        /* The clip died without finishing (an outside stopAuxAudio —
+           a Play tap, a card, a section nav): if the film is playing,
+           its own recap owns the moment; if it is still held, land
+           the designed resume rather than sit in silence. */
+        if (video.paused) finishHookTieback(); else abortHookTieback();
+      }
+      return;
+    }
+    if (hookTie.done) {
+      if (ct < cfg.startAt - 1) hookTie.done = false; // scrubbed back: re-arm
+      return;
+    }
+    if (ct >= cfg.startAt + 2.5) { hookTie.done = true; return; } // window passed (seek or no answer)
+    if (ct >= cfg.startAt && !video.paused && !S.finished && !S.pendingInteraction
+        && $("overlay").hidden && hookTiebackLine()) {
+      hookTie.active = true;
+      try { video.pause(); } catch (e) { /* shim */ }
+      playIntent = false;
+      try {
+        $("btn-playpause").textContent = "\u25B6 Play";
+        var bb = $("btn-playpause-board"); if (bb) bb.textContent = "\u25B6";
+      } catch (e) { /* label is cosmetic */ }
+      var line = hookTiebackLine();
+      showHookTieCaption(line.text);
+      playHookTiebackClip(line);
+    }
+  }
+
   /* ---------------- signposts (final-pass wiring, 5 Dec 2026) ----
      Five part cards (manifest signposts): The Problem / Step 1 Wealth
      Savings / Step 2 Wealth Thinking / Step 3 Wealth Building / Taking
@@ -3894,6 +4382,7 @@
     $("overlay").replaceChildren();
     S.currentCard = null;
     if (it.timing.mode === "at") { playVideo(); }  // mid-section card: resume the film
+    else if (it.timing.mode === "prelude") { hideHookStage(); playVideo(); } // I-00 hook: the film (s01, loaded and held) starts
     else { completeSection(); }                     // boundary card: the section is done
     /* B32: the card is answered and the film is moving again — return
        to fullscreen if we exited it for this card. */
@@ -4184,6 +4673,58 @@
           if (it.audio && it.audio.responses) playNarration(it.audio.responses[opt.id]);
         });
         row.appendChild(b);
+        return b;
+      });
+      S.currentCard = { interaction: it, answer: function (id) {
+        buttons.forEach(function (b, i) { if (it.options[i].id === id) b.click(); });
+      }, continue: function () { var btn = box.querySelector("button.btn-primary"); if (btn) btn.click(); else closeCardAndProceed(it); } };
+      spotlight(buttons, state);
+    },
+
+    /* Hook choice (I-00) — the binary card's exact contract (question
+       clip speaks the question only, options appear together and are
+       never read aloud, tap records and plays the tailored validation,
+       auto-continue with no Continue button) with the three doors
+       stacked full-width: Rob's choice text as the main line and its
+       step as the blue-word sub-line beneath it. */
+    hookchoice: function (it) {
+      var ctx = openCard(it), card = ctx.card;
+      addQuestion(card, it, null, true);
+      if (it.audio && it.audio.question) playNarration(it.audio.question);
+      var stack = el("div", "hook-opts");
+      card.appendChild(stack);
+      var box = addValidation(card);
+      var state = { done: false };
+      var buttons = it.options.map(function (opt) {
+        var b = el("button", "opt-btn hook-opt");
+        b.appendChild(el("span", "opt-main", opt.label));
+        if (opt.step) {
+          /* Rob's choice text carries the step in parentheses —
+             rendered as his sub-line, last word in brand blue per
+             the house headline rule. The words are his, unchanged. */
+          var st = el("span", "hook-opt-step");
+          var parts = String(opt.step).split(" ");
+          st.appendChild(document.createTextNode("(" + parts[0] + " "));
+          st.appendChild(el("span", "hook-blue", parts.slice(1).join(" ")));
+          st.appendChild(document.createTextNode(")"));
+          b.appendChild(st);
+        }
+        b.addEventListener("click", function () {
+          if (state.done) return;
+          state.done = true;
+          buttons.forEach(function (x) { x.classList.add("dim"); });
+          b.classList.remove("dim"); b.classList.add("picked");
+          recordAnswer(it, { option: opt.id, label: opt.label + " (" + opt.step + ")" });
+          showValidation(box, it, function (bx) { textValidation(bx, it.validations[opt.id] || ""); });
+          if (it.audio && it.audio.responses) {
+            /* Silence the question outright before the validation
+               starts (silenceNarrationHard) — a tap mid-question must
+               never leave two Aria voices sounding at once. */
+            silenceNarrationHard();
+            playNarration(it.audio.responses[opt.id]);
+          }
+        });
+        stack.appendChild(b);
         return b;
       });
       S.currentCard = { interaction: it, answer: function (id) {
@@ -7397,7 +7938,7 @@
     buildAcro();
     buildDemo();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); syncHookTieback(); requestAnimationFrame(chipLoop); };
     var signpostEl = $("signpost");
     if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
@@ -7424,6 +7965,16 @@
       logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
       showScreen("screen-player");
       loadSection(0);
+      /* Opening hook (I-00, 7 Dec 2026): when the manifest carries
+         the hook and this session has not fired it, the hook owns
+         the opening — Section 1 is loaded and held at its start
+         while the spoken hook plays and its card is answered; the
+         card's close starts the film. The welcome stitch below is
+         stood down on a hook start (the hook's spoken line carries
+         both names itself); with no hook in the manifest, or the
+         hook already fired this session, the start is byte-identical
+         to before. */
+      if (hookIt() && !S.fired["I-00"]) { startHook(); return; }
       /* B31 spoken names — the welcome stitch: the narrator says the
          viewer's name (welcome_hi), then the inviter's name
          (welcome_sent), THEN the film starts. Either clip alone plays
@@ -7864,6 +8415,20 @@
         coverActive: closeCoverActive, coverDismissed: closeCoverDismissed,
         swapActive: closeSwap.active, swapClipPlayed: closeSwap.clipPlayed,
         muted: !!(video && video.muted)
+      };
+    },
+    /* I-00 hook (7 Dec 2026): read-only views for tests + debugging. */
+    hookState: function () {
+      var stage = $("hook-stage");
+      var cap = $("tieback-caption");
+      return {
+        configured: !!hookIt(),
+        fired: !!S.fired["I-00"],
+        stageUp: !!(stage && !stage.hidden),
+        stageLine: hookCueState ? hookCueState.line : null,
+        tieActive: hookTie.active, tieDone: hookTie.done,
+        tieCaptionUp: !!(cap && !cap.hidden),
+        tieCaptionText: (cap && !cap.hidden) ? cap.textContent : ""
       };
     },
     boardLink: function (board) { return buildBoardLink(board); },

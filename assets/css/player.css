@@ -2570,3 +2570,85 @@ body.board-mode .overlay { overflow: hidden; }
    step below the chip row at 56px — the bar is taller). */
 .card-step .stage-col.has-chips .dream-stage-pos { top: 110px; }
 .card-wrap.wrap-b2:has(> .card-fallback-row:not([hidden])) .stage-col.has-chips .dream-stage-pos { top: 154px; }
+
+/* ---------- opening hook (I-00, 7 Dec 2026) ----------
+   The spoken hook's statement stage: navy -> slate ground (the card
+   surface family), extra-bold italic lines in the house system, one
+   word in brand blue per line, the spoken numbers lighting in cyan
+   as they are spoken. Below the interaction overlay (the I-00 card
+   covers it), above the held first frame of Section 1. */
+.hook-stage {
+  position: absolute; inset: 0; z-index: 4;
+  background: linear-gradient(165deg, var(--navy), var(--slate));
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 0; padding: 6cqw 4cqw 5cqw; text-align: center;
+}
+.hook-stage[hidden] { display: none; }
+.hook-kicker {
+  font-size: clamp(.85rem, 3.4cqw, 1.25rem); font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--paper); opacity: .75;
+  margin-bottom: 3cqw; transition: opacity .18s ease;
+}
+/* The three-steps beat owns the whole stage: the kicker clears
+   before the stack lands (the stack's fade-in is delayed a beat in
+   .hook-line.on below), so the two never share the frame. */
+.hook-stage.no-kicker .hook-kicker { opacity: 0; }
+.hook-lines { position: relative; width: 100%; flex: 1 1 auto; min-height: 0; }
+.hook-line {
+  position: absolute; inset: 0; padding: 0 1cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: clamp(2.6rem, 13cqw, 6.8rem); font-weight: 900; font-style: italic;
+  text-transform: uppercase; line-height: 1.1; color: var(--paper);
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
+  pointer-events: none;
+}
+/* visibility rides the fade both ways: a line that is off is not
+   just transparent, it is GONE — no ghost of the previous statement
+   can sit under the current one at rest. */
+.hook-line.on {
+  opacity: 1; visibility: visible; transform: translateY(0);
+  transition: opacity .3s ease, transform .3s ease, visibility 0s;
+}
+.hook-stage.no-kicker .hook-line.on { transition-delay: .15s; }
+.hook-row { display: block; max-width: 100%; }
+/* The nowrap-row lines size in PURE cqw (no rem floor): the row
+   width and the stage content width then scale together, so the
+   widest row ("WEALTH THINKING", ~10.3px per font-px measured)
+   holds a constant ~0.96 of the content width at every stage
+   size. A rem floor broke that ratio at phone width and clipped
+   the stack's edges. The rem cap only binds on wide stages,
+   where the ratio is safer still. */
+.hook-line-stats { font-size: min(14cqw, 8rem); line-height: 1.12; }
+.hook-line-stats .hook-row { white-space: nowrap; }
+.hook-line-stack { font-size: min(8.4cqw, 5.6rem); line-height: 1.18; }
+.hook-line-stack .hook-row { white-space: nowrap; }
+.hook-line .hook-blue { color: var(--brand); }
+.hook-line .hook-num { transition: color .3s ease, text-shadow .3s ease; }
+.hook-line .hook-num.hot { color: var(--cyan); text-shadow: 0 0 22px rgba(56, 189, 248, .65); }
+.hook-opts { display: flex; flex-direction: column; gap: 12px; }
+.opt-btn.hook-opt {
+  flex-direction: column; align-items: stretch; gap: 4px; text-align: center;
+  padding: 14px 16px;
+}
+.opt-btn.hook-opt .opt-main { text-align: center; font-size: 1.06rem; }
+.hook-opt-step { font-size: .92rem; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .04em; opacity: .92; }
+.hook-opt-step .hook-blue { color: var(--cyan); }
+
+/* s07 hook tie-back caption: the echo line as a statement bar over
+   the held recap frame while its clip plays. */
+.tieback-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  background: linear-gradient(180deg, rgba(6, 20, 44, 0) 0%, rgba(4, 14, 32, .94) 30%);
+  padding: 34px 18px 16px; text-align: center; pointer-events: none;
+}
+.tieback-caption[hidden] { display: none; }
+.tieback-kicker {
+  font-size: .68rem; font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--cyan); margin-bottom: 6px;
+}
+.tieback-line {
+  font-size: clamp(1rem, 4.4vw, 1.45rem); font-weight: 800; font-style: italic;
+  line-height: 1.25; color: var(--paper);
+  max-width: 900px; margin: 0 auto;
+}

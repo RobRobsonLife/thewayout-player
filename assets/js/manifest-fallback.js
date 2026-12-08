@@ -23,6 +23,7228 @@ window.PLAYER_MANIFEST = {
     "eventEndpoint": "https://starfish-crm.vercel.app/api/way-out/events",
     "eventEndpointNote": "Player event layer (CRM-GHL integration spec section 3, 25 Nov 2026): the player queues the nine viewing events locally and, ONLY when an endpoint is configured here, POSTs them to the CRM's ingestion endpoint. null = no-op transport: events stay in the local outbox and the player makes no network calls. Kevin's CRM build supplies the URL; wiring it is this one value. The player NEVER posts to GoHighLevel directly - the CRM forwards capture_submitted / enroll_clicked to GHL (spec section 4)."
   },
+  "hook": {
+    "note": "Opening hook I-00 - FINAL (Rob, 8 Dec 2026, rev 11, his dictated consolidated hook as assembled). Player-native, fires before Section 1 on a fresh start. Aria, NO MUSIC behind her. Greeting clip for covered viewer names ('<Viewer> - hi <Viewer>.'), then ONE per-inviter full line (inviter named three times): '<Inviter> invited you. <Inviter> flagged this for you because you're somebody <Inviter> knows has a bigger vision and higher ideals - for your family and beyond - rather than just settling for the status quo. And your instincts are right. We've gone from roughly 90% of families being able to afford the American Dream before 1971 to only 10% today, with prices up 55% in just the last six years. Your instincts are right - this is not natural, and it won't stop on its own. It's the financial matrix crushing the American Dream. For you and me, the real question is how we protect our families and others we care about before the ground shifts even further. We have a three-step way out - a simple process through Wealth Savings, Wealth Thinking, and Wealth Building - built for families like ours, and to help millions find their way out, before shifting economics close the window forever for most families. Tap what pulls you in first.' Canadian links (?country=CA) hear 'North American Dream' in both places. Unknown inviter: the 'Someone' full line. No covered viewer name: the fb/ splice ('Hi.' + the full line). Then the card: the question read aloud only; the three ORIGINAL choices appear together and are never read aloud; a tap records hook_pull and plays the original tailored validation, then auto-advances into Section 1. Choices, validations and the s07 tie-backs are the ORIGINAL approved set (Rob, 7 Dec 2026). Stage cues are ASR-measured per delivered clip (visuals.cuesByKey). The full 3,132-name greeting bank is NOT rendered yet - uncovered names take the clean 'Hi.' fallback. The s07 echo is personalization.hookTieback.",
+    "id": "I-00",
+    "type": "hookchoice",
+    "capture": "hook_pull",
+    "remembered": true,
+    "noBack": true,
+    "timing": {
+      "mode": "prelude"
+    },
+    "question": "Which part of the way out pulls you in first?",
+    "options": [
+      {
+        "id": "savings",
+        "label": "Taking back our money from the financial matrix",
+        "step": "Wealth Savings"
+      },
+      {
+        "id": "thinking",
+        "label": "Intentionally programming our mind for success through self-directed leadership education",
+        "step": "Wealth Thinking"
+      },
+      {
+        "id": "building",
+        "label": "Future-proofing our income before roles shift",
+        "step": "Wealth Building"
+      }
+    ],
+    "validations": {
+      "savings": "Stopping that upward drain first hits the matrix right where it lives, and wait until you see how simple the new tech makes it. Let's pull back the curtain on how the math shifted.",
+      "thinking": "Taking charge of what programs us and waking others up to lead is where real change starts. Let's pull back the curtain.",
+      "building": "Protecting your income before technology and shifting markets squeeze it isn't optional anymore. Let's pull back the curtain on how the math shifted."
+    },
+    "audio": {
+      "question": "assets/audio/i00-question.mp3",
+      "responses": {
+        "savings": "assets/audio/i00-savings.mp3",
+        "thinking": "assets/audio/i00-thinking.mp3",
+        "building": "assets/audio/i00-building.mp3"
+      }
+    },
+    "autoContinue": true,
+    "spoken": {
+      "note": "V12 assembly: [hi clip if the viewer name is covered] + full/{inviter}.mp3; covered name + unknown inviter: hi + full/generic.mp3 (the 'Someone' line); no covered name: fb/{inviter}.mp3 ('Hi.' splice); neither: fb/generic.mp3. -ca folders serve Canadian links. body points at full/rob.mp3 only to satisfy the hook gate.",
+      "hiTemplate": "assets/audio/hook/hi/{name}.mp3",
+      "fullTemplate": "assets/audio/hook/full/{inviter}.mp3",
+      "fullTemplateCA": "assets/audio/hook/full-ca/{inviter}.mp3",
+      "fullGeneric": "assets/audio/hook/full/generic.mp3",
+      "fullGenericCA": "assets/audio/hook/full-ca/generic.mp3",
+      "fbTemplate": "assets/audio/hook/fb/{inviter}.mp3",
+      "fbTemplateCA": "assets/audio/hook/fb-ca/{inviter}.mp3",
+      "fbGeneric": "assets/audio/hook/fb/generic.mp3",
+      "fbGenericCA": "assets/audio/hook/fb-ca/generic.mp3",
+      "inviterKeys": [
+        "amy",
+        "andrew",
+        "charlotte",
+        "cordell",
+        "dave",
+        "desica",
+        "evan",
+        "janelle",
+        "jeremy",
+        "kevin",
+        "laska",
+        "london",
+        "michael",
+        "neil",
+        "nichelle",
+        "paul",
+        "randy",
+        "rob",
+        "ron",
+        "shane",
+        "suzanne",
+        "taylor",
+        "troy",
+        "veronica"
+      ],
+      "body": "assets/audio/hook/full/rob.mp3",
+      "fallback": "assets/audio/hook/fb/generic.mp3"
+    },
+    "visuals": {
+      "kicker": "THE WAY OUT",
+      "lines": [
+        {
+          "id": "vision",
+          "parts": [
+            {
+              "t": "A BIGGER "
+            },
+            {
+              "t": "VISION",
+              "blue": true
+            },
+            {
+              "t": " & HIGHER IDEALS"
+            }
+          ]
+        },
+        {
+          "id": "instincts",
+          "parts": [
+            {
+              "t": "YOUR INSTINCTS ARE "
+            },
+            {
+              "t": "RIGHT",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "stats",
+          "parts": [
+            {
+              "t": "90%",
+              "hot": "n90"
+            },
+            {
+              "t": " → "
+            },
+            {
+              "t": "10%",
+              "hot": "n10"
+            },
+            {
+              "t": "SINCE ",
+              "block": true
+            },
+            {
+              "t": "1971",
+              "hot": "n1971"
+            }
+          ]
+        },
+        {
+          "id": "prices",
+          "parts": [
+            {
+              "t": "UP "
+            },
+            {
+              "t": "55%",
+              "hot": "n55"
+            },
+            {
+              "t": " IN "
+            },
+            {
+              "t": "SIX YEARS",
+              "hot": "n6y"
+            }
+          ]
+        },
+        {
+          "id": "natural",
+          "parts": [
+            {
+              "t": "THIS IS NOT "
+            },
+            {
+              "t": "NATURAL",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "matrix",
+          "parts": [
+            {
+              "t": "THE FINANCIAL "
+            },
+            {
+              "t": "MATRIX",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "parts": [
+            {
+              "t": "PROTECT OUR "
+            },
+            {
+              "t": "FAMILIES",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "parts": [
+            {
+              "t": "WEALTH ",
+              "hot": "s1",
+              "block": true
+            },
+            {
+              "t": "SAVINGS",
+              "blue": true,
+              "hot": "s1"
+            },
+            {
+              "t": "WEALTH ",
+              "hot": "s2",
+              "block": true
+            },
+            {
+              "t": "THINKING",
+              "blue": true,
+              "hot": "s2"
+            },
+            {
+              "t": "WEALTH ",
+              "hot": "s3",
+              "block": true
+            },
+            {
+              "t": "BUILDING",
+              "blue": true,
+              "hot": "s3"
+            }
+          ]
+        },
+        {
+          "id": "tap",
+          "parts": [
+            {
+              "t": "WHAT "
+            },
+            {
+              "t": "PULLS YOU IN",
+              "blue": true
+            },
+            {
+              "t": " FIRST"
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "at": 4.65,
+          "line": "vision"
+        },
+        {
+          "at": 11.71,
+          "line": "instincts"
+        },
+        {
+          "at": 13.33,
+          "line": "stats"
+        },
+        {
+          "at": 14.15,
+          "hot": "n90"
+        },
+        {
+          "at": 17.81,
+          "hot": "n1971"
+        },
+        {
+          "at": 19.55,
+          "hot": "n10"
+        },
+        {
+          "at": 21.33,
+          "line": "prices"
+        },
+        {
+          "at": 21.87,
+          "hot": "n55"
+        },
+        {
+          "at": 23.93,
+          "hot": "n6y"
+        },
+        {
+          "at": 26.91,
+          "line": "natural"
+        },
+        {
+          "at": 30.03,
+          "line": "matrix"
+        },
+        {
+          "at": 35.55,
+          "line": "family"
+        },
+        {
+          "at": 43.61,
+          "line": "steps",
+          "hot": "s1"
+        },
+        {
+          "at": 44.73,
+          "hot": "s2"
+        },
+        {
+          "at": 45.63,
+          "hot": "s3"
+        },
+        {
+          "at": 55.07,
+          "line": "tap"
+        }
+      ],
+      "fallbackCues": [
+        {
+          "at": 6.45,
+          "line": "vision"
+        },
+        {
+          "at": 13.59,
+          "line": "instincts"
+        },
+        {
+          "at": 15.09,
+          "line": "stats"
+        },
+        {
+          "at": 15.77,
+          "hot": "n90"
+        },
+        {
+          "at": 19.67,
+          "hot": "n1971"
+        },
+        {
+          "at": 21.47,
+          "hot": "n10"
+        },
+        {
+          "at": 23.33,
+          "line": "prices"
+        },
+        {
+          "at": 23.93,
+          "hot": "n55"
+        },
+        {
+          "at": 26.13,
+          "hot": "n6y"
+        },
+        {
+          "at": 29.31,
+          "line": "natural"
+        },
+        {
+          "at": 32.55,
+          "line": "matrix"
+        },
+        {
+          "at": 38.61,
+          "line": "family"
+        },
+        {
+          "at": 46.93,
+          "line": "steps",
+          "hot": "s1"
+        },
+        {
+          "at": 48.07,
+          "hot": "s2"
+        },
+        {
+          "at": 49.19,
+          "hot": "s3"
+        },
+        {
+          "at": 59.35,
+          "line": "tap"
+        }
+      ],
+      "linesCA": [
+        {
+          "id": "vision",
+          "parts": [
+            {
+              "t": "A BIGGER "
+            },
+            {
+              "t": "VISION",
+              "blue": true
+            },
+            {
+              "t": " & HIGHER IDEALS"
+            }
+          ]
+        },
+        {
+          "id": "instincts",
+          "parts": [
+            {
+              "t": "YOUR INSTINCTS ARE "
+            },
+            {
+              "t": "RIGHT",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "stats",
+          "parts": [
+            {
+              "t": "90%",
+              "hot": "n90"
+            },
+            {
+              "t": " → "
+            },
+            {
+              "t": "10%",
+              "hot": "n10"
+            },
+            {
+              "t": "SINCE ",
+              "block": true
+            },
+            {
+              "t": "1971",
+              "hot": "n1971"
+            }
+          ]
+        },
+        {
+          "id": "prices",
+          "parts": [
+            {
+              "t": "UP "
+            },
+            {
+              "t": "55%",
+              "hot": "n55"
+            },
+            {
+              "t": " IN "
+            },
+            {
+              "t": "SIX YEARS",
+              "hot": "n6y"
+            }
+          ]
+        },
+        {
+          "id": "natural",
+          "parts": [
+            {
+              "t": "THIS IS NOT "
+            },
+            {
+              "t": "NATURAL",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "matrix",
+          "parts": [
+            {
+              "t": "THE FINANCIAL "
+            },
+            {
+              "t": "MATRIX",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "parts": [
+            {
+              "t": "PROTECT OUR "
+            },
+            {
+              "t": "FAMILIES",
+              "blue": true
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "parts": [
+            {
+              "t": "WEALTH ",
+              "hot": "s1",
+              "block": true
+            },
+            {
+              "t": "SAVINGS",
+              "blue": true,
+              "hot": "s1"
+            },
+            {
+              "t": "WEALTH ",
+              "hot": "s2",
+              "block": true
+            },
+            {
+              "t": "THINKING",
+              "blue": true,
+              "hot": "s2"
+            },
+            {
+              "t": "WEALTH ",
+              "hot": "s3",
+              "block": true
+            },
+            {
+              "t": "BUILDING",
+              "blue": true,
+              "hot": "s3"
+            }
+          ]
+        },
+        {
+          "id": "tap",
+          "parts": [
+            {
+              "t": "WHAT "
+            },
+            {
+              "t": "PULLS YOU IN",
+              "blue": true
+            },
+            {
+              "t": " FIRST"
+            }
+          ]
+        }
+      ],
+      "cuesByKey": {
+        "amy": [
+          {
+            "at": 4.65,
+            "line": "vision"
+          },
+          {
+            "at": 11.93,
+            "line": "instincts"
+          },
+          {
+            "at": 13.31,
+            "line": "stats"
+          },
+          {
+            "at": 13.91,
+            "hot": "n90"
+          },
+          {
+            "at": 17.43,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.21,
+            "hot": "n10"
+          },
+          {
+            "at": 21.11,
+            "line": "prices"
+          },
+          {
+            "at": 21.59,
+            "hot": "n55"
+          },
+          {
+            "at": 23.81,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.95,
+            "line": "natural"
+          },
+          {
+            "at": 29.97,
+            "line": "matrix"
+          },
+          {
+            "at": 35.77,
+            "line": "family"
+          },
+          {
+            "at": 43.77,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.87,
+            "hot": "s2"
+          },
+          {
+            "at": 45.99,
+            "hot": "s3"
+          },
+          {
+            "at": 55.25,
+            "line": "tap"
+          }
+        ],
+        "fb-amy": [
+          {
+            "at": 5.37,
+            "line": "vision"
+          },
+          {
+            "at": 12.65,
+            "line": "instincts"
+          },
+          {
+            "at": 14.03,
+            "line": "stats"
+          },
+          {
+            "at": 14.63,
+            "hot": "n90"
+          },
+          {
+            "at": 18.15,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.93,
+            "hot": "n10"
+          },
+          {
+            "at": 21.83,
+            "line": "prices"
+          },
+          {
+            "at": 22.31,
+            "hot": "n55"
+          },
+          {
+            "at": 24.51,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.67,
+            "line": "natural"
+          },
+          {
+            "at": 30.71,
+            "line": "matrix"
+          },
+          {
+            "at": 36.49,
+            "line": "family"
+          },
+          {
+            "at": 44.51,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.59,
+            "hot": "s2"
+          },
+          {
+            "at": 46.71,
+            "hot": "s3"
+          },
+          {
+            "at": 55.85,
+            "line": "tap"
+          }
+        ],
+        "ca:amy": [
+          {
+            "at": 4.59,
+            "line": "vision"
+          },
+          {
+            "at": 11.75,
+            "line": "instincts"
+          },
+          {
+            "at": 13.31,
+            "line": "stats"
+          },
+          {
+            "at": 14.11,
+            "hot": "n90"
+          },
+          {
+            "at": 18.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.75,
+            "hot": "n10"
+          },
+          {
+            "at": 21.55,
+            "line": "prices"
+          },
+          {
+            "at": 22.05,
+            "hot": "n55"
+          },
+          {
+            "at": 24.19,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.51,
+            "line": "natural"
+          },
+          {
+            "at": 30.63,
+            "line": "matrix"
+          },
+          {
+            "at": 37.05,
+            "line": "family"
+          },
+          {
+            "at": 45.39,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.83,
+            "hot": "s2"
+          },
+          {
+            "at": 47.95,
+            "hot": "s3"
+          },
+          {
+            "at": 57.37,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-amy": [
+          {
+            "at": 5.29,
+            "line": "vision"
+          },
+          {
+            "at": 12.49,
+            "line": "instincts"
+          },
+          {
+            "at": 14.03,
+            "line": "stats"
+          },
+          {
+            "at": 14.85,
+            "hot": "n90"
+          },
+          {
+            "at": 18.79,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.49,
+            "hot": "n10"
+          },
+          {
+            "at": 22.27,
+            "line": "prices"
+          },
+          {
+            "at": 22.79,
+            "hot": "n55"
+          },
+          {
+            "at": 24.93,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.23,
+            "line": "natural"
+          },
+          {
+            "at": 31.37,
+            "line": "matrix"
+          },
+          {
+            "at": 37.77,
+            "line": "family"
+          },
+          {
+            "at": 46.13,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.55,
+            "hot": "s2"
+          },
+          {
+            "at": 48.69,
+            "hot": "s3"
+          },
+          {
+            "at": 58.07,
+            "line": "tap"
+          }
+        ],
+        "andrew": [
+          {
+            "at": 4.73,
+            "line": "vision"
+          },
+          {
+            "at": 11.81,
+            "line": "instincts"
+          },
+          {
+            "at": 13.37,
+            "line": "stats"
+          },
+          {
+            "at": 14.25,
+            "hot": "n90"
+          },
+          {
+            "at": 17.91,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.63,
+            "hot": "n10"
+          },
+          {
+            "at": 21.49,
+            "line": "prices"
+          },
+          {
+            "at": 22.05,
+            "hot": "n55"
+          },
+          {
+            "at": 24.17,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.47,
+            "line": "natural"
+          },
+          {
+            "at": 30.63,
+            "line": "matrix"
+          },
+          {
+            "at": 36.25,
+            "line": "family"
+          },
+          {
+            "at": 44.45,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.55,
+            "hot": "s2"
+          },
+          {
+            "at": 46.37,
+            "hot": "s3"
+          },
+          {
+            "at": 55.65,
+            "line": "tap"
+          }
+        ],
+        "fb-andrew": [
+          {
+            "at": 5.49,
+            "line": "vision"
+          },
+          {
+            "at": 12.53,
+            "line": "instincts"
+          },
+          {
+            "at": 14.09,
+            "line": "stats"
+          },
+          {
+            "at": 14.97,
+            "hot": "n90"
+          },
+          {
+            "at": 18.65,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.35,
+            "hot": "n10"
+          },
+          {
+            "at": 22.23,
+            "line": "prices"
+          },
+          {
+            "at": 22.79,
+            "hot": "n55"
+          },
+          {
+            "at": 24.89,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.19,
+            "line": "natural"
+          },
+          {
+            "at": 31.35,
+            "line": "matrix"
+          },
+          {
+            "at": 36.97,
+            "line": "family"
+          },
+          {
+            "at": 45.19,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.27,
+            "hot": "s2"
+          },
+          {
+            "at": 47.09,
+            "hot": "s3"
+          },
+          {
+            "at": 56.39,
+            "line": "tap"
+          }
+        ],
+        "ca:andrew": [
+          {
+            "at": 4.15,
+            "line": "vision"
+          },
+          {
+            "at": 11.29,
+            "line": "instincts"
+          },
+          {
+            "at": 12.95,
+            "line": "stats"
+          },
+          {
+            "at": 13.59,
+            "hot": "n90"
+          },
+          {
+            "at": 17.37,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.25,
+            "hot": "n10"
+          },
+          {
+            "at": 21.01,
+            "line": "prices"
+          },
+          {
+            "at": 21.49,
+            "hot": "n55"
+          },
+          {
+            "at": 23.57,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.79,
+            "line": "natural"
+          },
+          {
+            "at": 29.65,
+            "line": "matrix"
+          },
+          {
+            "at": 35.37,
+            "line": "family"
+          },
+          {
+            "at": 43.31,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.45,
+            "hot": "s2"
+          },
+          {
+            "at": 45.57,
+            "hot": "s3"
+          },
+          {
+            "at": 54.69,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-andrew": [
+          {
+            "at": 4.87,
+            "line": "vision"
+          },
+          {
+            "at": 12.01,
+            "line": "instincts"
+          },
+          {
+            "at": 13.65,
+            "line": "stats"
+          },
+          {
+            "at": 14.31,
+            "hot": "n90"
+          },
+          {
+            "at": 18.07,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.97,
+            "hot": "n10"
+          },
+          {
+            "at": 21.73,
+            "line": "prices"
+          },
+          {
+            "at": 22.21,
+            "hot": "n55"
+          },
+          {
+            "at": 24.29,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.51,
+            "line": "natural"
+          },
+          {
+            "at": 30.39,
+            "line": "matrix"
+          },
+          {
+            "at": 36.09,
+            "line": "family"
+          },
+          {
+            "at": 44.03,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.17,
+            "hot": "s2"
+          },
+          {
+            "at": 46.31,
+            "hot": "s3"
+          },
+          {
+            "at": 54.83,
+            "line": "tap"
+          }
+        ],
+        "charlotte": [
+          {
+            "at": 4.73,
+            "line": "vision"
+          },
+          {
+            "at": 11.77,
+            "line": "instincts"
+          },
+          {
+            "at": 13.39,
+            "line": "stats"
+          },
+          {
+            "at": 14.21,
+            "hot": "n90"
+          },
+          {
+            "at": 17.69,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.53,
+            "hot": "n10"
+          },
+          {
+            "at": 21.37,
+            "line": "prices"
+          },
+          {
+            "at": 21.89,
+            "hot": "n55"
+          },
+          {
+            "at": 24.09,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.37,
+            "line": "natural"
+          },
+          {
+            "at": 30.45,
+            "line": "matrix"
+          },
+          {
+            "at": 36.09,
+            "line": "family"
+          },
+          {
+            "at": 44.43,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.73,
+            "hot": "s2"
+          },
+          {
+            "at": 46.77,
+            "hot": "s3"
+          },
+          {
+            "at": 55.97,
+            "line": "tap"
+          }
+        ],
+        "fb-charlotte": [
+          {
+            "at": 5.45,
+            "line": "vision"
+          },
+          {
+            "at": 12.49,
+            "line": "instincts"
+          },
+          {
+            "at": 14.13,
+            "line": "stats"
+          },
+          {
+            "at": 14.95,
+            "hot": "n90"
+          },
+          {
+            "at": 18.43,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.27,
+            "hot": "n10"
+          },
+          {
+            "at": 22.09,
+            "line": "prices"
+          },
+          {
+            "at": 22.61,
+            "hot": "n55"
+          },
+          {
+            "at": 24.79,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.09,
+            "line": "natural"
+          },
+          {
+            "at": 31.17,
+            "line": "matrix"
+          },
+          {
+            "at": 36.83,
+            "line": "family"
+          },
+          {
+            "at": 45.15,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.43,
+            "hot": "s2"
+          },
+          {
+            "at": 47.49,
+            "hot": "s3"
+          },
+          {
+            "at": 56.05,
+            "line": "tap"
+          }
+        ],
+        "ca:charlotte": [
+          {
+            "at": 4.89,
+            "line": "vision"
+          },
+          {
+            "at": 12.39,
+            "line": "instincts"
+          },
+          {
+            "at": 14.23,
+            "line": "stats"
+          },
+          {
+            "at": 14.85,
+            "hot": "n90"
+          },
+          {
+            "at": 18.89,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.69,
+            "hot": "n10"
+          },
+          {
+            "at": 22.55,
+            "line": "prices"
+          },
+          {
+            "at": 23.09,
+            "hot": "n55"
+          },
+          {
+            "at": 25.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.51,
+            "line": "natural"
+          },
+          {
+            "at": 31.99,
+            "line": "matrix"
+          },
+          {
+            "at": 37.93,
+            "line": "family"
+          },
+          {
+            "at": 46.37,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.59,
+            "hot": "s2"
+          },
+          {
+            "at": 48.53,
+            "hot": "s3"
+          },
+          {
+            "at": 58.09,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-charlotte": [
+          {
+            "at": 5.61,
+            "line": "vision"
+          },
+          {
+            "at": 13.11,
+            "line": "instincts"
+          },
+          {
+            "at": 14.95,
+            "line": "stats"
+          },
+          {
+            "at": 15.59,
+            "hot": "n90"
+          },
+          {
+            "at": 19.61,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.41,
+            "hot": "n10"
+          },
+          {
+            "at": 23.29,
+            "line": "prices"
+          },
+          {
+            "at": 23.81,
+            "hot": "n55"
+          },
+          {
+            "at": 25.83,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.23,
+            "line": "natural"
+          },
+          {
+            "at": 32.71,
+            "line": "matrix"
+          },
+          {
+            "at": 38.65,
+            "line": "family"
+          },
+          {
+            "at": 47.07,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.33,
+            "hot": "s2"
+          },
+          {
+            "at": 49.25,
+            "hot": "s3"
+          },
+          {
+            "at": 58.83,
+            "line": "tap"
+          }
+        ],
+        "cordell": [
+          {
+            "at": 4.75,
+            "line": "vision"
+          },
+          {
+            "at": 11.79,
+            "line": "instincts"
+          },
+          {
+            "at": 13.17,
+            "line": "stats"
+          },
+          {
+            "at": 13.95,
+            "hot": "n90"
+          },
+          {
+            "at": 17.41,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.21,
+            "hot": "n10"
+          },
+          {
+            "at": 21.07,
+            "line": "prices"
+          },
+          {
+            "at": 21.57,
+            "hot": "n55"
+          },
+          {
+            "at": 23.63,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.53,
+            "line": "natural"
+          },
+          {
+            "at": 29.55,
+            "line": "matrix"
+          },
+          {
+            "at": 35.33,
+            "line": "family"
+          },
+          {
+            "at": 43.61,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.71,
+            "hot": "s2"
+          },
+          {
+            "at": 45.61,
+            "hot": "s3"
+          },
+          {
+            "at": 54.65,
+            "line": "tap"
+          }
+        ],
+        "fb-cordell": [
+          {
+            "at": 5.47,
+            "line": "vision"
+          },
+          {
+            "at": 12.51,
+            "line": "instincts"
+          },
+          {
+            "at": 13.89,
+            "line": "stats"
+          },
+          {
+            "at": 14.67,
+            "hot": "n90"
+          },
+          {
+            "at": 18.13,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.93,
+            "hot": "n10"
+          },
+          {
+            "at": 21.79,
+            "line": "prices"
+          },
+          {
+            "at": 22.29,
+            "hot": "n55"
+          },
+          {
+            "at": 24.33,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.25,
+            "line": "natural"
+          },
+          {
+            "at": 30.27,
+            "line": "matrix"
+          },
+          {
+            "at": 36.07,
+            "line": "family"
+          },
+          {
+            "at": 44.33,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.43,
+            "hot": "s2"
+          },
+          {
+            "at": 46.33,
+            "hot": "s3"
+          },
+          {
+            "at": 54.97,
+            "line": "tap"
+          }
+        ],
+        "ca:cordell": [
+          {
+            "at": 4.45,
+            "line": "vision"
+          },
+          {
+            "at": 11.73,
+            "line": "instincts"
+          },
+          {
+            "at": 13.17,
+            "line": "stats"
+          },
+          {
+            "at": 13.83,
+            "hot": "n90"
+          },
+          {
+            "at": 17.65,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.51,
+            "hot": "n10"
+          },
+          {
+            "at": 21.37,
+            "line": "prices"
+          },
+          {
+            "at": 21.91,
+            "hot": "n55"
+          },
+          {
+            "at": 24.11,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.33,
+            "line": "natural"
+          },
+          {
+            "at": 30.75,
+            "line": "matrix"
+          },
+          {
+            "at": 36.59,
+            "line": "family"
+          },
+          {
+            "at": 44.77,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.89,
+            "hot": "s2"
+          },
+          {
+            "at": 47.05,
+            "hot": "s3"
+          },
+          {
+            "at": 56.27,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-cordell": [
+          {
+            "at": 5.17,
+            "line": "vision"
+          },
+          {
+            "at": 12.45,
+            "line": "instincts"
+          },
+          {
+            "at": 13.89,
+            "line": "stats"
+          },
+          {
+            "at": 14.57,
+            "hot": "n90"
+          },
+          {
+            "at": 18.37,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.23,
+            "hot": "n10"
+          },
+          {
+            "at": 22.09,
+            "line": "prices"
+          },
+          {
+            "at": 22.63,
+            "hot": "n55"
+          },
+          {
+            "at": 24.83,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.07,
+            "line": "natural"
+          },
+          {
+            "at": 31.45,
+            "line": "matrix"
+          },
+          {
+            "at": 37.33,
+            "line": "family"
+          },
+          {
+            "at": 45.49,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.61,
+            "hot": "s2"
+          },
+          {
+            "at": 47.77,
+            "hot": "s3"
+          },
+          {
+            "at": 57.25,
+            "line": "tap"
+          }
+        ],
+        "dave": [
+          {
+            "at": 4.35,
+            "line": "vision"
+          },
+          {
+            "at": 11.65,
+            "line": "instincts"
+          },
+          {
+            "at": 13.19,
+            "line": "stats"
+          },
+          {
+            "at": 13.81,
+            "hot": "n90"
+          },
+          {
+            "at": 17.63,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.39,
+            "hot": "n10"
+          },
+          {
+            "at": 21.33,
+            "line": "prices"
+          },
+          {
+            "at": 21.81,
+            "hot": "n55"
+          },
+          {
+            "at": 24.05,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.09,
+            "line": "natural"
+          },
+          {
+            "at": 30.19,
+            "line": "matrix"
+          },
+          {
+            "at": 35.89,
+            "line": "family"
+          },
+          {
+            "at": 44.07,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.29,
+            "hot": "s2"
+          },
+          {
+            "at": 46.09,
+            "hot": "s3"
+          },
+          {
+            "at": 55.89,
+            "line": "tap"
+          }
+        ],
+        "fb-dave": [
+          {
+            "at": 5.09,
+            "line": "vision"
+          },
+          {
+            "at": 12.37,
+            "line": "instincts"
+          },
+          {
+            "at": 13.91,
+            "line": "stats"
+          },
+          {
+            "at": 14.53,
+            "hot": "n90"
+          },
+          {
+            "at": 18.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.13,
+            "hot": "n10"
+          },
+          {
+            "at": 22.05,
+            "line": "prices"
+          },
+          {
+            "at": 22.53,
+            "hot": "n55"
+          },
+          {
+            "at": 24.77,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.79,
+            "line": "natural"
+          },
+          {
+            "at": 30.91,
+            "line": "matrix"
+          },
+          {
+            "at": 36.63,
+            "line": "family"
+          },
+          {
+            "at": 44.81,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.01,
+            "hot": "s2"
+          },
+          {
+            "at": 46.83,
+            "hot": "s3"
+          },
+          {
+            "at": 56.05,
+            "line": "tap"
+          }
+        ],
+        "ca:dave": [
+          {
+            "at": 4.25,
+            "line": "vision"
+          },
+          {
+            "at": 11.43,
+            "line": "instincts"
+          },
+          {
+            "at": 12.87,
+            "line": "stats"
+          },
+          {
+            "at": 13.49,
+            "hot": "n90"
+          },
+          {
+            "at": 17.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.31,
+            "hot": "n10"
+          },
+          {
+            "at": 21.07,
+            "line": "prices"
+          },
+          {
+            "at": 21.55,
+            "hot": "n55"
+          },
+          {
+            "at": 23.53,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.73,
+            "line": "natural"
+          },
+          {
+            "at": 29.75,
+            "line": "matrix"
+          },
+          {
+            "at": 35.31,
+            "line": "family"
+          },
+          {
+            "at": 43.69,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.71,
+            "hot": "s2"
+          },
+          {
+            "at": 45.69,
+            "hot": "s3"
+          },
+          {
+            "at": 54.77,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-dave": [
+          {
+            "at": 4.95,
+            "line": "vision"
+          },
+          {
+            "at": 12.15,
+            "line": "instincts"
+          },
+          {
+            "at": 13.59,
+            "line": "stats"
+          },
+          {
+            "at": 14.23,
+            "hot": "n90"
+          },
+          {
+            "at": 18.07,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.03,
+            "hot": "n10"
+          },
+          {
+            "at": 21.79,
+            "line": "prices"
+          },
+          {
+            "at": 22.27,
+            "hot": "n55"
+          },
+          {
+            "at": 24.25,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.43,
+            "line": "natural"
+          },
+          {
+            "at": 30.47,
+            "line": "matrix"
+          },
+          {
+            "at": 36.05,
+            "line": "family"
+          },
+          {
+            "at": 44.43,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.45,
+            "hot": "s2"
+          },
+          {
+            "at": 46.41,
+            "hot": "s3"
+          },
+          {
+            "at": 54.95,
+            "line": "tap"
+          }
+        ],
+        "desica": [
+          {
+            "at": 5.17,
+            "line": "vision"
+          },
+          {
+            "at": 12.47,
+            "line": "instincts"
+          },
+          {
+            "at": 14.07,
+            "line": "stats"
+          },
+          {
+            "at": 14.83,
+            "hot": "n90"
+          },
+          {
+            "at": 18.33,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.47,
+            "hot": "n10"
+          },
+          {
+            "at": 22.29,
+            "line": "prices"
+          },
+          {
+            "at": 22.79,
+            "hot": "n55"
+          },
+          {
+            "at": 24.97,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.43,
+            "line": "natural"
+          },
+          {
+            "at": 31.83,
+            "line": "matrix"
+          },
+          {
+            "at": 37.89,
+            "line": "family"
+          },
+          {
+            "at": 46.19,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.31,
+            "hot": "s2"
+          },
+          {
+            "at": 48.41,
+            "hot": "s3"
+          },
+          {
+            "at": 58.15,
+            "line": "tap"
+          }
+        ],
+        "fb-desica": [
+          {
+            "at": 5.89,
+            "line": "vision"
+          },
+          {
+            "at": 13.19,
+            "line": "instincts"
+          },
+          {
+            "at": 14.79,
+            "line": "stats"
+          },
+          {
+            "at": 15.55,
+            "hot": "n90"
+          },
+          {
+            "at": 19.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.19,
+            "hot": "n10"
+          },
+          {
+            "at": 23.01,
+            "line": "prices"
+          },
+          {
+            "at": 23.51,
+            "hot": "n55"
+          },
+          {
+            "at": 25.69,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.15,
+            "line": "natural"
+          },
+          {
+            "at": 32.55,
+            "line": "matrix"
+          },
+          {
+            "at": 38.61,
+            "line": "family"
+          },
+          {
+            "at": 46.91,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.07,
+            "hot": "s2"
+          },
+          {
+            "at": 49.13,
+            "hot": "s3"
+          },
+          {
+            "at": 58.75,
+            "line": "tap"
+          }
+        ],
+        "ca:desica": [
+          {
+            "at": 5.11,
+            "line": "vision"
+          },
+          {
+            "at": 12.79,
+            "line": "instincts"
+          },
+          {
+            "at": 14.31,
+            "line": "stats"
+          },
+          {
+            "at": 14.93,
+            "hot": "n90"
+          },
+          {
+            "at": 19.03,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.81,
+            "hot": "n10"
+          },
+          {
+            "at": 22.61,
+            "line": "prices"
+          },
+          {
+            "at": 23.19,
+            "hot": "n55"
+          },
+          {
+            "at": 25.41,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.71,
+            "line": "natural"
+          },
+          {
+            "at": 31.99,
+            "line": "matrix"
+          },
+          {
+            "at": 38.33,
+            "line": "family"
+          },
+          {
+            "at": 46.55,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.69,
+            "hot": "s2"
+          },
+          {
+            "at": 48.49,
+            "hot": "s3"
+          },
+          {
+            "at": 57.59,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-desica": [
+          {
+            "at": 5.83,
+            "line": "vision"
+          },
+          {
+            "at": 13.51,
+            "line": "instincts"
+          },
+          {
+            "at": 15.03,
+            "line": "stats"
+          },
+          {
+            "at": 15.67,
+            "hot": "n90"
+          },
+          {
+            "at": 19.75,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.55,
+            "hot": "n10"
+          },
+          {
+            "at": 23.35,
+            "line": "prices"
+          },
+          {
+            "at": 23.91,
+            "hot": "n55"
+          },
+          {
+            "at": 26.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.43,
+            "line": "natural"
+          },
+          {
+            "at": 32.71,
+            "line": "matrix"
+          },
+          {
+            "at": 39.05,
+            "line": "family"
+          },
+          {
+            "at": 47.27,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.43,
+            "hot": "s2"
+          },
+          {
+            "at": 49.21,
+            "hot": "s3"
+          },
+          {
+            "at": 58.89,
+            "line": "tap"
+          }
+        ],
+        "evan": [
+          {
+            "at": 4.15,
+            "line": "vision"
+          },
+          {
+            "at": 10.97,
+            "line": "instincts"
+          },
+          {
+            "at": 12.59,
+            "line": "stats"
+          },
+          {
+            "at": 13.49,
+            "hot": "n90"
+          },
+          {
+            "at": 17.17,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.25,
+            "hot": "n10"
+          },
+          {
+            "at": 21.11,
+            "line": "prices"
+          },
+          {
+            "at": 21.63,
+            "hot": "n55"
+          },
+          {
+            "at": 23.61,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.93,
+            "line": "natural"
+          },
+          {
+            "at": 30.05,
+            "line": "matrix"
+          },
+          {
+            "at": 35.57,
+            "line": "family"
+          },
+          {
+            "at": 43.73,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.73,
+            "hot": "s2"
+          },
+          {
+            "at": 54.99,
+            "line": "tap"
+          }
+        ],
+        "fb-evan": [
+          {
+            "at": 4.89,
+            "line": "vision"
+          },
+          {
+            "at": 11.69,
+            "line": "instincts"
+          },
+          {
+            "at": 13.31,
+            "line": "stats"
+          },
+          {
+            "at": 14.21,
+            "hot": "n90"
+          },
+          {
+            "at": 17.89,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.97,
+            "hot": "n10"
+          },
+          {
+            "at": 21.83,
+            "line": "prices"
+          },
+          {
+            "at": 22.35,
+            "hot": "n55"
+          },
+          {
+            "at": 24.33,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.65,
+            "line": "natural"
+          },
+          {
+            "at": 30.77,
+            "line": "matrix"
+          },
+          {
+            "at": 36.29,
+            "line": "family"
+          },
+          {
+            "at": 44.47,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.53,
+            "hot": "s2"
+          },
+          {
+            "at": 46.47,
+            "hot": "s3"
+          },
+          {
+            "at": 55.61,
+            "line": "tap"
+          }
+        ],
+        "ca:evan": [
+          {
+            "at": 4.77,
+            "line": "vision"
+          },
+          {
+            "at": 12.01,
+            "line": "instincts"
+          },
+          {
+            "at": 13.49,
+            "line": "stats"
+          },
+          {
+            "at": 14.35,
+            "hot": "n90"
+          },
+          {
+            "at": 18.13,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.11,
+            "hot": "n10"
+          },
+          {
+            "at": 21.89,
+            "line": "prices"
+          },
+          {
+            "at": 22.37,
+            "hot": "n55"
+          },
+          {
+            "at": 24.19,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.49,
+            "line": "natural"
+          },
+          {
+            "at": 30.61,
+            "line": "matrix"
+          },
+          {
+            "at": 36.51,
+            "line": "family"
+          },
+          {
+            "at": 44.89,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.19,
+            "hot": "s2"
+          },
+          {
+            "at": 47.09,
+            "hot": "s3"
+          },
+          {
+            "at": 56.87,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-evan": [
+          {
+            "at": 5.51,
+            "line": "vision"
+          },
+          {
+            "at": 12.75,
+            "line": "instincts"
+          },
+          {
+            "at": 14.23,
+            "line": "stats"
+          },
+          {
+            "at": 15.07,
+            "hot": "n90"
+          },
+          {
+            "at": 18.87,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.85,
+            "hot": "n10"
+          },
+          {
+            "at": 22.63,
+            "line": "prices"
+          },
+          {
+            "at": 23.11,
+            "hot": "n55"
+          },
+          {
+            "at": 24.95,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.21,
+            "line": "natural"
+          },
+          {
+            "at": 31.33,
+            "line": "matrix"
+          },
+          {
+            "at": 37.25,
+            "line": "family"
+          },
+          {
+            "at": 45.61,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.91,
+            "hot": "s2"
+          },
+          {
+            "at": 47.81,
+            "hot": "s3"
+          },
+          {
+            "at": 57.55,
+            "line": "tap"
+          }
+        ],
+        "janelle": [
+          {
+            "at": 4.79,
+            "line": "vision"
+          },
+          {
+            "at": 11.95,
+            "line": "instincts"
+          },
+          {
+            "at": 13.43,
+            "line": "stats"
+          },
+          {
+            "at": 14.21,
+            "hot": "n90"
+          },
+          {
+            "at": 17.85,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.59,
+            "hot": "n10"
+          },
+          {
+            "at": 21.37,
+            "line": "prices"
+          },
+          {
+            "at": 21.97,
+            "hot": "n55"
+          },
+          {
+            "at": 23.91,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.05,
+            "line": "natural"
+          },
+          {
+            "at": 30.21,
+            "line": "matrix"
+          },
+          {
+            "at": 35.79,
+            "line": "family"
+          },
+          {
+            "at": 43.83,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.13,
+            "hot": "s2"
+          },
+          {
+            "at": 46.03,
+            "hot": "s3"
+          },
+          {
+            "at": 55.05,
+            "line": "tap"
+          }
+        ],
+        "fb-janelle": [
+          {
+            "at": 5.51,
+            "line": "vision"
+          },
+          {
+            "at": 12.67,
+            "line": "instincts"
+          },
+          {
+            "at": 14.15,
+            "line": "stats"
+          },
+          {
+            "at": 14.95,
+            "hot": "n90"
+          },
+          {
+            "at": 18.57,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.31,
+            "hot": "n10"
+          },
+          {
+            "at": 22.09,
+            "line": "prices"
+          },
+          {
+            "at": 22.69,
+            "hot": "n55"
+          },
+          {
+            "at": 24.65,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.77,
+            "line": "natural"
+          },
+          {
+            "at": 30.93,
+            "line": "matrix"
+          },
+          {
+            "at": 36.51,
+            "line": "family"
+          },
+          {
+            "at": 44.57,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.87,
+            "hot": "s2"
+          },
+          {
+            "at": 46.75,
+            "hot": "s3"
+          },
+          {
+            "at": 55.45,
+            "line": "tap"
+          }
+        ],
+        "ca:janelle": [
+          {
+            "at": 4.67,
+            "line": "vision"
+          },
+          {
+            "at": 12.17,
+            "line": "instincts"
+          },
+          {
+            "at": 13.91,
+            "line": "stats"
+          },
+          {
+            "at": 14.59,
+            "hot": "n90"
+          },
+          {
+            "at": 18.77,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.47,
+            "hot": "n10"
+          },
+          {
+            "at": 22.35,
+            "line": "prices"
+          },
+          {
+            "at": 22.93,
+            "hot": "n55"
+          },
+          {
+            "at": 25.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.53,
+            "line": "natural"
+          },
+          {
+            "at": 31.89,
+            "line": "matrix"
+          },
+          {
+            "at": 37.85,
+            "line": "family"
+          },
+          {
+            "at": 46.27,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.31,
+            "hot": "s2"
+          },
+          {
+            "at": 48.49,
+            "hot": "s3"
+          },
+          {
+            "at": 58.35,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-janelle": [
+          {
+            "at": 5.39,
+            "line": "vision"
+          },
+          {
+            "at": 12.89,
+            "line": "instincts"
+          },
+          {
+            "at": 14.63,
+            "line": "stats"
+          },
+          {
+            "at": 15.31,
+            "hot": "n90"
+          },
+          {
+            "at": 19.49,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.19,
+            "hot": "n10"
+          },
+          {
+            "at": 23.07,
+            "line": "prices"
+          },
+          {
+            "at": 23.65,
+            "hot": "n55"
+          },
+          {
+            "at": 25.83,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.25,
+            "line": "natural"
+          },
+          {
+            "at": 32.61,
+            "line": "matrix"
+          },
+          {
+            "at": 38.57,
+            "line": "family"
+          },
+          {
+            "at": 46.99,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.09,
+            "hot": "s2"
+          },
+          {
+            "at": 49.21,
+            "hot": "s3"
+          },
+          {
+            "at": 59.05,
+            "line": "tap"
+          }
+        ],
+        "jeremy": [
+          {
+            "at": 4.77,
+            "line": "vision"
+          },
+          {
+            "at": 12.11,
+            "line": "instincts"
+          },
+          {
+            "at": 13.59,
+            "line": "stats"
+          },
+          {
+            "at": 14.33,
+            "hot": "n90"
+          },
+          {
+            "at": 17.91,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.63,
+            "hot": "n10"
+          },
+          {
+            "at": 21.37,
+            "line": "prices"
+          },
+          {
+            "at": 21.89,
+            "hot": "n55"
+          },
+          {
+            "at": 23.85,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.09,
+            "line": "natural"
+          },
+          {
+            "at": 30.31,
+            "line": "matrix"
+          },
+          {
+            "at": 35.97,
+            "line": "family"
+          },
+          {
+            "at": 44.11,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.89,
+            "hot": "s2"
+          },
+          {
+            "at": 46.09,
+            "hot": "s3"
+          },
+          {
+            "at": 55.47,
+            "line": "tap"
+          }
+        ],
+        "fb-jeremy": [
+          {
+            "at": 5.49,
+            "line": "vision"
+          },
+          {
+            "at": 12.85,
+            "line": "instincts"
+          },
+          {
+            "at": 14.31,
+            "line": "stats"
+          },
+          {
+            "at": 15.05,
+            "hot": "n90"
+          },
+          {
+            "at": 18.63,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.37,
+            "hot": "n10"
+          },
+          {
+            "at": 22.11,
+            "line": "prices"
+          },
+          {
+            "at": 22.63,
+            "hot": "n55"
+          },
+          {
+            "at": 24.57,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.81,
+            "line": "natural"
+          },
+          {
+            "at": 31.05,
+            "line": "matrix"
+          },
+          {
+            "at": 36.71,
+            "line": "family"
+          },
+          {
+            "at": 44.83,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.99,
+            "hot": "s2"
+          },
+          {
+            "at": 46.81,
+            "hot": "s3"
+          },
+          {
+            "at": 56.13,
+            "line": "tap"
+          }
+        ],
+        "ca:jeremy": [
+          {
+            "at": 4.51,
+            "line": "vision"
+          },
+          {
+            "at": 11.13,
+            "line": "instincts"
+          },
+          {
+            "at": 12.95,
+            "line": "stats"
+          },
+          {
+            "at": 13.59,
+            "hot": "n90"
+          },
+          {
+            "at": 17.29,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.15,
+            "hot": "n10"
+          },
+          {
+            "at": 21.21,
+            "line": "prices"
+          },
+          {
+            "at": 21.73,
+            "hot": "n55"
+          },
+          {
+            "at": 23.73,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.93,
+            "line": "natural"
+          },
+          {
+            "at": 29.89,
+            "line": "matrix"
+          },
+          {
+            "at": 35.67,
+            "line": "family"
+          },
+          {
+            "at": 43.61,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.79,
+            "hot": "s2"
+          },
+          {
+            "at": 45.65,
+            "hot": "s3"
+          },
+          {
+            "at": 54.97,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-jeremy": [
+          {
+            "at": 5.25,
+            "line": "vision"
+          },
+          {
+            "at": 11.85,
+            "line": "instincts"
+          },
+          {
+            "at": 13.69,
+            "line": "stats"
+          },
+          {
+            "at": 14.31,
+            "hot": "n90"
+          },
+          {
+            "at": 18.01,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.85,
+            "hot": "n10"
+          },
+          {
+            "at": 21.93,
+            "line": "prices"
+          },
+          {
+            "at": 22.45,
+            "hot": "n55"
+          },
+          {
+            "at": 24.45,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.63,
+            "line": "natural"
+          },
+          {
+            "at": 30.63,
+            "line": "matrix"
+          },
+          {
+            "at": 36.41,
+            "line": "family"
+          },
+          {
+            "at": 44.33,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.51,
+            "hot": "s2"
+          },
+          {
+            "at": 46.39,
+            "hot": "s3"
+          },
+          {
+            "at": 55.19,
+            "line": "tap"
+          }
+        ],
+        "kevin": [
+          {
+            "at": 4.75,
+            "line": "vision"
+          },
+          {
+            "at": 11.83,
+            "line": "instincts"
+          },
+          {
+            "at": 13.37,
+            "line": "stats"
+          },
+          {
+            "at": 14.05,
+            "hot": "n90"
+          },
+          {
+            "at": 17.73,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.69,
+            "hot": "n10"
+          },
+          {
+            "at": 21.39,
+            "line": "prices"
+          },
+          {
+            "at": 21.95,
+            "hot": "n55"
+          },
+          {
+            "at": 23.95,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.13,
+            "line": "natural"
+          },
+          {
+            "at": 30.23,
+            "line": "matrix"
+          },
+          {
+            "at": 35.93,
+            "line": "family"
+          },
+          {
+            "at": 44.17,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.35,
+            "hot": "s2"
+          },
+          {
+            "at": 46.21,
+            "hot": "s3"
+          },
+          {
+            "at": 55.49,
+            "line": "tap"
+          }
+        ],
+        "fb-kevin": [
+          {
+            "at": 5.49,
+            "line": "vision"
+          },
+          {
+            "at": 12.55,
+            "line": "instincts"
+          },
+          {
+            "at": 14.09,
+            "line": "stats"
+          },
+          {
+            "at": 14.77,
+            "hot": "n90"
+          },
+          {
+            "at": 18.47,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.41,
+            "hot": "n10"
+          },
+          {
+            "at": 22.11,
+            "line": "prices"
+          },
+          {
+            "at": 22.69,
+            "hot": "n55"
+          },
+          {
+            "at": 24.69,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.85,
+            "line": "natural"
+          },
+          {
+            "at": 30.97,
+            "line": "matrix"
+          },
+          {
+            "at": 36.65,
+            "line": "family"
+          },
+          {
+            "at": 44.89,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.09,
+            "hot": "s2"
+          },
+          {
+            "at": 46.95,
+            "hot": "s3"
+          },
+          {
+            "at": 56.17,
+            "line": "tap"
+          }
+        ],
+        "ca:kevin": [
+          {
+            "at": 4.59,
+            "line": "vision"
+          },
+          {
+            "at": 11.91,
+            "line": "instincts"
+          },
+          {
+            "at": 13.15,
+            "line": "stats"
+          },
+          {
+            "at": 13.93,
+            "hot": "n90"
+          },
+          {
+            "at": 17.61,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.43,
+            "hot": "n10"
+          },
+          {
+            "at": 21.19,
+            "line": "prices"
+          },
+          {
+            "at": 21.67,
+            "hot": "n55"
+          },
+          {
+            "at": 23.63,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.81,
+            "line": "natural"
+          },
+          {
+            "at": 29.75,
+            "line": "matrix"
+          },
+          {
+            "at": 35.25,
+            "line": "family"
+          },
+          {
+            "at": 43.05,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.15,
+            "hot": "s2"
+          },
+          {
+            "at": 45.01,
+            "hot": "s3"
+          },
+          {
+            "at": 54.39,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-kevin": [
+          {
+            "at": 5.31,
+            "line": "vision"
+          },
+          {
+            "at": 12.63,
+            "line": "instincts"
+          },
+          {
+            "at": 13.87,
+            "line": "stats"
+          },
+          {
+            "at": 14.63,
+            "hot": "n90"
+          },
+          {
+            "at": 18.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.15,
+            "hot": "n10"
+          },
+          {
+            "at": 21.91,
+            "line": "prices"
+          },
+          {
+            "at": 22.39,
+            "hot": "n55"
+          },
+          {
+            "at": 24.37,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.53,
+            "line": "natural"
+          },
+          {
+            "at": 30.47,
+            "line": "matrix"
+          },
+          {
+            "at": 35.99,
+            "line": "family"
+          },
+          {
+            "at": 43.77,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.87,
+            "hot": "s2"
+          },
+          {
+            "at": 45.75,
+            "hot": "s3"
+          },
+          {
+            "at": 54.95,
+            "line": "tap"
+          }
+        ],
+        "laska": [
+          {
+            "at": 4.53,
+            "line": "vision"
+          },
+          {
+            "at": 10.97,
+            "line": "instincts"
+          },
+          {
+            "at": 12.55,
+            "line": "stats"
+          },
+          {
+            "at": 13.17,
+            "hot": "n90"
+          },
+          {
+            "at": 16.75,
+            "hot": "n1971"
+          },
+          {
+            "at": 18.49,
+            "hot": "n10"
+          },
+          {
+            "at": 20.19,
+            "line": "prices"
+          },
+          {
+            "at": 20.71,
+            "hot": "n55"
+          },
+          {
+            "at": 22.65,
+            "hot": "n6y"
+          },
+          {
+            "at": 25.87,
+            "line": "natural"
+          },
+          {
+            "at": 29.01,
+            "line": "matrix"
+          },
+          {
+            "at": 34.63,
+            "line": "family"
+          },
+          {
+            "at": 42.87,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.01,
+            "hot": "s2"
+          },
+          {
+            "at": 44.83,
+            "hot": "s3"
+          },
+          {
+            "at": 54.63,
+            "line": "tap"
+          }
+        ],
+        "fb-laska": [
+          {
+            "at": 5.23,
+            "line": "vision"
+          },
+          {
+            "at": 11.69,
+            "line": "instincts"
+          },
+          {
+            "at": 13.27,
+            "line": "stats"
+          },
+          {
+            "at": 13.91,
+            "hot": "n90"
+          },
+          {
+            "at": 17.47,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.21,
+            "hot": "n10"
+          },
+          {
+            "at": 20.91,
+            "line": "prices"
+          },
+          {
+            "at": 21.43,
+            "hot": "n55"
+          },
+          {
+            "at": 23.39,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.61,
+            "line": "natural"
+          },
+          {
+            "at": 29.75,
+            "line": "matrix"
+          },
+          {
+            "at": 35.35,
+            "line": "family"
+          },
+          {
+            "at": 43.59,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.75,
+            "hot": "s2"
+          },
+          {
+            "at": 45.55,
+            "hot": "s3"
+          },
+          {
+            "at": 55.39,
+            "line": "tap"
+          }
+        ],
+        "ca:laska": [
+          {
+            "at": 5.01,
+            "line": "vision"
+          },
+          {
+            "at": 12.31,
+            "line": "instincts"
+          },
+          {
+            "at": 13.91,
+            "line": "stats"
+          },
+          {
+            "at": 14.71,
+            "hot": "n90"
+          },
+          {
+            "at": 18.91,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.77,
+            "hot": "n10"
+          },
+          {
+            "at": 22.65,
+            "line": "prices"
+          },
+          {
+            "at": 23.13,
+            "hot": "n55"
+          },
+          {
+            "at": 25.35,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.65,
+            "line": "natural"
+          },
+          {
+            "at": 31.93,
+            "line": "matrix"
+          },
+          {
+            "at": 38.27,
+            "line": "family"
+          },
+          {
+            "at": 46.59,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.71,
+            "hot": "s2"
+          },
+          {
+            "at": 48.79,
+            "hot": "s3"
+          },
+          {
+            "at": 58.11,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-laska": [
+          {
+            "at": 5.75,
+            "line": "vision"
+          },
+          {
+            "at": 13.03,
+            "line": "instincts"
+          },
+          {
+            "at": 14.63,
+            "line": "stats"
+          },
+          {
+            "at": 15.45,
+            "hot": "n90"
+          },
+          {
+            "at": 19.63,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.49,
+            "hot": "n10"
+          },
+          {
+            "at": 23.37,
+            "line": "prices"
+          },
+          {
+            "at": 23.85,
+            "hot": "n55"
+          },
+          {
+            "at": 26.07,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.37,
+            "line": "natural"
+          },
+          {
+            "at": 32.65,
+            "line": "matrix"
+          },
+          {
+            "at": 38.99,
+            "line": "family"
+          },
+          {
+            "at": 47.31,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.43,
+            "hot": "s2"
+          },
+          {
+            "at": 49.51,
+            "hot": "s3"
+          },
+          {
+            "at": 58.87,
+            "line": "tap"
+          }
+        ],
+        "london": [
+          {
+            "at": 4.51,
+            "line": "vision"
+          },
+          {
+            "at": 11.29,
+            "line": "instincts"
+          },
+          {
+            "at": 12.87,
+            "line": "stats"
+          },
+          {
+            "at": 13.49,
+            "hot": "n90"
+          },
+          {
+            "at": 17.25,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.15,
+            "hot": "n10"
+          },
+          {
+            "at": 21.15,
+            "line": "prices"
+          },
+          {
+            "at": 21.67,
+            "hot": "n55"
+          },
+          {
+            "at": 23.83,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.13,
+            "line": "natural"
+          },
+          {
+            "at": 30.25,
+            "line": "matrix"
+          },
+          {
+            "at": 35.87,
+            "line": "family"
+          },
+          {
+            "at": 44.13,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.29,
+            "hot": "s2"
+          },
+          {
+            "at": 46.23,
+            "hot": "s3"
+          },
+          {
+            "at": 55.65,
+            "line": "tap"
+          }
+        ],
+        "fb-london": [
+          {
+            "at": 5.25,
+            "line": "vision"
+          },
+          {
+            "at": 12.03,
+            "line": "instincts"
+          },
+          {
+            "at": 13.61,
+            "line": "stats"
+          },
+          {
+            "at": 14.23,
+            "hot": "n90"
+          },
+          {
+            "at": 17.97,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.89,
+            "hot": "n10"
+          },
+          {
+            "at": 21.89,
+            "line": "prices"
+          },
+          {
+            "at": 22.39,
+            "hot": "n55"
+          },
+          {
+            "at": 24.57,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.87,
+            "line": "natural"
+          },
+          {
+            "at": 30.97,
+            "line": "matrix"
+          },
+          {
+            "at": 36.59,
+            "line": "family"
+          },
+          {
+            "at": 44.85,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.99,
+            "hot": "s2"
+          },
+          {
+            "at": 46.95,
+            "hot": "s3"
+          },
+          {
+            "at": 55.87,
+            "line": "tap"
+          }
+        ],
+        "ca:london": [
+          {
+            "at": 5.09,
+            "line": "vision"
+          },
+          {
+            "at": 12.53,
+            "line": "instincts"
+          },
+          {
+            "at": 14.27,
+            "line": "stats"
+          },
+          {
+            "at": 14.93,
+            "hot": "n90"
+          },
+          {
+            "at": 19.01,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.85,
+            "hot": "n10"
+          },
+          {
+            "at": 22.75,
+            "line": "prices"
+          },
+          {
+            "at": 23.25,
+            "hot": "n55"
+          },
+          {
+            "at": 25.53,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.77,
+            "line": "natural"
+          },
+          {
+            "at": 31.99,
+            "line": "matrix"
+          },
+          {
+            "at": 37.89,
+            "line": "family"
+          },
+          {
+            "at": 46.39,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.81,
+            "hot": "s2"
+          },
+          {
+            "at": 48.61,
+            "hot": "s3"
+          },
+          {
+            "at": 58.55,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-london": [
+          {
+            "at": 5.81,
+            "line": "vision"
+          },
+          {
+            "at": 13.25,
+            "line": "instincts"
+          },
+          {
+            "at": 14.99,
+            "line": "stats"
+          },
+          {
+            "at": 15.67,
+            "hot": "n90"
+          },
+          {
+            "at": 19.73,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.57,
+            "hot": "n10"
+          },
+          {
+            "at": 23.47,
+            "line": "prices"
+          },
+          {
+            "at": 23.99,
+            "hot": "n55"
+          },
+          {
+            "at": 26.23,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.51,
+            "line": "natural"
+          },
+          {
+            "at": 32.71,
+            "line": "matrix"
+          },
+          {
+            "at": 38.61,
+            "line": "family"
+          },
+          {
+            "at": 47.11,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.53,
+            "hot": "s2"
+          },
+          {
+            "at": 49.33,
+            "hot": "s3"
+          },
+          {
+            "at": 59.29,
+            "line": "tap"
+          }
+        ],
+        "michael": [
+          {
+            "at": 4.83,
+            "line": "vision"
+          },
+          {
+            "at": 12.13,
+            "line": "instincts"
+          },
+          {
+            "at": 13.79,
+            "line": "stats"
+          },
+          {
+            "at": 14.65,
+            "hot": "n90"
+          },
+          {
+            "at": 18.39,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.55,
+            "hot": "n10"
+          },
+          {
+            "at": 22.33,
+            "line": "prices"
+          },
+          {
+            "at": 22.83,
+            "hot": "n55"
+          },
+          {
+            "at": 25.05,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.51,
+            "line": "natural"
+          },
+          {
+            "at": 31.89,
+            "line": "matrix"
+          },
+          {
+            "at": 37.85,
+            "line": "family"
+          },
+          {
+            "at": 46.57,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.85,
+            "hot": "s2"
+          },
+          {
+            "at": 48.85,
+            "hot": "s3"
+          },
+          {
+            "at": 58.91,
+            "line": "tap"
+          }
+        ],
+        "fb-michael": [
+          {
+            "at": 5.53,
+            "line": "vision"
+          },
+          {
+            "at": 12.85,
+            "line": "instincts"
+          },
+          {
+            "at": 14.51,
+            "line": "stats"
+          },
+          {
+            "at": 15.37,
+            "hot": "n90"
+          },
+          {
+            "at": 19.11,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.27,
+            "hot": "n10"
+          },
+          {
+            "at": 23.05,
+            "line": "prices"
+          },
+          {
+            "at": 23.55,
+            "hot": "n55"
+          },
+          {
+            "at": 25.75,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.23,
+            "line": "natural"
+          },
+          {
+            "at": 32.61,
+            "line": "matrix"
+          },
+          {
+            "at": 38.57,
+            "line": "family"
+          },
+          {
+            "at": 47.33,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.57,
+            "hot": "s2"
+          },
+          {
+            "at": 49.59,
+            "hot": "s3"
+          },
+          {
+            "at": 59.61,
+            "line": "tap"
+          }
+        ],
+        "ca:michael": [
+          {
+            "at": 4.95,
+            "line": "vision"
+          },
+          {
+            "at": 12.37,
+            "line": "instincts"
+          },
+          {
+            "at": 14.09,
+            "line": "stats"
+          },
+          {
+            "at": 14.87,
+            "hot": "n90"
+          },
+          {
+            "at": 19.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.77,
+            "hot": "n10"
+          },
+          {
+            "at": 22.71,
+            "line": "prices"
+          },
+          {
+            "at": 23.27,
+            "hot": "n55"
+          },
+          {
+            "at": 25.35,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.69,
+            "line": "natural"
+          },
+          {
+            "at": 31.99,
+            "line": "matrix"
+          },
+          {
+            "at": 38.25,
+            "line": "family"
+          },
+          {
+            "at": 46.67,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.59,
+            "hot": "s2"
+          },
+          {
+            "at": 49.15,
+            "hot": "s3"
+          },
+          {
+            "at": 58.19,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-michael": [
+          {
+            "at": 5.67,
+            "line": "vision"
+          },
+          {
+            "at": 13.11,
+            "line": "instincts"
+          },
+          {
+            "at": 14.83,
+            "line": "stats"
+          },
+          {
+            "at": 15.57,
+            "hot": "n90"
+          },
+          {
+            "at": 19.77,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.49,
+            "hot": "n10"
+          },
+          {
+            "at": 23.45,
+            "line": "prices"
+          },
+          {
+            "at": 23.99,
+            "hot": "n55"
+          },
+          {
+            "at": 26.09,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.41,
+            "line": "natural"
+          },
+          {
+            "at": 32.71,
+            "line": "matrix"
+          },
+          {
+            "at": 38.97,
+            "line": "family"
+          },
+          {
+            "at": 47.41,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.71,
+            "hot": "s2"
+          },
+          {
+            "at": 49.89,
+            "hot": "s3"
+          },
+          {
+            "at": 59.35,
+            "line": "tap"
+          }
+        ],
+        "neil": [
+          {
+            "at": 5.11,
+            "line": "vision"
+          },
+          {
+            "at": 12.97,
+            "line": "instincts"
+          },
+          {
+            "at": 14.41,
+            "line": "stats"
+          },
+          {
+            "at": 15.29,
+            "hot": "n90"
+          },
+          {
+            "at": 19.37,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.69,
+            "hot": "n10"
+          },
+          {
+            "at": 23.61,
+            "line": "prices"
+          },
+          {
+            "at": 24.09,
+            "hot": "n55"
+          },
+          {
+            "at": 26.29,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.59,
+            "line": "natural"
+          },
+          {
+            "at": 33.05,
+            "line": "matrix"
+          },
+          {
+            "at": 39.31,
+            "line": "family"
+          },
+          {
+            "at": 48.09,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 49.27,
+            "hot": "s2"
+          },
+          {
+            "at": 50.17,
+            "hot": "s3"
+          },
+          {
+            "at": 60.31,
+            "line": "tap"
+          }
+        ],
+        "fb-neil": [
+          {
+            "at": 5.89,
+            "line": "vision"
+          },
+          {
+            "at": 13.69,
+            "line": "instincts"
+          },
+          {
+            "at": 15.15,
+            "line": "stats"
+          },
+          {
+            "at": 16.01,
+            "hot": "n90"
+          },
+          {
+            "at": 20.09,
+            "hot": "n1971"
+          },
+          {
+            "at": 22.43,
+            "hot": "n10"
+          },
+          {
+            "at": 24.33,
+            "line": "prices"
+          },
+          {
+            "at": 24.81,
+            "hot": "n55"
+          },
+          {
+            "at": 27.03,
+            "hot": "n6y"
+          },
+          {
+            "at": 30.31,
+            "line": "natural"
+          },
+          {
+            "at": 33.77,
+            "line": "matrix"
+          },
+          {
+            "at": 40.03,
+            "line": "family"
+          },
+          {
+            "at": 48.83,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 50.01,
+            "hot": "s2"
+          },
+          {
+            "at": 50.91,
+            "hot": "s3"
+          },
+          {
+            "at": 61.03,
+            "line": "tap"
+          }
+        ],
+        "ca:neil": [
+          {
+            "at": 4.67,
+            "line": "vision"
+          },
+          {
+            "at": 11.91,
+            "line": "instincts"
+          },
+          {
+            "at": 13.45,
+            "line": "stats"
+          },
+          {
+            "at": 14.43,
+            "hot": "n90"
+          },
+          {
+            "at": 18.37,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.59,
+            "hot": "n10"
+          },
+          {
+            "at": 22.37,
+            "line": "prices"
+          },
+          {
+            "at": 22.89,
+            "hot": "n55"
+          },
+          {
+            "at": 25.05,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.33,
+            "line": "natural"
+          },
+          {
+            "at": 31.45,
+            "line": "matrix"
+          },
+          {
+            "at": 37.67,
+            "line": "family"
+          },
+          {
+            "at": 46.63,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.99,
+            "hot": "s2"
+          },
+          {
+            "at": 49.07,
+            "hot": "s3"
+          },
+          {
+            "at": 58.91,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-neil": [
+          {
+            "at": 5.39,
+            "line": "vision"
+          },
+          {
+            "at": 12.63,
+            "line": "instincts"
+          },
+          {
+            "at": 14.17,
+            "line": "stats"
+          },
+          {
+            "at": 15.15,
+            "hot": "n90"
+          },
+          {
+            "at": 19.11,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.31,
+            "hot": "n10"
+          },
+          {
+            "at": 23.11,
+            "line": "prices"
+          },
+          {
+            "at": 23.63,
+            "hot": "n55"
+          },
+          {
+            "at": 25.77,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.05,
+            "line": "natural"
+          },
+          {
+            "at": 32.17,
+            "line": "matrix"
+          },
+          {
+            "at": 38.39,
+            "line": "family"
+          },
+          {
+            "at": 47.33,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.71,
+            "hot": "s2"
+          },
+          {
+            "at": 49.79,
+            "hot": "s3"
+          },
+          {
+            "at": 59.57,
+            "line": "tap"
+          }
+        ],
+        "nichelle": [
+          {
+            "at": 5.23,
+            "line": "vision"
+          },
+          {
+            "at": 12.87,
+            "line": "instincts"
+          },
+          {
+            "at": 14.39,
+            "line": "stats"
+          },
+          {
+            "at": 15.25,
+            "hot": "n90"
+          },
+          {
+            "at": 19.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.97,
+            "hot": "n10"
+          },
+          {
+            "at": 22.77,
+            "line": "prices"
+          },
+          {
+            "at": 23.29,
+            "hot": "n55"
+          },
+          {
+            "at": 25.53,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.95,
+            "line": "natural"
+          },
+          {
+            "at": 32.33,
+            "line": "matrix"
+          },
+          {
+            "at": 38.25,
+            "line": "family"
+          },
+          {
+            "at": 46.69,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.51,
+            "hot": "s2"
+          },
+          {
+            "at": 58.37,
+            "line": "tap"
+          }
+        ],
+        "fb-nichelle": [
+          {
+            "at": 5.99,
+            "line": "vision"
+          },
+          {
+            "at": 13.59,
+            "line": "instincts"
+          },
+          {
+            "at": 15.13,
+            "line": "stats"
+          },
+          {
+            "at": 15.97,
+            "hot": "n90"
+          },
+          {
+            "at": 19.77,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.69,
+            "hot": "n10"
+          },
+          {
+            "at": 23.49,
+            "line": "prices"
+          },
+          {
+            "at": 24.01,
+            "hot": "n55"
+          },
+          {
+            "at": 26.25,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.67,
+            "line": "natural"
+          },
+          {
+            "at": 33.05,
+            "line": "matrix"
+          },
+          {
+            "at": 38.99,
+            "line": "family"
+          },
+          {
+            "at": 47.41,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.45,
+            "hot": "s2"
+          },
+          {
+            "at": 49.23,
+            "hot": "s3"
+          },
+          {
+            "at": 58.97,
+            "line": "tap"
+          }
+        ],
+        "ca:nichelle": [
+          {
+            "at": 5.15,
+            "line": "vision"
+          },
+          {
+            "at": 12.63,
+            "line": "instincts"
+          },
+          {
+            "at": 14.09,
+            "line": "stats"
+          },
+          {
+            "at": 14.73,
+            "hot": "n90"
+          },
+          {
+            "at": 18.77,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.43,
+            "hot": "n10"
+          },
+          {
+            "at": 22.45,
+            "line": "prices"
+          },
+          {
+            "at": 23.11,
+            "hot": "n55"
+          },
+          {
+            "at": 25.19,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.59,
+            "line": "natural"
+          },
+          {
+            "at": 31.91,
+            "line": "matrix"
+          },
+          {
+            "at": 37.65,
+            "line": "family"
+          },
+          {
+            "at": 46.21,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.45,
+            "hot": "s2"
+          },
+          {
+            "at": 48.33,
+            "hot": "s3"
+          },
+          {
+            "at": 57.85,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-nichelle": [
+          {
+            "at": 5.87,
+            "line": "vision"
+          },
+          {
+            "at": 13.35,
+            "line": "instincts"
+          },
+          {
+            "at": 14.83,
+            "line": "stats"
+          },
+          {
+            "at": 15.45,
+            "hot": "n90"
+          },
+          {
+            "at": 19.49,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.15,
+            "hot": "n10"
+          },
+          {
+            "at": 23.17,
+            "line": "prices"
+          },
+          {
+            "at": 23.83,
+            "hot": "n55"
+          },
+          {
+            "at": 25.91,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.31,
+            "line": "natural"
+          },
+          {
+            "at": 32.63,
+            "line": "matrix"
+          },
+          {
+            "at": 38.37,
+            "line": "family"
+          },
+          {
+            "at": 46.95,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.19,
+            "hot": "s2"
+          },
+          {
+            "at": 49.05,
+            "hot": "s3"
+          },
+          {
+            "at": 58.55,
+            "line": "tap"
+          }
+        ],
+        "paul": [
+          {
+            "at": 4.45,
+            "line": "vision"
+          },
+          {
+            "at": 11.83,
+            "line": "instincts"
+          },
+          {
+            "at": 13.37,
+            "line": "stats"
+          },
+          {
+            "at": 14.03,
+            "hot": "n90"
+          },
+          {
+            "at": 17.43,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.51,
+            "hot": "n10"
+          },
+          {
+            "at": 21.21,
+            "line": "prices"
+          },
+          {
+            "at": 21.71,
+            "hot": "n55"
+          },
+          {
+            "at": 23.67,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.01,
+            "line": "natural"
+          },
+          {
+            "at": 30.27,
+            "line": "matrix"
+          },
+          {
+            "at": 35.97,
+            "line": "family"
+          },
+          {
+            "at": 44.23,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.31,
+            "hot": "s2"
+          },
+          {
+            "at": 46.09,
+            "hot": "s3"
+          },
+          {
+            "at": 55.59,
+            "line": "tap"
+          }
+        ],
+        "fb-paul": [
+          {
+            "at": 5.17,
+            "line": "vision"
+          },
+          {
+            "at": 12.57,
+            "line": "instincts"
+          },
+          {
+            "at": 14.09,
+            "line": "stats"
+          },
+          {
+            "at": 14.77,
+            "hot": "n90"
+          },
+          {
+            "at": 18.15,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.23,
+            "hot": "n10"
+          },
+          {
+            "at": 21.93,
+            "line": "prices"
+          },
+          {
+            "at": 22.43,
+            "hot": "n55"
+          },
+          {
+            "at": 24.43,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.75,
+            "line": "natural"
+          },
+          {
+            "at": 30.99,
+            "line": "matrix"
+          },
+          {
+            "at": 36.69,
+            "line": "family"
+          },
+          {
+            "at": 44.95,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.03,
+            "hot": "s2"
+          },
+          {
+            "at": 46.83,
+            "hot": "s3"
+          },
+          {
+            "at": 56.23,
+            "line": "tap"
+          }
+        ],
+        "ca:paul": [
+          {
+            "at": 4.87,
+            "line": "vision"
+          },
+          {
+            "at": 12.37,
+            "line": "instincts"
+          },
+          {
+            "at": 14.15,
+            "line": "stats"
+          },
+          {
+            "at": 14.81,
+            "hot": "n90"
+          },
+          {
+            "at": 18.99,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.87,
+            "hot": "n10"
+          },
+          {
+            "at": 22.65,
+            "line": "prices"
+          },
+          {
+            "at": 23.13,
+            "hot": "n55"
+          },
+          {
+            "at": 25.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.17,
+            "line": "natural"
+          },
+          {
+            "at": 31.31,
+            "line": "matrix"
+          },
+          {
+            "at": 37.55,
+            "line": "family"
+          },
+          {
+            "at": 45.57,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.91,
+            "hot": "s2"
+          },
+          {
+            "at": 47.93,
+            "hot": "s3"
+          },
+          {
+            "at": 57.25,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-paul": [
+          {
+            "at": 5.57,
+            "line": "vision"
+          },
+          {
+            "at": 13.09,
+            "line": "instincts"
+          },
+          {
+            "at": 14.87,
+            "line": "stats"
+          },
+          {
+            "at": 15.53,
+            "hot": "n90"
+          },
+          {
+            "at": 19.71,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.61,
+            "hot": "n10"
+          },
+          {
+            "at": 23.37,
+            "line": "prices"
+          },
+          {
+            "at": 23.85,
+            "hot": "n55"
+          },
+          {
+            "at": 25.85,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.89,
+            "line": "natural"
+          },
+          {
+            "at": 32.03,
+            "line": "matrix"
+          },
+          {
+            "at": 38.27,
+            "line": "family"
+          },
+          {
+            "at": 46.29,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.63,
+            "hot": "s2"
+          },
+          {
+            "at": 48.67,
+            "hot": "s3"
+          },
+          {
+            "at": 57.87,
+            "line": "tap"
+          }
+        ],
+        "randy": [
+          {
+            "at": 4.63,
+            "line": "vision"
+          },
+          {
+            "at": 11.73,
+            "line": "instincts"
+          },
+          {
+            "at": 13.35,
+            "line": "stats"
+          },
+          {
+            "at": 14.09,
+            "hot": "n90"
+          },
+          {
+            "at": 17.51,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.25,
+            "hot": "n10"
+          },
+          {
+            "at": 21.05,
+            "line": "prices"
+          },
+          {
+            "at": 21.57,
+            "hot": "n55"
+          },
+          {
+            "at": 23.61,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.77,
+            "line": "natural"
+          },
+          {
+            "at": 29.73,
+            "line": "matrix"
+          },
+          {
+            "at": 35.17,
+            "line": "family"
+          },
+          {
+            "at": 43.15,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.53,
+            "hot": "s2"
+          },
+          {
+            "at": 45.35,
+            "hot": "s3"
+          },
+          {
+            "at": 54.09,
+            "line": "tap"
+          }
+        ],
+        "fb-randy": [
+          {
+            "at": 5.33,
+            "line": "vision"
+          },
+          {
+            "at": 12.45,
+            "line": "instincts"
+          },
+          {
+            "at": 14.05,
+            "line": "stats"
+          },
+          {
+            "at": 14.81,
+            "hot": "n90"
+          },
+          {
+            "at": 18.23,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.95,
+            "hot": "n10"
+          },
+          {
+            "at": 21.77,
+            "line": "prices"
+          },
+          {
+            "at": 22.31,
+            "hot": "n55"
+          },
+          {
+            "at": 24.35,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.49,
+            "line": "natural"
+          },
+          {
+            "at": 30.45,
+            "line": "matrix"
+          },
+          {
+            "at": 35.89,
+            "line": "family"
+          },
+          {
+            "at": 43.89,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.21,
+            "hot": "s2"
+          },
+          {
+            "at": 46.09,
+            "hot": "s3"
+          },
+          {
+            "at": 54.85,
+            "line": "tap"
+          }
+        ],
+        "ca:randy": [
+          {
+            "at": 4.57,
+            "line": "vision"
+          },
+          {
+            "at": 11.85,
+            "line": "instincts"
+          },
+          {
+            "at": 13.37,
+            "line": "stats"
+          },
+          {
+            "at": 14.09,
+            "hot": "n90"
+          },
+          {
+            "at": 17.97,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.15,
+            "hot": "n10"
+          },
+          {
+            "at": 21.83,
+            "line": "prices"
+          },
+          {
+            "at": 22.31,
+            "hot": "n55"
+          },
+          {
+            "at": 24.23,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.45,
+            "line": "natural"
+          },
+          {
+            "at": 30.63,
+            "line": "matrix"
+          },
+          {
+            "at": 36.63,
+            "line": "family"
+          },
+          {
+            "at": 44.99,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.13,
+            "hot": "s2"
+          },
+          {
+            "at": 47.29,
+            "hot": "s3"
+          },
+          {
+            "at": 56.71,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-randy": [
+          {
+            "at": 5.29,
+            "line": "vision"
+          },
+          {
+            "at": 12.59,
+            "line": "instincts"
+          },
+          {
+            "at": 14.11,
+            "line": "stats"
+          },
+          {
+            "at": 14.81,
+            "hot": "n90"
+          },
+          {
+            "at": 18.71,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.87,
+            "hot": "n10"
+          },
+          {
+            "at": 22.57,
+            "line": "prices"
+          },
+          {
+            "at": 23.03,
+            "hot": "n55"
+          },
+          {
+            "at": 24.99,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.17,
+            "line": "natural"
+          },
+          {
+            "at": 31.35,
+            "line": "matrix"
+          },
+          {
+            "at": 37.37,
+            "line": "family"
+          },
+          {
+            "at": 45.71,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.85,
+            "hot": "s2"
+          },
+          {
+            "at": 48.01,
+            "hot": "s3"
+          },
+          {
+            "at": 57.43,
+            "line": "tap"
+          }
+        ],
+        "rob": [
+          {
+            "at": 4.65,
+            "line": "vision"
+          },
+          {
+            "at": 11.71,
+            "line": "instincts"
+          },
+          {
+            "at": 13.33,
+            "line": "stats"
+          },
+          {
+            "at": 14.15,
+            "hot": "n90"
+          },
+          {
+            "at": 17.81,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.55,
+            "hot": "n10"
+          },
+          {
+            "at": 21.33,
+            "line": "prices"
+          },
+          {
+            "at": 21.87,
+            "hot": "n55"
+          },
+          {
+            "at": 23.93,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.91,
+            "line": "natural"
+          },
+          {
+            "at": 30.03,
+            "line": "matrix"
+          },
+          {
+            "at": 35.55,
+            "line": "family"
+          },
+          {
+            "at": 43.61,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.73,
+            "hot": "s2"
+          },
+          {
+            "at": 45.63,
+            "hot": "s3"
+          },
+          {
+            "at": 55.07,
+            "line": "tap"
+          }
+        ],
+        "fb-rob": [
+          {
+            "at": 5.39,
+            "line": "vision"
+          },
+          {
+            "at": 12.43,
+            "line": "instincts"
+          },
+          {
+            "at": 14.05,
+            "line": "stats"
+          },
+          {
+            "at": 14.87,
+            "hot": "n90"
+          },
+          {
+            "at": 18.53,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.27,
+            "hot": "n10"
+          },
+          {
+            "at": 22.05,
+            "line": "prices"
+          },
+          {
+            "at": 22.59,
+            "hot": "n55"
+          },
+          {
+            "at": 24.65,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.63,
+            "line": "natural"
+          },
+          {
+            "at": 30.75,
+            "line": "matrix"
+          },
+          {
+            "at": 36.29,
+            "line": "family"
+          },
+          {
+            "at": 44.35,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.45,
+            "hot": "s2"
+          },
+          {
+            "at": 46.39,
+            "hot": "s3"
+          },
+          {
+            "at": 55.63,
+            "line": "tap"
+          }
+        ],
+        "ca:rob": [
+          {
+            "at": 4.03,
+            "line": "vision"
+          },
+          {
+            "at": 10.51,
+            "line": "instincts"
+          },
+          {
+            "at": 12.05,
+            "line": "stats"
+          },
+          {
+            "at": 12.73,
+            "hot": "n90"
+          },
+          {
+            "at": 16.33,
+            "hot": "n1971"
+          },
+          {
+            "at": 18.01,
+            "hot": "n10"
+          },
+          {
+            "at": 19.83,
+            "line": "prices"
+          },
+          {
+            "at": 20.33,
+            "hot": "n55"
+          },
+          {
+            "at": 22.51,
+            "hot": "n6y"
+          },
+          {
+            "at": 25.75,
+            "line": "natural"
+          },
+          {
+            "at": 28.77,
+            "line": "matrix"
+          },
+          {
+            "at": 34.61,
+            "line": "family"
+          },
+          {
+            "at": 42.49,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 43.45,
+            "hot": "s2"
+          },
+          {
+            "at": 44.29,
+            "hot": "s3"
+          },
+          {
+            "at": 53.83,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-rob": [
+          {
+            "at": 4.79,
+            "line": "vision"
+          },
+          {
+            "at": 11.25,
+            "line": "instincts"
+          },
+          {
+            "at": 12.77,
+            "line": "stats"
+          },
+          {
+            "at": 13.45,
+            "hot": "n90"
+          },
+          {
+            "at": 17.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 18.75,
+            "hot": "n10"
+          },
+          {
+            "at": 20.57,
+            "line": "prices"
+          },
+          {
+            "at": 21.05,
+            "hot": "n55"
+          },
+          {
+            "at": 23.23,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.47,
+            "line": "natural"
+          },
+          {
+            "at": 29.49,
+            "line": "matrix"
+          },
+          {
+            "at": 35.33,
+            "line": "family"
+          },
+          {
+            "at": 43.21,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.21,
+            "hot": "s2"
+          },
+          {
+            "at": 45.03,
+            "hot": "s3"
+          },
+          {
+            "at": 54.53,
+            "line": "tap"
+          }
+        ],
+        "ron": [
+          {
+            "at": 4.81,
+            "line": "vision"
+          },
+          {
+            "at": 11.69,
+            "line": "instincts"
+          },
+          {
+            "at": 13.23,
+            "line": "stats"
+          },
+          {
+            "at": 14.01,
+            "hot": "n90"
+          },
+          {
+            "at": 17.71,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.45,
+            "hot": "n10"
+          },
+          {
+            "at": 21.31,
+            "line": "prices"
+          },
+          {
+            "at": 21.89,
+            "hot": "n55"
+          },
+          {
+            "at": 23.89,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.13,
+            "line": "natural"
+          },
+          {
+            "at": 30.35,
+            "line": "matrix"
+          },
+          {
+            "at": 35.81,
+            "line": "family"
+          },
+          {
+            "at": 44.11,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.21,
+            "hot": "s2"
+          },
+          {
+            "at": 46.13,
+            "hot": "s3"
+          },
+          {
+            "at": 55.75,
+            "line": "tap"
+          }
+        ],
+        "fb-ron": [
+          {
+            "at": 5.45,
+            "line": "vision"
+          },
+          {
+            "at": 12.43,
+            "line": "instincts"
+          },
+          {
+            "at": 13.95,
+            "line": "stats"
+          },
+          {
+            "at": 14.77,
+            "hot": "n90"
+          },
+          {
+            "at": 18.45,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.17,
+            "hot": "n10"
+          },
+          {
+            "at": 22.05,
+            "line": "prices"
+          },
+          {
+            "at": 22.61,
+            "hot": "n55"
+          },
+          {
+            "at": 24.59,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.85,
+            "line": "natural"
+          },
+          {
+            "at": 31.07,
+            "line": "matrix"
+          },
+          {
+            "at": 36.53,
+            "line": "family"
+          },
+          {
+            "at": 44.83,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.93,
+            "hot": "s2"
+          },
+          {
+            "at": 46.83,
+            "hot": "s3"
+          },
+          {
+            "at": 55.93,
+            "line": "tap"
+          }
+        ],
+        "ca:ron": [
+          {
+            "at": 4.39,
+            "line": "vision"
+          },
+          {
+            "at": 11.91,
+            "line": "instincts"
+          },
+          {
+            "at": 13.33,
+            "line": "stats"
+          },
+          {
+            "at": 14.15,
+            "hot": "n90"
+          },
+          {
+            "at": 18.11,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.07,
+            "hot": "n10"
+          },
+          {
+            "at": 21.89,
+            "line": "prices"
+          },
+          {
+            "at": 22.37,
+            "hot": "n55"
+          },
+          {
+            "at": 24.47,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.71,
+            "line": "natural"
+          },
+          {
+            "at": 30.85,
+            "line": "matrix"
+          },
+          {
+            "at": 36.99,
+            "line": "family"
+          },
+          {
+            "at": 45.39,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.75,
+            "hot": "s2"
+          },
+          {
+            "at": 47.81,
+            "hot": "s3"
+          },
+          {
+            "at": 57.39,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-ron": [
+          {
+            "at": 5.13,
+            "line": "vision"
+          },
+          {
+            "at": 12.63,
+            "line": "instincts"
+          },
+          {
+            "at": 14.07,
+            "line": "stats"
+          },
+          {
+            "at": 14.89,
+            "hot": "n90"
+          },
+          {
+            "at": 18.83,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.81,
+            "hot": "n10"
+          },
+          {
+            "at": 22.61,
+            "line": "prices"
+          },
+          {
+            "at": 23.09,
+            "hot": "n55"
+          },
+          {
+            "at": 25.19,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.43,
+            "line": "natural"
+          },
+          {
+            "at": 31.57,
+            "line": "matrix"
+          },
+          {
+            "at": 37.69,
+            "line": "family"
+          },
+          {
+            "at": 46.13,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.55,
+            "hot": "s2"
+          },
+          {
+            "at": 48.55,
+            "hot": "s3"
+          },
+          {
+            "at": 58.11,
+            "line": "tap"
+          }
+        ],
+        "shane": [
+          {
+            "at": 4.85,
+            "line": "vision"
+          },
+          {
+            "at": 12.13,
+            "line": "instincts"
+          },
+          {
+            "at": 13.83,
+            "line": "stats"
+          },
+          {
+            "at": 14.69,
+            "hot": "n90"
+          },
+          {
+            "at": 18.39,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.39,
+            "hot": "n10"
+          },
+          {
+            "at": 22.31,
+            "line": "prices"
+          },
+          {
+            "at": 22.91,
+            "hot": "n55"
+          },
+          {
+            "at": 25.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.57,
+            "line": "natural"
+          },
+          {
+            "at": 31.85,
+            "line": "matrix"
+          },
+          {
+            "at": 37.51,
+            "line": "family"
+          },
+          {
+            "at": 46.03,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.23,
+            "hot": "s2"
+          },
+          {
+            "at": 48.13,
+            "hot": "s3"
+          },
+          {
+            "at": 57.77,
+            "line": "tap"
+          }
+        ],
+        "fb-shane": [
+          {
+            "at": 5.57,
+            "line": "vision"
+          },
+          {
+            "at": 12.87,
+            "line": "instincts"
+          },
+          {
+            "at": 14.55,
+            "line": "stats"
+          },
+          {
+            "at": 15.41,
+            "hot": "n90"
+          },
+          {
+            "at": 19.11,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.11,
+            "hot": "n10"
+          },
+          {
+            "at": 23.03,
+            "line": "prices"
+          },
+          {
+            "at": 23.63,
+            "hot": "n55"
+          },
+          {
+            "at": 25.85,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.31,
+            "line": "natural"
+          },
+          {
+            "at": 32.57,
+            "line": "matrix"
+          },
+          {
+            "at": 38.23,
+            "line": "family"
+          },
+          {
+            "at": 46.75,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.97,
+            "hot": "s2"
+          },
+          {
+            "at": 48.87,
+            "hot": "s3"
+          },
+          {
+            "at": 58.51,
+            "line": "tap"
+          }
+        ],
+        "ca:shane": [
+          {
+            "at": 4.73,
+            "line": "vision"
+          },
+          {
+            "at": 11.61,
+            "line": "instincts"
+          },
+          {
+            "at": 13.05,
+            "line": "stats"
+          },
+          {
+            "at": 13.75,
+            "hot": "n90"
+          },
+          {
+            "at": 17.45,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.29,
+            "hot": "n10"
+          },
+          {
+            "at": 21.11,
+            "line": "prices"
+          },
+          {
+            "at": 21.63,
+            "hot": "n55"
+          },
+          {
+            "at": 23.51,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.03,
+            "line": "natural"
+          },
+          {
+            "at": 30.09,
+            "line": "matrix"
+          },
+          {
+            "at": 36.11,
+            "line": "family"
+          },
+          {
+            "at": 44.45,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.69,
+            "hot": "s2"
+          },
+          {
+            "at": 46.85,
+            "hot": "s3"
+          },
+          {
+            "at": 56.21,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-shane": [
+          {
+            "at": 5.45,
+            "line": "vision"
+          },
+          {
+            "at": 12.33,
+            "line": "instincts"
+          },
+          {
+            "at": 13.77,
+            "line": "stats"
+          },
+          {
+            "at": 14.47,
+            "hot": "n90"
+          },
+          {
+            "at": 18.17,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.01,
+            "hot": "n10"
+          },
+          {
+            "at": 21.81,
+            "line": "prices"
+          },
+          {
+            "at": 22.35,
+            "hot": "n55"
+          },
+          {
+            "at": 24.27,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.75,
+            "line": "natural"
+          },
+          {
+            "at": 30.81,
+            "line": "matrix"
+          },
+          {
+            "at": 36.83,
+            "line": "family"
+          },
+          {
+            "at": 45.17,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.41,
+            "hot": "s2"
+          },
+          {
+            "at": 47.59,
+            "hot": "s3"
+          },
+          {
+            "at": 56.99,
+            "line": "tap"
+          }
+        ],
+        "suzanne": [
+          {
+            "at": 5.21,
+            "line": "vision"
+          },
+          {
+            "at": 12.15,
+            "line": "instincts"
+          },
+          {
+            "at": 13.95,
+            "line": "stats"
+          },
+          {
+            "at": 14.71,
+            "hot": "n90"
+          },
+          {
+            "at": 18.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.45,
+            "hot": "n10"
+          },
+          {
+            "at": 22.35,
+            "line": "prices"
+          },
+          {
+            "at": 22.83,
+            "hot": "n55"
+          },
+          {
+            "at": 25.03,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.25,
+            "line": "natural"
+          },
+          {
+            "at": 31.51,
+            "line": "matrix"
+          },
+          {
+            "at": 37.17,
+            "line": "family"
+          },
+          {
+            "at": 45.39,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.79,
+            "hot": "s2"
+          },
+          {
+            "at": 47.95,
+            "hot": "s3"
+          },
+          {
+            "at": 57.61,
+            "line": "tap"
+          }
+        ],
+        "fb-suzanne": [
+          {
+            "at": 5.91,
+            "line": "vision"
+          },
+          {
+            "at": 12.87,
+            "line": "instincts"
+          },
+          {
+            "at": 14.67,
+            "line": "stats"
+          },
+          {
+            "at": 15.41,
+            "hot": "n90"
+          },
+          {
+            "at": 19.07,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.19,
+            "hot": "n10"
+          },
+          {
+            "at": 23.07,
+            "line": "prices"
+          },
+          {
+            "at": 23.55,
+            "hot": "n55"
+          },
+          {
+            "at": 25.71,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.97,
+            "line": "natural"
+          },
+          {
+            "at": 32.23,
+            "line": "matrix"
+          },
+          {
+            "at": 37.89,
+            "line": "family"
+          },
+          {
+            "at": 46.11,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.49,
+            "hot": "s2"
+          },
+          {
+            "at": 48.69,
+            "hot": "s3"
+          },
+          {
+            "at": 58.31,
+            "line": "tap"
+          }
+        ],
+        "ca:suzanne": [
+          {
+            "at": 4.61,
+            "line": "vision"
+          },
+          {
+            "at": 11.25,
+            "line": "instincts"
+          },
+          {
+            "at": 12.85,
+            "line": "stats"
+          },
+          {
+            "at": 13.45,
+            "hot": "n90"
+          },
+          {
+            "at": 17.21,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.17,
+            "hot": "n10"
+          },
+          {
+            "at": 21.07,
+            "line": "prices"
+          },
+          {
+            "at": 21.57,
+            "hot": "n55"
+          },
+          {
+            "at": 23.75,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.07,
+            "line": "natural"
+          },
+          {
+            "at": 30.15,
+            "line": "matrix"
+          },
+          {
+            "at": 35.95,
+            "line": "family"
+          },
+          {
+            "at": 44.17,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.31,
+            "hot": "s2"
+          },
+          {
+            "at": 46.13,
+            "hot": "s3"
+          },
+          {
+            "at": 55.65,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-suzanne": [
+          {
+            "at": 5.33,
+            "line": "vision"
+          },
+          {
+            "at": 11.95,
+            "line": "instincts"
+          },
+          {
+            "at": 13.57,
+            "line": "stats"
+          },
+          {
+            "at": 14.19,
+            "hot": "n90"
+          },
+          {
+            "at": 17.93,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.89,
+            "hot": "n10"
+          },
+          {
+            "at": 21.79,
+            "line": "prices"
+          },
+          {
+            "at": 22.31,
+            "hot": "n55"
+          },
+          {
+            "at": 24.47,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.79,
+            "line": "natural"
+          },
+          {
+            "at": 30.87,
+            "line": "matrix"
+          },
+          {
+            "at": 36.69,
+            "line": "family"
+          },
+          {
+            "at": 44.89,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.01,
+            "hot": "s2"
+          },
+          {
+            "at": 46.87,
+            "hot": "s3"
+          },
+          {
+            "at": 56.41,
+            "line": "tap"
+          }
+        ],
+        "taylor": [
+          {
+            "at": 4.53,
+            "line": "vision"
+          },
+          {
+            "at": 11.63,
+            "line": "instincts"
+          },
+          {
+            "at": 13.03,
+            "line": "stats"
+          },
+          {
+            "at": 13.77,
+            "hot": "n90"
+          },
+          {
+            "at": 17.27,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.25,
+            "hot": "n10"
+          },
+          {
+            "at": 21.01,
+            "line": "prices"
+          },
+          {
+            "at": 21.53,
+            "hot": "n55"
+          },
+          {
+            "at": 23.69,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.89,
+            "line": "natural"
+          },
+          {
+            "at": 29.99,
+            "line": "matrix"
+          },
+          {
+            "at": 35.39,
+            "line": "family"
+          },
+          {
+            "at": 43.17,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.43,
+            "hot": "s2"
+          },
+          {
+            "at": 45.41,
+            "hot": "s3"
+          },
+          {
+            "at": 54.81,
+            "line": "tap"
+          }
+        ],
+        "fb-taylor": [
+          {
+            "at": 5.25,
+            "line": "vision"
+          },
+          {
+            "at": 12.35,
+            "line": "instincts"
+          },
+          {
+            "at": 13.75,
+            "line": "stats"
+          },
+          {
+            "at": 14.49,
+            "hot": "n90"
+          },
+          {
+            "at": 17.99,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.97,
+            "hot": "n10"
+          },
+          {
+            "at": 21.73,
+            "line": "prices"
+          },
+          {
+            "at": 22.25,
+            "hot": "n55"
+          },
+          {
+            "at": 24.41,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.59,
+            "line": "natural"
+          },
+          {
+            "at": 30.71,
+            "line": "matrix"
+          },
+          {
+            "at": 36.11,
+            "line": "family"
+          },
+          {
+            "at": 43.91,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.15,
+            "hot": "s2"
+          },
+          {
+            "at": 46.15,
+            "hot": "s3"
+          },
+          {
+            "at": 55.03,
+            "line": "tap"
+          }
+        ],
+        "ca:taylor": [
+          {
+            "at": 4.41,
+            "line": "vision"
+          },
+          {
+            "at": 11.97,
+            "line": "instincts"
+          },
+          {
+            "at": 13.49,
+            "line": "stats"
+          },
+          {
+            "at": 14.15,
+            "hot": "n90"
+          },
+          {
+            "at": 17.95,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.67,
+            "hot": "n10"
+          },
+          {
+            "at": 21.61,
+            "line": "prices"
+          },
+          {
+            "at": 22.11,
+            "hot": "n55"
+          },
+          {
+            "at": 24.21,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.51,
+            "line": "natural"
+          },
+          {
+            "at": 30.75,
+            "line": "matrix"
+          },
+          {
+            "at": 36.65,
+            "line": "family"
+          },
+          {
+            "at": 44.85,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.83,
+            "hot": "s2"
+          },
+          {
+            "at": 55.73,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-taylor": [
+          {
+            "at": 5.13,
+            "line": "vision"
+          },
+          {
+            "at": 12.69,
+            "line": "instincts"
+          },
+          {
+            "at": 14.23,
+            "line": "stats"
+          },
+          {
+            "at": 14.89,
+            "hot": "n90"
+          },
+          {
+            "at": 18.67,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.41,
+            "hot": "n10"
+          },
+          {
+            "at": 22.35,
+            "line": "prices"
+          },
+          {
+            "at": 22.85,
+            "hot": "n55"
+          },
+          {
+            "at": 24.95,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.21,
+            "line": "natural"
+          },
+          {
+            "at": 31.47,
+            "line": "matrix"
+          },
+          {
+            "at": 37.37,
+            "line": "family"
+          },
+          {
+            "at": 45.59,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.71,
+            "hot": "s2"
+          },
+          {
+            "at": 47.57,
+            "hot": "s3"
+          },
+          {
+            "at": 56.99,
+            "line": "tap"
+          }
+        ],
+        "troy": [
+          {
+            "at": 3.95,
+            "line": "vision"
+          },
+          {
+            "at": 10.39,
+            "line": "instincts"
+          },
+          {
+            "at": 11.95,
+            "line": "stats"
+          },
+          {
+            "at": 12.53,
+            "hot": "n90"
+          },
+          {
+            "at": 15.89,
+            "hot": "n1971"
+          },
+          {
+            "at": 18.15,
+            "hot": "n10"
+          },
+          {
+            "at": 19.95,
+            "line": "prices"
+          },
+          {
+            "at": 20.43,
+            "hot": "n55"
+          },
+          {
+            "at": 22.45,
+            "hot": "n6y"
+          },
+          {
+            "at": 25.65,
+            "line": "natural"
+          },
+          {
+            "at": 28.67,
+            "line": "matrix"
+          },
+          {
+            "at": 34.09,
+            "line": "family"
+          },
+          {
+            "at": 41.91,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 42.99,
+            "hot": "s2"
+          },
+          {
+            "at": 43.79,
+            "hot": "s3"
+          },
+          {
+            "at": 53.13,
+            "line": "tap"
+          }
+        ],
+        "fb-troy": [
+          {
+            "at": 4.67,
+            "line": "vision"
+          },
+          {
+            "at": 11.13,
+            "line": "instincts"
+          },
+          {
+            "at": 12.67,
+            "line": "stats"
+          },
+          {
+            "at": 13.25,
+            "hot": "n90"
+          },
+          {
+            "at": 16.61,
+            "hot": "n1971"
+          },
+          {
+            "at": 18.87,
+            "hot": "n10"
+          },
+          {
+            "at": 20.67,
+            "line": "prices"
+          },
+          {
+            "at": 21.15,
+            "hot": "n55"
+          },
+          {
+            "at": 23.19,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.37,
+            "line": "natural"
+          },
+          {
+            "at": 29.39,
+            "line": "matrix"
+          },
+          {
+            "at": 34.81,
+            "line": "family"
+          },
+          {
+            "at": 42.65,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 43.71,
+            "hot": "s2"
+          },
+          {
+            "at": 44.53,
+            "hot": "s3"
+          },
+          {
+            "at": 53.83,
+            "line": "tap"
+          }
+        ],
+        "ca:troy": [
+          {
+            "at": 4.65,
+            "line": "vision"
+          },
+          {
+            "at": 11.95,
+            "line": "instincts"
+          },
+          {
+            "at": 13.23,
+            "line": "stats"
+          },
+          {
+            "at": 13.87,
+            "hot": "n90"
+          },
+          {
+            "at": 17.63,
+            "hot": "n1971"
+          },
+          {
+            "at": 19.39,
+            "hot": "n10"
+          },
+          {
+            "at": 21.17,
+            "line": "prices"
+          },
+          {
+            "at": 21.69,
+            "hot": "n55"
+          },
+          {
+            "at": 23.69,
+            "hot": "n6y"
+          },
+          {
+            "at": 26.75,
+            "line": "natural"
+          },
+          {
+            "at": 29.85,
+            "line": "matrix"
+          },
+          {
+            "at": 35.89,
+            "line": "family"
+          },
+          {
+            "at": 43.75,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 44.87,
+            "hot": "s2"
+          },
+          {
+            "at": 46.05,
+            "hot": "s3"
+          },
+          {
+            "at": 55.35,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-troy": [
+          {
+            "at": 5.37,
+            "line": "vision"
+          },
+          {
+            "at": 12.67,
+            "line": "instincts"
+          },
+          {
+            "at": 13.95,
+            "line": "stats"
+          },
+          {
+            "at": 14.59,
+            "hot": "n90"
+          },
+          {
+            "at": 18.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.13,
+            "hot": "n10"
+          },
+          {
+            "at": 21.87,
+            "line": "prices"
+          },
+          {
+            "at": 22.41,
+            "hot": "n55"
+          },
+          {
+            "at": 24.41,
+            "hot": "n6y"
+          },
+          {
+            "at": 27.45,
+            "line": "natural"
+          },
+          {
+            "at": 30.57,
+            "line": "matrix"
+          },
+          {
+            "at": 36.63,
+            "line": "family"
+          },
+          {
+            "at": 44.47,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 45.61,
+            "hot": "s2"
+          },
+          {
+            "at": 46.77,
+            "hot": "s3"
+          },
+          {
+            "at": 55.89,
+            "line": "tap"
+          }
+        ],
+        "veronica": [
+          {
+            "at": 5.13,
+            "line": "vision"
+          },
+          {
+            "at": 12.91,
+            "line": "instincts"
+          },
+          {
+            "at": 14.39,
+            "line": "stats"
+          },
+          {
+            "at": 15.13,
+            "hot": "n90"
+          },
+          {
+            "at": 18.67,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.63,
+            "hot": "n10"
+          },
+          {
+            "at": 22.35,
+            "line": "prices"
+          },
+          {
+            "at": 22.89,
+            "hot": "n55"
+          },
+          {
+            "at": 25.11,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.23,
+            "line": "natural"
+          },
+          {
+            "at": 31.47,
+            "line": "matrix"
+          },
+          {
+            "at": 37.31,
+            "line": "family"
+          },
+          {
+            "at": 45.67,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.07,
+            "hot": "s2"
+          },
+          {
+            "at": 56.97,
+            "line": "tap"
+          }
+        ],
+        "fb-veronica": [
+          {
+            "at": 5.85,
+            "line": "vision"
+          },
+          {
+            "at": 13.63,
+            "line": "instincts"
+          },
+          {
+            "at": 15.11,
+            "line": "stats"
+          },
+          {
+            "at": 15.85,
+            "hot": "n90"
+          },
+          {
+            "at": 19.37,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.35,
+            "hot": "n10"
+          },
+          {
+            "at": 23.07,
+            "line": "prices"
+          },
+          {
+            "at": 23.59,
+            "hot": "n55"
+          },
+          {
+            "at": 25.81,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.95,
+            "line": "natural"
+          },
+          {
+            "at": 32.19,
+            "line": "matrix"
+          },
+          {
+            "at": 38.03,
+            "line": "family"
+          },
+          {
+            "at": 46.41,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.75,
+            "hot": "s2"
+          },
+          {
+            "at": 48.79,
+            "hot": "s3"
+          },
+          {
+            "at": 58.27,
+            "line": "tap"
+          }
+        ],
+        "ca:veronica": [
+          {
+            "at": 5.15,
+            "line": "vision"
+          },
+          {
+            "at": 12.15,
+            "line": "instincts"
+          },
+          {
+            "at": 13.69,
+            "line": "stats"
+          },
+          {
+            "at": 14.41,
+            "hot": "n90"
+          },
+          {
+            "at": 18.35,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.53,
+            "hot": "n10"
+          },
+          {
+            "at": 22.31,
+            "line": "prices"
+          },
+          {
+            "at": 22.85,
+            "hot": "n55"
+          },
+          {
+            "at": 25.09,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.19,
+            "line": "natural"
+          },
+          {
+            "at": 31.33,
+            "line": "matrix"
+          },
+          {
+            "at": 37.07,
+            "line": "family"
+          },
+          {
+            "at": 45.31,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.07,
+            "hot": "s2"
+          },
+          {
+            "at": 47.37,
+            "hot": "s3"
+          },
+          {
+            "at": 56.23,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-veronica": [
+          {
+            "at": 5.87,
+            "line": "vision"
+          },
+          {
+            "at": 12.87,
+            "line": "instincts"
+          },
+          {
+            "at": 14.43,
+            "line": "stats"
+          },
+          {
+            "at": 15.15,
+            "hot": "n90"
+          },
+          {
+            "at": 19.05,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.25,
+            "hot": "n10"
+          },
+          {
+            "at": 23.05,
+            "line": "prices"
+          },
+          {
+            "at": 23.57,
+            "hot": "n55"
+          },
+          {
+            "at": 25.81,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.91,
+            "line": "natural"
+          },
+          {
+            "at": 32.05,
+            "line": "matrix"
+          },
+          {
+            "at": 37.81,
+            "line": "family"
+          },
+          {
+            "at": 46.03,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.17,
+            "hot": "s2"
+          },
+          {
+            "at": 48.09,
+            "hot": "s3"
+          },
+          {
+            "at": 57.35,
+            "line": "tap"
+          }
+        ],
+        "generic": [
+          {
+            "at": 5.75,
+            "line": "vision"
+          },
+          {
+            "at": 12.87,
+            "line": "instincts"
+          },
+          {
+            "at": 14.37,
+            "line": "stats"
+          },
+          {
+            "at": 15.07,
+            "hot": "n90"
+          },
+          {
+            "at": 18.95,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.75,
+            "hot": "n10"
+          },
+          {
+            "at": 22.61,
+            "line": "prices"
+          },
+          {
+            "at": 23.21,
+            "hot": "n55"
+          },
+          {
+            "at": 25.41,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.59,
+            "line": "natural"
+          },
+          {
+            "at": 31.83,
+            "line": "matrix"
+          },
+          {
+            "at": 37.87,
+            "line": "family"
+          },
+          {
+            "at": 46.19,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.35,
+            "hot": "s2"
+          },
+          {
+            "at": 48.47,
+            "hot": "s3"
+          },
+          {
+            "at": 58.61,
+            "line": "tap"
+          }
+        ],
+        "fb-generic": [
+          {
+            "at": 6.45,
+            "line": "vision"
+          },
+          {
+            "at": 13.59,
+            "line": "instincts"
+          },
+          {
+            "at": 15.09,
+            "line": "stats"
+          },
+          {
+            "at": 15.77,
+            "hot": "n90"
+          },
+          {
+            "at": 19.67,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.47,
+            "hot": "n10"
+          },
+          {
+            "at": 23.33,
+            "line": "prices"
+          },
+          {
+            "at": 23.93,
+            "hot": "n55"
+          },
+          {
+            "at": 26.13,
+            "hot": "n6y"
+          },
+          {
+            "at": 29.31,
+            "line": "natural"
+          },
+          {
+            "at": 32.55,
+            "line": "matrix"
+          },
+          {
+            "at": 38.61,
+            "line": "family"
+          },
+          {
+            "at": 46.93,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 48.07,
+            "hot": "s2"
+          },
+          {
+            "at": 49.19,
+            "hot": "s3"
+          },
+          {
+            "at": 59.35,
+            "line": "tap"
+          }
+        ],
+        "ca:generic": [
+          {
+            "at": 5.49,
+            "line": "vision"
+          },
+          {
+            "at": 12.47,
+            "line": "instincts"
+          },
+          {
+            "at": 14.15,
+            "line": "stats"
+          },
+          {
+            "at": 14.79,
+            "hot": "n90"
+          },
+          {
+            "at": 18.69,
+            "hot": "n1971"
+          },
+          {
+            "at": 20.43,
+            "hot": "n10"
+          },
+          {
+            "at": 22.23,
+            "line": "prices"
+          },
+          {
+            "at": 22.75,
+            "hot": "n55"
+          },
+          {
+            "at": 24.77,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.25,
+            "line": "natural"
+          },
+          {
+            "at": 31.45,
+            "line": "matrix"
+          },
+          {
+            "at": 37.45,
+            "line": "family"
+          },
+          {
+            "at": 45.65,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 46.81,
+            "hot": "s2"
+          },
+          {
+            "at": 47.87,
+            "hot": "s3"
+          },
+          {
+            "at": 57.39,
+            "line": "tap"
+          }
+        ],
+        "ca:fb-generic": [
+          {
+            "at": 6.23,
+            "line": "vision"
+          },
+          {
+            "at": 13.19,
+            "line": "instincts"
+          },
+          {
+            "at": 14.87,
+            "line": "stats"
+          },
+          {
+            "at": 15.51,
+            "hot": "n90"
+          },
+          {
+            "at": 19.41,
+            "hot": "n1971"
+          },
+          {
+            "at": 21.15,
+            "hot": "n10"
+          },
+          {
+            "at": 22.95,
+            "line": "prices"
+          },
+          {
+            "at": 23.47,
+            "hot": "n55"
+          },
+          {
+            "at": 25.49,
+            "hot": "n6y"
+          },
+          {
+            "at": 28.97,
+            "line": "natural"
+          },
+          {
+            "at": 32.17,
+            "line": "matrix"
+          },
+          {
+            "at": 38.17,
+            "line": "family"
+          },
+          {
+            "at": 46.37,
+            "line": "steps",
+            "hot": "s1"
+          },
+          {
+            "at": 47.53,
+            "hot": "s2"
+          },
+          {
+            "at": 48.59,
+            "hot": "s3"
+          },
+          {
+            "at": 58.23,
+            "line": "tap"
+          }
+        ]
+      }
+    }
+  },
   "cta": {
     "buttonLabel": "ENROLL & LOCK IN MY SPOT",
     "comment": "Close CTA is built from the ?ref= URL param. urlTemplate is Kevin's CRM enrollment redirect (confirmed 27 Nov 2026): {ref} is replaced with the referring member's slug (e.g. Rob-Robson). The CRM sends the viewer straight to the member's pasted Starfish enrollment link while it is fresh (under 48 hours); otherwise it serves the personalized holding page naming the member by first name. fallbackUrl (Rob's own share link) is used only when the link carries no ref.",
@@ -8470,6 +15692,26 @@ window.PLAYER_MANIFEST = {
       "resumeAt": 28.7,
       "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i09-recap-low.mp3",
       "text": "Hold on to that number. Cash back is just the beginning. We're taking money away from the financial matrix and giving it back to families instead. And that's just your first step out of the jar. Leveraging that money toward your wealth savings and wealth building can turn even a small amount into freedom. The people in your network bring their own spending with them, and they stack underneath you, not over you. That's the way out of the jar."
+    },
+    "hookTieback": {
+      "note": "s07 recap tie-back for the opening hook (I-00, Rob, 7 Dec 2026). The hook answer the viewer gave before Section 1 comes back in Section 7's recap: just before the answers roll (the first answer card lands at s07-local 38.90, in the film's 'every answer was a small decision' passage), the player PAUSES the film at startAt, plays the choice-keyed Aria echo line over the held frame with the line shown as a statement caption, then resumes IN PLACE — no seek, nothing muted or skipped, and the s07 media file is untouched. A viewer with no hook answer never arms it. The three lines were drafted by Muse from Rob's spec directions for the recap ('You chose X first — and look what it started') and are flagged as Muse's wording in the build report, pending Rob's pass. Timings: startAt sits 0.35s ahead of the 38.90 answer card so the hold lands in the pause before the roll begins.",
+      "active": true,
+      "section": "s07",
+      "startAt": 38.55,
+      "lines": {
+        "savings": {
+          "text": "When you started, you told us plugging the leak came first — taking back money from the matrix. That's Step 1, Wealth Savings. It's been working for you ever since.",
+          "src": "assets/audio/i00-tieback-savings.mp3"
+        },
+        "thinking": {
+          "text": "When you started, you came in focused on programming your mind for success. That's Step 2, Wealth Thinking. And it's changed how you see everything since.",
+          "src": "assets/audio/i00-tieback-thinking.mp3"
+        },
+        "building": {
+          "text": "When you started, you came in focused on future-proofing your income before roles and technology shift. That's Step 3, Wealth Building. Look how far that decision has already carried you.",
+          "src": "assets/audio/i00-tieback-building.mp3"
+        }
+      }
     }
   },
   "faq": {
