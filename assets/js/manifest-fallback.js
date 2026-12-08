@@ -57,25 +57,25 @@ window.PLAYER_MANIFEST = {
       "building": "Protecting your income before technology and shifting markets squeeze it isn't optional anymore. Let's pull back the curtain on how the math shifted."
     },
     "audio": {
-      "question": "assets/audio/i00-question.mp3",
+      "question": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-question.mp3",
       "responses": {
-        "savings": "assets/audio/i00-savings.mp3",
-        "thinking": "assets/audio/i00-thinking.mp3",
-        "building": "assets/audio/i00-building.mp3"
+        "savings": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-savings.mp3",
+        "thinking": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-thinking.mp3",
+        "building": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-building.mp3"
       }
     },
     "autoContinue": true,
     "spoken": {
       "note": "V12 assembly: [hi clip if the viewer name is covered] + full/{inviter}.mp3; covered name + unknown inviter: hi + full/generic.mp3 (the 'Someone' line); no covered name: fb/{inviter}.mp3 ('Hi.' splice); neither: fb/generic.mp3. -ca folders serve Canadian links. body points at full/rob.mp3 only to satisfy the hook gate.",
-      "hiTemplate": "assets/audio/hook/hi/{name}.mp3",
-      "fullTemplate": "assets/audio/hook/full/{inviter}.mp3",
-      "fullTemplateCA": "assets/audio/hook/full-ca/{inviter}.mp3",
-      "fullGeneric": "assets/audio/hook/full/generic.mp3",
-      "fullGenericCA": "assets/audio/hook/full-ca/generic.mp3",
-      "fbTemplate": "assets/audio/hook/fb/{inviter}.mp3",
-      "fbTemplateCA": "assets/audio/hook/fb-ca/{inviter}.mp3",
-      "fbGeneric": "assets/audio/hook/fb/generic.mp3",
-      "fbGenericCA": "assets/audio/hook/fb-ca/generic.mp3",
+      "hiTemplate": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/hi/{name}.mp3",
+      "fullTemplate": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/full/{inviter}.mp3",
+      "fullTemplateCA": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/full-ca/{inviter}.mp3",
+      "fullGeneric": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/full/generic.mp3",
+      "fullGenericCA": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/full-ca/generic.mp3",
+      "fbTemplate": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/fb/{inviter}.mp3",
+      "fbTemplateCA": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/fb-ca/{inviter}.mp3",
+      "fbGeneric": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/fb/generic.mp3",
+      "fbGenericCA": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/fb-ca/generic.mp3",
       "inviterKeys": [
         "amy",
         "andrew",
@@ -102,8 +102,8 @@ window.PLAYER_MANIFEST = {
         "troy",
         "veronica"
       ],
-      "body": "assets/audio/hook/full/rob.mp3",
-      "fallback": "assets/audio/hook/fb/generic.mp3"
+      "body": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/full/rob.mp3",
+      "fallback": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook/fb/generic.mp3"
     },
     "visuals": {
       "kicker": "THE WAY OUT",
@@ -15701,15 +15701,15 @@ window.PLAYER_MANIFEST = {
       "lines": {
         "savings": {
           "text": "When you started, you told us plugging the leak came first — taking back money from the matrix. That's Step 1, Wealth Savings. It's been working for you ever since.",
-          "src": "assets/audio/i00-tieback-savings.mp3"
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-tieback-savings.mp3"
         },
         "thinking": {
           "text": "When you started, you came in focused on programming your mind for success. That's Step 2, Wealth Thinking. And it's changed how you see everything since.",
-          "src": "assets/audio/i00-tieback-thinking.mp3"
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-tieback-thinking.mp3"
         },
         "building": {
           "text": "When you started, you came in focused on future-proofing your income before roles and technology shift. That's Step 3, Wealth Building. Look how far that decision has already carried you.",
-          "src": "assets/audio/i00-tieback-building.mp3"
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i00-tieback-building.mp3"
         }
       }
     }
