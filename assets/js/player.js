@@ -5556,6 +5556,7 @@
       var boardLayoutKind = "hero";       // B57 arrangement: hero | grid | strip
       var openCustomOnStep = null;        // B58: catId whose custom panel opens on step render (arrangement "+ Add Dream")
       var activeSub = {};                 // catId -> subcategory id (Ride Top-25 picker)
+      var subSwitchPending = {};          // catId -> true when the viewer just chose that subcategory in the type dropdown (TYPESWITCH fix, 8 Dec 2026)
       it.categories.forEach(function (c) { entries[c.id] = { photo: null, upload: null, text: "" }; });
 
       /* B63.3 (Rob's own mock, 5 Dec 2026): the five-slot dock is
@@ -5671,6 +5672,16 @@
            and the filmstrip both belong to the newly chosen list. */
         if (!cat.subcategories || !subcatOf(cat, subId)) return;
         activeSub[cat.id] = subId;
+        /* TYPESWITCH fix (8 Dec 2026): mark the choice as the
+           viewer's explicit one. The render it triggers must not
+           undo it — refreshStep's pick-home pull (below) would
+           otherwise snap the step straight back to the picked
+           dream's list whenever a pick exists in another sub-list,
+           which is exactly what live viewer Wendi Shipley hit:
+           with a sports car picked, every type she chose in the
+           dropdown closed the menu and landed her back on Sports
+           Cars, so Motorcycles was unreachable. */
+        subSwitchPending[cat.id] = true;
         focusByCat[cat.id] = null;
         if (isCurrent(cat)) renderStep();
       }
@@ -5776,6 +5787,14 @@
         if (step >= it.categories.length) { renderBoard(); return; }
         var cat = it.categories[step];
         var e = entries[cat.id];
+        /* TYPESWITCH fix (8 Dec 2026): this render was triggered by
+           the viewer's explicit type-dropdown choice — consume the
+           marker here. While it stands, refreshStep must not pull
+           the step back to the pick's home sub-list, and the pick's
+           validation moment (already played when the pick was made)
+           must not resurface over the newly chosen list. */
+        var fromSubSwitch = !!subSwitchPending[cat.id];
+        if (fromSubSwitch) subSwitchPending[cat.id] = false;
 
         function shortName(c) {
           var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
@@ -5821,7 +5840,7 @@
           focusByCat[cat.id] = focus;
         }
         var validationKey = null;   /* entry identity the validation layer was last synced to */
-        var validationDismissed = false;
+        var validationDismissed = fromSubSwitch;   /* TYPESWITCH fix: a type switch starts with the pick's validation already seen — it played when the pick was made */
 
         /* ---------- subject UI (B63.3: pill + sheet, no dock) ----- */
         var main = el("div", "board-main");
@@ -6279,7 +6298,13 @@
           var key = entryKey(en);
           if (key !== validationKey) {
             validationKey = key;
-            if (key) validationDismissed = false;   /* a new pick surfaces its validation */
+            /* TYPESWITCH fix: on a type-switch render the existing
+               pick's key "changes" only because this closure is
+               fresh — that must not resurface its validation over
+               the new list. A genuinely new pick still surfaces:
+               the Choose handler clears validationDismissed itself
+               before pickPhoto, and this line only ever clears it. */
+            if (key && !fromSubSwitch) validationDismissed = false;   /* a new pick surfaces its validation */
           }
           if (!key || validationDismissed) { vlayer.hidden = true; return; }
           vlayer.replaceChildren();
@@ -6416,8 +6441,14 @@
         refreshStep = function () {
           var en = entries[cat.id];
           /* a photo pick living in another subcategory pulls the step
-             back to that subcategory (as shipped) */
-          if (en.photo && pickIndexIn(list) < 0 && cat.subcategories && cat.subcategories.length) {
+             back to that subcategory (as shipped) — but never against
+             the viewer's explicit type choice: on the render a type
+             switch triggers, the pick sitting in the old list is the
+             normal case, and pulling here is what made every other
+             type unreachable once anything was picked (TYPESWITCH
+             fix, 8 Dec 2026). Later renders (leaving and returning
+             to the subject) keep the shipped pull. */
+          if (en.photo && !fromSubSwitch && pickIndexIn(list) < 0 && cat.subcategories && cat.subcategories.length) {
             var homeSub = null;
             cat.subcategories.forEach(function (s) {
               (s.gallery || []).forEach(function (item) { if (item.file === en.photo.file) homeSub = s; });
