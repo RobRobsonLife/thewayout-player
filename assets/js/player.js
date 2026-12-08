@@ -112,12 +112,14 @@
     if (!name) out = out.replace(/\. the person/g, ". The person");
     return out;
   }
-  /* The inviter's phone, when the link payload carries one. Today's
-     personal links carry name + ref only — NO phone field exists yet
-     (CRM-side gap, logged in the B40 build log). The UI below is wired
-     and lights up the moment a link carries phone= (or tel=). */
+  /* The inviter's phone, when the link payload carries one. Accepted
+     spellings: phone= / tel=, and refphone= — the name OUR CRM's /p/
+     redirect emits for the member's mobile (thewayout-crm worker.js,
+     /p/ handler). The refphone alias was added 8 Dec 2026 after the
+     Kevin match-spec audit found CRM-issued links never lit the
+     fork's Call or Text link because the player read only phone/tel. */
   function inviterPhone() {
-    return (params.get("phone") || params.get("tel") || "").trim();
+    return (params.get("phone") || params.get("tel") || params.get("refphone") || "").trim();
   }
   function forkContactLink() {
     var phone = inviterPhone();
