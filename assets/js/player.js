@@ -4040,7 +4040,21 @@
     recapSwap.active = false;
     recapSwap.done = true;
     recapSwap.finishing = false;
-    try { if (video && video.currentTime < cfg.resumeAt) video.currentTime = cfg.resumeAt; } catch (e) { /* shim */ }
+    try {
+      if (video && video.currentTime < cfg.resumeAt) {
+        /* S07 GLITCH FIX (8 Dec 2026): the seek guard clamps any seek
+           past its watermark back to the watermark, and the watermark
+           here is still startAt — so the swap's own landing seek was
+           yanked straight back to startAt and the block the clip
+           replaced played anyway (live viewer report: Section 7
+           "glitching, skipping all over"). Raise the watermark to
+           the landing point first — the same pattern startResumed
+           and jumpToSection already use for legitimate jumps. */
+        var g = activeSeek();
+        if (g) { if (g.max < cfg.resumeAt) g.max = cfg.resumeAt; g.lastCT = cfg.resumeAt; }
+        video.currentTime = cfg.resumeAt;
+      }
+    } catch (e) { /* shim */ }
     playVideo();
   }
   function abortRecapSwap() {
