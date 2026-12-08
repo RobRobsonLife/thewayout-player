@@ -2994,8 +2994,14 @@
     var vis = h.visuals || {};
     var ca = hookCountryCA();
     var nk = spokenNameKey(), ik = spokenInviterKey();
-    var covered = !!(nk && spoken.indexLoaded && spoken.names && spoken.names.indexOf(nk) >= 0 && cfg.hiTemplate);
-    var knownInv = !!(ik && cfg.inviterKeys && cfg.inviterKeys.indexOf(ik) >= 0);
+    /* Ship config (Rob, 8 Dec 2026): neutralGeneric serves EVERY link the
+       neutral variant — the "Hi." greeting + the generic "Someone" line
+       (fbGeneric / fbGenericCA) — regardless of name/inviter coverage.
+       The per-name and per-inviter renders stay in the build, dormant;
+       the AI phase re-enables them by clearing this one flag. */
+    var neutral = !!(cfg && cfg.neutralGeneric);
+    var covered = !neutral && !!(nk && spoken.indexLoaded && spoken.names && spoken.names.indexOf(nk) >= 0 && cfg.hiTemplate);
+    var knownInv = !neutral && !!(ik && cfg.inviterKeys && cfg.inviterKeys.indexOf(ik) >= 0);
     var urls = [], key;
     if (covered && knownInv) {
       urls = [cfg.hiTemplate.replace("{name}", encodeURIComponent(nk)),
