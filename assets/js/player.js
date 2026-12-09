@@ -911,9 +911,40 @@
 
   /* ---------------- manifest ---------------- */
 
+  /* ES ship: card-audio language swap — on a Spanish link, each
+     interaction's audio fields are replaced in memory by their ES
+     mirrors (the Kevin-approved Spanish card voices in Aria), so
+     every renderer plays the Spanish card audio while the card flow
+     itself is untouched. English links never enter here. */
+  function applyCardAudioES(m) {
+    function swapRb(rb) {
+      if (!rb) return;
+      if (rb.openerAudioES) rb.openerAudio = rb.openerAudioES;
+      if (rb.variantAudioES) rb.variantAudio = rb.variantAudioES;
+      if (rb.bridgeAudioES) rb.bridgeAudio = rb.bridgeAudioES;
+    }
+    (m.sections || []).forEach(function (sec) {
+      (sec.interactions || []).forEach(function (it) {
+        if (it.audioES) it.audio = it.audioES;
+        if (it.blueAudioES) it.blueAudio = it.blueAudioES;
+        swapRb(it.resultReadback);
+      });
+    });
+    var beats = m.endScreen && m.endScreen.recapBeats;
+    if (beats) Object.keys(beats).forEach(function (bk) {
+      var beat = beats[bk];
+      if (!beat || typeof beat !== "object") return;
+      Object.keys(beat).forEach(function (k) {
+        var v = beat[k];
+        if (v && typeof v === "object" && v.audioES) v.audio = v.audioES;
+      });
+    });
+  }
+
   function loadManifest() {
     function use(m) {
       if (!m || !m.sections || !m.sections.length) throw new Error("bad manifest");
+      if (langES()) applyCardAudioES(m);
       S.manifest = m;
       boot();
     }
@@ -4119,7 +4150,19 @@
   var senderSwap = { active: false, done: false, clipPlayed: false, prevMuted: false };
   function senderSwapCfg() {
     var p = S.manifest && S.manifest.personalization && S.manifest.personalization.senderSwap;
-    return (p && p.active && p.window) ? p : null;
+    if (!(p && p.active && p.window)) return null;
+    /* ES ship: the Spanish S03 bakes "Rob" too («Es por eso que Rob
+       te envió este enlace»); on a Spanish link the swap runs on the
+       ES window with the Spanish generic clip, and there are no
+       Spanish name clips, so every non-baked ref takes the generic
+       line — the English mechanism, mirrored. */
+    if (langES() && p.esWindow && p.genericClipES) {
+      return { active: true, section: p.section, bakedRef: p.bakedRef,
+               window: p.esWindow, genericWindow: p.esWindow,
+               genericClip: p.genericClipES, clipBase: p.clipBase,
+               nameRefs: [], clipTemplate: p.clipTemplate };
+    }
+    return p;
   }
   function restoreSenderAudio() {
     if (senderSwap.active && video) {
