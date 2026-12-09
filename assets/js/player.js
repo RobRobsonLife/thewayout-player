@@ -61,7 +61,12 @@
     /* I-00 v7 (8 Dec 2026): the link's country picks the hook's Dream
        wording — "North American Dream" for Canada (?country=CA),
        "American Dream" otherwise. */
-    country: (params.get("country") || "").trim()
+    country: (params.get("country") || "").trim(),
+    /* ES ship (8 Dec 2026): the link's language picks the Spanish
+       presentation (?lang=ES) — an axis independent of country. Our
+       CRM sets it per contact (migration 0030); English links carry
+       no lang parameter and see none of it. */
+    lang: (params.get("lang") || "").trim()
   };
   if (viewer.enroll && viewer.enroll.indexOf("https://") !== 0) viewer.enroll = "";
   /* The one place the enrollment action's address is decided: the
@@ -647,6 +652,10 @@
 
   function recordAnswer(it, value) {
     if (it.capture) S.answers[it.capture] = value;
+    /* Item 14: the board's picks are known the moment this answer
+       lands — start their recap-photo preloads now, minutes before
+       s07 needs them. */
+    if (it.capture === "dream_board") preloadPickImages();
     S.answerMeta[it.id] = { section: currentSection().id, value: value };
     logEvent("interaction_answered", { interaction: it.id, capture: it.capture || null, value: value });
     var tapName = TAP_NAMES[it.id];
@@ -1152,8 +1161,27 @@
     var c = (viewer.country || "").trim().toUpperCase();
     return c === "CA" || c === "CANADA";
   }
-  function secTitle(sec) { return (countryCA() && sec.titleCA) ? sec.titleCA : sec.title; }
-  function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + ((countryCA() && sec.fileCA) ? sec.fileCA : sec.file); }
+  /* ES variant layer (8 Dec 2026): the SAME pattern on the language
+     axis — a Spanish link (?lang=ES) plays each section's fileES
+     media and reads its titleES; the language axis wins over the
+     country axis where both carry a variant (the film itself is
+     Spanish), and every helper falls back to the shipped string/file
+     when the flag is off or the ES field is absent, so US and CA
+     links are byte-identical in behavior. */
+  function langES() {
+    var l = (viewer.lang || "").trim().toUpperCase();
+    return l === "ES" || l === "SPANISH";
+  }
+  function secTitle(sec) {
+    if (langES() && sec.titleES) return sec.titleES;
+    return (countryCA() && sec.titleCA) ? sec.titleCA : sec.title;
+  }
+  function mediaUrl(sec) {
+    var f = sec.file;
+    if (langES() && sec.fileES) f = sec.fileES;
+    else if (countryCA() && sec.fileCA) f = sec.fileCA;
+    return (S.manifest.presentation.mediaBase || "") + f;
+  }
 
   function showScreen(id) {
     ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry", "screen-board"].forEach(function (s) {
@@ -1635,7 +1663,11 @@
         ] }
       ] },
       { id: "bestcase-goals", sec: "s07", from: 207.37, to: 209.37, chips: [
-        C(28, 55, 44, 0, "", { collage: true })
+        /* Item 23 fix (8 Dec 2026): the goals collage was 44% wide —
+           each pick read as a thumbnail. 78% of frame width,
+           centered-ish, same window; each pick now lands ~19-20%
+           of frame width. */
+        C(11, 52, 78, 0, "", { collage: true })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
@@ -1779,6 +1811,10 @@
         chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
       }
     });
+    /* Item 14: board state is known by chip-build time on a fresh
+       start (link-carried board) and on a restored session — start
+       the recap-photo preloads now. */
+    preloadPickImages();
   }
 
   /* Position #chip-frame over the video's rendered picture (the element
@@ -1923,6 +1959,29 @@
     ride: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/ride/trucks/trucks-01.jpg", label: "F-150 King Ranch", typical: true },
     legacy: { photo: "https://thewayout-media.thewayoutlife.workers.dev/assets/dreamboard/legacy/college-paid-for-grandkids.jpg", label: "College paid for \u2014 every grandkid", typical: true }
   };
+  /* Item 14 fix (8 Dec 2026): a pick chip's photo is only resolved
+     when its beat activates (refreshPickBeat sets the CSS background
+     at activation), so the image fetch STARTED at beat start and the
+     film's white mat showed through until the photo landed — the
+     white flash on the recap ride/home beats, worst on the first
+     pick beat of the sequence. Preload every photo the recap can
+     paint — the viewer's own board picks, plus the typical board a
+     board-skipper will be shown — as soon as the board state is
+     known: at chip build (fresh start / restored session) and the
+     moment the board answer is recorded. Refs are kept so the
+     decoded images stay in cache. */
+  var pickPreloads = [], pickPreloadSeen = {};
+  function preloadPickImages() {
+    var urls = [];
+    var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+    for (var k in board) { var e = board[k]; if (e && e.photo) urls.push(e.photo); }
+    for (var t in TYPICAL_BOARD) { if (TYPICAL_BOARD[t] && TYPICAL_BOARD[t].photo) urls.push(TYPICAL_BOARD[t].photo); }
+    urls.forEach(function (u) {
+      if (!u || pickPreloadSeen[u]) return;
+      pickPreloadSeen[u] = true;
+      try { var im = new Image(); im.src = u; pickPreloads.push(im); } catch (e) { /* best-effort */ }
+    });
+  }
   function refreshPickBeat(b) {
     if (!b.pickList) return true;
     var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
@@ -2853,7 +2912,21 @@
    * for any manifest without a hook block, byte-identical). */
   function hookIt() {
     var h = S.manifest && S.manifest.hook;
-    return (h && h.id && h.spoken && h.spoken.body) ? h : null;
+    if (!(h && h.id && h.spoken && h.spoken.body)) return null;
+    /* ES ship: a Spanish link renders the hook's pull card from the
+       ES fields (question/options/validations/audio) on a shallow
+       copy — the spoken chain and stage key off langES() themselves,
+       and every framework consumer (recordAnswer, auto-continue,
+       card safety) sees the one object startHook rendered with. */
+    if (langES() && h.questionES) {
+      var loc = Object.assign({}, h);
+      loc.question = h.questionES;
+      if (h.optionsES) loc.options = h.optionsES;
+      if (h.validationsES) loc.validations = h.validationsES;
+      if (h.audioES) loc.audio = h.audioES;
+      return loc;
+    }
+    return h;
   }
 
   /* The hook chain player: the dream-chain pattern (advance on each
@@ -2899,13 +2972,69 @@
     stopDreamChain();
     stopHookChain();
     stopHookTiebackClip();
-    var state = { finished: false, cap: null, leash: null, tickTimer: null, cancel: null };
+    var state = { finished: false, cap: null, leash: null, tickTimer: null, cancel: null,
+      /* Item 3 fix (8 Dec 2026): pause/resume for the hook chain.
+         Every chain timer carries a deadline so pause() can bank
+         its REMAINING time and resume() can re-arm from exactly
+         there; the current clip's advance/tick closures are kept on
+         the state so resume can re-arm them against the same clip. */
+      paused: false, curAdvance: null, curTick: null, pendingAdvance: false,
+      capDeadline: 0, leashDeadline: 0, tickDeadline: 0,
+      capRemain: null, leashRemain: null, tickRemain: null,
+      pause: null, resume: null };
     hookChainState = state;
     function clearTimers() {
       if (state.cap) { clearTimeout(state.cap); state.cap = null; }
       if (state.leash) { clearTimeout(state.leash); state.leash = null; }
       if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
     }
+    function armCap(ms) {
+      if (state.cap) clearTimeout(state.cap);
+      state.capDeadline = Date.now() + ms;
+      state.cap = setTimeout(finishOnce, ms);
+      if (state.cap && typeof state.cap.unref === "function") state.cap.unref();
+    }
+    function armLeash(ms) {
+      if (state.leash) clearTimeout(state.leash);
+      state.leashDeadline = Date.now() + ms;
+      state.leash = setTimeout(function () { if (state.curAdvance) state.curAdvance(); }, ms);
+      if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
+    }
+    function armTick(ms) {
+      if (state.tickTimer) clearTimeout(state.tickTimer);
+      state.tickDeadline = Date.now() + ms;
+      state.tickTimer = setTimeout(function () { if (state.curTick) state.curTick(); }, ms);
+      if (state.tickTimer && typeof state.tickTimer.unref === "function") state.tickTimer.unref();
+    }
+    state.pause = function () {
+      if (state.finished || state.paused) return;
+      state.paused = true;
+      var now = Date.now();
+      state.capRemain = state.cap ? Math.max(0, state.capDeadline - now) : null;
+      state.leashRemain = state.leash ? Math.max(0, state.leashDeadline - now) : null;
+      state.tickRemain = state.tickTimer ? Math.max(0, state.tickDeadline - now) : null;
+      clearTimers();
+      if (hookAudio) { try { hookAudio.pause(); } catch (e) { /* already gone */ } }
+    };
+    state.resume = function () {
+      if (state.finished || !state.paused) return;
+      state.paused = false;
+      if (state.capRemain != null) { armCap(state.capRemain); state.capRemain = null; }
+      if (state.pendingAdvance) {
+        /* A clip tried to advance while paused (error/play-reject):
+           honour it now instead of replaying a dead clip. */
+        state.pendingAdvance = false;
+        state.leashRemain = null; state.tickRemain = null;
+        if (state.curAdvance) state.curAdvance();
+        return;
+      }
+      if (state.leashRemain != null) { armLeash(state.leashRemain); state.leashRemain = null; }
+      if (state.tickRemain != null && state.curTick) { armTick(state.tickRemain); state.tickRemain = null; }
+      if (hookAudio) {
+        var p = hookAudio.play();
+        if (p && p.catch) p.catch(function () { /* resume rejected: the re-armed leash still advances the chain */ });
+      }
+    };
     state.cancel = function () {
       if (state.finished) return;
       state.finished = true;
@@ -2920,8 +3049,7 @@
       if (hookChainState === state) hookChainState = null;
       if (done) done();
     }
-    state.cap = setTimeout(finishOnce, 120000);
-    if (state.cap && typeof state.cap.unref === "function") state.cap.unref();
+    armCap(120000);
     var lastIdx = (urls || []).length - 1;
     function step(list, idx) {
       if (state.finished) return;
@@ -2933,19 +3061,26 @@
         var advanced = false;
         var advance = function () {
           if (state.finished || advanced) return;
+          /* Item 3: an advance that fires while the chain is paused
+             (a late error / play-reject) is banked, not run — resume
+             honours it instead of stepping under a frozen stage. */
+          if (state.paused) { state.pendingAdvance = true; return; }
           advanced = true;
           if (state.leash) { clearTimeout(state.leash); state.leash = null; }
           if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+          state.curTick = null;
           if (hookAudio === a) { try { a.pause(); } catch (e) { /* already gone */ } hookAudio = null; }
           step(list.slice(1), idx + 1);
         };
-        state.leash = setTimeout(advance, 8000);
-        if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
+        state.curAdvance = advance;
+        state.curTick = null;
+        armLeash(8000);
         a.addEventListener("loadedmetadata", function () {
           if (a.duration && isFinite(a.duration)) {
-            if (state.leash) clearTimeout(state.leash);
-            state.leash = setTimeout(advance, a.duration * 1000 + 3000);
-            if (state.leash && typeof state.leash.unref === "function") state.leash.unref();
+            /* While paused, bank the real leash as remaining time
+               instead of arming a timer that would fire frozen. */
+            if (state.paused) { state.leashRemain = a.duration * 1000 + 3000; return; }
+            armLeash(a.duration * 1000 + 3000);
           }
         });
         a.addEventListener("ended", function () {
@@ -2953,18 +3088,21 @@
           advanced = true;
           if (state.leash) { clearTimeout(state.leash); state.leash = null; }
           if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+          state.curTick = null;
           step(list.slice(1), idx + 1);
         });
         a.addEventListener("error", advance);
         if (idx === lastIdx && onBodyTick) {
           var tickFn = function () {
-            if (state.finished || advanced) return;
+            /* Item 3: while paused the tick loop stops dead (the
+               stage line freezes with the voice); resume re-arms it
+               via state.curTick. */
+            if (state.finished || advanced || state.paused) return;
             try { onBodyTick(a.currentTime || 0, a); } catch (e) { /* cues are cosmetic */ }
-            state.tickTimer = setTimeout(tickFn, 200);
-            if (state.tickTimer && typeof state.tickTimer.unref === "function") state.tickTimer.unref();
+            armTick(200);
           };
-          state.tickTimer = setTimeout(tickFn, 150);
-          if (state.tickTimer && typeof state.tickTimer.unref === "function") state.tickTimer.unref();
+          state.curTick = tickFn;
+          armTick(150);
         }
         var p = a.play();
         if (p && p.catch) p.catch(advance);
@@ -3001,6 +3139,7 @@
     });
   }
   function hookStageLines(vis) {
+    if (langES() && vis.linesES) return vis.linesES;
     if (hookCountryCA() && vis.linesCA) return vis.linesCA;
     return vis.lines || [];
   }
@@ -3027,6 +3166,25 @@
     var neutral = !!(cfg && cfg.neutralGeneric);
     var covered = !neutral && !!(nk && spoken.indexLoaded && spoken.names && spoken.names.indexOf(nk) >= 0 && cfg.hiTemplate);
     var knownInv = !neutral && !!(ik && cfg.inviterKeys && cfg.inviterKeys.indexOf(ik) >= 0);
+    /* ES ship: the spoken-names bank is English only, so a Spanish
+       link never takes the hi-clip path — a known inviter gets the
+       single Spanish fallback splice ("Hola." + that inviter's full
+       Spanish line), anyone else the generic Spanish splice. Cues are
+       the es: sets measured on those delivered clips. */
+    if (langES() && cfg.fbTemplateES) {
+      var urlsES, keyES;
+      if (knownInv) {
+        urlsES = [cfg.fbTemplateES.replace("{inviter}", encodeURIComponent(ik))];
+        keyES = "fb-" + ik;
+      } else {
+        urlsES = [cfg.fbGenericES];
+        keyES = "fb-generic";
+      }
+      var cuesES = null;
+      if (vis.cuesByKey) cuesES = vis.cuesByKey["es:" + keyES] || null;
+      if (!cuesES) cuesES = vis.cues || [];
+      return { urls: urlsES, cues: cuesES };
+    }
     var urls = [], key;
     if (covered && knownInv) {
       urls = [cfg.hiTemplate.replace("{name}", encodeURIComponent(nk)),
@@ -3148,8 +3306,18 @@
     showHookStage(it);
     var asm = hookChainUrls(it);
     playHookChain(asm.urls, hookCueTick(it, asm.cues), function () {
+      /* Item 3: the chain is over — the button goes back to Play
+         (the card's own close starts the film from here). */
+      $("btn-playpause").textContent = "▶ Play";
+      var bbh = $("btn-playpause-board"); if (bbh) bbh.textContent = "▶";
       if (S.pendingInteraction === it) renderInteraction(it);
     });
+    /* Item 3 fix (8 Dec 2026): while the hook is sounding the
+       transport button must SAY so — pauseVideo() above left it
+       reading "▶ Play" for a film that isn't playing. The
+       btn-playpause handler's hook branch owns it from here. */
+    $("btn-playpause").textContent = "⏸ Pause";
+    var bb0 = $("btn-playpause-board"); if (bb0) bb0.textContent = "❚❚";
     return true;
   }
 
@@ -4210,7 +4378,10 @@
     if (!cfg) return null;
     var meta = S.answerMeta["I-00"];
     var opt = meta && meta.value ? meta.value.option : null;
-    return (opt && cfg.lines[opt] && cfg.lines[opt].src) ? cfg.lines[opt] : null;
+    if (!opt) return null;
+    /* ES ship: a Spanish link hears and reads the Spanish echo line. */
+    if (langES() && cfg.linesES && cfg.linesES[opt] && cfg.linesES[opt].src) return cfg.linesES[opt];
+    return (cfg.lines[opt] && cfg.lines[opt].src) ? cfg.lines[opt] : null;
   }
   function stopHookTiebackClip() {
     hookTieToken++;
@@ -4224,7 +4395,7 @@
     var cap = $("tieback-caption");
     if (!cap) return;
     cap.replaceChildren();
-    cap.appendChild(el("div", "tieback-kicker", "WHEN YOU STARTED"));
+    cap.appendChild(el("div", "tieback-kicker", langES() ? "CUANDO EMPEZASTE" : "WHEN YOU STARTED"));
     cap.appendChild(el("div", "tieback-line", text || ""));
     cap.hidden = false;
   }
@@ -4760,14 +4931,20 @@
           buttons.forEach(function (x) { x.classList.add("dim"); });
           b.classList.remove("dim"); b.classList.add("picked");
           recordAnswer(it, { option: opt.id, label: opt.label + " (" + opt.step + ")" });
-          showValidation(box, it, function (bx) { textValidation(bx, it.validations[opt.id] || ""); });
           if (it.audio && it.audio.responses) {
             /* Silence the question outright before the validation
                starts (silenceNarrationHard) — a tap mid-question must
-               never leave two Aria voices sounding at once. */
+               never leave two Aria voices sounding at once.
+               Item 1 hardening (8 Dec 2026): the response clip starts
+               BEFORE showValidation arms the auto-continue watcher, so
+               the watcher is armed against the real clip — armed
+               first, it could poll before the clip existed and take
+               its ~5s no-clip fallback against a 6.9-9.5s validation,
+               cutting the validation off. */
             silenceNarrationHard();
             playNarration(it.audio.responses[opt.id]);
           }
+          showValidation(box, it, function (bx) { textValidation(bx, it.validations[opt.id] || ""); });
         });
         stack.appendChild(b);
         return b;
@@ -7999,16 +8176,37 @@
     video = $("video-main");
     preloadVideo = $("video-preload");
 
+    if (langES()) {
+      /* ES ship: the start screen's own words go Spanish — tab title
+         and social meta from the manifest's ES strings, the greeting
+         and inviter lines, and the watch buttons. The brand lockup
+         and the tagline stay English, as the Spanish film's own
+         surfaces keep them. */
+      var pres = S.manifest.presentation || {};
+      if (pres.titleES) document.title = pres.titleES;
+      if (pres.descriptionES) {
+        ["description", "og:description", "twitter:description"].forEach(function (k) {
+          var sel = k.indexOf(":") >= 0 ? 'meta[property="' + k + '"]' : 'meta[name="' + k + '"]';
+          if (k === "twitter:description") sel = 'meta[name="' + k + '"]';
+          var m = document.querySelector(sel);
+          if (m) m.setAttribute("content", pres.descriptionES);
+        });
+      }
+      var bs = $("btn-start");
+      if (bs) bs.textContent = "▶ Ver la presentación";
+      var bbw = $("btn-board-watch");
+      if (bbw) bbw.textContent = "Ver la presentación ▶";
+    }
     if (viewer.name) {
       var g = $("greeting");
-      g.textContent = "Hi, " + viewer.name + (viewer.city ? " · " + viewer.city : "");
+      g.textContent = (langES() ? "Hola, " : "Hi, ") + viewer.name + (viewer.city ? " · " + viewer.city : "");
       g.hidden = false;
     }
     if (viewer.ref) {
       var ib = $("invited-by");
-      ib.textContent = "Invited by " + refDisplay();
+      ib.textContent = (langES() ? "Invitado por " : "Invited by ") + refDisplay();
       ib.hidden = false;
-      $("sharer-credit").textContent = "Shared by " + refDisplay();
+      $("sharer-credit").textContent = (langES() ? "Compartido por " : "Shared by ") + refDisplay();
     }
 
     /* B38: both stage elements get the full binding (bindVideo routes
@@ -8093,6 +8291,26 @@
     });
 
     $("btn-playpause").addEventListener("click", function () {
+      /* Item 3 fix (8 Dec 2026): while the spoken hook chain is live,
+         this button pauses/resumes the CHAIN — the hook is Audio
+         elements, not the video, and the pending-interaction stand-
+         down below made the button a no-op for the whole hook (it
+         even read "▶ Play" while the hook was sounding). This branch
+         runs BEFORE that stand-down; once the chain finishes (the
+         choice card is up) hookChainState is null and the normal
+         card rules below apply unchanged. */
+      if (hookChainState) {
+        if (hookChainState.paused) {
+          hookChainState.resume();
+          $("btn-playpause").textContent = "⏸ Pause";
+          var bbr = $("btn-playpause-board"); if (bbr) bbr.textContent = "❚❚";
+        } else {
+          hookChainState.pause();
+          $("btn-playpause").textContent = "▶ Play";
+          var bbp = $("btn-playpause-board"); if (bbp) bbp.textContent = "▶";
+        }
+        return;
+      }
       if (!$("overlay").hidden || S.pendingInteraction) {
         /* B41: a PENDING card (lead-in playing) counts as a card up —
            the film is intentionally paused for the direct-address
@@ -8362,9 +8580,17 @@
            falls back to the name the progress was saved under. */
         var greetName = viewer.name || p.name || "";
         var firstName = greetName ? greetName.split(/\s+/)[0] : "";
-        resumeNote.textContent = "Welcome back" + (firstName ? ", " + firstName : "") +
-          " — you left off in Section " + (p.sectionIndex + 1) + " of " + S.manifest.sections.length +
-          ". Your answers are saved.";
+        /* ES ship: the resume offer speaks Spanish on a Spanish link. */
+        if (langES()) {
+          resumeNote.textContent = "Bienvenido de nuevo" + (firstName ? ", " + firstName : "") +
+            " — te quedaste en la sección " + (p.sectionIndex + 1) + " de " + S.manifest.sections.length +
+            ". Tus respuestas están guardadas.";
+          if (resumeBtn) resumeBtn.textContent = "▶ Continúa donde lo dejaste";
+        } else {
+          resumeNote.textContent = "Welcome back" + (firstName ? ", " + firstName : "") +
+            " — you left off in Section " + (p.sectionIndex + 1) + " of " + S.manifest.sections.length +
+            ". Your answers are saved.";
+        }
         resumeNote.hidden = false;
       }
       if (resumeBtn) resumeBtn.hidden = false;
@@ -8461,6 +8687,10 @@
       var decodedBoard = decodeBoard(boardParam);
       if (decodedBoard) {
         S.answers.dream_board = { board: decodedBoard };
+        /* Item 14: this board arrived with the link — its recap
+           photos can preload from this moment (buildChips ran
+           before the param was decoded). */
+        preloadPickImages();
         persist();
         showBoardView(decodedBoard);
       }

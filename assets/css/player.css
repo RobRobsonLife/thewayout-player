@@ -2431,6 +2431,12 @@ body.board-mode .transport-menu .speed-toggle {
    pill is a live button (it was a pointer-events:none div whose
    taps fell through to the photo and did nothing) --- */
 .card-step .dream-stage-nav {
+  /* Item 11 fix (8 Dec 2026): z-index 9 lifts the arrows ABOVE the
+     .b2-validation layer (z-index 8, inset 0 over the whole stage
+     while a pick is showing) — at z-index 3 the validation layer
+     swallowed every arrow tap after a pick; only its drag binding
+     (swipe) got through. flip() already dismisses the validation. */
+  z-index: 9;
   width: 68px; height: 68px; font-size: 2.3rem;
   background: rgba(5, 7, 10, .55); border: 1px solid rgba(255, 255, 255, .3);
   box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
