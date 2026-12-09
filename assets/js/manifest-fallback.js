@@ -13840,25 +13840,25 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i7",
             "title": "Has the government gone after companies like this? What about this company?",
-            "file": "faq/faq-i7-government-ftc-v4-20261208.mp4",
+            "file": "faq/faq-i7-government-ftc-v5-20261209.mp4",
             "duration": 77.7
           },
           {
             "id": "i8",
             "title": "If this is so good, why haven't I heard of it? Why isn't everyone doing it?",
-            "file": "faq/faq-i8-why-havent-i-heard-v4-20261208.mp4",
+            "file": "faq/faq-i8-why-havent-i-heard-v5-20261209.mp4",
             "duration": 73.6
           },
           {
             "id": "i19",
             "title": "Is this a get-rich-quick thing?",
-            "file": "faq/faq-i19-get-rich-quick-v4-20261208.mp4",
-            "duration": 83.6
+            "file": "faq/faq-i19-get-rich-quick-v5-20261209.mp4",
+            "duration": 83.7
           },
           {
             "id": "i25",
             "title": "Aren't you afraid they'll shut you down — or you'll wake up with a horse head in your bed?",
-            "file": "faq/faq-i25-horse-head-v4-20261208.mp4",
+            "file": "faq/faq-i25-horse-head-v5-20261209.mp4",
             "duration": 159.2
           },
           {
@@ -13882,8 +13882,8 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i5",
             "title": "Isn't it saturated? Isn't everybody already in?",
-            "file": "faq/faq-i5-saturated-v4-20261208.mp4",
-            "duration": 69.2
+            "file": "faq/faq-i5-saturated-v5-20261209.mp4",
+            "duration": 69.3
           },
           {
             "id": "i10",
@@ -13918,7 +13918,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i23",
             "title": "What happens when stores drop out?",
-            "file": "faq-i23-stores-drop-out-v5-20261208.mp4",
+            "file": "faq-i23-stores-drop-out-v6-20261209.mp4",
             "duration": 71.5
           }
         ]
@@ -14020,7 +14020,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i14",
             "title": "Is this brand new? Will it still be here in five years?",
-            "file": "faq/faq-i14-will-it-last-v4-20261208.mp4",
+            "file": "faq/faq-i14-will-it-last-v5-20261209.mp4",
             "duration": 76.2
           },
           {
