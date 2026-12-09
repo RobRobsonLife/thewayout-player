@@ -309,8 +309,8 @@
         var keep = false;
         if (S.answerMeta[fk]) keep = true;
         else if (meta && metaSec < S.sectionIndex) keep = true;
-        else if (meta && metaSec === S.sectionIndex && meta.timing && meta.timing.mode === "at" &&
-                 (video.currentTime || 0) > (meta.timing.atSeconds || 0) + 1) keep = true;
+        else if (meta && metaSec === S.sectionIndex && meta.timing && timingFor(meta).mode === "at" &&
+                 (video.currentTime || 0) > (timingFor(meta).atSeconds || 0) + 1) keep = true;
         if (keep) firedCopy[fk] = true;
       }
       return {
@@ -1212,6 +1212,17 @@
     if (langES() && sec.fileES) f = sec.fileES;
     else if (countryCA() && sec.fileCA) f = sec.fileCA;
     return (S.manifest.presentation.mediaBase || "") + f;
+  }
+
+  /* ES fix swap (9 Dec 2026): an interaction may carry a language-keyed
+     timing (timingES) for the Spanish cut's own beats — the I-11 fork is
+     the case: its absolute 257.56 was tuned to the English 266.6s cut and
+     fired ~21s early against the 278.655s Spanish cut, whose fork question
+     completes at 269.11. On Spanish links the ES timing governs; every
+     other link reads the shipped timing, unchanged frame-for-frame. */
+  function timingFor(it) {
+    if (langES() && it.timingES) return it.timingES;
+    return it.timing;
   }
 
   function showScreen(id) {
@@ -2861,8 +2872,9 @@
       var it = sec.interactions[i];
       if (S.fired[it.id]) continue;
       var due = false;
-      if (it.timing.mode === "at") due = video.currentTime >= it.timing.atSeconds;
-      else if (it.timing.mode === "endMinus") due = (video.duration - video.currentTime) <= it.timing.secondsBeforeEnd;
+      var tm = timingFor(it);
+      if (tm.mode === "at") due = video.currentTime >= tm.atSeconds;
+      else if (tm.mode === "endMinus") due = (video.duration - video.currentTime) <= tm.secondsBeforeEnd;
       if (due) { fireInteraction(it); break; }
     }
   }
@@ -3562,8 +3574,9 @@
 
   function cardTriggerPos(it) {
     if (!it.timing) return 0;
-    if (it.timing.mode === "at") return it.timing.atSeconds || 0;
-    if (it.timing.mode === "endMinus") return Math.max(0, (video.duration || 0) - (it.timing.secondsBeforeEnd || 0));
+    var tm = timingFor(it);
+    if (tm.mode === "at") return tm.atSeconds || 0;
+    if (tm.mode === "endMinus") return Math.max(0, (video.duration || 0) - (tm.secondsBeforeEnd || 0));
     return 0;
   }
 
