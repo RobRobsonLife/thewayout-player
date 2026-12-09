@@ -113,8 +113,8 @@
   }
   function forkCopyText(text) {
     var name = inviterFirstName();
-    var out = String(text || "").split("{inviterFirst}").join(name || "the person who shared this with you");
-    if (!name) out = out.replace(/\. the person/g, ". The person");
+    var out = String(text || "").split("{inviterFirst}").join(name || (langES() ? "la persona que te compartió esto" : "the person who shared this with you"));
+    if (!name) out = langES() ? out.replace(/\. la persona/g, ". La persona") : out.replace(/\. the person/g, ". The person");
     return out;
   }
   /* The inviter's phone, when the link payload carries one. Accepted
@@ -129,7 +129,7 @@
   function forkContactLink() {
     var phone = inviterPhone();
     if (!phone) return null;
-    var a = el("a", "fork-contact-link", "Call or Text " + (inviterFirstName() || "your inviter") + " →");
+    var a = el("a", "fork-contact-link", langES() ? "Llama o escribe a " + (inviterFirstName() || "la persona que te invitó") + " →" : "Call or Text " + (inviterFirstName() || "your inviter") + " →");
     a.href = "tel:" + phone.replace(/[^+0-9]/g, "");
     return a;
   }
@@ -170,10 +170,101 @@
       }
     }
   };
+  /* Spanish written layer (9 Dec 2026): hard-coded UI strings swap
+     through tx() — the English literal is the key, so non-ES links are
+     byte-identical. ES_UI values: Kevin-approved packet strings where
+     they exist (U-* rows), fresh translations for the post-3-Dec board
+     UI (flagged NEW in the string table sent to Kevin). */
+  var ES_UI = {
+  "← Back — rewatch that part": "← Atrás — vuelve a ver esa parte",
+  "Continue ▶": "Continuar ▶",
+  "Skip this question": "Saltar esta pregunta",
+  " — this one's for you": " — esta es para ti",
+  "Do the calculator": "Hacer la calculadora",
+  "Things like: ": "Por ejemplo: ",
+  "That's my number ▶": "Ese es mi número ▶",
+  "Current": "Actual",
+  " (current)": " (actual)",
+  "Choose a subject": "Elige un tema",
+  "Dream Board ▲": "Tablero de sueños ▲",
+  "‹ Back": "‹ Atrás",
+  "Back — rewatch that part": "Atrás: vuelve a ver esa parte",
+  "Type:": "Tipo:",
+  "Types": "Tipos",
+  "Your current pick": "Tu elección actual",
+  "Your pick: ": "Tu elección: ",
+  "Tap the headline to make it yours": "Toca el título para hacerlo tuyo",
+  "Tap to make this headline yours": "Toca para hacer tuyo este título",
+  "Edit this dream's headline": "Edita el título de este sueño",
+  "Previous dream": "Sueño anterior",
+  "Next dream": "Sueño siguiente",
+  "Your own": "El tuyo",
+  "Tap the arrow — more dream days you can experience when you own your days.": "Toca la flecha: más días de ensueño que puedes vivir cuando tus días son tuyos.",
+  "More dreams": "Más sueños",
+  "My own photo": "Mi propia foto",
+  "Your own picture, in this subject's place.": "Tu propia foto, en el lugar de este tema.",
+  "Change it": "Cambiarlo",
+  "Edit it": "Editarlo",
+  "Your own dream": "Tu propio sueño",
+  "None of these feel like yours? Type it in your own words, or upload a photo of your own.": "¿Ninguno se siente tuyo? Escríbelo con tus propias palabras o sube una foto tuya.",
+  "Add yours": "Agrega el tuyo",
+  "This is your pick ✓": "Esta es tu elección ✓",
+  "Add your own dream": "Agrega tu propio sueño",
+  "Choose this Dream": "Elige este sueño",
+  "Skip": "Saltar",
+  "Next dream ▶": "Siguiente sueño ▶",
+  "See my board ▶": "Ver mi tablero ▶",
+  "Your pick": "Tu elección",
+  "Your words": "Tus palabras",
+  "Keep looking": "Seguir mirando",
+  "Add your own dream instead — type it or upload a photo. It takes this subject's place on your board.": "Agrega tu propio sueño en su lugar: escríbelo o sube una foto. Toma el lugar de este tema en tu tablero.",
+  "Type your own dream…": "Escribe tu propio sueño…",
+  "Upload your own": "Sube tu foto",
+  "Done": "Listo",
+  "My Dream Board": "Mi tablero de sueños",
+  "#1 Priority": "Prioridad n.º 1",
+  "Hero Spotlight": "Destacado",
+  "Balanced Grid": "Cuadrícula equilibrada",
+  "Editorial Collage": "Collage editorial",
+  "Customize Order": "Personalizar el orden",
+  "Add Dream — type it or upload a photo": "Agregar un sueño: escríbelo o sube una foto",
+  "Arrange your board — pick a layout, or turn on Customize Order to swap dreams around.": "Organiza tu tablero: elige un diseño o activa Personalizar el orden para mover los sueños.",
+  "Save my board": "Guarda mi tablero",
+  "Save as phone wallpaper": "Guardar como fondo de pantalla del teléfono",
+  "Text it to me": "Enviármelo por mensaje de texto"
+};
+  function tx(s) { return (langES() && ES_UI[s]) || s; }
+  var FORK_CARDS_ES = {
+  "standard": {
+    "primary": {
+      "badge": "LA PASTILLA ROJA — SAL DEL FRASCO",
+      "headline": "INSCRÍBETE Y ASEGURA TU LUGAR",
+      "subtext": "Empieza hoy por $139, asegura tu lugar en el equipo antes de que alguien más lo tome y pruébalo sin riesgo — 30 días de garantía de reembolso."
+    },
+    "secondary": {
+      "badge": "LA PASTILLA AZUL — ME QUEDO DONDE ESTOY",
+      "headline": "Todavía no — Cierro la tapa y dejo que otro tome mi lugar",
+      "subtext": "Me quedo en el camino actual por ahora, dejo que otros tomen lugar antes que yo y reviso primero mi resumen y las preguntas frecuentes."
+    }
+  },
+  "golden": {
+    "primary": {
+      "badge": "LA PASTILLA ROJA — APALANCA TU TIEMPO E INFLUENCIA",
+      "hero": "APALANCA",
+      "headline": "INSCRÍBETE Y ASEGURA TU LUGAR",
+      "subtext": "Asegura hoy tu posición en el orden de colocación, respalda tu liderazgo con el apalancamiento real del sistema y empieza a construir de verdad, con nuestra garantía de reembolso de 30 días."
+    },
+    "secondary": {
+      "badge": "LA PASTILLA AZUL — ME QUEDO EN LA RUEDA",
+      "headline": "Todavía no — Sigo cambiando horas y dejo que otro tome mi lugar",
+      "subtext": "Sigo remando solo por ahora, dejo pasar mi lugar de colocación y reviso primero mi resumen y las preguntas frecuentes."
+    }
+  }
+};
   function forkCards() {
     var meta = S.answerMeta["I-04"];
     var golden = !!(meta && meta.value && meta.value.selected && meta.value.selected.indexOf("golden") >= 0);
-    return FORK_CARDS[golden ? "golden" : "standard"];
+    return (langES() ? FORK_CARDS_ES : FORK_CARDS)[golden ? "golden" : "standard"];
   }
 
   var S = {
@@ -922,6 +1013,7 @@
       if (rb.openerAudioES) rb.openerAudio = rb.openerAudioES;
       if (rb.variantAudioES) rb.variantAudio = rb.variantAudioES;
       if (rb.bridgeAudioES) rb.bridgeAudio = rb.bridgeAudioES;
+      if (rb.variantAudioCAES && countryCA()) rb.variantAudioCA = rb.variantAudioCAES;
     }
     (m.sections || []).forEach(function (sec) {
       (sec.interactions || []).forEach(function (it) {
@@ -941,10 +1033,88 @@
     });
   }
 
+  /* Spanish written layer (9 Dec 2026): the manifest's textES mirrors
+     carry the approved Spanish card text; on ES links they swap over
+     the English fields in memory, exactly like the card audio mirrors
+     above, so every renderer (cards, calculator, Dream Board, recap)
+     reads Spanish while US/CA behaviour is untouched. */
+  function applyTextES(m) {
+    function swapOpts(it, t) {
+      if (!t.options) return;
+      (it.options || []).forEach(function (o) {
+        var s = t.options[o.id];
+        if (!s) return;
+        if (typeof s === "string") { o.label = s; return; }
+        if (s.label) o.label = s.label;
+        if (s.sub) o.sub = s.sub;
+        if (s.title) o.title = s.title;
+        if (s.step) o.step = s.step;
+        if (s.bullets) o.bullets = s.bullets;
+      });
+    }
+    function swapCats(it, t) {
+      if (!t.categories) return;
+      (it.categories || []).forEach(function (c) {
+        var tc = t.categories[c.id];
+        if (!tc) return;
+        ["label", "rateNote", "reminders", "title", "descriptor", "validation"].forEach(function (k) {
+          if (tc[k]) c[k] = tc[k];
+        });
+        function swapGallery(gal) {
+          (gal || []).forEach(function (g) {
+            var en = g.label;
+            if (tc.labels && tc.labels[en]) g.label = tc.labels[en];
+            if (tc.descriptions && tc.descriptions[en]) g.description = tc.descriptions[en];
+          });
+        }
+        swapGallery(c.gallery);
+        (c.subcategories || []).forEach(function (sub) {
+          swapGallery(sub.gallery);
+          if (t.subcategories && t.subcategories[sub.id]) sub.title = t.subcategories[sub.id];
+        });
+      });
+    }
+    (m.sections || []).forEach(function (sec) {
+      (sec.interactions || []).forEach(function (it) {
+        var t = it.textES;
+        if (!t) return;
+        ["question", "instruction", "title", "subtitle", "intro", "completeLine",
+         "typedValidation", "textBackNote", "titleBlueWord", "blueValidation",
+         "redValidation", "resultLabel", "resultFloorLabel", "takeBackLine"].forEach(function (k) {
+          if (t[k]) it[k] = t[k];
+        });
+        if (t.validations) it.validations = t.validations;
+        if (it.recap) {
+          if (t.recapQuestionShort) it.recap.questionShort = t.recapQuestionShort;
+          if (t.recapGoldenLine) it.recap.goldenLine = t.recapGoldenLine;
+        }
+        swapOpts(it, t);
+        swapCats(it, t);
+        if (t.readback && it.resultReadback) {
+          var rb = it.resultReadback, r = t.readback;
+          if (r.opener) rb.opener = r.opener;
+          if (r.bridge) rb.bridge = r.bridge;
+          if (r.variants) rb.variants = r.variants;
+          if (r.variantsCA) rb.variantsCA = r.variantsCA;
+        }
+      });
+    });
+    if (m.endScreen) {
+      if (m.endScreen.recapPatternES) m.endScreen.recapPattern = m.endScreen.recapPatternES;
+      if (m.endScreen.recapTitleES) m.endScreen.recapTitle = m.endScreen.recapTitleES;
+    }
+    if (m.closeCover && m.closeCover.textES) {
+      var cc = m.closeCover, ct = m.closeCover.textES;
+      if (ct.kicker) cc.kicker = ct.kicker;
+      if (ct.headingNamed) cc.headingNamed = ct.headingNamed;
+      if (ct.headingAnon) cc.headingAnon = ct.headingAnon;
+    }
+  }
+
   function loadManifest() {
     function use(m) {
       if (!m || !m.sections || !m.sections.length) throw new Error("bad manifest");
-      if (langES()) applyCardAudioES(m);
+      if (langES()) { applyCardAudioES(m); applyTextES(m); }
       S.manifest = m;
       boot();
     }
@@ -3540,7 +3710,7 @@
        more than he wanted. Every card now carries one clear Back
        button that lands a short way before the card's trigger. */
     var rwRow = el("div", "rewatch-row");
-    var rw = el("button", "btn btn-ghost card-back-btn", "\u2190 Back \u2014 rewatch that part");
+    var rw = el("button", "btn btn-ghost card-back-btn", tx("\u2190 Back \u2014 rewatch that part"));
     rw.addEventListener("click", function () { escapeCardBack(it); });
     rwRow.appendChild(rw);
     /* I-00 hook: there is no film before the hook to rewatch — the
@@ -3566,11 +3736,11 @@
        silently threw the interaction away (see the watcher comment). */
     var fbRow = el("div", "card-fallback-row");
     fbRow.hidden = true;
-    var fb = el("button", "btn btn-primary btn-big card-fallback-btn", "Continue \u25B6");
+    var fb = el("button", "btn btn-primary btn-big card-fallback-btn", tx("Continue \u25B6"));
     fb.hidden = true;
     fb.addEventListener("click", function () { cardSafetyProceed(); });
     fbRow.appendChild(fb);
-    var skipBtn = el("button", "btn btn-ghost small card-skip-btn", "Skip this question");
+    var skipBtn = el("button", "btn btn-ghost small card-skip-btn", tx("Skip this question"));
     skipBtn.hidden = true;
     skipBtn.addEventListener("click", function () { cardSafetySkip(); });
     fbRow.appendChild(skipBtn);
@@ -4884,7 +5054,7 @@
        heads the card when the link carries one — Rob: "say both names
        more often." The fork card never gets it (its text is locked),
        and with no name on the link the card renders exactly as before. */
-    else if (nameSpot && viewer.name) card.appendChild(el("div", "card-kicker", viewer.name + " — this one's for you"));
+    else if (nameSpot && viewer.name) card.appendChild(el("div", "card-kicker", viewer.name + tx(" — this one's for you")));
     if (it.question) card.appendChild(el("div", "card-question", it.question));
     if (it.instruction) card.appendChild(el("div", "card-instruction", it.instruction));
   }
@@ -4907,7 +5077,7 @@
       armAutoContinue(it);
       return null;
     }
-    var btn = el("button", "btn btn-primary", "Continue ▶");
+    var btn = el("button", "btn btn-primary", tx("Continue ▶"));
     btn.addEventListener("click", function () { closeCardAndProceed(it); if (onContinue) onContinue(); });
     box.appendChild(btn);
     return btn;
@@ -5518,7 +5688,7 @@
           var bEl = backEls[c.id];
           if (!bEl) return;
           var v = t.amounts[c.id] || 0;
-          bEl.textContent = v > 0 ? "+" + fmtMoney(v * catTopRate(c)) + "/mo" : "";
+          bEl.textContent = v > 0 ? "+" + fmtMoney(v * catTopRate(c)) + (langES() ? "/mes" : "/mo") : "";
         });
         if (!resultEl) return;
         if (t.total <= 0) { resultEl.hidden = true; return; }
@@ -5526,7 +5696,7 @@
         var rLabel = it.resultLabel || it.resultFloorLabel;
         if (viewer.name) rLabel = viewer.name + " — " + rLabel;
         resultEl.appendChild(el("div", null, rLabel));
-        resultEl.appendChild(el("div", "big", fmtMoney(t.back) + "/mo · " + fmtYearlyFromMonthly(t.back) + "/yr"));
+        resultEl.appendChild(el("div", "big", fmtMoney(t.back) + (langES() ? "/mes · " : "/mo · ") + fmtYearlyFromMonthly(t.back) + (langES() ? "/año" : "/yr")));
         /* Final-pass audit (5 Dec 2026): the design of record requires the
            reveal to state explicitly that this number is money the financial
            matrix is currently taking from the viewer and the offer is to
@@ -5663,7 +5833,7 @@
           var top = el("div", "calc-row-top");
           top.appendChild(el("label", null, c.label));
           if (c.reminders) {
-            top.appendChild(el("span", "calc-reminders", "Things like: " + c.reminders));
+            top.appendChild(el("span", "calc-reminders", tx("Things like: ") + c.reminders));
           }
           row.appendChild(top);
           var controls = el("div", "calc-row-controls");
@@ -5672,7 +5842,7 @@
                ("2.5% to 22%") — Rob's re-confirmed design displays the range;
                the full note with the typical/median stays in the manifest data
                (rateData) and in the Utilities floor wording. */
-            var rn = c.rateNote.replace(/^Cash back /, "").replace(/ — typical .*$/, "");
+            var rn = c.rateNote.replace(/^Cash back /, "").replace(/ — typical .*$/, "").replace(/^Recompensas del /, "").replace(/ — típico: .*$/, "");
             controls.appendChild(el("span", "calc-rate", rn));
           }
           var back = el("span", "calc-row-back", "");
@@ -5686,7 +5856,7 @@
              still prevents any iOS focus zoom. */
           inp.type = "text"; inp.inputMode = "numeric"; inp.setAttribute("inputmode", "numeric");
           inp.setAttribute("pattern", "[0-9]*"); inp.setAttribute("autocomplete", "off");
-          inp.placeholder = "0"; inp.setAttribute("aria-label", c.label + " monthly spend");
+          inp.placeholder = "0"; inp.setAttribute("aria-label", c.label + (langES() ? " gasto mensual" : " monthly spend"));
           /* Item 28 (Rob, 24 Nov): pre-fill with the typical household numbers
              that sum to the film's $2,520/mo example. */
           if (c.default != null) inp.value = String(c.default);
@@ -5695,7 +5865,7 @@
           var stepper = el("span", "calc-stepper");
           [["\u2212", -10], ["+", 10]].forEach(function (sb) {
             var b = el("button", "step-btn", sb[0]);
-            b.setAttribute("aria-label", (sb[1] < 0 ? "Decrease " : "Increase ") + c.label + " by $10");
+            b.setAttribute("aria-label", langES() ? (sb[1] < 0 ? "Disminuir " : "Aumentar ") + c.label + " en $10" : (sb[1] < 0 ? "Decrease " : "Increase ") + c.label + " by $10");
             b.addEventListener("click", function () {
               var v = (parseFloat(inp.value) || 0) + sb[1];
               if (v < 0) v = 0;
@@ -5733,7 +5903,7 @@
         resultEl = el("div", "calc-result");
         resultEl.hidden = true;
         bar.appendChild(resultEl);
-        var doneBtn = el("button", "btn btn-primary calc-done", "That's my number ▶");
+        var doneBtn = el("button", "btn btn-primary calc-done", tx("That's my number ▶"));
         doneBtn.addEventListener("click", submit);
         bar.appendChild(doneBtn);
         card.appendChild(bar);
@@ -5751,10 +5921,10 @@
            confused him), no "That's my number" (it lives inside the
            calculator as the confirm, and only there). */
         var gate = el("div", "calc-gate");
-        var doBtn = el("button", "btn btn-primary btn-big calc-gate-do", "Do the calculator");
+        var doBtn = el("button", "btn btn-primary btn-big calc-gate-do", tx("Do the calculator"));
         doBtn.addEventListener("click", function () { showCalculator(); });
         gate.appendChild(doBtn);
-        var skipBtn = el("button", "btn btn-ghost calc-gate-skip", "Skip this question");
+        var skipBtn = el("button", "btn btn-ghost calc-gate-skip", tx("Skip this question"));
         skipBtn.addEventListener("click", function () { disarmKeyboardFit(); closeCardAndProceed(it); });
         gate.appendChild(skipBtn);
         card.appendChild(gate);
@@ -5790,6 +5960,13 @@
       var arrivalTimer = null, arrivalWaitingFor = null;
       var boardAdvanced = false;        // the viewer has flipped at least once (retires the first-teach hint)
       var NAV_LABELS = { calendar: "More dream days", escape: "More escapes", home: "More homes", ride: "More rides", legacy: "More legacy dreams" };
+      var NAV_LABELS_ES = {
+  "calendar": "Más días de ensueño",
+  "escape": "Más escapadas",
+  "home": "Más casas",
+  "ride": "Más autos",
+  "legacy": "Más sueños de legado"
+};
       var ARRIVAL_CLIPS = {
         escape: "assets/audio/board-arrive-escape.mp3",
         home: "assets/audio/board-arrive-home.mp3",
@@ -5807,6 +5984,13 @@
         ride: "Choose the car you want in your driveway",
         legacy: "Choose the legacy you want to leave"
       };
+      var SUBJECT_INSTRUCTIONS_ES = {
+  "calendar": "Mira los días y elige el que más te emocione",
+  "escape": "Elige el viaje que más quieres",
+  "home": "Elige la casa donde quieres vivir",
+  "ride": "Elige el auto que quieres en tu entrada",
+  "legacy": "Elige el legado que quieres dejar"
+};
       function narrationBusy() {
         return !!(narrationAudio && !narrationAudio.paused && !narrationAudio.ended);
       }
@@ -5877,6 +6061,13 @@
          same check states the dock carried, and a tap jumps exactly
          where a dock tap jumped (step = ci; renderStep()). */
       function boardShortName(c) {
+        if (langES()) { var namesES = {
+  "calendar": "Calendario",
+  "escape": "Escapada",
+  "home": "Base",
+  "ride": "Auto",
+  "legacy": "Legado"
+}; return namesES[c.id] || c.title; }
         var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
         return names[c.id] || c.title.replace(/^THE\s+/i, "");
       }
@@ -5902,8 +6093,8 @@
           row.appendChild(ic);
           row.appendChild(el("span", "b3-subject-name", boardShortName(c)));
           if (en.photo || en.upload || en.text) row.appendChild(el("span", "b3-subject-check", "✓"));
-          else if (ci === step) row.appendChild(el("span", "b3-subject-state", "Current"));
-          row.setAttribute("aria-label", c.title + (ci === step ? " (current)" : ""));
+          else if (ci === step) row.appendChild(el("span", "b3-subject-state", tx("Current")));
+          row.setAttribute("aria-label", c.title + (ci === step ? tx(" (current)") : ""));
           row.addEventListener("click", function () {
             closeSubjectSheet();
             if (ci !== step) { step = ci; renderStep(); }
@@ -5918,7 +6109,7 @@
         subjectSheet = el("div", "b3-subject-sheet");
         subjectSheet.hidden = true;
         subjectSheet.setAttribute("role", "menu");
-        subjectSheet.setAttribute("aria-label", "Choose a subject");
+        subjectSheet.setAttribute("aria-label", tx("Choose a subject"));
         ctx.overlay.appendChild(sheetBackdrop);
         ctx.overlay.appendChild(subjectSheet);
       }
@@ -5937,8 +6128,8 @@
       function updateSubjectUI() {
         if (subjectPill) {
           subjectPill.textContent = step < it.categories.length
-            ? (step + 1) + " of " + it.categories.length + " • " + boardShortName(it.categories[step]) + " ▲"
-            : "Dream Board ▲";
+            ? (step + 1) + (langES() ? " de " : " of ") + it.categories.length + " • " + boardShortName(it.categories[step]) + " ▲"
+            : tx("Dream Board ▲");
         }
         if (subjectSheet && !subjectSheet.hidden) renderSubjectSheet();
       }
@@ -6108,6 +6299,13 @@
         if (fromSubSwitch) subSwitchPending[cat.id] = false;
 
         function shortName(c) {
+          if (langES()) { var namesES = {
+  "calendar": "Calendario",
+  "escape": "Escapada",
+  "home": "Base",
+  "ride": "Auto",
+  "legacy": "Legado"
+}; return namesES[c.id] || c.title; }
           var names = { calendar: "Calendar", escape: "Escape", home: "Home Base", ride: "The Ride", legacy: "Legacy" };
           return names[c.id] || c.title.replace(/^THE\s+/i, "");
         }
@@ -6121,12 +6319,12 @@
            carries the guidance, and the custom card explains
            type/upload where that choice actually lives. */
         var head = el("div", "b2-head");
-        var backBtn = el("button", "b2-back", "‹ Back");
-        backBtn.setAttribute("aria-label", "Back — rewatch that part");
+        var backBtn = el("button", "b2-back", tx("‹ Back"));
+        backBtn.setAttribute("aria-label", tx("Back — rewatch that part"));
         backBtn.addEventListener("click", function () { escapeCardBack(it); });
         head.appendChild(backBtn);
         head.appendChild(el("div", "b2-progress",
-          (step + 1) + " of " + it.categories.length + " • " + shortName(cat)));
+          (step + 1) + (langES() ? " de " : " of ") + it.categories.length + " • " + shortName(cat)));
         card.appendChild(head);
 
         function currentList() {
@@ -6193,8 +6391,8 @@
           catBtn.setAttribute("aria-haspopup", "true");
           catBtn.setAttribute("aria-expanded", "false");
           catBtn.setAttribute("aria-label",
-            "Choose a type — currently " + (curSub ? curSub.title : ""));
-          catBtn.appendChild(el("span", "b2-catmenu-tag", "Type:"));
+            (langES() ? "Elige un tipo: actualmente " : "Choose a type — currently ") + (curSub ? curSub.title : ""));
+          catBtn.appendChild(el("span", "b2-catmenu-tag", tx("Type:")));
           catBtn.appendChild(el("span", "b2-catmenu-current", curSub ? curSub.title : ""));
           var catCaret = el("span", "b2-catmenu-caret", "▾");
           catCaret.setAttribute("aria-hidden", "true");
@@ -6202,7 +6400,7 @@
           var catPanel = el("div", "b2-catmenu-panel");
           catPanel.hidden = true;
           catPanel.setAttribute("role", "menu");
-          catPanel.setAttribute("aria-label", "Types");
+          catPanel.setAttribute("aria-label", tx("Types"));
           cat.subcategories.forEach(function (s) {
             var row = el("button", "b2-catmenu-row");
             row.dataset.sub = s.id;
@@ -6261,7 +6459,7 @@
           var cap = el("div", "dream-stage-cap");
           var lab = el("div", "dream-full-label", label);
           if (editable) {
-            lab.title = "Tap to make this headline yours";
+            lab.title = tx("Tap to make this headline yours");
             lab.addEventListener("click", function () {
               if (stageItem) editCaption(lab, stageItem);
             });
@@ -6269,15 +6467,15 @@
           cap.appendChild(lab);
           if (desc) cap.appendChild(el("div", "dream-full-desc", desc));
           if (isPick) {
-            cap.appendChild(el("div", "dream-full-picked", "Your current pick"));
+            cap.appendChild(el("div", "dream-full-picked", tx("Your current pick")));
           } else {
             var en2 = entries[cat.id];
             var pl = entryLabel(cat);
             if (pl && (en2.photo || en2.upload || en2.text)) {
-              cap.appendChild(el("div", "dream-full-picked b2-yourpick", "Your pick: " + pl));
+              cap.appendChild(el("div", "dream-full-picked b2-yourpick", tx("Your pick: ") + pl));
             }
           }
-          if (editable) cap.appendChild(el("div", "dream-full-edit-hint", "Tap the headline to make it yours"));
+          if (editable) cap.appendChild(el("div", "dream-full-edit-hint", tx("Tap the headline to make it yours")));
           return cap;
         }
 
@@ -6295,7 +6493,7 @@
           input.type = "text";
           input.className = "dream-full-label-input";
           input.value = captionFor(cat, item);
-          input.setAttribute("aria-label", "Edit this dream's headline");
+          input.setAttribute("aria-label", tx("Edit this dream's headline"));
           var parent = labEl.parentNode;
           if (!parent) { delete labEl.dataset.editing; return; }
           parent.replaceChild(input, labEl);
@@ -6327,18 +6525,18 @@
 
         function appendNav() {
           var prev = el("button", "dream-stage-nav prev", "‹");
-          prev.setAttribute("aria-label", "Previous dream");
+          prev.setAttribute("aria-label", tx("Previous dream"));
           if (focus <= 0) { prev.disabled = true; prev.classList.add("off"); }
           prev.addEventListener("click", function () { flip(-1); });
           var nxt = el("button", "dream-stage-nav next", "›");
-          nxt.setAttribute("aria-label", "Next dream");
+          nxt.setAttribute("aria-label", tx("Next dream"));
           if (focus >= list.length) { nxt.disabled = true; nxt.classList.add("off"); }
           if (!boardAdvanced) nxt.classList.add("pulse");
           nxt.addEventListener("click", function () { flip(1); });
           stage.appendChild(prev);
           stage.appendChild(nxt);
           stage.appendChild(el("div", "dream-stage-pos",
-            isCustomFocus() ? "Your own" : (focus + 1) + " of " + list.length));
+            isCustomFocus() ? tx("Your own") : (focus + 1) + (langES() ? " de " : " of ") + list.length));
           /* B65 navigation clarity (Rob, 6 Dec 2026): a first-time
              viewer never realised there were more dreams to flip
              through — the arrows were small and vanished against
@@ -6354,14 +6552,14 @@
                first-time viewer naturally taps ("More dream days")
                were dead, and taps fell through to the photo/video
                and did nothing (Wendy Shipley, live viewer). */
-            var navLab = el("button", "dream-nav-label", NAV_LABELS[cat.id] || "More dreams");
-            navLab.setAttribute("aria-label", "Next dream");
+            var navLab = el("button", "dream-nav-label", (langES() ? NAV_LABELS_ES : NAV_LABELS)[cat.id] || tx("More dreams"));
+            navLab.setAttribute("aria-label", tx("Next dream"));
             navLab.addEventListener("click", function () { flip(1); });
             stage.appendChild(navLab);
           }
           if (cat.id === "calendar" && focus === 0 && !boardAdvanced) {
             stage.appendChild(el("div", "dream-nav-hint",
-              "Tap the arrow — more dream days you can experience when you own your days."));
+              tx("Tap the arrow — more dream days you can experience when you own your days.")));
           }
         }
 
@@ -6372,7 +6570,8 @@
              caption zone's first line on every dream of the subject
              (gallery and custom card alike), so a first-time viewer
              always has the "what do I do here" in front of them. */
-          if (SUBJECT_INSTRUCTIONS[cat.id]) capZone.appendChild(el("div", "b3-instruct", SUBJECT_INSTRUCTIONS[cat.id]));
+          var subjInstr = (langES() ? SUBJECT_INSTRUCTIONS_ES : SUBJECT_INSTRUCTIONS)[cat.id];
+          if (subjInstr) capZone.appendChild(el("div", "b3-instruct", subjInstr));
           stage.classList.remove("img-fallback");
           stageItem = null;
           var en = entries[cat.id];
@@ -6391,29 +6590,29 @@
                like any other pick. */
             if (en.upload) {
               var uimg = document.createElement("img");
-              uimg.alt = "My own photo";
+              uimg.alt = tx("My own photo");
               uimg.className = "b2-poster";
               uimg.src = en.upload.dataUrl;
               stage.appendChild(uimg);
-              var capU = stageCap("My own photo", "Your own picture, in this subject's place.", true, false);
-              var pillU = customEditPill("Change it");
+              var capU = stageCap(tx("My own photo"), tx("Your own picture, in this subject's place."), true, false);
+              var pillU = customEditPill(tx("Change it"));
               pillU.classList.add("b2-cap-pill");
               capU.appendChild(pillU);
               capZone.appendChild(capU);
             } else if (en.text) {
               stage.appendChild(el("div", "dream-stage-text", "“" + en.text + "”"));
               var capT = stageCap(en.text, null, true, false);
-              var pillT = customEditPill("Edit it");
+              var pillT = customEditPill(tx("Edit it"));
               pillT.classList.add("b2-cap-pill");
               capT.appendChild(pillT);
               capZone.appendChild(capT);
             } else {
               var empty = el("div", "b2-custom-empty");
               empty.appendChild(el("div", "b2-custom-plus", "+"));
-              empty.appendChild(el("div", "b2-custom-title", "Your own dream"));
+              empty.appendChild(el("div", "b2-custom-title", tx("Your own dream")));
               empty.appendChild(el("div", "b2-custom-line",
-                "None of these feel like yours? Type it in your own words, or upload a photo of your own."));
-              var addB = el("button", "btn btn-primary b2-custom-btn", "Add yours");
+                tx("None of these feel like yours? Type it in your own words, or upload a photo of your own.")));
+              var addB = el("button", "btn btn-primary b2-custom-btn", tx("Add yours"));
               addB.addEventListener("click", function () { openCustom(); });
               empty.appendChild(addB);
               stage.appendChild(empty);
@@ -6483,13 +6682,13 @@
             var stageIsCustomPickF = !!(isCustomFocus() && (enF.upload || (enF.text && !enF.photo)));
             if (stageIsCustomPickF || (stageItem && enF.photo && enF.photo.file === stageItem.file)) {
               pickBtn.disabled = true;
-              pickBtn.textContent = "This is your pick ✓";
+              pickBtn.textContent = tx("This is your pick ✓");
             } else if (isCustomFocus() && !enF.upload && !enF.text) {
               pickBtn.disabled = false;
-              pickBtn.textContent = "Add your own dream";
+              pickBtn.textContent = tx("Add your own dream");
             } else {
               pickBtn.disabled = false;
-              pickBtn.textContent = "Choose this Dream";
+              pickBtn.textContent = tx("Choose this Dream");
             }
           }
         }
@@ -6627,11 +6826,11 @@
             vlayer.appendChild(vimg);
           }
           var vshade = el("div", "b2-val-shade");
-          vshade.appendChild(el("div", "b2-val-pick", (en.photo || en.upload) ? "Your pick" : "Your words"));
+          vshade.appendChild(el("div", "b2-val-pick", (en.photo || en.upload) ? tx("Your pick") : tx("Your words")));
           vshade.appendChild(el("div", "b2-val-cap", entryLabel(cat) || ""));
           var vtext = (en.photo || en.upload) ? cat.validation : it.typedValidation;
           if (vtext) textValidation(vshade, vtext);
-          var keep = el("button", "btn btn-ghost small b2-val-keep", "Keep looking");
+          var keep = el("button", "btn btn-ghost small b2-val-keep", tx("Keep looking"));
           keep.addEventListener("click", function () { validationDismissed = true; updateValidation(); });
           vshade.appendChild(keep);
           vlayer.appendChild(vshade);
@@ -6648,24 +6847,24 @@
           closeCustom();
           var panel = el("div", "custom-panel");
           panel.appendChild(el("div", "card-kicker", cat.title));
-          panel.appendChild(el("div", "card-title", "Your own dream"));
+          panel.appendChild(el("div", "card-title", tx("Your own dream")));
           panel.appendChild(el("div", "card-instruction",
-            "Add your own dream instead — type it or upload a photo. It takes this subject's place on your board."));
+            tx("Add your own dream instead — type it or upload a photo. It takes this subject's place on your board.")));
           var own = el("div", "own-row");
           var inp = document.createElement("input");
           inp.type = "text";
-          inp.placeholder = "Type your own dream…";
+          inp.placeholder = tx("Type your own dream…");
           inp.value = entries[cat.id].text || "";
-          inp.setAttribute("aria-label", cat.title + " — your own words");
+          inp.setAttribute("aria-label", cat.title + (langES() ? " — tus propias palabras" : " — your own words"));
           inp.addEventListener("input", function () {
             setText(cat, inp.value);
             if (refreshStep) refreshStep();
           });
           own.appendChild(inp);
-          var upBtn = el("button", "btn btn-ghost small", "Upload your own");
+          var upBtn = el("button", "btn btn-ghost small", tx("Upload your own"));
           var fileInp = document.createElement("input");
           fileInp.type = "file"; fileInp.accept = "image/*"; fileInp.hidden = true;
-          fileInp.setAttribute("aria-label", cat.title + " — upload your own photo");
+          fileInp.setAttribute("aria-label", cat.title + (langES() ? " — sube tu propia foto" : " — upload your own photo"));
           upBtn.addEventListener("click", function () { fileInp.click(); });
           fileInp.addEventListener("change", function () {
             var f = fileInp.files && fileInp.files[0];
@@ -6685,12 +6884,12 @@
           if (entries[cat.id].upload) {
             var prev = document.createElement("img");
             prev.className = "custom-preview";
-            prev.alt = "My own photo";
+            prev.alt = tx("My own photo");
             prev.src = entries[cat.id].upload.dataUrl;
             panel.appendChild(prev);
           }
           var bar = el("div", "dream-full-bar");
-          var doneBtn = el("button", "btn btn-primary", "Done");
+          var doneBtn = el("button", "btn btn-primary", tx("Done"));
           doneBtn.addEventListener("click", function () {
             closeCustom();
             focus = list.length;
@@ -6715,7 +6914,7 @@
            (Next dream ▶ → See my board ▶), staying dark in every
            state: azure is the choose action, dark is navigation. */
         var actions = el("div", "b3-actions");
-        var pickBtn = el("button", "btn btn-primary board-pick", "Choose this Dream");
+        var pickBtn = el("button", "btn btn-primary board-pick", tx("Choose this Dream"));
         pickBtn.addEventListener("click", function () {
           if (isCustomFocus()) {
             var en2 = entries[cat.id];
@@ -6725,7 +6924,7 @@
           if (stageItem) { validationDismissed = false; pickPhoto(cat, stageItem); }
         });
         actions.appendChild(pickBtn);
-        var next = el("button", "btn btn-ghost board-forward is-skip", "Skip");
+        var next = el("button", "btn btn-ghost board-forward is-skip", tx("Skip"));
         next.addEventListener("click", function () {
           var en = entries[cat.id];
           if (en.photo || en.upload || en.text) {
@@ -6781,13 +6980,13 @@
           var stageIsCustomPick = !!(isCustomFocus() && (en.upload || (en.text && !en.photo)));
           if (stageIsCustomPick || (stageItem && en.photo && en.photo.file === stageItem.file)) {
             pickBtn.disabled = true;
-            pickBtn.textContent = "This is your pick ✓";
+            pickBtn.textContent = tx("This is your pick ✓");
           } else if (isCustomFocus() && !en.upload && !en.text) {
             pickBtn.disabled = false;
-            pickBtn.textContent = "Add your own dream";
+            pickBtn.textContent = tx("Add your own dream");
           } else {
             pickBtn.disabled = false;
-            pickBtn.textContent = "Choose this Dream";
+            pickBtn.textContent = tx("Choose this Dream");
           }
           /* B63: on the empty custom card the stage's own centered
              "Add yours" is the one action — the on-photo pick pill
@@ -6803,10 +7002,10 @@
               var ec = entries[c.id];
               if (!ec.photo && !ec.upload && !ec.text) remaining++;
             });
-            next.textContent = remaining === 0 ? "See my board ▶" : "Next dream ▶";
+            next.textContent = remaining === 0 ? tx("See my board ▶") : tx("Next dream ▶");
             next.className = "btn btn-ghost board-forward";
           } else {
-            next.textContent = "Skip";
+            next.textContent = tx("Skip");
             next.className = "btn btn-ghost board-forward is-skip";
           }
           /* Spoken validation — mechanics unchanged: the line for the
@@ -6910,7 +7109,7 @@
         updateSubjectUI();
         var wrapB = card.parentNode;
         if (wrapB) { wrapB.classList.add("wrap-b2"); wrapB.classList.remove("wrap-step"); }
-        card.appendChild(el("div", "board-badge", "My Dream Board"));
+        card.appendChild(el("div", "board-badge", tx("My Dream Board")));
         var title = el("div", "card-title board-title");
         titleNodes(it.title, it.titleBlueWord).forEach(function (n) { title.appendChild(n); });
         card.appendChild(title);
@@ -6924,7 +7123,7 @@
            image (Save / Wallpaper), so what they arrange is what they
            get. Skipped subjects keep their (empty) tile, as before. */
         var arrangeNote = el("div", "arrange-note",
-          "Arrange your board — pick a layout, or turn on Customize Order to swap dreams around.");
+          tx("Arrange your board — pick a layout, or turn on Customize Order to swap dreams around."));
         /* B61.1: the note coaches the Customize mode, so it shows
            only while that mode is on — the board opens calm and the
            collage gets the height (catalogue D9). */
@@ -6952,7 +7151,7 @@
             else if (boardLayoutKind === "collage") t.className = t.className.replace(/ s\d+/, " cx" + di);
             t.dataset.cat = catId;
             /* B61: Gemini's "#1 Priority" badge on the hero tile. */
-            if (boardLayoutKind === "hero" && di === 0) t.appendChild(el("div", "tile-priority", "#1 Priority"));
+            if (boardLayoutKind === "hero" && di === 0) t.appendChild(el("div", "tile-priority", tx("#1 Priority")));
             t.classList.add("arrange-tile");
             if (arrangeSelected === catId) t.classList.add("selected");
             t.setAttribute("draggable", "true");
@@ -6980,8 +7179,8 @@
           if (boardLayoutKind === "grid") words.className = words.className.replace(/ s\d+/, " lay-cell");
           else if (boardLayoutKind === "collage") words.className = words.className.replace(/ s\d+/, " cx5");
           var wp = el("div", "words-text");
-          wp.appendChild(document.createTextNode("HOLD THAT "));
-          wp.appendChild(el("span", "blue", "PICTURE"));
+          wp.appendChild(document.createTextNode(langES() ? "QUÉDATE CON ESA " : "HOLD THAT "));
+          wp.appendChild(el("span", "blue", langES() ? "IMAGEN" : "PICTURE"));
           words.appendChild(wp);
           collage.appendChild(words);
           collageBox.appendChild(collage);
@@ -7006,7 +7205,7 @@
            board opens calm. */
         var controls = el("div", "composer-controls");
         var picker = el("div", "layout-picker");
-        [["hero", "Hero Spotlight"], ["grid", "Balanced Grid"], ["collage", "Editorial Collage"]].forEach(function (opt) {
+        [["hero", tx("Hero Spotlight")], ["grid", tx("Balanced Grid")], ["collage", tx("Editorial Collage")]].forEach(function (opt) {
           var b = el("button", "btn btn-ghost small layout-btn", opt[1]);
           b.dataset.layout = opt[0];
           b.addEventListener("click", function () {
@@ -7017,7 +7216,7 @@
           picker.appendChild(b);
         });
         controls.appendChild(picker);
-        var custBtn = el("button", "btn btn-ghost small customize-toggle", "Customize Order");
+        var custBtn = el("button", "btn btn-ghost small customize-toggle", tx("Customize Order"));
         custBtn.setAttribute("aria-pressed", "false");
         custBtn.addEventListener("click", function () {
           arrangeEnabled = !arrangeEnabled;
@@ -7040,7 +7239,7 @@
            custom panel open. */
         var addSlot = el("button", "add-dream-slot");
         addSlot.appendChild(el("span", "add-dream-plus", "+"));
-        addSlot.appendChild(el("span", "add-dream-text", "Add Dream — type it or upload a photo"));
+        addSlot.appendChild(el("span", "add-dream-text", tx("Add Dream — type it or upload a photo")));
         addSlot.addEventListener("click", function () {
           var target = 0;
           for (var i = 0; i < it.categories.length; i++) {
@@ -7059,12 +7258,12 @@
         if (it.audio && it.audio.boardComplete) playNarration(it.audio.boardComplete);
 
         var actions = el("div", "board-actions");
-        var saveBtn = el("button", "btn btn-ghost", "Save my board");
+        var saveBtn = el("button", "btn btn-ghost", tx("Save my board"));
         saveBtn.addEventListener("click", function () { exportBoard("standard"); });
-        var wallBtn = el("button", "btn btn-ghost", "Save as phone wallpaper");
+        var wallBtn = el("button", "btn btn-ghost", tx("Save as phone wallpaper"));
         wallBtn.addEventListener("click", function () { exportBoard("wallpaper"); });
-        var textBtn = el("button", "btn btn-ghost", "Text it to me");
-        var cont = el("button", "btn btn-primary board-continue", "Continue ▶");
+        var textBtn = el("button", "btn btn-ghost", tx("Text it to me"));
+        var cont = el("button", "btn btn-primary board-continue", tx("Continue ▶"));
         cont.addEventListener("click", function () {
           var picks = {};
           it.categories.forEach(function (cat) {
@@ -7338,9 +7537,9 @@
           g.strokeStyle = "rgba(0,122,255,0.5)";
           g.stroke();
           g.textAlign = "center";
-          var wpx = fitFont(g, "HOLD THAT PICTURE", wt.w - 30, Math.round(spec.width * 0.032), "italic 900");
+          var wpx = fitFont(g, langES() ? "QUÉDATE CON ESA IMAGEN" : "HOLD THAT PICTURE", wt.w - 30, Math.round(spec.width * 0.032), "italic 900");
           g.font = "italic 900 " + wpx + "px Montserrat, sans-serif";
-          var seg1 = "HOLD THAT ", seg2 = "PICTURE";
+          var seg1 = langES() ? "QUÉDATE CON ESA " : "HOLD THAT ", seg2 = langES() ? "IMAGEN" : "PICTURE";
           var w1 = g.measureText(seg1).width, w2 = g.measureText(seg2).width;
           var wx = wt.x + (wt.w - w1 - w2) / 2;
           g.fillStyle = "#F5F6F8";
@@ -7355,7 +7554,9 @@
             jobs.forEach(function (j) { if (j.src) drawTileLabel(g, j.tile, j.cat, j.e, spec); });
             g.globalAlpha = 0.75;
             g.fillStyle = "#F5F6F8";
-            var foot = (viewer.name ? viewer.name + "'s dream board" : "My dream board") +
+            var foot = (langES()
+              ? (viewer.name ? "El tablero de sueños de " + viewer.name : "Mi tablero de sueños")
+              : (viewer.name ? viewer.name + "'s dream board" : "My dream board")) +
               " · " + new Date().toISOString().slice(0, 10);
             fitFont(g, foot, spec.footer.w, Math.round(spec.width * 0.018), "700");
             g.textAlign = "center";
@@ -7640,15 +7841,15 @@
       var lab = el("div", "tile-label");
       lab.appendChild(el("span", "tile-cat", cat.title));
       if (e.photo && e.label) lab.appendChild(el("span", "tile-pick", e.label));
-      if (e.uploaded) lab.appendChild(el("span", "tile-pick", "My own photo"));
+      if (e.uploaded) lab.appendChild(el("span", "tile-pick", tx("My own photo")));
       if (!e.photo && e.text) lab.appendChild(el("span", "tile-words", "\u201C" + e.text + "\u201D"));
       t.appendChild(lab);
       collage.appendChild(t);
     });
     var words = el("div", "tile words-tile s5");
     var wp = el("div", "words-text");
-    wp.appendChild(document.createTextNode("HOLD THAT "));
-    wp.appendChild(el("span", "blue", "PICTURE"));
+    wp.appendChild(document.createTextNode(langES() ? "QUÉDATE CON ESA " : "HOLD THAT "));
+    wp.appendChild(el("span", "blue", langES() ? "IMAGEN" : "PICTURE"));
     words.appendChild(wp);
     collage.appendChild(words);
     return collage;
@@ -7729,7 +7930,7 @@
          photo label, then "My own photo" for uploads, then the words. */
       if (entry.photo) {
         (cat.gallery || []).forEach(function (item) { if (item.file === entry.photo) entry.label = item.label; });
-      } else if (entry.uploaded) entry.label = "My own photo";
+      } else if (entry.uploaded) entry.label = tx("My own photo");
       else if (entry.text) entry.label = entry.text;
       if (entry.photo || entry.uploaded || entry.text) any = true;
       board[cat.id] = entry;
@@ -7861,28 +8062,28 @@
       case "fork":
         return value.label || null;
       case "quiz":
-        return value.text + (value.correct ? " — right" : "");
+        return value.text + (value.correct ? (langES() ? " — correcto" : " — right") : "");
       case "ranking": {
         var top = it.options.filter(function (o) { return o.id === value.order[0]; })[0];
         if (!top) return null;
         return it.variant === "personal"
-          ? top.label + " is where the most money goes"
-          : top.label + " was your #1";
+          ? top.label + (langES() ? " es a donde va la mayor parte del dinero" : " is where the most money goes")
+          : top.label + (langES() ? " fue tu n.º 1" : " was your #1");
       }
       case "multiselect":
-        if (value.response === "none" || !(value.labels && value.labels.length)) return "none of them";
+        if (value.response === "none" || !(value.labels && value.labels.length)) return langES() ? "ninguna de ellas" : "none of them";
         return (value.labels || []).join(" · ");
       case "bestyear":
-        return value.label + " a year";
+        return value.label + (langES() ? " al año" : " a year");
       case "calculator":
-        return fmtMoney(value.totalMonthly || 0) + " a month";
+        return fmtMoney(value.totalMonthly || 0) + (langES() ? " al mes" : " a month");
       case "dreamboard": {
         var labels = [];
         (it.categories || []).forEach(function (c) {
           var e = (value.board || {})[c.id];
           if (e && e.label) labels.push(e.label);
         });
-        return labels.length ? "you pictured the life: " + labels.join(" · ") : "you started your board";
+        return labels.length ? (langES() ? "imaginaste la vida: " : "you pictured the life: ") + labels.join(" · ") : (langES() ? "empezaste tu tablero" : "you started your board");
       }
     }
     return null;
@@ -8293,6 +8494,15 @@
       if (bs) bs.textContent = "▶ Ver la presentación";
       var bbw = $("btn-board-watch");
       if (bbw) bbw.textContent = "Ver la presentación ▶";
+      /* Written layer (9 Dec 2026): the kicker/tagline and the saved-
+         board screen's heading go Spanish too (packet U-2/U-45/U-46). */
+      document.querySelectorAll(".wo-kicker, .tagline.end-tagline").forEach(function (k) {
+        k.textContent = "Tres pasos para salir del frasco financiero";
+      });
+      var bh = document.querySelector("#screen-board .headline");
+      if (bh) bh.textContent = "Tu tablero de sueños";
+      var bn = document.querySelector(".board-view-note");
+      if (bn) bn.textContent = "Este es el tablero que guardaste: la vida que imaginaste.";
     }
     if (viewer.name) {
       var g = $("greeting");
