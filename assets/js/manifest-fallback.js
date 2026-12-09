@@ -13815,7 +13815,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "d5",
             "title": "The $5 Million Question",
-            "file": "faq/faq-d5-five-million-question-v2-20261208.mp4",
+            "file": "faq/faq-d5-five-million-question-v3-20261209.mp4",
             "duration": 136.7
           }
         ]
@@ -13912,8 +13912,8 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i26",
             "title": "My card already pays me great rewards.",
-            "file": "faq/faq-i26-rewards-card-v2-20261208.mp4",
-            "duration": 233.3
+            "file": "faq/faq-i26-rewards-card-v3-20261209.mp4",
+            "duration": 233.4
           },
           {
             "id": "i23",
@@ -13936,19 +13936,19 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p1",
             "title": "I don't have time.",
-            "file": "faq/faq-p1-no-time-v4-20261208.mp4",
+            "file": "faq/faq-p1-no-time-v5-20261209.mp4",
             "duration": 176.3
           },
           {
             "id": "p14",
             "title": "My health / circumstances won't let me.",
-            "file": "faq/faq-p14-health-circumstances-v4-20261208.mp4",
+            "file": "faq/faq-p14-health-circumstances-v5-20261209.mp4",
             "duration": 83.2
           },
           {
             "id": "p18",
             "title": "What if it doesn't work for me?",
-            "file": "faq/faq-p18-what-if-it-doesnt-work-v4-20261208.mp4",
+            "file": "faq/faq-p18-what-if-it-doesnt-work-v5-20261209.mp4",
             "duration": 79.7
           },
           {
@@ -13966,19 +13966,19 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p10",
             "title": "I don't want to make money off my friends.",
-            "file": "faq/faq-p10-money-off-friends-v4-20261208.mp4",
+            "file": "faq/faq-p10-money-off-friends-v5-20261209.mp4",
             "duration": 214.5
           },
           {
             "id": "p11",
             "title": "What will people think of me?",
-            "file": "faq/faq-p11-what-people-think-v4-20261208.mp4",
+            "file": "faq/faq-p11-what-people-think-v5-20261209.mp4",
             "duration": 84.6
           },
           {
             "id": "p19",
             "title": "I'm not qualified — I don't have the education or training to own a business.",
-            "file": "faq/faq-p19-not-qualified-v4-20261208.mp4",
+            "file": "faq/faq-p19-not-qualified-v5-20261209.mp4",
             "duration": 100.6
           },
           {
@@ -14002,7 +14002,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p7",
             "title": "I'm too old / too young for this.",
-            "file": "faq/faq-p7-too-old-too-young-v4-20261208.mp4",
+            "file": "faq/faq-p7-too-old-too-young-v5-20261209.mp4",
             "duration": 91.3
           },
           {
@@ -14032,14 +14032,14 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p15",
             "title": "I'm happy where I am.",
-            "file": "faq/faq-p15-happy-where-i-am-v4-20261208.mp4",
+            "file": "faq/faq-p15-happy-where-i-am-v5-20261209.mp4",
             "duration": 85.7
           },
           {
             "id": "p12",
             "title": "I need to think about it.",
-            "file": "faq/faq-p12-think-about-it-v4-20261208.mp4",
-            "duration": 88.4
+            "file": "faq/faq-p12-think-about-it-v5-20261209.mp4",
+            "duration": 88.5
           },
           {
             "id": "p16",
