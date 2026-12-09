@@ -3209,14 +3209,31 @@
     var neutral = !!(cfg && cfg.neutralGeneric);
     var covered = !neutral && !!(nk && spoken.indexLoaded && spoken.names && spoken.names.indexOf(nk) >= 0 && cfg.hiTemplate);
     var knownInv = !neutral && !!(ik && cfg.inviterKeys && cfg.inviterKeys.indexOf(ik) >= 0);
-    /* ES ship: the spoken-names bank is English only, so a Spanish
-       link never takes the hi-clip path — a known inviter gets the
+    /* ES ship: a Spanish link whose viewer name the Spanish bank
+       covers takes the hi-clip path (below); anyone else gets the
        single Spanish fallback splice ("Hola." + that inviter's full
-       Spanish line), anyone else the generic Spanish splice. Cues are
-       the es: sets measured on those delivered clips. */
+       Spanish line), or the generic Spanish splice. Cues are the
+       es: sets measured on the delivered clips of each chain. */
     if (langES() && cfg.fbTemplateES) {
       var urlsES, keyES;
-      if (knownInv) {
+      /* ES name bank (9 Dec 2026): a covered viewer name takes the
+         hi-clip path, mirroring English — "Hola, <Name>." from the
+         Spanish bank (hook-es/hi/, indexed by hiIndexES incl.
+         accented alias keys) + the inviter's full Spanish line
+         without its greeting; anyone else keeps the fb splice.
+         Silent skip throughout: no index, no coverage, or a clip
+         error leaves the fb path exactly as shipped. */
+      var coveredES = !neutral && !!(nk && spokenES.loaded && spokenES.names &&
+        spokenES.names.indexOf(nk) >= 0 && cfg.hiTemplateES);
+      if (coveredES && knownInv) {
+        urlsES = [cfg.hiTemplateES.replace("{name}", encodeURIComponent(nk)),
+          cfg.fullTemplateES.replace("{inviter}", encodeURIComponent(ik))];
+        keyES = "full-" + ik;
+      } else if (coveredES) {
+        urlsES = [cfg.hiTemplateES.replace("{name}", encodeURIComponent(nk)),
+          cfg.fullGenericES];
+        keyES = "full-generic";
+      } else if (knownInv) {
         urlsES = [cfg.fbTemplateES.replace("{inviter}", encodeURIComponent(ik))];
         keyES = "fb-" + ik;
       } else {
@@ -3732,6 +3749,28 @@
       spoken.indexLoaded = true;
       prefetchSpoken();
     }).catch(function () { /* silent skip — no index, no spoken names */ });
+  }
+  /* ES name bank index (9 Dec 2026): the Spanish greeting bank has
+     its own index (hook.spoken.hiIndexES) because it covers names
+     the shared clips index does not (the Hispanic additions) and
+     excludes index names the Spanish gate excepted. Fetched async
+     at boot like the clips index; a failed or misshapen fetch is a
+     silent skip — Spanish links then take the fb splice path. */
+  var spokenES = { loaded: false, names: null };
+  function initSpokenES() {
+    var hk = (S.manifest && S.manifest.hook && S.manifest.hook.spoken) || null;
+    if (!hk || !hk.hiIndexES || typeof window.fetch !== "function") return;
+    var p;
+    try { p = window.fetch(hk.hiIndexES); } catch (e) { return; }
+    if (!p || typeof p.then !== "function") return;
+    p.then(function (r) {
+      if (!r || !r.ok) throw new Error("es index http");
+      return r.json();
+    }).then(function (idx) {
+      if (!idx || !Array.isArray(idx.names)) return;
+      spokenES.names = idx.names;
+      spokenES.loaded = true;
+    }).catch(function () { /* silent skip — no ES bank, fb path serves */ });
   }
   function prefetchSpoken() {
     var urls = [];
@@ -8293,6 +8332,7 @@
     /* B31 spoken names: fetch the clips index async and prefetch this
        viewer's clips quietly — never blocks boot or the film. */
     initSpokenNames();
+    initSpokenES();
     /* B28 name chips: build the chip DOM, then keep it frame-synced —
        a rAF loop where available (frame-accurate around the film's
        cuts), the timeupdate call above as the floor. */
