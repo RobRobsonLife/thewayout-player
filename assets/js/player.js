@@ -1125,7 +1125,7 @@
     if (!sectionsMenuEl || !S.manifest) return;
     sectionsMenuEl.replaceChildren();
     S.manifest.sections.forEach(function (sec, idx) {
-      var b = el("button", "btn btn-ghost speed-btn section-item", sec.n + ". " + sec.title);
+      var b = el("button", "btn btn-ghost speed-btn section-item", sec.n + ". " + secTitle(sec));
       b.setAttribute("role", "menuitem");
       if (idx === S.sectionIndex) b.classList.add("active");
       if (!sectionReached(idx)) { b.classList.add("locked"); b.disabled = true; }
@@ -1142,7 +1142,18 @@
   }
 
   function currentSection() { return S.manifest.sections[S.sectionIndex]; }
-  function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + sec.file; }
+  /* CA variant layer (8 Dec 2026): the SAME country flag the hook uses
+     (viewer.country from ?country=CA) keys the Canadian variant — the
+     section's fileCA media, titleCA section titles and FAQ entry
+     titleCA strings. US links see none of it: every helper falls back
+     to the shipped US string/file when the flag is off or the CA field
+     is absent. */
+  function countryCA() {
+    var c = (viewer.country || "").trim().toUpperCase();
+    return c === "CA" || c === "CANADA";
+  }
+  function secTitle(sec) { return (countryCA() && sec.titleCA) ? sec.titleCA : sec.title; }
+  function mediaUrl(sec) { return (S.manifest.presentation.mediaBase || "") + ((countryCA() && sec.fileCA) ? sec.fileCA : sec.file); }
 
   function showScreen(id) {
     ["screen-start", "screen-player", "screen-end", "screen-enroll", "screen-faq", "screen-faq-entry", "screen-board"].forEach(function (s) {
@@ -2582,7 +2593,7 @@
     var sec = currentSection();
     var total = S.manifest.sections.length;
     var lbl = $("section-label");
-    if (lbl && sec) lbl.textContent = "Section " + sec.n + " of " + total + " — " + sec.title;
+    if (lbl && sec) lbl.textContent = "Section " + sec.n + " of " + total + " — " + secTitle(sec);
     updateProgress();
   }
 
@@ -2973,9 +2984,21 @@
   /* I-00 v8 (8 Dec 2026): the link's country picks the Dream wording —
      Canada hears "North American Dream" in the hook's full/fallback
      clips and on its stage lines. */
-  function hookCountryCA() {
-    var c = (viewer.country || "").trim().toUpperCase();
-    return c === "CA" || c === "CANADA";
+  function hookCountryCA() { return countryCA(); }
+  /* CA variant: the tab title and social meta follow the link's country
+     (index.html ships the US wording statically). */
+  if (countryCA()) {
+    document.title = document.title.split("American Dream").join("North American Dream");
+    ["description", "og:description", "twitter:description"].forEach(function (k) {
+      var sel = k.indexOf(":") >= 0 ? 'meta[property="' + k + '"]' : 'meta[name="' + k + '"]';
+      if (k === "twitter:description") sel = 'meta[name="' + k + '"]';
+      var m = document.querySelector(sel);
+      if (m) m.setAttribute("content", (m.getAttribute("content") || "").split("American Dream").join("North American Dream"));
+    });
+    ["og:title", "twitter:title", "title"].forEach(function (k) {
+      var m = document.querySelector(k === "og:title" ? 'meta[property="og:title"]' : 'meta[name="' + k + '"]');
+      if (m) m.setAttribute("content", (m.getAttribute("content") || "").split("American Dream").join("North American Dream"));
+    });
   }
   function hookStageLines(vis) {
     if (hookCountryCA() && vis.linesCA) return vis.linesCA;
@@ -7729,6 +7752,7 @@
   var faqGreetEl = null, faqSenderEl = null;  // B19 name spots, created once in renderFaq
   var faqCurrentEntry = null;
 
+  function faqEntryTitle(e) { return (countryCA() && e.titleCA) ? e.titleCA : e.title; }
   function faqEntryById(id) {
     var found = null;
     if (!S.manifest.faq) return null;
@@ -7845,7 +7869,7 @@
         var row = el("button", "faq-entry");
         row.appendChild(el("span", "faq-play", "\u25B6"));
         var main = el("span", "faq-entry-main");
-        main.appendChild(el("span", "faq-entry-title", e.title));
+        main.appendChild(el("span", "faq-entry-title", faqEntryTitle(e)));
         if (e.note) main.appendChild(el("span", "faq-entry-note", e.note));
         row.appendChild(main);
         row.appendChild(el("span", "faq-dur", fmtDuration(e.duration)));
@@ -7893,7 +7917,7 @@
     var e = faqEntryById(id);
     if (!e) return;
     faqCurrentEntry = e;
-    $("faq-entry-title").textContent = e.title;
+    $("faq-entry-title").textContent = faqEntryTitle(e);
     $("btn-faqentry-start").textContent = S.manifest.faq.getStartedLabel;
     $("btn-faqentry-back").textContent = S.manifest.faq.menuBackLabel;
     faqVideoEl = $("video-faq");
