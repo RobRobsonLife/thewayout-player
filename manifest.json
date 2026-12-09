@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "SPANISH WRITTEN LAYER — recap fix (9 Dec 2026): the I-09 calculator recap line missed its textES mirror in the ship above — the end-screen recap read 'Te preguntamos how much you spend in a month' on Spanish links. textES.recapQuestionShort «cuánto gastas en un mes» added (applyTextES already swaps it; no player.js change). Flagged NEW in the string table (follow-up note to Kevin).\n\nSPANISH WRITTEN LAYER SHIPPED (9 Dec 2026): on lang=ES links the written layer is now Spanish, not just the audio. Every interaction gains a textES mirror carrying the Kevin-approved Spanish card text (3 Dec 2026 packet): I-01 belief, I-04 jar lids, I-09 calculator (categories, rate notes, result labels and the full written readback — opener, bridge and all three variants, US and CA), I-10 Dream Board (titles, category text and all 122 descriptive pick labels plus the 36 draft-choice labels/descriptions), I-11 fork legacy labels/validations, the end-screen recap pattern/title and the close-cover lines. player.js applyTextES() swaps the mirrors in memory at load on ES links only, the same pattern as applyCardAudioES; hard-coded UI strings route through tx() and the fork cards through FORK_CARDS_ES; the start-screen kicker/tagline and the saved-board heading swap in boot(). The I-09 readback variant step SPEAKS in Spanish now: six new Aria clips (i09-variant-{small,mid,large} and -ca, assets/audio/es-cards/) wired as variantAudioES/variantAudioCAES, ASR-verified. US and CA links are byte-identical in behaviour (the manifest diff is additions-only plus this note). Fresh UI strings with no approved packet equivalent are flagged NEW in the string table sent to Kevin.\n\nES S07 v4 SHIPPED (9 Dec 2026): Kevin Conover's 9 Dec ruling applied — the four remaining English on-screen pieces in Section 7 are now in Spanish, worded from the section's own subtitles: NOW YOU'VE SEEN THE WAY OUT. -> «AHORA YA VISTE LA SALIDA.»; the $1 FOR EVERY AUDIO bar -> «$1 POR CADA AUDIO HASTA $30 DE VUELTA»; THE WORST CASE card -> «EL PEOR DE LOS CASOS» with its three lines taken from the section's own narration; the PEOPLE STACK panel -> «LAS PERSONAS SE APILAN EN EL ORDEN EN QUE ACTÚAN, NO EN EL ORDEN EN QUE FUERON INVITADAS.» The same-beat ONLY WHAT YOU BUDGETED caption is also covered («SOLO LO QUE PRESUPUESTASTE»). «AHORA MIRA EL MEJOR DE LOS CASOS.» untouched, as Kevin ruled. Audio bit-identical to v3 (stream MD5 1530f4d994e85a68d5c934a417829eb8); durations unchanged. Only sections[s07].fileES + this note changed.",
+  "buildNote": "ES FLASH FIXES SHIPPED (9 Dec 2026): every remaining English flash from Kevin Conover's team's frame-by-frame review is fixed and frame-verified. S01 v5: the PRODUCTIVITY vs. WAGES chart's English tail (2 frames after the Spanish chart) is covered. S02 v4: the DOCTOR caption plate now spans the full English window; the USA Today card's 4 English head frames and the budget card's 18-frame English insert are covered. S04 v7: the founders card's single English wipe frame and the Royal Starfish lines' 8 English head frames are covered. S05 v5: the I RESOLVE TO poster is rebuilt in Spanish («ME COMPROMETO A...» with all 13 resolutions), the STEP 3 card's English head and the app-shot lines' tail are covered, the I WANT OUT OF THE JAR panel flash, the macaroni caption's early start, and the Paso 3 card's English second state are all fixed. S06 v5: the Sent chip fade-ins on all four list rows and Maria's detail pill now start in Spanish, and the Send The Way Out button in the same beat is Spanish. S07 v5: all nine of Kevin's items fixed (quote captions in the testimonial montage, the full six-caption jar passage, the worst-case panel beside Orrin, the stray BEST CASE reprise card). Audio (voice + music) is bit-identical in every section (packet MD5s match the previous versions); durations unchanged; US/CA pointers byte-untouched. Only the six fileES pointers + this note changed.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7745,7 +7745,7 @@
       "titleES": "Segmento 1 — El sueño norteamericano",
       "file": "s01-v5.mp4",
       "fileCA": "s01-v5-ca.mp4",
-      "fileES": "es/s01-v4-20261208.mp4",
+      "fileES": "es/s01-v5-20261209.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
@@ -7818,7 +7818,7 @@
       "title": "The Jar",
       "titleES": "El frasco",
       "file": "s02-v3.mp4",
-      "fileES": "es/s02-v3-20261208.mp4",
+      "fileES": "es/s02-v4-20261209.mp4",
       "filmRange": "1:38.3-4:52.2",
       "interactions": [
         {
@@ -8209,7 +8209,7 @@
       "title": "Step 2 — Wealth Thinking",
       "titleES": "Paso 2 — Pensamiento de Riqueza",
       "file": "s04-v11.mp4",
-      "fileES": "es/s04-v6-20261208.mp4",
+      "fileES": "es/s04-v7-20261209.mp4",
       "filmRange": "8:12.2-10:43.4",
       "interactions": [
         {
@@ -16400,7 +16400,7 @@
       "title": "Step 3 — Wealth Building",
       "titleES": "Paso 3 — Construcción de Riqueza",
       "file": "s05-v10.mp4",
-      "fileES": "es/s05-v4-20261208.mp4",
+      "fileES": "es/s05-v5-20261209.mp4",
       "filmRange": "10:43.4-14:33.4",
       "interactions": [],
       "duration": 229.967
@@ -16412,7 +16412,7 @@
       "titleES": "El sistema en acción",
       "file": "s06-v12.mp4",
       "fileCA": "s06-v12-ca.mp4",
-      "fileES": "es/s06-v4-20261208.mp4",
+      "fileES": "es/s06-v5-20261209.mp4",
       "filmRange": "14:33.4-16:21.5",
       "interactions": [],
       "duration": 108.099
@@ -16424,7 +16424,7 @@
       "titleES": "La decisión",
       "file": "s07-v6.4d.mp4",
       "fileCA": "s07-v64d-ca.mp4",
-      "fileES": "es/s07-v4-20261209.mp4",
+      "fileES": "es/s07-v5-20261209.mp4",
       "filmRange": "16:21.5-20:48.1",
       "interactions": [
         {
