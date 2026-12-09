@@ -5519,8 +5519,9 @@
           : (backMo <= rb.thresholds.midUpToMonthly ? "mid" : "large");
         card.replaceChildren();
         card.appendChild(el("div", "validation-headline", rb.opener));
-        if (t.total > 0 && rb.variants[key]) {
-          var vtext = rb.variants[key]
+        var rbVariants = (countryCA() && rb.variantsCA) ? rb.variantsCA : rb.variants;
+        if (t.total > 0 && rbVariants[key]) {
+          var vtext = rbVariants[key]
             .replace("{monthly}", fmtMoney(backMo))
             .replace("{yearly}", fmtYearlyFromMonthly(backMo));
           card.appendChild(el("p", "validation-text", vtext));
@@ -5545,7 +5546,8 @@
            A zero entry has no variant (text or voice) — opener + bridge. */
         var chain = [];
         if (rb.openerAudio) chain.push(rb.openerAudio);
-        if (t.total > 0 && rb.variantAudio && rb.variantAudio[key]) chain.push(rb.variantAudio[key]);
+        var rbAudio = (countryCA() && rb.variantAudioCA) ? rb.variantAudioCA : rb.variantAudio;
+        if (t.total > 0 && rbAudio && rbAudio[key]) chain.push(rbAudio[key]);
         if (rb.bridgeAudio) chain.push(rb.bridgeAudio);
         if (chain.length) playNarrationChain(chain);
       }
@@ -8049,7 +8051,7 @@
         main.appendChild(el("span", "faq-entry-title", faqEntryTitle(e)));
         if (e.note) main.appendChild(el("span", "faq-entry-note", e.note));
         row.appendChild(main);
-        row.appendChild(el("span", "faq-dur", fmtDuration(e.duration)));
+        row.appendChild(el("span", "faq-dur", fmtDuration((countryCA() && e.durationCA) ? e.durationCA : e.duration)));
         row.appendChild(el("span", "faq-tick", S.faqWatched[e.id] ? "\u2713 watched" : ""));
         row.addEventListener("click", function () { openFaqEntry(e.id); });
         block.appendChild(row);
@@ -8102,7 +8104,7 @@
        voice stops before it starts. */
     stopAuxAudio();
     if (video) { try { video.pause(); } catch (err) { /* shim */ } }
-    faqVideoEl.src = (S.manifest.presentation.mediaBase || "") + e.file;
+    faqVideoEl.src = (S.manifest.presentation.mediaBase || "") + ((countryCA() && e.fileCA) ? e.fileCA : e.file);
     try { faqVideoEl.load(); } catch (err) { /* shim */ }
     /* Seek guard: each FAQ entry starts unwatched — reset its watermark. */
     if (faqSeek) { faqSeek.max = 0; faqSeek.lastCT = -1; }
