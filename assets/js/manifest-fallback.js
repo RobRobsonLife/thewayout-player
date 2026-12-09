@@ -15069,9 +15069,9 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-nm-validation-v4-20261208.mp4",
+            "file": "faq/faq-i1-pyramid-nm-validation-v5-20261208.mp4",
             "fileCA": "faq/faq-i1-ca.mp4",
-            "duration": 703.9,
+            "duration": 634.0,
             "durationCA": 705.4,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
@@ -15084,20 +15084,20 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i7",
             "title": "Has the government gone after companies like this? What about this company?",
-            "file": "faq/faq-i7-government-ftc-v5-20261209.mp4",
-            "duration": 77.7
+            "file": "faq/faq-i7-government-ftc-v5-20261208.mp4",
+            "duration": 68.2
           },
           {
             "id": "i8",
             "title": "If this is so good, why haven't I heard of it? Why isn't everyone doing it?",
-            "file": "faq/faq-i8-why-havent-i-heard-v5-20261209.mp4",
-            "duration": 73.6
+            "file": "faq/faq-i8-why-havent-i-heard-v5-20261208.mp4",
+            "duration": 64.5
           },
           {
             "id": "i19",
             "title": "Is this a get-rich-quick thing?",
-            "file": "faq/faq-i19-get-rich-quick-v5-20261209.mp4",
-            "duration": 83.7
+            "file": "faq/faq-i19-get-rich-quick-v5-20261208.mp4",
+            "duration": 75.4
           },
           {
             "id": "i25",
@@ -15122,23 +15122,23 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i4",
             "title": "Only the people at the top make money?",
-            "file": "faq/faq-i4-only-the-top-v3-20261207.mp4",
+            "file": "faq/faq-i4-only-the-top-v4-20261208.mp4",
             "fileCA": "faq/faq-i4-ca.mp4",
-            "duration": 74.9,
+            "duration": 73.2,
             "durationCA": 74.9
           },
           {
             "id": "i5",
             "title": "Isn't it saturated? Isn't everybody already in?",
-            "file": "faq/faq-i5-saturated-v5-20261209.mp4",
-            "duration": 69.3
+            "file": "faq/faq-i5-saturated-v5-20261208.mp4",
+            "duration": 60.9
           },
           {
             "id": "i10",
             "title": "This sounds too good to be true. What's the catch?",
-            "file": "faq-i10-too-good-to-be-true-v6-20261208.mp4",
+            "file": "faq-i10-too-good-to-be-true-v7-20261208.mp4",
             "fileCA": "faq-i10-ca.mp4",
-            "duration": 79.8,
+            "duration": 72.5,
             "durationCA": 82.4
           }
         ]
@@ -15158,20 +15158,20 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i16",
             "title": "What does it cost? Is there a contract? Can I get a refund?",
-            "file": "faq/faq-i16-cost-contract-refund-v4-20261208.mp4",
-            "duration": 77.9
+            "file": "faq/faq-i16-cost-contract-refund-v5-20261208.mp4",
+            "duration": 69.4
           },
           {
             "id": "i26",
             "title": "My card already pays me great rewards.",
-            "file": "faq/faq-i26-rewards-card-v3-20261209.mp4",
-            "duration": 233.4
+            "file": "faq/faq-i26-rewards-card-v3-20261208.mp4",
+            "duration": 212.8
           },
           {
             "id": "i23",
             "title": "What happens when stores drop out?",
-            "file": "faq-i23-stores-drop-out-v6-20261209.mp4",
-            "duration": 71.5
+            "file": "faq-i23-stores-drop-out-v6-20261208.mp4",
+            "duration": 61.9
           }
         ]
       },
@@ -15188,32 +15188,32 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p1",
             "title": "I don't have time.",
-            "file": "faq/faq-p1-no-time-v5-20261209.mp4",
-            "duration": 176.3
+            "file": "faq/faq-p1-no-time-v5-20261208.mp4",
+            "duration": 155.8
           },
           {
             "id": "p14",
             "title": "My health / circumstances won't let me.",
-            "file": "faq/faq-p14-health-circumstances-v5-20261209.mp4",
-            "duration": 83.2
+            "file": "faq/faq-p14-health-circumstances-v5-20261208.mp4",
+            "duration": 73.7
           },
           {
             "id": "p18",
             "title": "What if it doesn't work for me?",
-            "file": "faq/faq-p18-what-if-it-doesnt-work-v5-20261209.mp4",
-            "duration": 79.7
+            "file": "faq/faq-p18-what-if-it-doesnt-work-v5-20261208.mp4",
+            "duration": 71.3
           },
           {
             "id": "p3",
             "title": "I'm not a salesman.",
-            "file": "faq/faq-p3-not-a-salesman-v3-20261207.mp4",
-            "duration": 230.9
+            "file": "faq/faq-p3-not-a-salesman-v4-20261208.mp4",
+            "duration": 207.1
           },
           {
             "id": "p9",
             "title": "I don't want to bother my friends and family.",
-            "file": "faq/faq-p9-bother-friends-v3-20261207.mp4",
-            "duration": 285.7
+            "file": "faq/faq-p9-bother-friends-v4-20261208.mp4",
+            "duration": 275.8
           },
           {
             "id": "p10",
@@ -15224,74 +15224,68 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p11",
             "title": "What will people think of me?",
-            "file": "faq/faq-p11-what-people-think-v5-20261209.mp4",
-            "duration": 84.6
+            "file": "faq/faq-p11-what-people-think-v5-20261208.mp4",
+            "duration": 75.8
           },
           {
             "id": "p19",
             "title": "I'm not qualified — I don't have the education or training to own a business.",
-            "file": "faq/faq-p19-not-qualified-v5-20261209.mp4",
-            "duration": 100.6
+            "file": "faq/faq-p19-not-qualified-v5-20261208.mp4",
+            "duration": 68.7
           },
           {
             "id": "p17",
             "title": "I'm not tech-savvy.",
-            "file": "faq/faq-p17-not-tech-savvy-v3-20261207.mp4",
-            "duration": 246.5
+            "file": "faq/faq-p17-not-tech-savvy-v4-20261208.mp4",
+            "duration": 222.7
           },
           {
             "id": "p8",
             "title": "I don't do social media.",
-            "file": "faq/faq-p8-social-media-v3-20261207.mp4",
-            "duration": 251.9
+            "file": "faq/faq-p8-social-media-v4-20261208.mp4",
+            "duration": 228.1
           },
           {
             "id": "p4",
             "title": "I don't know anybody.",
-            "file": "faq/faq-p4-know-anybody-v3-20261207.mp4",
-            "duration": 258.2
+            "file": "faq/faq-p4-know-anybody-v4-20261208.mp4",
+            "duration": 234.4
           },
           {
             "id": "p7",
             "title": "I'm too old / too young for this.",
-            "file": "faq/faq-p7-too-old-too-young-v5-20261209.mp4",
-            "duration": 91.3
+            "file": "faq/faq-p7-too-old-too-young-v5-20261208.mp4",
+            "duration": 81.4
           },
           {
             "id": "p13",
             "title": "I've been burned before.",
-            "file": "faq/faq-p13-burned-before-v3-20261207.mp4",
-            "duration": 264.9
+            "file": "faq/faq-p13-burned-before-v4-20261208.mp4",
+            "duration": 243.7
           },
           {
             "id": "p6",
             "title": "I tried something like this before and it didn't work.",
-            "file": "faq/faq-p6-tried-before-v4-20261208.mp4",
-            "duration": 166.0
+            "file": "faq/faq-p6-tried-before-v5-20261208.mp4",
+            "duration": 147.3
           },
           {
             "id": "i14",
             "title": "Is this brand new? Will it still be here in five years?",
-            "file": "faq/faq-i14-will-it-last-v5-20261209.mp4",
-            "duration": 76.2
+            "file": "faq/faq-i14-will-it-last-v5-20261208.mp4",
+            "duration": 67.9
           },
           {
             "id": "i27",
             "title": "I'm doing fine already — why would I need this?",
-            "file": "faq/faq-i27-doing-fine-v2-20261207.mp4",
-            "duration": 218.4
-          },
-          {
-            "id": "p15",
-            "title": "I'm happy where I am.",
-            "file": "faq/faq-p15-happy-where-i-am-v5-20261209.mp4",
-            "duration": 85.7
+            "file": "faq/faq-i27-doing-fine-v3-20261208.mp4",
+            "duration": 227.2
           },
           {
             "id": "p12",
             "title": "I need to think about it.",
-            "file": "faq/faq-p12-think-about-it-v5-20261209.mp4",
-            "duration": 88.5
+            "file": "faq/faq-p12-think-about-it-v5-20261208.mp4",
+            "duration": 81.5
           },
           {
             "id": "p16",
