@@ -16659,8 +16659,8 @@ window.PLAYER_MANIFEST = {
           {
             "id": "orrin",
             "title": "Is network marketing legitimate? Orrin Woodward reviews direct sales",
-            "file": "faq/faq-orrin-direct-sales-review-web-v3-20261209.mp4",
-            "duration": 411.6
+            "file": "faq/faq-orrin-direct-sales-review-web-v4-20261209.mp4",
+            "duration": 356.0
           },
           {
             "id": "i7",
