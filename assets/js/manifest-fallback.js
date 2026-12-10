@@ -16651,7 +16651,7 @@ window.PLAYER_MANIFEST = {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
             "file": "faq/faq-i1-pyramid-nm-validation-v6-20261209.mp4",
-            "fileCA": "faq/faq-i1-ca.mp4",
+            "fileCA": "faq/faq-i1-ca-v2-20261209.mp4",
             "duration": 634.0,
             "durationCA": 705.4,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
