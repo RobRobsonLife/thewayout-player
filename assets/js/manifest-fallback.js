@@ -16632,14 +16632,14 @@ window.PLAYER_MANIFEST = {
           {
             "id": "d34",
             "title": "Two Degrees, Still Short",
-            "file": "faq/faq-d34-two-degrees-v3-20261208.mp4",
+            "file": "faq/faq-d34-two-degrees-v4-20261209.mp4",
             "duration": 217.8
           },
           {
             "id": "d5",
             "title": "The $5 Million Question",
-            "file": "faq/faq-d5-five-million-question-v4-20261209.mp4",
-            "duration": 134.0
+            "file": "faq/faq-d5-five-million-question-v5-20261209.mp4",
+            "duration": 134.1
           }
         ]
       },
@@ -16650,7 +16650,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-nm-validation-v5-20261208.mp4",
+            "file": "faq/faq-i1-pyramid-nm-validation-v6-20261209.mp4",
             "fileCA": "faq/faq-i1-ca.mp4",
             "duration": 634.0,
             "durationCA": 705.4,
@@ -16659,7 +16659,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "orrin",
             "title": "Is network marketing legitimate? Orrin Woodward reviews direct sales",
-            "file": "faq/faq-orrin-direct-sales-review-web-v2-20261207.mp4",
+            "file": "faq/faq-orrin-direct-sales-review-web-v3-20261209.mp4",
             "duration": 411.6
           },
           {
@@ -16717,7 +16717,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i10",
             "title": "This sounds too good to be true. What's the catch?",
-            "file": "faq-i10-too-good-to-be-true-v7-20261208.mp4",
+            "file": "faq-i10-too-good-to-be-true-v8-20261209.mp4",
             "fileCA": "faq-i10-ca.mp4",
             "duration": 72.5,
             "durationCA": 82.4
@@ -16781,7 +16781,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "p18",
             "title": "What if it doesn't work for me?",
-            "file": "faq/faq-p18-what-if-it-doesnt-work-v5-20261208.mp4",
+            "file": "faq/faq-p18-what-if-it-doesnt-work-v6-20261209.mp4",
             "duration": 71.3
           },
           {
