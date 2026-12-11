@@ -94,6 +94,24 @@
            before the answers roll. Built by player.js. -->
       <div id="tieback-caption" class="tieback-caption" hidden></div>
 
+      <!-- B67 transport overlay (Rob, 11 Dec 2026): YouTube-style
+           on-video transport — a big center Play/Pause, Back 15s on
+           the left, Forward 15s on the right, ON the film itself.
+           Before the film starts it sits on the stage (big Play) so
+           viewers learn where the controls live; during playback a
+           tap on the film brings it up and it fades on its own while
+           the film plays. player.js owns its visibility and stands
+           it down whenever a card owns the stage. The buttons call
+           the SAME transport functions the deck and Menu always
+           called, so the B35 forward clamp (never past the
+           furthest-watched point) and every stand-down rule apply
+           unchanged. -->
+      <div id="transport-overlay" class="transport-overlay">
+        <button id="btn-t-back" class="t-btn t-side" type="button" aria-label="Back 15 seconds">⏪</button>
+        <button id="btn-t-play" class="t-btn t-center" type="button" aria-label="Play or pause">▶</button>
+        <button id="btn-t-fwd" class="t-btn t-side" type="button" aria-label="Forward 15 seconds">⏩</button>
+      </div>
+
       <!-- interaction overlay (cards render here) -->
       <div id="overlay" class="overlay" hidden></div>
     </div>
@@ -125,8 +143,15 @@
          the duration. Two extra controls below serve that mode
          only (player.js setBoardMode shows/hides them and moves
          the Speed control); film screens keep the B63.2 row. -->
+    <!-- B67 (Rob, 11 Dec 2026): the deck's Play/Pause button is
+         GONE — removed from this footer entirely. Play/Pause now
+         lives ON the film: the B67 transport overlay above (big
+         center Play before the film starts; tap-the-film controls
+         during playback). The board-mode circular toggle stays (it
+         is the board card's own transport and delegates to the same
+         transportToggle() handler in player.js). This footer row is
+         now Speed / Sections / Menu only. -->
     <footer class="player-controls">
-      <button id="btn-playpause" class="btn btn-primary btn-big">⏸ Pause</button>
       <button id="btn-playpause-board" class="board-play-toggle" type="button" aria-label="Play or pause the film" hidden>▶</button>
       <button id="board-subject-pill" class="board-subject-pill" type="button" aria-haspopup="true" aria-expanded="false" hidden>Dream Board ▲</button>
       <!-- Playback speed (B32; B34 drop-down): one quiet "Speed"

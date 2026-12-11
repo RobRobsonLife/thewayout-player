@@ -324,7 +324,6 @@ body {
    comfortable target on wide screens); the Menu toggle matches its
    height. One row everywhere the deck renders (playing and card
    states share this footer). */
-.player-controls #btn-playpause { flex: 1 1 auto; width: auto; max-width: 340px; }
 .menu-control { position: relative; display: inline-flex; }
 .menu-toggle { min-height: 68px; padding: 18px 26px; font-size: 1.05rem; white-space: nowrap; }
 .menu-control.open .menu-toggle { border-color: var(--brand); }
@@ -2106,15 +2105,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    measurably wider than the rest (92px vs 78px in the r4 drive),
    and equal weight is the point of the ruling. */
 .player-controls {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px; padding: 8px 10px; align-items: stretch;
 }
 .player-controls .controls-note { grid-column: 1 / -1; }
-.player-controls #btn-playpause { flex: 1 1 0; min-width: 0; width: auto; max-width: none; }
 .player-controls .speed-control,
 .player-controls .sections-control,
 .player-controls .menu-control { flex: 1 1 0; min-width: 0; display: flex; }
-.player-controls #btn-playpause,
 .player-controls .speed-toggle,
 .player-controls #menu-toggle {
   min-height: 44px; height: 44px; padding: 6px 6px;
@@ -2215,7 +2212,7 @@ body.board-mode .card-fallback-row { margin-left: 12px; margin-right: 12px; }
 /* --- 4. the board's bottom row + subject sheet --- */
 #btn-playpause-board, #board-subject-pill { display: none; }
 body.board-mode .player-controls { grid-template-columns: 48px minmax(0, 1fr) auto; }
-body.board-mode #btn-playpause, body.board-mode #sections-control { display: none; }
+body.board-mode #sections-control { display: none; }
 body.board-mode #btn-playpause-board {
   display: flex; align-items: center; justify-content: center;
   width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%;
@@ -2648,6 +2645,18 @@ body.board-mode .overlay { overflow: hidden; }
 .hook-line-stats .hook-row { white-space: nowrap; }
 .hook-line-stack { font-size: min(8.4cqw, 5.6rem); line-height: 1.18; }
 .hook-line-stack .hook-row { white-space: nowrap; }
+/* B67 (Rob, 11 Dec 2026): the 'interactive' statement line is sized
+   in PURE cqw like the stats/stack lines above. Under the default
+   .hook-line clamp(2.6rem, 13cqw, 6.8rem) its longest word overflowed
+   the stage on phones — PERSONALIZED measures 8.42px per font-px in
+   Montserrat 900 italic, so at 13cqw it ran ~0.94 of the stage width
+   before the stage/line padding, and its final D clipped off the
+   right edge on Jaxson's iPhone. At 8.4cqw the widest row of the line
+   in any shipped language (ES PERSONALIZADA, 9.35px per font-px)
+   holds ~0.87 of the hook content width and EN PERSONALIZED ~0.79,
+   so both words sit with clear margin on BOTH sides at every stage
+   size; the 6.8rem cap keeps wide stages at today's size. */
+.hook-line-interactive { font-size: min(8.4cqw, 6.8rem); }
 .hook-line .hook-blue { color: var(--brand); }
 .hook-line .hook-num { transition: color .3s ease, text-shadow .3s ease; }
 .hook-line .hook-num.hot { color: var(--cyan); text-shadow: 0 0 22px rgba(56, 189, 248, .65); }
@@ -2677,3 +2686,43 @@ body.board-mode .overlay { overflow: hidden; }
   line-height: 1.25; color: var(--paper);
   max-width: 900px; margin: 0 auto;
 }
+
+/* ================= B67: ON-VIDEO TRANSPORT (Rob, 11 Dec 2026) =====
+   YouTube-style transport ON the film, replacing the deck's
+   Play/Pause button (removed from the footer; the row is now Speed /
+   Sections / Menu, three grid tracks). The overlay carries a big
+   center Play/Pause, Back 15s on the left and Forward 15s on the
+   right. It sits above every stage layer except the interaction
+   overlay (z-index 5, earlier in the DOM, so cards paint over it),
+   starts visible in the pre-play start state (larger center Play —
+   the .start state), and during playback player.js fades it in/out
+   with the .on class: a tap on the film brings it up, it dismisses
+   itself while the film plays, and it stays up while paused.
+   pointer-events follow .on so a hidden overlay never eats a tap
+   meant for the film or a card. The Forward button dims at the
+   furthest-watched watermark (the B35 clamp itself lives in
+   player.js and is unchanged). */
+.transport-overlay {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center; gap: 7cqw;
+  background: rgba(4, 14, 32, .28);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.transport-overlay.on {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .25s ease;
+}
+.transport-overlay .t-btn {
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(10, 22, 44, .55); color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; cursor: pointer; font-family: inherit;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.transport-overlay .t-btn:active { transform: scale(.96); }
+.transport-overlay .t-center { width: 84px; height: 84px; font-size: 34px; }
+.transport-overlay .t-side { width: 58px; height: 58px; font-size: 23px; }
+.transport-overlay.start .t-center { width: 104px; height: 104px; font-size: 44px; }
+.transport-overlay #btn-t-fwd.at-limit { opacity: .35; }

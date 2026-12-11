@@ -1210,6 +1210,14 @@
     if (!fwdBtn || !video || !activeSeek()) return;
     /* B31: after completion the Forward 15s button is always available. */
     fwdBtn.hidden = seekUnlocked ? false : !(video.currentTime < activeSeek().max - 0.25);
+    /* B67: the overlay's Forward button never hides (it is part of
+       the layout the viewer learns) — it dims at the watermark
+       instead, and a tap there shows the same forward-limit note. */
+    var tf = $("btn-t-fwd");
+    if (tf && tf.classList) {
+      if (seekUnlocked || video.currentTime < activeSeek().max - 0.25) tf.classList.remove("at-limit");
+      else tf.classList.add("at-limit");
+    }
   }
 
   /* A Forward tap that cannot advance (position already at the watermark
@@ -1316,6 +1324,25 @@
       return;
     }
     jumpToSection(S.sectionIndex - 1, 15 - t);
+  }
+
+  /* Forward 15s: the shared step the Menu panel's button and the
+     B67 overlay button both call. B31: unlocked viewers step
+     forward freely (clamped only by the section's own duration);
+     everyone else stops at the watermark, exactly as the seek
+     guard enforces — and a tap that cannot advance shows the
+     owner's note instead of looking broken. */
+  function forward15() {
+    if (!video || !activeSeek()) return;
+    var target = seekUnlocked
+      ? (video.duration ? Math.min(video.currentTime + 15, video.duration) : video.currentTime + 15)
+      : Math.min(video.currentTime + 15, activeSeek().max);
+    if (target > video.currentTime + 0.05) {
+      try { video.currentTime = target; } catch (e) { /* shim */ }
+      updateForwardBtn();
+    } else {
+      showForwardLimitNote();
+    }
   }
 
   function setSectionsMenu(open) {
@@ -2989,6 +3016,128 @@
     playVideo();
   }
 
+  /* ---------------- B67: on-video transport (Rob, 11 Dec 2026) ----
+   * The deck's Play/Pause button is removed; transport lives on the
+   * film itself (the #transport-overlay in the stage): a big center
+   * Play/Pause, Back 15s left, Forward 15s right. setPlayUI() is the
+   * ONE place the play-state surfaces update — the overlay's center
+   * button and the board-mode circular toggle (B63.3) mirror the
+   * same state, exactly as the removed deck button's label used to.
+   * Visibility: the overlay is up in the pre-play start state
+   * (startArmed — the big Play IS the start button now), stays up
+   * while paused, and fades out a few seconds into playback; a tap
+   * on the film brings it back. It stands down whenever a card owns
+   * the stage, while a signpost is up, and after the film finishes —
+   * the same stand-downs the deck transport always had. */
+  var startArmed = false;
+  var transportFadeTimer = null;
+  function transportAllowed() {
+    var sp = $("screen-player");
+    if (!sp || sp.hidden) return false;
+    var ov = $("overlay");
+    if (ov && !ov.hidden) return false;
+    if (typeof signpostActive !== "undefined" && signpostActive) return false;
+    if (S.pendingInteraction && !hookChainState) return false;
+    if (S.finished) return false;
+    return true;
+  }
+  function transportSwapActive() {
+    return (typeof recapSwap !== "undefined" && recapSwap && recapSwap.active) ||
+      (typeof hookTie !== "undefined" && hookTie && hookTie.active) ||
+      (typeof closeSwap !== "undefined" && closeSwap && closeSwap.active) ||
+      (typeof senderSwap !== "undefined" && senderSwap && senderSwap.active);
+  }
+  function showTransport() {
+    var t = $("transport-overlay");
+    if (!t) return;
+    if (!startArmed && !transportAllowed()) { hideTransport(); return; }
+    t.classList.add("on");
+    armTransportFade();
+  }
+  function hideTransport() {
+    var t = $("transport-overlay");
+    if (t) { t.classList.remove("on"); t.classList.remove("start"); }
+    if (transportFadeTimer) { clearTimeout(transportFadeTimer); transportFadeTimer = null; }
+  }
+  function armTransportFade() {
+    if (transportFadeTimer) { clearTimeout(transportFadeTimer); transportFadeTimer = null; }
+    if (startArmed) return; // the start state never fades — the big Play IS the door
+    var t = $("transport-overlay");
+    if (!t || !t.classList.contains("on")) return;
+    var pausedNow = hookChainState ? !!hookChainState.paused : (!video || video.paused);
+    if (pausedNow) return; // paused: the controls stay up
+    transportFadeTimer = setTimeout(hideTransport, 2600);
+    if (transportFadeTimer && typeof transportFadeTimer.unref === "function") transportFadeTimer.unref();
+  }
+  function setPlayUI(playing) {
+    /* B63.3: the board's circular toggle mirrors the same state. */
+    var bb = $("btn-playpause-board"); if (bb) bb.textContent = playing ? "❚❚" : "▶";
+    var tp = $("btn-t-play"); if (tp) tp.textContent = playing ? "❚❚" : "▶";
+    if (playing) armTransportFade();
+    else if (!transportSwapActive()) showTransport();
+  }
+  /* The transport toggle: the EXACT logic the deck's Play/Pause
+     button always ran (hook-chain branch first, then the card
+     stand-downs and the validation proceed), now called by the
+     overlay's center button and the board toggle. While the start
+     state is armed, a tap runs beginPlayback() instead — the hook /
+     welcome-chain / play sequence the start button used to run
+     immediately. */
+  function transportToggle() {
+    if (startArmed) {
+      startArmed = false;
+      var to = $("transport-overlay");
+      if (to) to.classList.remove("start");
+      beginPlayback();
+      return;
+    }
+    /* Item 3 fix (8 Dec 2026): while the spoken hook chain is live,
+       the toggle pauses/resumes the CHAIN — the hook is Audio
+       elements, not the video. This branch runs BEFORE the pending
+       stand-down below; once the chain finishes (the choice card is
+       up) hookChainState is null and the normal card rules apply. */
+    if (hookChainState) {
+      if (hookChainState.paused) { hookChainState.resume(); setPlayUI(true); }
+      else { hookChainState.pause(); setPlayUI(false); }
+      return;
+    }
+    if (!$("overlay").hidden || S.pendingInteraction) {
+      /* B41: a PENDING card (lead-in playing) counts as a card up —
+         the film is intentionally paused for the direct-address
+         moment, and a Play tap must not resume it into the section
+         tail. B40: Play while a card is up means "keep going"
+         wherever the card has a defined forward action — a visible
+         validation Continue runs. A question still awaiting its
+         answer has no forward action: Play stays a no-op there by
+         design, so a tap can never skip a question. */
+      var vbox = $("overlay").querySelector(".validation");
+      if (vbox && vbox.querySelector("button.btn-primary")) {
+        cardSafetyProceed();
+      }
+      return;
+    }
+    if (video.paused) playVideo(); else pauseVideo();
+  }
+  /* What begins when the viewer taps the big Play (before B67 this
+     ran on the start screen's Watch tap): the opening hook when the
+     manifest carries one and this session has not fired it — Section
+     1 is loaded and held at its start while the spoken hook plays
+     and its card is answered; the card's close starts the film. With
+     no hook pending, the B31 welcome stitch (the narrator says the
+     viewer's name, then the inviter's, THEN the film starts); with
+     neither, the film starts immediately. */
+  function beginPlayback() {
+    if (hookIt() && !S.fired["I-00"]) { startHook(); return; }
+    var welcomeUrls = [spokenUrl("welcome_hi"), spokenUrl("welcome_sent")].filter(Boolean);
+    if (!welcomeUrls.length) { playVideo(); return; }
+    playSpokenChain(welcomeUrls, function () { playVideo(); });
+  }
+  function enterStartState() {
+    startArmed = true;
+    var to = $("transport-overlay");
+    if (to) { to.classList.add("start"); to.classList.add("on"); }
+  }
+
   function playVideo() {
     playIntent = true;
     /* AUDIO FOCUS (5 Dec 2026, Rob live): the film may not start or
@@ -3011,9 +3160,7 @@
     if (!ltSessionStarted) { ltSessionStarted = true; ltEvent("session_started", {}); }
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
-    $("btn-playpause").textContent = "⏸ Pause";
-    /* B63.3: the board's circular toggle mirrors the same state. */
-    var bb1 = $("btn-playpause-board"); if (bb1) bb1.textContent = "❚❚";
+    setPlayUI(true);
     /* B38: any play of the film also resumes standby priming (a card
        opening pauses the standby; its close path lands here). B66:
        the prev holder's priming resumes on the same path. */
@@ -3024,9 +3171,7 @@
   function pauseVideo() {
     playIntent = false;
     video.pause();
-    $("btn-playpause").textContent = "▶ Play";
-    /* B63.3: the board's circular toggle mirrors the same state. */
-    var bb2 = $("btn-playpause-board"); if (bb2) bb2.textContent = "▶";
+    setPlayUI(false);
     /* B32: a pause is a natural leaving point — snapshot progress. */
     saveProgress();
     /* B44: the same snapshot rides to the CRM, immediately. */
@@ -3473,6 +3618,7 @@
       });
       if (blocks >= 3) { d.classList.add("hook-line-stack"); hookStackLines[ln.id] = true; }
       if (ln.id === "stats") d.classList.add("hook-line-stats");
+      if (ln.id === "interactive") d.classList.add("hook-line-interactive"); // B67: pure-cqw fit (player.css)
       holder.appendChild(d);
     });
     hookStageEl.appendChild(holder);
@@ -3536,18 +3682,16 @@
     showHookStage(it);
     var asm = hookChainUrls(it);
     playHookChain(asm.urls, hookCueTick(it, asm.cues), function () {
-      /* Item 3: the chain is over — the button goes back to Play
-         (the card's own close starts the film from here). */
-      $("btn-playpause").textContent = "▶ Play";
-      var bbh = $("btn-playpause-board"); if (bbh) bbh.textContent = "▶";
+      /* Item 3: the chain is over — the transport goes back to
+         Play (the card's own close starts the film from here). */
+      setPlayUI(false);
       if (S.pendingInteraction === it) renderInteraction(it);
     });
     /* Item 3 fix (8 Dec 2026): while the hook is sounding the
        transport button must SAY so — pauseVideo() above left it
        reading "▶ Play" for a film that isn't playing. The
        btn-playpause handler's hook branch owns it from here. */
-    $("btn-playpause").textContent = "⏸ Pause";
-    var bb0 = $("btn-playpause-board"); if (bb0) bb0.textContent = "❚❚";
+    setPlayUI(true);
     return true;
   }
 
@@ -3609,6 +3753,10 @@
        as well, so no path can ever render a card over playing film
        audio (card narration and the film must never overlap). */
     pauseVideo();
+    /* B67: pauseVideo()'s play-state update would raise the
+       transport overlay — a card owns the stage from here, so the
+       overlay stands down as the card renders. */
+    hideTransport();
     var render = RENDERERS[it.type];
     if (!render) { completeSection(); return; }
     render(it);
@@ -4610,10 +4758,7 @@
       recapSwap.active = true;
       try { video.pause(); } catch (e) { /* shim */ }
       playIntent = false;
-      try {
-        $("btn-playpause").textContent = "\u25B6 Play";
-        var bb = $("btn-playpause-board"); if (bb) bb.textContent = "\u25B6";
-      } catch (e) { /* label is cosmetic */ }
+      try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
       playRecapSwapClip(cfg);
     }
   }
@@ -4787,10 +4932,7 @@
       hookTie.active = true;
       try { video.pause(); } catch (e) { /* shim */ }
       playIntent = false;
-      try {
-        $("btn-playpause").textContent = "\u25B6 Play";
-        var bb = $("btn-playpause-board"); if (bb) bb.textContent = "\u25B6";
-      } catch (e) { /* label is cosmetic */ }
+      try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
       var line = hookTiebackLine();
       showHookTieCaption(line.text);
       playHookTiebackClip(line);
@@ -4838,7 +4980,8 @@
     if (p.durationLabel) box.appendChild(el("div", "signpost-duration", p.durationLabel));
     box.hidden = false;
     try { video.pause(); } catch (e) { /* shim */ }
-    $("btn-playpause").textContent = "⏸ Pause";
+    hideTransport();
+    setPlayUI(true);
     var ms = (S.manifest.signposts && S.manifest.signposts.durationMs) || 2000;
     signpostTimer = setTimeout(dismissSignpost, ms);
     if (signpostTimer && typeof signpostTimer.unref === "function") signpostTimer.unref();
@@ -8579,75 +8722,67 @@
       logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
       showScreen("screen-player");
       loadSection(0);
-      /* Opening hook (I-00, 7 Dec 2026): when the manifest carries
-         the hook and this session has not fired it, the hook owns
-         the opening — Section 1 is loaded and held at its start
-         while the spoken hook plays and its card is answered; the
-         card's close starts the film. The welcome stitch below is
-         stood down on a hook start (the hook's spoken line carries
-         both names itself); with no hook in the manifest, or the
-         hook already fired this session, the start is byte-identical
-         to before. */
-      if (hookIt() && !S.fired["I-00"]) { startHook(); return; }
-      /* B31 spoken names — the welcome stitch: the narrator says the
-         viewer's name (welcome_hi), then the inviter's name
-         (welcome_sent), THEN the film starts. Either clip alone plays
-         alone; neither -> the film starts immediately, as before. */
-      var welcomeUrls = [spokenUrl("welcome_hi"), spokenUrl("welcome_sent")].filter(Boolean);
-      if (!welcomeUrls.length) { playVideo(); return; }
-      playSpokenChain(welcomeUrls, function () { playVideo(); });
+      /* B67 (Rob, 11 Dec 2026): the film no longer starts on this
+         tap. The player lands on the on-video start state — the
+         transport overlay's big Play over Section 1's held first
+         frame — so the viewer sees where the controls live before
+         anything moves; tapping it runs beginPlayback() (the hook /
+         welcome-stitch / play sequence that used to run here). */
+      enterStartState();
     });
 
-    $("btn-playpause").addEventListener("click", function () {
-      /* Item 3 fix (8 Dec 2026): while the spoken hook chain is live,
-         this button pauses/resumes the CHAIN — the hook is Audio
-         elements, not the video, and the pending-interaction stand-
-         down below made the button a no-op for the whole hook (it
-         even read "▶ Play" while the hook was sounding). This branch
-         runs BEFORE that stand-down; once the chain finishes (the
-         choice card is up) hookChainState is null and the normal
-         card rules below apply unchanged. */
-      if (hookChainState) {
-        if (hookChainState.paused) {
-          hookChainState.resume();
-          $("btn-playpause").textContent = "⏸ Pause";
-          var bbr = $("btn-playpause-board"); if (bbr) bbr.textContent = "❚❚";
-        } else {
-          hookChainState.pause();
-          $("btn-playpause").textContent = "▶ Play";
-          var bbp = $("btn-playpause-board"); if (bbp) bbp.textContent = "▶";
-        }
-        return;
-      }
-      if (!$("overlay").hidden || S.pendingInteraction) {
-        /* B41: a PENDING card (lead-in playing) counts as a card up —
-           the film is intentionally paused for the direct-address
-           moment, and a Play tap must not resume it into the section
-           tail (that tap is how a viewer "trying to pause it to answer
-           questions" used to skip a section). The branches below find
-           no open card and stand down. */
-        /* B40: Play while a card is up means "keep going" wherever the
-           card has a defined forward action — a visible validation
-           Continue runs (the fork's blue Continue finishes). A question
-           still awaiting its answer has no forward action: Play stays
-           a no-op there by design, so a tap can never skip a question.
-           (B52: the close cards that used to proceed here are retired —
-           no recap card pauses the film anymore.) */
-        var vbox = $("overlay").querySelector(".validation");
-        if (vbox && vbox.querySelector("button.btn-primary")) {
-          cardSafetyProceed();
-        }
-        return;
-      }
-      if (video.paused) playVideo(); else pauseVideo();
-    });
-    /* B63.3: the board's circular toggle IS the Play/Pause button
-       in board dress — a tap runs the real button's handler, so
-       every stand-down and proceed rule applies identically. */
+    /* B67: the board's circular toggle calls the same
+       transportToggle() the overlay's center button calls, so every
+       stand-down and proceed rule applies identically. (Before B67
+       it clicked the deck's Play/Pause button; that button is gone
+       and transportToggle() is the handler it used to run.) */
     var boardPlayBtn = $("btn-playpause-board");
-    if (boardPlayBtn) boardPlayBtn.addEventListener("click", function () {
-      var b = $("btn-playpause");
-      if (b) b.click();
+    if (boardPlayBtn) boardPlayBtn.addEventListener("click", function () { transportToggle(); });
+
+    /* B67: the on-video transport — center Play/Pause, Back 15s,
+       Forward 15s. The side buttons call the SAME back15() /
+       forward15() the Menu panel calls, so the B35 watermark clamp
+       and the forward-limit note are shared, not re-implemented.
+       Button taps stop propagation so the stage's tap-to-show
+       handler below never double-fires. */
+    var tPlay = $("btn-t-play"), tBack = $("btn-t-back"), tFwd = $("btn-t-fwd");
+    if (tPlay) tPlay.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      transportToggle();
+      showTransport();
+    });
+    if (tBack) tBack.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (startArmed) return;
+      back15();
+      showTransport();
+    });
+    if (tFwd) tFwd.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (startArmed) return;
+      forward15();
+      showTransport();
+    });
+    /* Tap-the-film: a tap anywhere else on the stage brings the
+       overlay up; a tap on the overlay's own background dismisses
+       it while the film is playing (while paused it stays up, so
+       the Play button is never more than the center button away).
+       Taps that land on a card never reach the transport —
+       transportAllowed() stands the overlay down while a card owns
+       the stage. */
+    var tOverlay = $("transport-overlay");
+    if (tOverlay) tOverlay.addEventListener("click", function (ev) {
+      if (ev && ev.target !== tOverlay) return;
+      if (startArmed) return;
+      var playingNow = hookChainState ? !hookChainState.paused : (video && !video.paused);
+      if (playingNow) hideTransport();
+    });
+    var stageEl = null;
+    try { stageEl = document.querySelector(".stage"); } catch (e) { stageEl = null; }
+    if (stageEl && stageEl.addEventListener) stageEl.addEventListener("click", function (ev) {
+      var t = ev ? ev.target : null;
+      if (t && tOverlay && (t === tOverlay || (typeof tOverlay.contains === "function" && tOverlay.contains(t)))) return;
+      showTransport();
     });
     $("btn-restart-section").addEventListener("click", function () {
       if (!$("overlay").hidden || S.pendingInteraction) return; // B41: pending card owns the flow
@@ -8666,21 +8801,7 @@
     fwdBtn = $("btn-forward");
     if (fwdBtn) {
       fwdBtn.hidden = true;
-      fwdBtn.addEventListener("click", function () {
-        if (!video || !activeSeek()) return;
-        /* B31: unlocked viewers step forward freely (clamped only by
-           the section's own duration); everyone else stops at the
-           watermark, exactly as before. */
-        var target = seekUnlocked
-          ? (video.duration ? Math.min(video.currentTime + 15, video.duration) : video.currentTime + 15)
-          : Math.min(video.currentTime + 15, activeSeek().max);
-        if (target > video.currentTime + 0.05) {
-          try { video.currentTime = target; } catch (e) { /* shim */ }
-          updateForwardBtn();
-        } else {
-          showForwardLimitNote();
-        }
-      });
+      fwdBtn.addEventListener("click", forward15);
     }
 
     /* B35: Back 15s — backward is always free, so the button is
