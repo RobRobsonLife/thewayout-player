@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B72 SHIPPED (12 Dec 2026): S04 CAPTION FIX — ONE WORD (Rob, from his screen recording of the live player: Chris Brady says 'That built us. That gave us the life that we live'). In Section 4's Chris Brady founder clip the burned caption block read 'THAT GAVE US THE LIFE / THAT WE LIVED,' — the word is LIVE. sections[3].file s04-v11.mp4 -> s04-v12.mp4: only that caption block changed (frames 2759-2824 of 4,537; the blocks cut, no fades); the line was re-burned in the block's own treatment (Montserrat 800 Italic 44px, white, left-aligned, 52px pitch — renderer calibrated against the outgoing block at mask IoU 0.977-0.980) over the panel's navy gradient; no residue or ghosting (zero changed pixels in the caption panel outside the re-burned line's box beyond re-encode edge noise). Duration 151.233s and 4,537 frames identical to s04-v11; audio bit-identical (packet MD5 cba111305cd0d29b5db82edb90e721f7); untouched frames re-encoded at PSNR 45.9-57.9 dB. For the record, faster-whisper ASR hears Brady's word as 'lived' (93.80-94.06s) — Rob's ear governs the caption per his ruling. SPANISH CHECKED, NOT CHANGED: ES s04 (es/s04-v7-20261209.mp4) carries the line as 'ESO NOS DIO LA VIDA / QUE VIVIMOS,' (subtitle: 'eso nos dio la vida que vivimos,') and the ES voice says 'vivimos' — that form is identical for present and past in Spanish, so the ES caption already matches its audio; nothing referred to Kevin's gate. PORTRAIT 9:16 TEAM: live s04 is now s04-v12.mp4 — source portrait s04 from it, not from s04-v11. s04-v11.mp4 stays on R2 as rollback. | B70 SHIPPED (12 Dec 2026): S03 MATRIX FIX (Rob approved the staged preview 11 Dec 2026: 'Section three looks good'). The energy-harvest fortress — golden streams drawn out of a bowed crowd into a dark citadel — is replaced with the main-street value-stream visual (streams pouring from shop counters and card readers into a river of light running down the street to the bank towers, slow push-in) in all three cuts; only the approved window changed in each. EN: sections[2].file s03-v4.mp4 -> s03-v5.mp4, the approved preview build byte-for-byte (MD5 2250268cc2981d6755509a90613b642c, R2 ETag matches); window frames 178-340 of 5,999; caption EVERY SWIPE TRANSFERS VALUE UPWARD unchanged; audio bit-identical to s03-v4. ES: sections[2].fileES es/s03-v3-20261208.mp4 -> es/s03-v4-20261211.mp4, the same swap built on live ES s03-v3 over the ES window frames 174-389 of 6,681 (5.80-12.97s) with the same push-in (zoom 1.000 -> 1.175); the navy plate caption CADA PASADA DE LA TARJETA / TRANSFIERE VALOR HACIA ARRIBA (frames 207-389) is carried over pixel-faithfully on its original frames; 6,681 frames and duration identical, audio packet MD5 6cdbc559b96d3b1815f434524444eaf3 unchanged. CA: sections[2].fileCA s03-v5-ca.mp4 -> s03-v6-ca.mp4, the same swap built on live CA s03-v5 over frames 178-340 (CA window and caption timing verified frame-identical to EN; built from the approved EN build's lossless segment masters); Canadian figures outside the window untouched; 5,999 frames identical, audio packet MD5 9da37c4dfe343da6b0bbe62c2e4c04a9 unchanged. Untouched frames re-encoded at PSNR 54.0-58.6 dB vs the outgoing files. PORTRAIT 9:16 TEAM: live s03 is now EN s03-v5.mp4 / ES es/s03-v4-20261211.mp4 / CA s03-v6-ca.mp4 — source portrait s03 from these, not from s03-v4 / es s03-v3 / s03-v5-ca. s07 untouched — its matrix items are a separate preview still awaiting Rob's ruling. s03-v4.mp4, es/s03-v3-20261208.mp4 and s03-v5-ca.mp4 stay on R2 as rollback. B69 SHIPPED (11 Dec 2026): S02 MATRIX FIX (Rob approved the staged preview 11 Dec 2026: 'I like the replacement for the human siphoning your value'). The pods harvest field is replaced with the factory-floor value-stream visual in both languages. EN s02-v4.mp4 is the approved preview build byte-for-byte (MD5 5fe39ec8b24f883f50a52c82016b6ead); duration 193.933s, 5,818 frames and audio bit-identical to s02-v3. ES s02-v5-20261211.mp4 applies the same swap to live ES s02-v4 over its window (40.20-46.47s): same visual and slow push-in, the captions DRENANDO TU VALOR and the head of EL SISTEMA NO ESTÁ ROTO re-burned in house style on their original frames; ES duration 218.028s, 6,540 frames and audio MD5 unchanged. s03 and s07 untouched (fortress visual and pill fork await Rob's rulings). s02-v3.mp4 and es/s02-v4-20261209.mp4 stay on R2 as rollback. B68 SHIPPED (11 Dec 2026): I-00 question now reads 'Which part of the way out seems most important to you now?' and all three validation lines updated to Rob's approved wording; the four spoken clips were re-rendered in Aria through the shipped card-audio chain (ASR word-exact) under fresh R2 filenames (i00-question-v2, i00-savings-v3, i00-thinking-v2, i00-building-v3). B67 SHIPPED (11 Dec 2026): YouTube-style on-video transport - big center Play on the film before it starts, tap-the-film overlay controls (center Play/Pause, Back 15s left, Forward 15s right, auto-fade), the deck Play/Pause button removed (footer row is now Speed / Sections / Menu); the hook 'interactive' statement line is re-sized in pure cqw so INTERACTIVE and PERSONALIZED sit inside the frame with margin on phones; I-00 option labels updated (Rob, 11 Dec 2026): Wealth Savings now reads 'Taking back our money from the banking matrix' Wealth Thinking now reads 'Programming your mind for success with reading, listening, and association', and Wealth Building now reads 'Building ongoing income outside of your job'. PRIOR: ES FLASH FIXES SHIPPED (9 Dec 2026): every remaining English flash from Kevin Conover's team's frame-by-frame review is fixed and frame-verified. S01 v5: the PRODUCTIVITY vs. WAGES chart's English tail (2 frames after the Spanish chart) is covered. S02 v4: the DOCTOR caption plate now spans the full English window; the USA Today card's 4 English head frames and the budget card's 18-frame English insert are covered. S04 v7: the founders card's single English wipe frame and the Royal Starfish lines' 8 English head frames are covered. S05 v5: the I RESOLVE TO poster is rebuilt in Spanish («ME COMPROMETO A...» with all 13 resolutions), the STEP 3 card's English head and the app-shot lines' tail are covered, the I WANT OUT OF THE JAR panel flash, the macaroni caption's early start, and the Paso 3 card's English second state are all fixed. S06 v5: the Sent chip fade-ins on all four list rows and Maria's detail pill now start in Spanish, and the Send The Way Out button in the same beat is Spanish. S07 v5: all nine of Kevin's items fixed (quote captions in the testimonial montage, the full six-caption jar passage, the worst-case panel beside Orrin, the stray BEST CASE reprise card). Audio (voice + music) is bit-identical in every section (packet MD5s match the previous versions); durations unchanged; US/CA pointers byte-untouched. Only the six fileES pointers + this note changed.",
+  "buildNote": "B73 SHIPPED (12 Dec 2026): S03 SENATE-HEARING THUD + 1-SECOND HOLD (Rob approved the staged preview 12 Dec 2026: 'No, that's so perfect. Print it just like that'). At the Visa banner pop in the Section 3 Senate hearing — EN frame 1864 (62.13s), the 'VISA — HIGHER THAN / 50% PROFIT MARGIN' slam — 30 copies of the pop frame are inserted: the picture freezes on the banner for exactly 1.000s, the passage (music + testimony) holds, and a single big synthesized thud (peak -1.0 dBFS, tail at -54.7 dBFS by the resume) is the only sound in the inserted second; everything after resumes in exact sync (cross-correlation residual 0 samples). Rob's deliberate one-spot exception to the never-change-length rule: Section 3 now runs 200.961s; film total 20:49.1. EN: sections[2].file s03-v5.mp4 -> s03-v6.mp4 — the approved preview byte-for-byte (MD5 fc7a888e6c39857b97c91a87c0f23fa1, R2 ETag + served MD5 verified). ES: sections[2].fileES es/s03-v4-20261211.mp4 -> es/s03-v5-20261212.mp4 (MD5 a040af5d886af6e9aece32e775569a71) — the identical insertion built on the live ES master at the ES banner pop, frame 2097 (69.90s, 'VISA: MÁS DEL 50% DE MARGEN DE GANANCIA', frame-verified 2096 bannerless / 2097 banner); 6,681 -> 6,711 frames; no Spanish wording changed anywhere (the hold is non-verbal). CA: sections[2].fileCA s03-v6-ca.mp4 -> s03-v7-ca.mp4 (MD5 3fe4b12389cb1322e99708852024879b) — same insertion at frame 1864 (CA pop timing verified frame-identical to EN, not assumed). ES/CA builds mirror the EN recipe: head/tail stream copies bit-identical outside the keyframe window bracketing the pop (framemd5-verified every frame), the window re-encoded x264 CRF 18 with the 30 inserted frames (hold-frame PSNR 50.1 dB ES / 50.6 dB CA vs the master pop frame), audio a PCM splice at the pop sample inserting the same 48,000-sample thud segment, AAC 192k; durations = master + 1.000s exactly; sync residual 0. MANIFEST REMAP (the +1s knock-ons): personalization.senderSwap.window 104.82/105.22 -> 105.82/106.22; genericWindow 104.04/106.08 -> 105.04/107.08; esWindow 115.88/119.26 -> 116.88/120.26 (remapped against the ES pop frame); sections[2].duration 199.961 -> 200.961; filmRange s03 4:52.2-8:13.2 and s04-s07 each +1s cumulative (s04 8:13.2-10:44.4, s05 10:44.4-14:34.4, s06 14:34.4-16:22.5, s07 16:22.5-20:49.1); signposts step1 durationSeconds 200.961, durationLabel '3:21'. Section interactions use endMinus timing and follow the file — no manual shift; s07 fork atSeconds 257.56 is s07-local and untouched; the Section 7 hearing flashback does NOT get the effect (Rob scoped Section 3 only). Rollbacks stay on R2: s03-v5.mp4, es/s03-v4-20261211.mp4, s03-v6-ca.mp4. PORTRAIT 9:16 TEAM: live s03 is now EN s03-v6 / ES es/s03-v5-20261212 / CA s03-v7-ca — source portrait s03 from these. Note: existing viewers' saved watch-progress inside s03 past 62.13s sits one second early against the new file (same class as prior remaps).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7955,10 +7955,10 @@
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "titleES": "Paso 1 — Ahorro de Riqueza",
-      "file": "s03-v5.mp4",
-      "fileCA": "s03-v6-ca.mp4",
-      "fileES": "es/s03-v4-20261211.mp4",
-      "filmRange": "4:52.2-8:12.2",
+      "file": "s03-v6.mp4",
+      "fileCA": "s03-v7-ca.mp4",
+      "fileES": "es/s03-v5-20261212.mp4",
+      "filmRange": "4:52.2-8:13.2",
       "interactions": [
         {
           "audio": {
@@ -8201,7 +8201,7 @@
           }
         }
       ],
-      "duration": 199.961
+      "duration": 200.961
     },
     {
       "id": "s04",
@@ -8210,7 +8210,7 @@
       "titleES": "Paso 2 — Pensamiento de Riqueza",
       "file": "s04-v12.mp4",
       "fileES": "es/s04-v7-20261209.mp4",
-      "filmRange": "8:12.2-10:43.4",
+      "filmRange": "8:13.2-10:44.4",
       "interactions": [
         {
           "canvaBenchmarkNote": "Board modeled on Canva's vision boards (Rob, 19 Nov 2026): collage with mixed photo sizes and words on the board, 'more like this' after a pick, own-photo upload per category, and image exports including a phone wallpaper size.",
@@ -16401,7 +16401,7 @@
       "titleES": "Paso 3 — Construcción de Riqueza",
       "file": "s05-v10.mp4",
       "fileES": "es/s05-v5-20261209.mp4",
-      "filmRange": "10:43.4-14:33.4",
+      "filmRange": "10:44.4-14:34.4",
       "interactions": [],
       "duration": 229.967
     },
@@ -16413,7 +16413,7 @@
       "file": "s06-v12.mp4",
       "fileCA": "s06-v12-ca.mp4",
       "fileES": "es/s06-v5-20261209.mp4",
-      "filmRange": "14:33.4-16:21.5",
+      "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099
     },
@@ -16425,7 +16425,7 @@
       "file": "s07-v6.4d.mp4",
       "fileCA": "s07-v64d-ca.mp4",
       "fileES": "es/s07-v5-20261209.mp4",
-      "filmRange": "16:21.5-20:48.1",
+      "filmRange": "16:22.5-20:49.1",
       "interactions": [
         {
           "id": "I-11",
@@ -16531,9 +16531,9 @@
       "section": "s03",
       "bakedRef": "rob",
       "window": {
-        "muteStart": 104.82,
-        "clipAt": 104.82,
-        "muteEnd": 105.22
+        "muteStart": 105.82,
+        "clipAt": 105.82,
+        "muteEnd": 106.22
       },
       "clipBase": "https://thewayout-media.thewayoutlife.workers.dev/assets/sender/",
       "clipTemplate": "sender-{ref}-aria-v2.mp3",
@@ -16543,18 +16543,18 @@
         "michael"
       ],
       "genericWindow": {
-        "muteStart": 104.04,
-        "clipAt": 104.04,
-        "muteEnd": 106.08
+        "muteStart": 105.04,
+        "clipAt": 105.04,
+        "muteEnd": 107.08
       },
       "genericClip": "sender-generic-aria.mp3",
       "fallbackClip": null,
       "ariaActivatedNote": "Aria sender clips landed 5 Dec 2026 (audio agent): nameRefs + genericClip set; rob is bakedRef (no swap).",
       "genericClipES": "sender-generic-aria-es.mp3",
       "esWindow": {
-        "muteStart": 115.88,
-        "clipAt": 115.88,
-        "muteEnd": 119.26
+        "muteStart": 116.88,
+        "clipAt": 116.88,
+        "muteEnd": 120.26
       },
       "esNote": "ES ship (8 Dec 2026): the Spanish S03 bakes «Es por eso que Rob te envió este enlace» (ASR-measured window in es-s03-v2-20261208.mp4); on a Spanish link every non-Rob ref takes the Spanish generic line (sender-generic-aria-es.mp3, Aria render, Kevin's ask 8 Dec 22:15) over that window. Window measured on v2; the Kevin fix pass rebuilds S03 as es-s03-v3 with narration untouched — re-verify the window on v3 when it lands."
     },
@@ -16900,8 +16900,8 @@
         "kicker": "STEP 1 OF 3",
         "title": "WEALTH SAVINGS",
         "blueWord": "SAVINGS",
-        "durationLabel": "3:20",
-        "durationSeconds": 199.961,
+        "durationLabel": "3:21",
+        "durationSeconds": 200.961,
         "startsAtSection": "s03",
         "sections": [
           "s03"
