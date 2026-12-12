@@ -3991,7 +3991,14 @@
     stopHookTiebackClip();
   }
 
-  /* Play clips back-to-back (e.g. the calculator readback chain). */
+  /* Play clips back-to-back (e.g. the calculator readback chain).
+     A hop advances on 'ended' — and also on failure: a clip whose
+     load errors or whose play() is rejected (autoplay policy) never
+     fires 'ended', and before B71 the chain stalled on it for good,
+     silently dropping every remaining paragraph. The failure paths
+     mirror playSpokenClip: an 'error' listener for load failures
+     plus a tick watchdog for rejections, which surface only as
+     narrationFailed (set by playNarration's catch). */
   function playNarrationChain(srcs) {
     var list = (srcs || []).filter(Boolean);
     if (!list.length) return;
@@ -3999,11 +4006,27 @@
     if (list.length > 1 && narrationAudio) {
       var rest = list.slice(1);
       var a = narrationAudio, token = narrationToken;
-      a.addEventListener("ended", function () {
+      var advanced = false, timer = null;
+      function owns() { return token === narrationToken && narrationAudio === a; }
+      function advance() {
+        if (advanced) return;
+        advanced = true;
+        if (timer) { clearTimeout(timer); timer = null; }
         /* A superseded clip's late 'ended' must not advance a chain
            that no longer owns the audio. */
-        if (token === narrationToken && narrationAudio === a) playNarrationChain(rest);
-      }, { once: true });
+        if (owns()) playNarrationChain(rest);
+      }
+      a.addEventListener("ended", advance, { once: true });
+      a.addEventListener("error", function () { if (owns()) advance(); });
+      var tick = function () {
+        timer = null;
+        if (advanced || !owns()) return;
+        if (narrationFailed) { advance(); return; }
+        timer = setTimeout(tick, 200);
+        if (timer && typeof timer.unref === "function") timer.unref();
+      };
+      timer = setTimeout(tick, 200);
+      if (timer && typeof timer.unref === "function") timer.unref();
     }
   }
 
@@ -5235,7 +5258,9 @@
      proceeding there stops it before it can sound — Rob, 7 Dec 2026:
      his belief validation was killed unheard at the 5s fallback and the
      film went straight into Section 2. A pending clip gets until the
-     55s hard cap to arrive; a failed one proceeds at the ~5s exit. */
+     55s hard cap to arrive; a failed one proceeds at the ~5s exit.
+     B71 (12 Dec 2026): the in-flight test now applies at EVERY hop of
+     a narration chain, not just the first clip — see the poll. */
   function armAutoContinue(it) {
     var started = Date.now();
     var seenPlaying = false, endPolls = 0;
@@ -5243,14 +5268,27 @@
       if (!S.currentCard || S.currentCard.interaction !== it) return;
       var a = narrationAudio;
       var playing = !!(a && !a.paused && !a.ended && a.currentTime > 0);
+      /* In flight = a clip exists that has neither ended nor failed:
+         it is sounding, or it is a fresh element still fetching and
+         has not sounded YET. That state occurs at every hop of a
+         narration chain (the calculator readback chains opener ->
+         variant -> bridge), not just before the first clip — before
+         B71 the end count below read a hop's load gap as "narration
+         over", proceeded ~0.8s after the opener, and stopNarration
+         killed the variant unheard (Rob, live, 12 Dec 2026: the
+         readback stopped after the first paragraph). An in-flight
+         clip resets the end count and is bounded only by the hard
+         cap; a failed clip is not in flight, so genuine audio
+         failure still proceeds promptly. */
+      var inFlight = !!(a && !a.ended && !narrationFailed);
       if (playing) { seenPlaying = true; endPolls = 0; }
+      else if (inFlight) { endPolls = 0; }
       else if (seenPlaying) {
         endPolls++;
         if (endPolls >= 2) { closeCardAndProceed(it); return; }
       }
       var elapsed = Date.now() - started;
-      var pending = !!(a && !a.ended && !narrationFailed);
-      if (!seenPlaying && elapsed > 5000 && !pending) { closeCardAndProceed(it); return; }
+      if (!seenPlaying && elapsed > 5000 && !inFlight) { closeCardAndProceed(it); return; }
       if (elapsed > 55000) { closeCardAndProceed(it); return; }
       setTimeout(poll, 400);
     }
@@ -6150,11 +6188,63 @@
         var howto = "assets/audio/board-open-howto.mp3";
         var nameUrl = null;
         try { nameUrl = spokenUrl("lead_board_open"); } catch (e) { nameUrl = null; }
+        /* B71 (12 Dec 2026): while the walkthrough plays, the board's
+           other voices WAIT for it instead of cutting it. The pick
+           validations used to pre-empt the narration channel the
+           moment the viewer made their first pick — the very action
+           the introduction invites — so the narrator stopped a few
+           seconds in and the rest of the introduction (the five parts,
+           the pipeline-income line) was never heard (Rob, live:
+           the narrator did not give the full introduction). The
+           arrival lines already queued behind a playing line; the
+           validations now queue behind the intro the same way, and
+           the arrivals respect the intro too (a subject flip during
+           the name sentence otherwise killed it before the how-to
+           could start). Queued validations play, in order, the
+           moment the introduction finishes. */
+        if (typeof window.Audio === "function") {
+          introActive = true;
+          watchIntroEnd();
+        }
         if (nameUrl) {
           playSpokenClip(nameUrl, function () { playNarration(howto); });
         } else {
           playNarrationChain(["assets/audio/board-open-generic.mp3", howto]);
         }
+      }
+      var introActive = false, introWatch = null, introQueuedValidations = [];
+      /* The walkthrough is over when the how-to clip itself has been
+         seen on the narration channel and that channel is done with
+         it (ended, failed, or released). A 75s backstop (name
+         sentence + 31.9s how-to + load grace, worst case) and the
+         card leaving the document both end the watch so a queued
+         validation can never be held forever. */
+      function watchIntroEnd() {
+        var startedAt = Date.now();
+        var sawHowto = false;
+        if (introWatch) clearInterval(introWatch);
+        introWatch = setInterval(function () {
+          var gone = (typeof document.contains === "function") && !document.contains(card);
+          if (narrationAudio && /board-open-howto\.mp3/.test(narrationAudio.src || "")) sawHowto = true;
+          if (gone) { finishIntroWatch(); return; }
+          if (sawHowto && (!narrationAudio || narrationAudio.ended || narrationFailed)) { finishIntroWatch(); return; }
+          if (Date.now() - startedAt > 75000) finishIntroWatch();
+        }, 300);
+        if (introWatch && typeof introWatch.unref === "function") introWatch.unref();
+      }
+      function finishIntroWatch() {
+        if (introWatch) { clearInterval(introWatch); introWatch = null; }
+        introActive = false;
+        var q = introQueuedValidations;
+        introQueuedValidations = [];
+        var gone = (typeof document.contains === "function") && !document.contains(card);
+        if (q.length && !gone) playNarrationChain(q);
+      }
+      /* A pick validation: plays at once normally; while the opening
+         walkthrough is playing it queues behind it (see playBoardIntro). */
+      function playBoardValidation(src) {
+        if (introActive) { introQueuedValidations.push(src); return; }
+        playNarration(src);
       }
       /* An arrival line plays when its subject becomes current —
          immediately when the narration channel is free, or as soon
@@ -6164,7 +6254,7 @@
          re-queues it. Once per subject per board session. */
       function queueArrival(catId) {
         if (!ARRIVAL_CLIPS[catId] || arrivalPlayed[catId]) return;
-        if (!narrationBusy()) {
+        if (!introActive && !narrationBusy()) {
           arrivalPlayed[catId] = true;
           playNarration(ARRIVAL_CLIPS[catId]);
           return;
@@ -6179,7 +6269,7 @@
             clearInterval(arrivalTimer); arrivalTimer = null; arrivalWaitingFor = null;
             return;
           }
-          if (!narrationBusy()) {
+          if (!introActive && !narrationBusy()) {
             clearInterval(arrivalTimer); arrivalTimer = null; arrivalWaitingFor = null;
             arrivalPlayed[want] = true;
             playNarration(ARRIVAL_CLIPS[want]);
@@ -7158,7 +7248,7 @@
             var kind = (en.photo || en.upload) ? cat.id : (en.text ? "typed" : null);
             if (kind && audioPlayed[cat.id] !== kind && it.audio.responses[kind]) {
               audioPlayed[cat.id] = kind;
-              playNarration(it.audio.responses[kind]);
+              playBoardValidation(it.audio.responses[kind]);
             }
           }
           /* B65 first-pick hint: on the first subject, until the
