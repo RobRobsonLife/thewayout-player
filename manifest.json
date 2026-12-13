@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B77 SHIPPED (13 Dec 2026): S04 v13 — AUDIO JUNCTION REPAIR, LIVE (Rob approved the round-2 demo 13 Dec 2026: 'Ship it — fix the master audio'). At Section 4's narration junction (148.4s), the v10 restructure had cut ~240ms out of the word 'legacy' — its natural decay tail — and dragged a stray fragment of the word 'the' from the source take's pause up against 'So what are you hungry for?'. v13 restores the intact passage from the pre-restructure performance (the identical take, level-matched, no gain change) with the fragment removed; the splice window is 148.38–148.96s only. Picture is untouched (video stream bit-identical to v12) and the length is unchanged: 4,537 frames / 151.233s. Verified on the shipped file itself: ASR reads '…purpose, destiny, and legacy. So what are you hungry for?' with 'legacy' whole (p=0.99) and no stray token; the word's fricative now decays smoothly instead of clipping; audio outside the splice window is the v12 performance unchanged (encode noise only, alignment lag 0). ES s04 was checked at the same junction ('…destino y legado.' → 'Entonces, ¿de qué tienes hambre?') and is CLEAN — it never took the restructure cut — so ES is unchanged; CA shares the EN audio path and inherits the fix. Portrait s04 v3 inherits the repaired audio by stream-copy. Rollback = B76: point sections[3].file back to s04-v12.mp4 (kept on R2).",
+  "buildNote": "B78 SHIPPED (13 Dec 2026): PORTRAIT WIRING LIVE — Rob's decision 13 Dec 2026 ('Build the portrait wiring now'), the design he accepted with that choice: portrait inside the same interactive player. The manifest now carries an OPTIONAL per-section filePortrait pointer (the EN 9:16 cut of the section), mirrored in manifest-fallback.js. At each section start, a viewer whose viewport is portrait (aspect < 1) AND who is watching the base EN variant plays the portrait file where one exists — with ALL interactivity intact (personalization, Dream Board, fork, tracking); the section file is the only difference. Variant rule (hard): substitution happens ONLY within the variant the viewer is already watching — ES and CA viewers NEVER receive an EN portrait file (wrong language / wrong pricing); with no portrait file in their variant they keep the standard file. No mid-section swapping on rotation: the choice is made at section start, and the section pool's promote guards re-check a primed element's src against the section-start choice, so a rotation between prime and start cold-loads the chosen file instead of promoting the other aspect. The stage wears a portrait-film class only while a portrait file plays, sizing the video box to the tall picture; overlay layers track it through the existing contain math. Landscape/desktop behavior is byte-identical to before. LIVE portrait pointers: s01 -> portrait/s01-portrait-v3-20261212.mp4 (Rob-approved standard, 1080x1920, audio stream-copied from the live master); s02 -> portrait/s02-portrait-v4-20261213.mp4 (Rob-approved v3 + his 13 Dec caption correction 'WHY DO WE STAY?'; 5,818 frames / 193.933s = master s02-v4; served MD5 9a70d0161f6dc462c1b24e318eb8f17d == verified local build). s03-s07 carry NO portrait pointer (their portrait cuts are unapproved or unbuilt) and play the standard files in every viewport. Every pre-existing pointer is preserved exactly, including s07 as of this push. Rollback: remove the two filePortrait keys and restore the previous player.js / player.css.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7746,6 +7746,7 @@
       "file": "s01-v5.mp4",
       "fileCA": "s01-v5-ca.mp4",
       "fileES": "es/s01-v5-20261209.mp4",
+      "filePortrait": "portrait/s01-portrait-v3-20261212.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
@@ -7819,6 +7820,7 @@
       "titleES": "El frasco",
       "file": "s02-v4.mp4",
       "fileES": "es/s02-v5-20261211.mp4",
+      "filePortrait": "portrait/s02-portrait-v4-20261213.mp4",
       "filmRange": "1:38.3-4:52.2",
       "interactions": [
         {

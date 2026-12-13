@@ -2726,3 +2726,19 @@ body.board-mode .overlay { overflow: hidden; }
 .transport-overlay .t-side { width: 58px; height: 58px; font-size: 23px; }
 .transport-overlay.start .t-center { width: 104px; height: 104px; font-size: 44px; }
 .transport-overlay #btn-t-fwd.at-limit { opacity: .35; }
+
+/* ---- Portrait film (13 Dec 2026, Rob: "Build the portrait wiring
+   now") ----
+   When a section start chooses the section's 9:16 file (player.js
+   adds .portrait-film to the stage for that section only), the video
+   box hugs the TALL picture by the same construction B47 used for
+   16:9: height-bound at the 9:16 aspect off the stage's height, so on
+   a portrait phone the picture fills the screen instead of sitting
+   letterboxed inside the 16:9 box. max-width keeps an unusually wide
+   stage honest via object-fit (the picture itself is never cropped
+   or stretched), and the overlay layers keep tracking the picture
+   through layoutChipFrame's contain math, which reads the element's
+   real box and the video's own dimensions. Sections without a
+   portrait file — and every landscape/desktop view — never carry the
+   class, so their geometry is byte-identical to before. */
+.stage.portrait-film video { width: auto; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; max-height: 100%; }

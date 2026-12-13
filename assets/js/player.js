@@ -1404,10 +1404,37 @@
     if (langES() && sec.titleES) return sec.titleES;
     return (countryCA() && sec.titleCA) ? sec.titleCA : sec.title;
   }
+  /* Portrait layer (13 Dec 2026, Rob: "Build the portrait wiring
+     now"): a section may carry an optional filePortrait — the EN 9:16
+     cut of the same section. The substitution happens ONLY inside the
+     variant the viewer is already watching: it applies solely on the
+     base-file path (a plain EN/US viewer), never on the ES path and
+     never on the CA path — Spanish and Canadian viewers keep their own
+     variant file even in a portrait viewport, because the portrait
+     files are EN-only (wrong language / wrong pricing otherwise). The
+     viewport test is aspect at the moment of the call: mediaUrl runs
+     at section start (loadSection) and when the pool primes a
+     neighbour; the promote guards below re-check the primed element's
+     src against a fresh mediaUrl at the section boundary, so a
+     rotation between prime and start can never serve the other
+     aspect's file. No mid-section swapping: nothing re-evaluates the
+     choice while a section plays. Landscape/desktop viewers never see
+     any of it — the base path is byte-identical to before. */
+  function portraitViewport() {
+    try {
+      return !!(window.innerWidth && window.innerHeight && window.innerWidth < window.innerHeight);
+    } catch (e) { return false; }
+  }
+  function portraitFileFor(sec) {
+    if (!sec || !sec.filePortrait) return null;
+    if (langES() || countryCA()) return null;
+    return portraitViewport() ? sec.filePortrait : null;
+  }
   function mediaUrl(sec) {
     var f = sec.file;
     if (langES() && sec.fileES) f = sec.fileES;
     else if (countryCA() && sec.fileCA) f = sec.fileCA;
+    else { var pf = portraitFileFor(sec); if (pf) f = pf; }
     return (S.manifest.presentation.mediaBase || "") + f;
   }
 
@@ -2710,11 +2737,29 @@
     }
   }
 
+  /* Portrait wiring guard (13 Dec 2026): the aspect choice is made at
+     section start, so a pooled element may only promote when the file
+     it carries is the file mediaUrl chooses NOW for this section. A
+     viewer who rotated since the element was primed (or since it last
+     played this section) declines the promotion and takes the cold
+     path, which loads the currently-chosen file. With no rotation the
+     src always matches and behavior is exactly as before. */
+  function primedSrcMatches(elm, idx) {
+    try {
+      if (!elm || !S.manifest || !S.manifest.sections[idx]) return true;
+      var want = mediaUrl(S.manifest.sections[idx]);
+      var have = (elm.getAttribute && elm.getAttribute("src")) || elm.src || "";
+      if (!have) return true;
+      return have === want || String(have).endsWith(want);
+    } catch (e) { return true; }
+  }
+
   function tryPromote(idx, startAt) {
     if (!standby.ready || standby.idx !== idx || !preloadVideo) return false;
     /* A swap under the iOS native fullscreen player would yank the
        viewer out of it — cold-load instead, exactly as today. */
     if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
+    if (!primedSrcMatches(preloadVideo, idx)) return false;
     var incoming = preloadVideo, outgoing = video;
     try { outgoing.pause(); } catch (e) { /* best-effort */ }
     video = incoming; preloadVideo = outgoing;
@@ -2739,6 +2784,7 @@
   function tryPromotePrev(idx, startAt) {
     if (!prevVideo || prevHeld.idx !== idx || !prevHeld.ready) return false;
     if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
+    if (!primedSrcMatches(prevVideo, idx)) return false;
     var incoming = prevVideo, outgoing = video;
     try { outgoing.pause(); } catch (e) { /* best-effort */ }
     video = incoming; prevVideo = outgoing;
@@ -2908,6 +2954,20 @@
     if (idx > S.furthestSection) S.furthestSection = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0; wdCanplaySeen = false;
     var sec = currentSection();
+    /* Portrait wiring (13 Dec 2026): the stage wears the aspect of the
+       file THIS section start chose — with a 9:16 file the stage's
+       portrait-film rules size the video box to the tall picture so it
+       fills a portrait screen instead of letterboxing inside the 16:9
+       box; with any other file the class comes off and the stage is
+       exactly as before. Set here, once per section start, alongside
+       the src choice itself — rotation mid-section changes neither. */
+    try {
+      var stageEl2 = document.querySelector ? document.querySelector(".stage") : null;
+      if (stageEl2 && stageEl2.classList) {
+        if (portraitFileFor(sec)) stageEl2.classList.add("portrait-film");
+        else stageEl2.classList.remove("portrait-film");
+      }
+    } catch (e) { /* stage dressing is best-effort */ }
     /* B27: the start skip (if any) — the watermark initializes AT the
        offset, so the skipped head is treated as already-watched
        territory: the viewer can rewind into it freely (backward is
