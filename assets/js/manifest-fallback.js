@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B85 (14 Dec 2026): Portrait Section 6 live — sections[5]/filePortrait = portrait/s06-portrait-v3-20261214.mp4 (44,672,128 B, MD5 a7a278192cdeb3b69eb21022afe6e2b8, 3,243 frames / 108.100s, audio streamhash == s06-v12 master). Rob approved v3 on 14 Dec 2026 ('Ship it'). Content: v2's four fixes — stack-state slides scaled full-width edge to edge so no residual master video bleeds at the bottom-left (both Orrin and Chris states); Go Leader slide highlights land on the narration's own beats (the rank 'Leader' highlighted both times it is named, $1,600 circled, $6,000 one-time cash award circled — the only three elements the voice names); the net/taproot animation rebuilt as one continuous piece (the master grid frames were stack-treated in v1, slicing the top icon row; now all 20 icons whole, no seam) — plus v3's two silent-mouthing repairs found by the audio-vs-picture sweep: after '...even though you're just getting started' Orrin re-articulated unheard words for 10 frames (1626-1635), now a clean hold on his settled frame so the net shot begins exactly on 'Our goal...'; and after '...not a handout, but a hand up' his lips kept moving for 51 frames past 'up' — his video now stops right after 'up' (frame 1912) and the taproot diagram comes in at the cut, exactly as Rob directed. Full-section sweep found no further instances; Chris clean throughout. Portrait viewers on the EN base path now get the 9:16 cut for sections 1, 2, 4, 5 and 6; ES/CA sessions never receive portrait files; landscape/desktop unchanged (Section 6 still serves s06-v12.mp4). B82's I-11 fork wording and seek fixes are untouched. Rollback: B84 (remove /sections[5]/filePortrait).",
+  "buildNote": "B86 (14 Dec 2026): Rob's propagation ruling — portrait repairs applied to the landscape masters and the ES/CA variants. SECTION 6 silent mouthing (present in the masters; the portrait inherited it): (1) after '...even though you're just getting started' Orrin mouthed unheard words — EN s06-v13.mp4 and CA s06-v13-ca.mp4: the settled frame is held across f1626-1634 and the 'Our' onset frame 1635 is kept; ES es/s06-v6-20261214.mp4: hold f1724 across f1725-1732, onset f1733 kept. (2) after '...but a hand up' Orrin kept mouthing — his video now stops at the line's end and the taproot diagram fills the span: EN/CA stop at f1912, f1913-1963 diagram held; ES stops at f2007, f2008-2060 filled. Full audio-vs-picture sweep of both founders in all three variants found no further instances. SECTION 6 Go Leader beat highlights added in all variants (azure; only what the voice names): EN Leader f2293-2496 + f2691-2820, $1,600 f2497-2690, $6,000 f2821-2872 (push-in tracked); CA Leader f2293-2499 + f2702-2819, $2,000 CAD f2500-2701, $8,250 CAD f2820-2911 (CA's extra 48 frames are all in this passage); ES Lider f2408-2597 + f2823-2974, $1,600 f2598-2822, $6,000 f2975-3018. SECTION 3: the GAP eGift card number, PIN and barcode are blurred in every appearance (gift/barcode/shrink beats) — EN s03-v7.mp4 and CA s03-v8-ca.mp4 (beats f5254-5411), ES es/s03-v6-20261214.mp4 (f5821-5981); the $81.97 amount, GAP branding and layout stay legible. SECTION 3 hearing: the landscape coverage carries the same speaker mismatch Rob flagged in the portrait (Hawley's opening plays over other senators and wides; Kirkpatrick's 'Circa 50%' over an unidentifiable wide; Sheedy's answer behind the profit-margin banner with his face off-screen), so the portrait's stacked identification is applied to all three variants — a persistent strip (Hawley / Kirkpatrick / Sheedy, photos + names + roles) plus a SPEAKING NOW card switching per turn (ES: HABLANDO AHORA, Spanish roles), hidden during the APR banner (EN/CA f2219-2256; ES f2452-2489). Verify-only checks found no landscape defect: s06 slide bleed and net slicing are absent; the s03 cash beat shows the transaction; the Budgeted Money board is legible; the checkout caption is complete. All six files keep their predecessors' frame counts, durations and audio streamhashes; framemd5 shows changes only inside the repaired spans. Manifest deep-diff == exactly [/buildNote + 6 section file pointers]; the B85 s06 filePortrait pointer and every other pointer are preserved. Rollback: B85 (7e764b0d) pointers; the previous files stay on R2.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7957,9 +7957,9 @@ window.PLAYER_MANIFEST = {
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "titleES": "Paso 1 — Ahorro de Riqueza",
-      "file": "s03-v6.mp4",
-      "fileCA": "s03-v7-ca.mp4",
-      "fileES": "es/s03-v5-20261212.mp4",
+      "file": "s03-v7.mp4",
+      "fileCA": "s03-v8-ca.mp4",
+      "fileES": "es/s03-v6-20261214.mp4",
       "filmRange": "4:52.2-8:13.2",
       "interactions": [
         {
@@ -16414,9 +16414,9 @@ window.PLAYER_MANIFEST = {
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-v12.mp4",
-      "fileCA": "s06-v12-ca.mp4",
-      "fileES": "es/s06-v5-20261209.mp4",
+      "file": "s06-v13.mp4",
+      "fileCA": "s06-v13-ca.mp4",
+      "fileES": "es/s06-v6-20261214.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
