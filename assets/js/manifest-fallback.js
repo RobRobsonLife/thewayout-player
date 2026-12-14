@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B80 (13 Dec 2026): S07 v6.6 EN + s07-v66 CA + ES s07 v6 live — Rob-approved preview7 shipped with his one final fix: the pricing card's top-right re-spaced (kicker 'WHAT'S CURRENTLY BEING TAKEN / FROM YOU — EVERY YEAR' moved clear of the headline 'STARTING — WITH YOUR NUMBER BESIDE IT'; measured ink gap 21px, was colliding) and the stray partial word at the head of Chris Brady's product-orientation passage clipped in all three variants (EN/CA/ES each -5 frames at the passage head; passage now starts cleanly on 'When'). ES pricing card checked — different itemized layout, no collision, unchanged. CA PREZI figures untouched ($173 / $78 CAD). Prices exact: $139; Royal $62.40 with $59.28 from e-wallet. This closes the 16:9 presentation. Rollback: B79 / s07-v6.4d.mp4, s07-v64d-ca.mp4, es/s07-v5-20261209.mp4.",
+  "buildNote": "B81 (13 Dec 2026): Portrait Section 4 live — sections[3]/filePortrait = portrait/s04-portrait-v5-20261213.mp4 (45,592,318 B, MD5 715830015949fb98aadf8bfb7d6109b6, 4,537 frames / 151.233s, audio streamhash == v13 master). Rob approved v5 on 13 Dec 2026 ('This is perfect now. Let's ship it'): the v4 desk/EDGE passage rethink — the Royal Starfish lockup composed natively from the official artwork over one continuous desk field (no keyed plates, no seams, nothing clipped) and the EDGE passage as two live master crops with zero blurred fill — with ONLY the founder names moved, per Rob's placement rule: names at the very bottom of the frame at 1.25x size (100px bottom margin), captions frozen at their v4 positions with a >=138px clear gap above the names in every state. Portrait viewers on the EN base path now get the 9:16 cut for sections 1, 2 and 4; ES/CA sessions never receive portrait files; landscape/desktop unchanged (Section 4 still serves s04-v13.mp4). Rollback: B80 (remove /sections[3]/filePortrait).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16394,7 +16394,8 @@ window.PLAYER_MANIFEST = {
           }
         }
       ],
-      "duration": 151.233
+      "duration": 151.233,
+      "filePortrait": "portrait/s04-portrait-v5-20261213.mp4"
     },
     {
       "id": "s05",
