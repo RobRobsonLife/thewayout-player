@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B82 (13 Dec 2026): Two live fixes Rob reported from his phone on s07 (~18:27 recording). (1) FORK WORDING: the I-11 choice card still said red pill / blue pill — every viewer-facing pill string in the player is replaced with the approved fork wording (film labels TAKE THE WAY OUT / STAY THE COURSE, question 'Which way do you go?'): player.js FORK_CARDS badges (standard THE WAY OUT — STEP OUT OF THE JAR / STAY THE COURSE — STAY WHERE I AM; golden THE WAY OUT — LEVERAGE YOUR TIME & INFLUENCE / STAY THE COURSE — STAY ON THE TREADMILL) and FORK_CARDS_ES (THE WAY OUT — SAL DEL FRASCO / MANTÉN EL RUMBO — ME QUEDO DONDE ESTOY; golden THE WAY OUT — APALANCA TU TIEMPO E INFLUENCIA / MANTÉN EL RUMBO — ME QUEDO EN LA RUEDA); manifest I-11 question, option pathlines (EN subs are now the preview pathlines 'Take your power back, starting today' / 'Answers first, then decide'), recap questionShort 'which way did you go', and textES (question '¿Qué camino tomas?', subs without the pastilla lead-ins, recapQuestionShort 'qué camino tomaste'). Option ids red/blue and the pill-red/pill-blue CSS classes are internal and unchanged. (2) SEEK/HOOK LEAK: btn-start arms startArmed over a held s01; a Sections-menu jump (jumpToSection) played the target section but never disarmed it — Back/Fwd taps silently no-opped while armed and the centre tap ran beginPlayback(), firing the s01 opening hook (stage + I-00 card) under the jumped section's header; the hook close then resumed the jumped section with seek working again (Rob's exact sequence on s07). Fix: jumpToSection disarms the start state; beginPlayback() can only start the hook at sectionIndex 0; transportToggle's armed branch falls through to the normal toggle on any later section. B78 portrait logic (primedSrcMatches / mediaUrl) untouched. Rollback: B81 (c4c4428e).",
+  "buildNote": "B83 (13 Dec 2026): Portrait Section 5 live — sections[4]/filePortrait = portrait/s05-portrait-v4-20261213.mp4 (74,953,769 B, MD5 9357440dce1fe699e593c7c4f9db8aae, 6,899 frames / 229.967s, audio streamhash == s05-v10 master). Rob approved v4 on 13 Dec 2026 ('This is great. Print it'): v3's four fixes (patch-free opening in one uniform scale per beat; Wealth Thinking annotation reframed so the arrow lands on the Edge icon; pipeline parable re-spaced with Chris's panel clear of the illustrations, lip-sync mapping preserved; founder names ~30% bigger at the very bottom, captions low on the chest) plus the v4 centering pass — the founder window pans smoothly to follow Chris Brady (and Orrin Woodward, same defect) so the face stays centred with margin on both sides; minimum chin clearance +82px across all 31 states. Portrait viewers on the EN base path now get the 9:16 cut for sections 1, 2, 4 and 5; ES/CA sessions never receive portrait files; landscape/desktop unchanged (Section 5 still serves s05-v10.mp4). B82's I-11 fork wording and seek fixes are untouched. Rollback: B82 (remove /sections[4]/filePortrait).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16406,7 +16406,8 @@
       "fileES": "es/s05-v5-20261209.mp4",
       "filmRange": "10:44.4-14:34.4",
       "interactions": [],
-      "duration": 229.967
+      "duration": 229.967,
+      "filePortrait": "portrait/s05-portrait-v4-20261213.mp4"
     },
     {
       "id": "s06",
