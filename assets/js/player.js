@@ -136,8 +136,10 @@
 
   /* B48 fork cards (Rob's locked redesign, 1 Dec 2026): the I-11 fork
      is two stacked cards — a bold primary in brand blue over a muted
-     slate secondary. RED PILL / BLUE PILL survive only as small badge
-     tags on the cards; NO gold anywhere (hard brand rule). The copy
+     slate secondary. B82 (13 Dec 2026): the badge tags now carry the
+     film's own fork labels — THE WAY OUT (primary) / STAY THE COURSE
+     (secondary); no red/blue pill language anywhere in the player.
+     NO gold anywhere (hard brand rule). The copy
      below is LOCKED, verbatim — do not reword. The branch follows the
      jar answer (the same answerMeta source the recap's Golden Lid
      line reads): a Golden Lid pick at I-04 gets the golden cards;
@@ -147,24 +149,24 @@
   var FORK_CARDS = {
     golden: {
       primary: {
-        badge: "THE RED PILL — LEVERAGE YOUR TIME & INFLUENCE", hero: "LEVERAGE",
+        badge: "THE WAY OUT — LEVERAGE YOUR TIME & INFLUENCE", hero: "LEVERAGE",
         headline: "ENROLL & LOCK IN MY SPOT",
         subtext: "Claim your position in the placement order today, put true system leverage behind your leadership, and mentor others to break out — backed by our 30-day refund policy."
       },
       secondary: {
-        badge: "THE BLUE PILL — STAY ON THE TREADMILL",
+        badge: "STAY THE COURSE — STAY ON THE TREADMILL",
         headline: "Not Yet — Keep Trading Hours & Let Somebody Else Take My Spot",
         subtext: "Stay in the solo grind for now, pass up my placement spot, and review my recap & Q&A first."
       }
     },
     standard: {
       primary: {
-        badge: "THE RED PILL — STEP OUT OF THE JAR",
+        badge: "THE WAY OUT — STEP OUT OF THE JAR",
         headline: "ENROLL & LOCK IN MY SPOT",
         subtext: "Start today for $139, claim your place in the team build before the next person takes it, and try it risk-free for 30 days."
       },
       secondary: {
-        badge: "THE BLUE PILL — STAY WHERE I AM",
+        badge: "STAY THE COURSE — STAY WHERE I AM",
         headline: "Not Yet — Close the Lid & Let Somebody Else Take My Spot",
         subtext: "Stay on the current path for now, let others stack ahead of my spot, and review my recap & Q&A first."
       }
@@ -237,25 +239,25 @@
   var FORK_CARDS_ES = {
   "standard": {
     "primary": {
-      "badge": "LA PASTILLA ROJA — SAL DEL FRASCO",
+      "badge": "THE WAY OUT — SAL DEL FRASCO",
       "headline": "INSCRÍBETE Y ASEGURA TU LUGAR",
       "subtext": "Empieza hoy por $139, asegura tu lugar en el equipo antes de que alguien más lo tome y pruébalo sin riesgo — 30 días de garantía de reembolso."
     },
     "secondary": {
-      "badge": "LA PASTILLA AZUL — ME QUEDO DONDE ESTOY",
+      "badge": "MANTÉN EL RUMBO — ME QUEDO DONDE ESTOY",
       "headline": "Todavía no — Cierro la tapa y dejo que otro tome mi lugar",
       "subtext": "Me quedo en el camino actual por ahora, dejo que otros tomen lugar antes que yo y reviso primero mi resumen y las preguntas frecuentes."
     }
   },
   "golden": {
     "primary": {
-      "badge": "LA PASTILLA ROJA — APALANCA TU TIEMPO E INFLUENCIA",
+      "badge": "THE WAY OUT — APALANCA TU TIEMPO E INFLUENCIA",
       "hero": "APALANCA",
       "headline": "INSCRÍBETE Y ASEGURA TU LUGAR",
       "subtext": "Asegura hoy tu posición en el orden de colocación, respalda tu liderazgo con el apalancamiento real del sistema y empieza a construir de verdad, con nuestra garantía de reembolso de 30 días."
     },
     "secondary": {
-      "badge": "LA PASTILLA AZUL — ME QUEDO EN LA RUEDA",
+      "badge": "MANTÉN EL RUMBO — ME QUEDO EN LA RUEDA",
       "headline": "Todavía no — Sigo cambiando horas y dejo que otro tome mi lugar",
       "subtext": "Sigo remando solo por ahora, dejo pasar mi lugar de colocación y reviso primero mi resumen y las preguntas frecuentes."
     }
@@ -1271,6 +1273,18 @@
      genuine playback. */
   function jumpToSection(idx, fromEnd) {
     if (!S.manifest || idx < 0 || idx >= S.manifest.sections.length) return;
+    /* B82 (13 Dec 2026): a sections-menu jump leaves the start state —
+       the film is now playing the target section, so the start tap
+       semantics end here. Before this, startArmed leaked onto the jumped
+       section: Back/Fwd taps silently no-opped (their handlers stand
+       down while armed) and the centre tap ran beginPlayback(), which
+       fired the s01 opening hook over the jumped section (Rob's live
+       s07 recording, 13 Dec 2026). */
+    if (startArmed) {
+      startArmed = false;
+      var toJ = $("transport-overlay");
+      if (toJ) toJ.classList.remove("start");
+    }
     loadSection(idx);
     var sec = currentSection();
     var mark = Math.max(S.sectionMarks[sec.id] || 0, sectionStartOffset(sec));
@@ -3148,8 +3162,10 @@
       startArmed = false;
       var to = $("transport-overlay");
       if (to) to.classList.remove("start");
-      beginPlayback();
-      return;
+      if (S.sectionIndex === 0) { beginPlayback(); return; }
+      /* B82: armed start state on a later section (the jumpToSection
+         leak) — the hook/welcome sequence belongs to Section 1 only;
+         fall through to the normal toggle for the current section. */
     }
     /* Item 3 fix (8 Dec 2026): while the spoken hook chain is live,
        the toggle pauses/resumes the CHAIN — the hook is Audio
@@ -3187,7 +3203,7 @@
      viewer's name, then the inviter's, THEN the film starts); with
      neither, the film starts immediately. */
   function beginPlayback() {
-    if (hookIt() && !S.fired["I-00"]) { startHook(); return; }
+    if (S.sectionIndex === 0 && hookIt() && !S.fired["I-00"]) { startHook(); return; }
     var welcomeUrls = [spokenUrl("welcome_hi"), spokenUrl("welcome_sent")].filter(Boolean);
     if (!welcomeUrls.length) { playVideo(); return; }
     playSpokenChain(welcomeUrls, function () { playVideo(); });
@@ -7959,8 +7975,9 @@
        recap end screen (the film tail is NOT played).
        B48 (Rob, 1 Dec 2026): the two pill BUTTONS are retired — the fork
        renders as two stacked cards (a bold brand-blue primary over a
-       muted slate secondary; the pill names survive only as badge tags;
-       copy locked in FORK_CARDS, branched on the I-04 jar pick). The
+       muted slate secondary; B82: the badge tags read THE WAY OUT /
+       STAY THE COURSE, the film's own fork labels — copy locked in
+       FORK_CARDS, branched on the I-04 jar pick). The
        paths, events and response boxes below are the old fork's,
        unchanged. */
     fork: function (it) {

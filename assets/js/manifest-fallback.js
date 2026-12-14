@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B81 (13 Dec 2026): Portrait Section 4 live — sections[3]/filePortrait = portrait/s04-portrait-v5-20261213.mp4 (45,592,318 B, MD5 715830015949fb98aadf8bfb7d6109b6, 4,537 frames / 151.233s, audio streamhash == v13 master). Rob approved v5 on 13 Dec 2026 ('This is perfect now. Let's ship it'): the v4 desk/EDGE passage rethink — the Royal Starfish lockup composed natively from the official artwork over one continuous desk field (no keyed plates, no seams, nothing clipped) and the EDGE passage as two live master crops with zero blurred fill — with ONLY the founder names moved, per Rob's placement rule: names at the very bottom of the frame at 1.25x size (100px bottom margin), captions frozen at their v4 positions with a >=138px clear gap above the names in every state. Portrait viewers on the EN base path now get the 9:16 cut for sections 1, 2 and 4; ES/CA sessions never receive portrait files; landscape/desktop unchanged (Section 4 still serves s04-v13.mp4). Rollback: B80 (remove /sections[3]/filePortrait).",
+  "buildNote": "B82 (13 Dec 2026): Two live fixes Rob reported from his phone on s07 (~18:27 recording). (1) FORK WORDING: the I-11 choice card still said red pill / blue pill — every viewer-facing pill string in the player is replaced with the approved fork wording (film labels TAKE THE WAY OUT / STAY THE COURSE, question 'Which way do you go?'): player.js FORK_CARDS badges (standard THE WAY OUT — STEP OUT OF THE JAR / STAY THE COURSE — STAY WHERE I AM; golden THE WAY OUT — LEVERAGE YOUR TIME & INFLUENCE / STAY THE COURSE — STAY ON THE TREADMILL) and FORK_CARDS_ES (THE WAY OUT — SAL DEL FRASCO / MANTÉN EL RUMBO — ME QUEDO DONDE ESTOY; golden THE WAY OUT — APALANCA TU TIEMPO E INFLUENCIA / MANTÉN EL RUMBO — ME QUEDO EN LA RUEDA); manifest I-11 question, option pathlines (EN subs are now the preview pathlines 'Take your power back, starting today' / 'Answers first, then decide'), recap questionShort 'which way did you go', and textES (question '¿Qué camino tomas?', subs without the pastilla lead-ins, recapQuestionShort 'qué camino tomaste'). Option ids red/blue and the pill-red/pill-blue CSS classes are internal and unchanged. (2) SEEK/HOOK LEAK: btn-start arms startArmed over a held s01; a Sections-menu jump (jumpToSection) played the target section but never disarmed it — Back/Fwd taps silently no-opped while armed and the centre tap ran beginPlayback(), firing the s01 opening hook (stage + I-00 card) under the jumped section's header; the hook close then resumed the jumped section with seek working again (Rob's exact sequence on s07). Fix: jumpToSection disarms the start state; beginPlayback() can only start the hook at sectionIndex 0; transportToggle's armed branch falls through to the normal toggle on any later section. B78 portrait logic (primedSrcMatches / mediaUrl) untouched. Rollback: B81 (c4c4428e).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16445,18 +16445,18 @@ window.PLAYER_MANIFEST = {
           },
           "timingNote": "FINAL FILM (5 Dec 2026): the fork question completes at s07-local 257.56s (film 1257.08); Chris's benediction follows in the same file at s07-local 258.24-266.0, then the music tail and motto end card. RED resumes s07 and its end lands on the enrollment screen (finish() red branch) - the old s08 tail section is gone. BLUE -> blue readback -> recap/FAQ as before.",
           "timingESNote": "ES FIX SWAP (9 Dec 2026): on Spanish links the fork fires at the Spanish cut's own beat. In es-s07-v3 the fork question «¿Qué píldora tomas?» completes at 269.111s (the section's subtitle/ASR timings, cues 90-91) and Chris's benediction follows at 269.371-277.771 in the 278.655s file — the old absolute 257.56 (tuned to the English 266.6s cut) fired ~11.5s before the question even finished, ~21s before the equivalent story beat. player.js timingFor() takes timingES on lang=ES links only; English behavior is unchanged frame-for-frame.",
-          "question": "So it comes down to one choice. Which pill do you take?",
+          "question": "So it comes down to one choice. Which way do you go?",
           "options": [
             {
               "id": "blue",
               "label": "NOT YET — I'LL WAIT & LEARN MORE",
-              "sub": "The blue pill — answers first, then decide",
+              "sub": "Answers first, then decide",
               "side": "left"
             },
             {
               "id": "red",
               "label": "HOLD MY SPOT — LET'S GO",
-              "sub": "The red pill — take your power back, starting today",
+              "sub": "Take your power back, starting today",
               "side": "right",
               "accent": "red"
             }
@@ -16467,24 +16467,24 @@ window.PLAYER_MANIFEST = {
           "redValidation": "Smart move — let’s lock in your spot. {inviterFirst} has already been notified and has your recap ready to help you get started smoothly. Complete your setup below, and expect a quick call or text from {inviterFirst} to welcome you aboard and answer any quick questions.",
           "redNote": "RED PATH NOTE (final film, 5 Dec 2026): the redValidation text box is TEXT ONLY - the film's own spoken red response plays in the s07 tail immediately after a red tap (Chris's benediction, s07-local 258.24-266.0, then the music tail and motto end card), so no spoken duplicate is rendered. The box sits on the ENROLLMENT screen, which follows when s07 ends.",
           "recap": {
-            "questionShort": "which pill did you take"
+            "questionShort": "which way did you go"
           },
           "blueAudioES": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/es-cards/i11-blue.mp3",
           "textES": {
-            "question": "Todo se reduce a una sola decisión. ¿Qué pastilla eliges?",
+            "question": "Todo se reduce a una sola decisión. ¿Qué camino tomas?",
             "options": {
               "blue": {
                 "label": "TODAVÍA NO — VOY A ESPERAR Y APRENDER MÁS",
-                "sub": "La pastilla azul — primero las respuestas, después decido"
+                "sub": "Primero las respuestas, después decido"
               },
               "red": {
                 "label": "APARTA MI LUGAR — ¡VAMOS!",
-                "sub": "La pastilla roja — recupera tu poder, desde hoy"
+                "sub": "Recupera tu poder, desde hoy"
               }
             },
             "blueValidation": "No hay problema. Tu lugar no está apartado, y la tapa sigue puesta — pero tienes el resumen, las respuestas y a la persona que te compartió esto. Cuando estés listo, sabes dónde encontrarlo.",
             "redValidation": "Buena decisión. Acabas de apartar tu lugar. Este es tu primer paso para salir del frasco.",
-            "recapQuestionShort": "qué pastilla elegiste"
+            "recapQuestionShort": "qué camino tomaste"
           }
         }
       ],
