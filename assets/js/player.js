@@ -7232,6 +7232,27 @@
           }
           if (stageItem) { validationDismissed = false; pickPhoto(cat, stageItem); }
         });
+        /* TAPFIX (14 Dec 2026): tap-to-pick on the dream itself.
+           Rob, live on his phone in portrait: tapping the dream
+           photo did nothing — only the Choose button picked. The
+           stage media never carried a tap handler: the poster img
+           has none, and the clip video layered over it (absolute
+           inset 0 — the actual tap target on the portrait stage)
+           has none either, so the B64 drag engine's "a tap is
+           never intercepted" pass-through delivered the tap to
+           nobody. The stage now forwards a plain tap on the media
+           to the Choose button itself, so the pick state is the
+           button's in every state (custom card, already-picked,
+           disabled). Taps landing on the stage's own controls
+           (nav arrows, the More-dreams label pill) keep their own
+           actions, and the stageCol capture suppressor still
+           swallows the stray click a completed swipe leaves
+           behind, so a flip can never become a pick. */
+        stage.addEventListener("click", function (ev) {
+          var t = ev.target;
+          if (t && t.closest && t.closest("button, input, .b2-chips")) return;
+          if (pickBtn && !pickBtn.disabled) pickBtn.click();
+        });
         actions.appendChild(pickBtn);
         var next = el("button", "btn btn-ghost board-forward is-skip", tx("Skip"));
         next.addEventListener("click", function () {
