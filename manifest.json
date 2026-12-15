@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B93 (15 Dec 2026): Section 7 closing safeguard — player.js only (plus this note). The playback watchdog's stalled-tail early-finish rule shrinks from 'within 1.5s of the end, 2 stall ticks' to 'within 0.3s of the end, 3 stall ticks'. Rob's live catch: Chris Brady's closing benediction was cut mid-sentence and the player advanced — on a tail stall the watchdog delivered the section's end early, inside the benediction (its last word decays ~0.5s before the EN file's end, ~1.0s ES, ~0.4s CA; reproduced in headless Chrome: a stall at film 265.83 of 266.43 finished the section with the video not ended). The early fire now sits inside the final music tail of every variant, after all speech; a clean play-through still ends on the film's own 'ended'. The same patch is applied to the s07 staging player. Rollback: B92 (980012fe).",
+  "buildNote": "B94 (15 Dec 2026): Spanish Section 7 v8 — manifest pointer only (sections[6].fileES: es/s07-v7-20261213.mp4 -> es/s07-v8-20261214.mp4). Fixes Kevin Conover's two catches on the live v7 (his 14 Dec email): English burned into the ~4:00-4:24 passage before The Choice (the 'IT COMES DOWN TO ONE CHOICE.' card, the 'CONTINUE SELLING YOUR DAYS FOR PAYCHECKS.' and 'TAKE YOUR POWER BACK.' bands, the $100 exchange animation, and the doubled 'LET THE FINANCIAL MATRIX SIPHON AWAY YOUR VALUE.' line) and a single RED PILL frame at ~4:17 (frame 7706). All rebuilt from the film's decided Spanish wording; audio bit-identical to v7 (stream-copied, zero spoken changes). The rebuilt choice card reads 'UNA SOLA ELECCIÓN' per the film's own Spanish line of record; the player's Spanish fork string elsewhere uses 'decisión' — flagged to Kevin for a ruling. EN/CA files, fork timings, B91 beliefSwap, B92 s06 portrait geometry and the B93 watchdog patch are untouched. Rollback: B93 (be4cbb8).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16430,7 +16430,7 @@
       "titleES": "La decisión",
       "file": "s07-b88-20261214.mp4",
       "fileCA": "s07-v67-ca.mp4",
-      "fileES": "es/s07-v7-20261213.mp4",
+      "fileES": "es/s07-v8-20261214.mp4",
       "filmRange": "16:22.5-20:49.1",
       "interactions": [
         {
