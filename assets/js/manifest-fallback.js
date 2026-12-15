@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B89 (14 Dec 2026): Per-entry FAQ share links — player.js + this note only. A link of the form ?faq=<entry-id> (e.g. ?faq=d5, 'The $5 Million Question') now opens the FAQ library and goes straight into that entry's video through openFaqEntry, the exact handler a menu tap uses: watch tracking, the seek guard, the get-started door and the 'More questions' back path (which lands back in the library) all behave as if the viewer tapped through. Personalization composes unchanged (?name=X&ref=Y&faq=d5, and the lt-token sponsor door may also name an entry). ?faq=1 still opens the plain library, byte-for-behavior identical; an unknown id falls back to the plain library — never an error screen. No media changes, no manifest entry changes, no ES/CA changes. Rollback: B88 (bebcbf4d).",
+  "buildNote": "B90 (15 Dec 2026): STOPGAP for the s06 portrait name-chip garbling Rob recorded on his phone — the Section 6 phone-demo name chips (hard-coded beats demo-list-1/2, demo-contact-1/2, demo-welcome, plus the manifest maria-activity window) were frame-measured on the 1280x720 landscape film and land mid-word on the 9:16 portrait cut, painting hybrids like \"MariaRob\" and \"Activity · RobMaria\" for every portrait viewer (landscape is clean; the chips cover the baked names exactly there). Player gains aspect-gated chip beats: a beat may carry an aspect, syncChips activates it only while the file the current section start chose has that aspect (recorded in loadSection from the same portraitFileFor decision that dresses the stage; no mid-section re-evaluation), and beats without an aspect behave exactly as before. The five demo beats and the maria-activity manifest window (one added leaf: /personalization/nameOverlays/windows[0]/aspect) are now landscape-only — on the portrait file they never paint and the portrait cut plays with its baked \"Maria\"/\"Rob\" demo names. Manifest deep-diff == exactly [/buildNote + that one leaf]; index.html and player.css untouched. The full fix (portrait-measured geometry for the same beats) follows in the next build. Rollback: B89 (1f149c04).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16510,6 +16510,7 @@ window.PLAYER_MANIFEST = {
       "windows": [
         {
           "id": "maria-activity",
+          "aspect": "landscape",
           "from": 19.7,
           "to": 28.767,
           "chips": [

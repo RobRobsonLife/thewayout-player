@@ -1693,11 +1693,11 @@
          own beat (demo-welcome, welcomeChips()). demo-contact-2 is
          the 0.3s return to the contact page before list 2. Spec and
          frame map: s06-v6-demo-rebuild-progress.md §7. */
-      { id: "demo-list-1", sec: "s06", from: 5.6, to: 8.333, chips: listChips() },
-      { id: "demo-contact-1", sec: "s06", from: 8.333, to: 11.567, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-welcome", sec: "s06", from: 11.567, to: 15.2, chips: welcomeChips() },
-      { id: "demo-contact-2", sec: "s06", from: 15.2, to: 15.5, chips: contactChips(V, V.charAt(0), "#3278F2", null) },
-      { id: "demo-list-2", sec: "s06", from: 15.5, to: 19.7, chips: listChips(true) },
+      { id: "demo-list-1", sec: "s06", from: 5.6, to: 8.333, aspect: "landscape", chips: listChips() },
+      { id: "demo-contact-1", sec: "s06", from: 8.333, to: 11.567, aspect: "landscape", chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-welcome", sec: "s06", from: 11.567, to: 15.2, aspect: "landscape", chips: welcomeChips() },
+      { id: "demo-contact-2", sec: "s06", from: 15.2, to: 15.5, aspect: "landscape", chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      { id: "demo-list-2", sec: "s06", from: 15.5, to: 19.7, aspect: "landscape", chips: listChips(true) },
       /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
          compression removed the figures-diagram shot (old s06
          21.90-25.81) from the film along with the leverage arithmetic
@@ -1986,13 +1986,27 @@
             pad: mc.pad || 0, maxChars: mc.maxChars || 0
           });
         });
-        if (chips.length) out.push({ id: w.id, sec: ov.section || "s06", from: w.from, to: w.to, chips: chips });
+        if (chips.length) out.push({ id: w.id, sec: ov.section || "s06", from: w.from, to: w.to, aspect: w.aspect || null, chips: chips });
       });
     } catch (e) { /* manifest overlay data is best-effort */ }
     return out;
   }
 
   var chipLayerEl = null, chipFrameEl = null, chipBeatEls = [], chipActiveId = "__none__";
+  /* Aspect-gated chip beats (15 Dec 2026): a beat may carry an aspect
+     ("landscape" / "portrait"); syncChips activates it only while the
+     file chosen for the current section has that aspect. chipAspectNow
+     records the choice loadSection made for the section now playing
+     (set beside the stage's portrait-film class, from the same
+     portraitFileFor() call, so it can never disagree with the file
+     actually loaded; rotation mid-section changes neither). Beats
+     without an aspect are aspect-agnostic, exactly as before. The
+     s06 demo name chips were frame-measured on the 1280x720 film and
+     land mid-word on the 9:16 cut ("MariaRob"), so until portrait
+     geometry is measured they are landscape-only and the portrait
+     cut plays with its baked demo names. */
+  var chipAspectNow = "landscape";
+  function playingAspect() { return chipAspectNow; }
   function buildChips() {
     chipLayerEl = $("chip-layer");
     chipFrameEl = $("chip-frame");
@@ -2088,7 +2102,7 @@
       }
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, aspect: b.aspect || null, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
       }
     });
     /* Item 14: board state is known by chip-build time on a fresh
@@ -2346,6 +2360,9 @@
              beat double-drew one rAF tick over the incoming picture,
              one of the visible flicker sources (6 Dec 2026). */
           if (b.sec === sec.id && t >= b.from && t < b.to) {
+            /* Aspect gate (15 Dec 2026): a beat measured for one
+               aspect never paints on the other aspect's file. */
+            if (b.aspect && b.aspect !== playingAspect()) continue;
             if (b.dynList && !refreshDynBeat(b)) continue;
             if (b.pickList && !refreshPickBeat(b)) continue;
             if (b.collageList && !refreshCollageBeat(b)) continue;
@@ -3039,6 +3056,12 @@
         if (portraitFileFor(sec)) stageEl2.classList.add("portrait-film");
         else stageEl2.classList.remove("portrait-film");
       }
+      /* Aspect-gated chips (15 Dec 2026): record the aspect of the
+         file this section start chose, from the same portraitFileFor
+         decision that dressed the stage — syncChips reads it to keep
+         landscape-measured beats off the portrait file (and the
+         reverse). */
+      chipAspectNow = portraitFileFor(sec) ? "portrait" : "landscape";
     } catch (e) { /* stage dressing is best-effort */ }
     /* B27: the start skip (if any) — the watermark initializes AT the
        offset, so the skipped head is treated as already-watched
