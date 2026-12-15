@@ -2702,6 +2702,11 @@
     if (done) {
       standby.ready = true;
       try { el.pause(); } catch (e) { /* best-effort */ }
+      /* B88: park the primed element back at the section start — its
+         resting position is 0, so a later promotion has nothing
+         mid-word to resume from (see promotePlayAt). The buffered
+         head is untouched: the seek stays inside it. */
+      try { if (el.currentTime > 0.05) el.currentTime = 0; } catch (e) { /* shim */ }
     }
   }
 
@@ -2768,6 +2773,56 @@
     } catch (e) { return true; }
   }
 
+  /* B88 (14 Dec 2026, Rob's "…freshed" report): a promoted element must
+     never sound before its playhead is AT the section start. The
+     standby parks wherever its head-buffer check caught it — on a
+     fast connection a second or two into the section (at the s01→s02
+     boundary, right at the end of "refreshed", s02 1.64–2.06s) — and
+     the old promote order (unmute, set currentTime, play) let the
+     element RESUME audibly from that parked position for the few
+     hundred ms the seek to the section start needed to land: the
+     tail of "refreshed" leaked ahead of Section 2's true start, only
+     on the interaction-advance path that promotes a primed standby
+     (a rewind is a plain seek on the active element; a cold load
+     starts at 0 in order). Now the element stays MUTED and PAUSED
+     until the seek is confirmed — the 'seeked' event, or the playhead
+     already sitting at the target — and only then unmutes and plays.
+     A hang-guard (one re-seek at ~1s, release regardless at ~2.5s)
+     keeps a seek that never reports from wedging the boundary; and
+     checkStandby now parks the primed element back at 0, so even
+     the guard path starts clean. */
+  function promotePlayAt(incoming, startAt) {
+    var released = false;
+    function release() {
+      if (released) return;
+      released = true;
+      if (incoming.removeEventListener) incoming.removeEventListener("seeked", onSeeked);
+      try { incoming.muted = false; } catch (e) { /* shim */ }
+      try { var p = incoming.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* best-effort */ }
+    }
+    function onSeeked() { release(); }
+    if (incoming.addEventListener) incoming.addEventListener("seeked", onSeeked);
+    try { incoming.currentTime = startAt; } catch (e) { release(); return; }
+    /* Poll for the playhead arriving (a no-op seek to the parked
+       position may never fire 'seeked'). If a full second passes
+       without arrival, issue the seek once more; only after ~2.5s
+       total does the guard release regardless — a state an in-buffer
+       seek cannot actually reach, kept so the boundary can never
+       wedge shut. */
+    var tries = 0, reseeked = false;
+    (function poll() {
+      if (released) return;
+      try { if (Math.abs(incoming.currentTime - startAt) <= 0.05) { release(); return; } } catch (e) { /* shim */ }
+      if (++tries === 10 && !reseeked) {
+        reseeked = true;
+        try { incoming.currentTime = startAt; } catch (e) { /* shim */ }
+      }
+      if (tries >= 25) { release(); return; }
+      var t = setTimeout(poll, 100);
+      if (t && typeof t.unref === "function") t.unref();
+    })();
+  }
+
   function tryPromote(idx, startAt) {
     if (!standby.ready || standby.idx !== idx || !preloadVideo) return false;
     /* A swap under the iOS native fullscreen player would yank the
@@ -2781,12 +2836,13 @@
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
-      incoming.muted = false;
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
-      incoming.currentTime = startAt;
-      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
+      /* B88: seek + unmute + play are sequenced by promotePlayAt —
+         the element stays muted and paused until its playhead is
+         confirmed at startAt (see the helper above). */
+      promotePlayAt(incoming, startAt);
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
   }
@@ -2806,12 +2862,14 @@
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
-      incoming.muted = false;
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
-      incoming.currentTime = startAt;
-      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
+      /* B88: same sequencing as the forward promotion — the element
+         stays muted and paused until its playhead is confirmed at
+         startAt, so a backward promotion cannot leak its parked
+         position either (see promotePlayAt above). */
+      promotePlayAt(incoming, startAt);
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
   }

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B87 (14 Dec 2026): Portrait Section 3 live — sections[2]/filePortrait = portrait/s03-portrait-v5-20261214.mp4 (67,270,080 B, MD5 686ebe1a2491dd837eec316c1bbe9d2b, 6,029 frames / 200.978s, audio streamhash == the s03 master). Rob approved v5 on 14 Dec 2026 ('Section three is perfect now. So ship it.'). Content: v4's native full-frame recomposition (bars slide rebuilt full-frame from the master's own pixels, words and figures, animation beats preserved) plus v5's three rebuilt passages — the Senate hearing identification stack in Rob's design (all three witnesses introduced from the first frame; the big SPEAKING NOW card on top switches per turn, verified frame-exact at all four switch boundaries; the other two sit in permanently big rows below; row photos are new wider crops from the witness-table medium shots with each person's own nameplate in frame — Hawley 'U.S. Senator • Missouri', Kirkpatrick 'President, Americas • Mastercard', Sheedy 'Senior Advisor to the CEO • Visa Inc.'; the stack steps out for the APR banner as before; in the 50% thud beat the full banner runs with one big speaker card so PROFIT MARGIN stays fully readable); the cash beat (a generated photoreal piece — bills passing hand to hand dead-centre over the counter, grade matched, the master's own CASH caption lettering and the VALUE $100.00 strap unchanged — the real handoff is a brief motion-blurred moment at the counter's lower edge in every portrait framing of the master footage); and the 500+ MERCHANTS phone beat rebuilt as one clean single crop (v1's three-piece panel stack, its two seams and a duplicated slice are gone). Every other segment is byte-identical to v4. Portrait viewers on the EN base path now get the 9:16 cut for sections 1, 2, 3, 4, 5 and 6; ES/CA sessions never receive portrait files; landscape/desktop unchanged (Section 3 still serves s03-v7.mp4). B82's I-11 fork wording and seek fixes are untouched. Rollback: B86 (remove /sections[2]/filePortrait).",
+  "buildNote": "B88 (14 Dec 2026): Leveled audio + Section 2 picture fixes + delivery profile + the believe-button fragment fix — shipped on Rob's go during the business launch ('just ship all that'). (1) AUDIO: all seven EN sections (landscape x7, portrait x6) now carry the per-phrase leveled narration (gain only, zero re-records): integrated loudness -17.3 to -17.6 LUFS across sections (was -16.3 to -19.4; s02 -19.0 -> -17.5, s07 -19.4 -> -17.4), narration norm -17.7 LUFS in every section, zero sustained dips >=3 LU remaining. (2) SECTION 2 PICTURE: the fixes Rob approved in the leveled preview — portrait jar passage rebuilt native full-frame with shadow lifts (bills mean luma 18.3 -> 34.8, jar shots 6-17 -> 37-48) and the landscape bills-table lift (14.4 -> 31.5). (3) DELIVERY: every touched file re-encoded to the standard profile (CRF 18, maxrate 8000k / bufsize 16000k, GOP 60, +faststart): s03 portrait's 43 Mbps spike second now measures 8.75 Mbps worst-second; the s06 landscape+portrait pair, previously not faststart, is faststart now. (4) PLAYER: player.js gains the B88 promotePlayAt sequencing — a promoted standby stays muted and paused until its seek is confirmed, and checkStandby parks the primed element at 0 — killing the '...freshed' fragment heard at the Section 1 -> 2 believe-button boundary (the primed standby used to resume audibly from its parked position ~1.9s for the few hundred ms its seek to 0 needed). ES/CA files untouched (ES leveling needs its own audit; CA audio pending per-file verification). Media: s01..s07-b88-20261214.mp4 + portrait/s01..s06-portrait-b88-20261214.mp4 on the thewayout-media worker, each etag == MD5 verified. Rollback: B87 (cb31bd50).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7743,10 +7743,10 @@
       "title": "Segment 1 — The American Dream",
       "titleCA": "Segment 1 — The North American Dream",
       "titleES": "Segmento 1 — El sueño norteamericano",
-      "file": "s01-v5.mp4",
+      "file": "s01-b88-20261214.mp4",
       "fileCA": "s01-v5-ca.mp4",
       "fileES": "es/s01-v5-20261209.mp4",
-      "filePortrait": "portrait/s01-portrait-v3-20261212.mp4",
+      "filePortrait": "portrait/s01-portrait-b88-20261214.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
@@ -7818,9 +7818,9 @@
       "n": 2,
       "title": "The Jar",
       "titleES": "El frasco",
-      "file": "s02-v5.mp4",
+      "file": "s02-b88-20261214.mp4",
       "fileES": "es/s02-v6-20261213.mp4",
-      "filePortrait": "portrait/s02-portrait-v4-20261213.mp4",
+      "filePortrait": "portrait/s02-portrait-b88-20261214.mp4",
       "filmRange": "1:38.3-4:52.2",
       "interactions": [
         {
@@ -7957,7 +7957,7 @@
       "n": 3,
       "title": "Step 1 — Wealth Savings",
       "titleES": "Paso 1 — Ahorro de Riqueza",
-      "file": "s03-v7.mp4",
+      "file": "s03-b88-20261214.mp4",
       "fileCA": "s03-v8-ca.mp4",
       "fileES": "es/s03-v6-20261214.mp4",
       "filmRange": "4:52.2-8:13.2",
@@ -8204,14 +8204,14 @@
         }
       ],
       "duration": 200.961,
-      "filePortrait": "portrait/s03-portrait-v5-20261214.mp4"
+      "filePortrait": "portrait/s03-portrait-b88-20261214.mp4"
     },
     {
       "id": "s04",
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
       "titleES": "Paso 2 — Pensamiento de Riqueza",
-      "file": "s04-v13.mp4",
+      "file": "s04-b88-20261214.mp4",
       "fileES": "es/s04-v7-20261209.mp4",
       "filmRange": "8:13.2-10:44.4",
       "interactions": [
@@ -16396,39 +16396,39 @@
         }
       ],
       "duration": 151.233,
-      "filePortrait": "portrait/s04-portrait-v5-20261213.mp4"
+      "filePortrait": "portrait/s04-portrait-b88-20261214.mp4"
     },
     {
       "id": "s05",
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "titleES": "Paso 3 — Construcción de Riqueza",
-      "file": "s05-v10.mp4",
+      "file": "s05-b88-20261214.mp4",
       "fileES": "es/s05-v5-20261209.mp4",
       "filmRange": "10:44.4-14:34.4",
       "interactions": [],
       "duration": 229.967,
-      "filePortrait": "portrait/s05-portrait-v4-20261213.mp4"
+      "filePortrait": "portrait/s05-portrait-b88-20261214.mp4"
     },
     {
       "id": "s06",
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-v13.mp4",
+      "file": "s06-b88-20261214.mp4",
       "fileCA": "s06-v13-ca.mp4",
       "fileES": "es/s06-v6-20261214.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
-      "filePortrait": "portrait/s06-portrait-v3-20261214.mp4"
+      "filePortrait": "portrait/s06-portrait-b88-20261214.mp4"
     },
     {
       "id": "s07",
       "n": 7,
       "title": "The Choice",
       "titleES": "La decisión",
-      "file": "s07-v6.6.mp4",
+      "file": "s07-b88-20261214.mp4",
       "fileCA": "s07-v67-ca.mp4",
       "fileES": "es/s07-v7-20261213.mp4",
       "filmRange": "16:22.5-20:49.1",
