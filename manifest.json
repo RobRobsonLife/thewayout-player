@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B90 (15 Dec 2026): STOPGAP for the s06 portrait name-chip garbling Rob recorded on his phone — the Section 6 phone-demo name chips (hard-coded beats demo-list-1/2, demo-contact-1/2, demo-welcome, plus the manifest maria-activity window) were frame-measured on the 1280x720 landscape film and land mid-word on the 9:16 portrait cut, painting hybrids like \"MariaRob\" and \"Activity · RobMaria\" for every portrait viewer (landscape is clean; the chips cover the baked names exactly there). Player gains aspect-gated chip beats: a beat may carry an aspect, syncChips activates it only while the file the current section start chose has that aspect (recorded in loadSection from the same portraitFileFor decision that dresses the stage; no mid-section re-evaluation), and beats without an aspect behave exactly as before. The five demo beats and the maria-activity manifest window (one added leaf: /personalization/nameOverlays/windows[0]/aspect) are now landscape-only — on the portrait file they never paint and the portrait cut plays with its baked \"Maria\"/\"Rob\" demo names. Manifest deep-diff == exactly [/buildNote + that one leaf]; index.html and player.css untouched. The full fix (portrait-measured geometry for the same beats) follows in the next build. Rollback: B89 (1f149c04).",
+  "buildNote": "B91 (15 Dec 2026): Section 7 belief-answer swap — player.js + this note only. The s07 film recap told every viewer 'You said yes. You were right.' (film-local 7.68-9.72) whatever their I-01 answer was, and the same for viewers who never answered (Randy Robson's catch, verified against the shipped film). New personalization.beliefSwap: for not_anymore and no-answer viewers the player pauses at 7.50 holding the belief-question card — before the 'YOU SAID YES.' card lands — plays the path's approved alternate Aria line (verbatim excerpts of the approved end-screen alternate lines L91/L92; four new clips under assets/audio/ and assets/audio/es-cards/), then seeks to 9.87 and resumes. yes_i_do plays the film untouched. Spanish uses the Kevin-approved Spanish L91/L92 excerpts with its own window (6.80/8.78) — the ES film speaks the beat earlier and carries it as a subtitle. Canada plays the EN audio and the EN window. B90's s06 portrait chip stopgap is untouched. No media changes, no other manifest changes. Rollback: B90 (72c371c9).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16608,6 +16608,39 @@
           "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/hook-es/tieback-building.mp3"
         }
       }
+    },
+    "beliefSwap": {
+      "active": true,
+      "section": "s07",
+      "startAt": 7.5,
+      "resumeAt": 9.87,
+      "esStartAt": 6.8,
+      "esResumeAt": 8.78,
+      "lines": {
+        "not_anymore": {
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-belief-not-anymore.mp3",
+          "text": "You were honest that right now, it feels out of reach. I respect that.",
+          "source": "Verbatim excerpt of the approved s07 end-screen alternate line L91 (endScreen.recapBeats.beat1_belief.notAnymore, approved: true). The film itself speaks the lead-in sentence; the clip is its continuation."
+        },
+        "no_answer": {
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i01-belief-no-answer.mp3",
+          "text": "Whatever your answer was, you're still here — and that says something.",
+          "source": "Verbatim excerpt of the s07 end-screen alternate line L92 (endScreen.recapBeats.beat1_belief.noAnswerFallback). The film itself speaks the lead-in sentence; the clip is its continuation."
+        }
+      },
+      "linesES": {
+        "not_anymore": {
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/es-cards/i01-belief-not-anymore.mp3",
+          "text": "Fuiste honesto: ahora mismo, se siente fuera de tu alcance. Lo respeto.",
+          "source": "Verbatim excerpt of the Kevin-approved Spanish L91 (es-kevin-assets/spanish-card-text-APPROVED-20261203.md)."
+        },
+        "no_answer": {
+          "src": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/es-cards/i01-belief-no-answer.mp3",
+          "text": "Haya sido cual haya sido tu respuesta, sigues aquí, y eso dice algo.",
+          "source": "Verbatim excerpt of the Kevin-approved Spanish L92 (es-kevin-assets/spanish-card-text-APPROVED-20261203.md)."
+        }
+      },
+      "note": "Belief-answer swap (15 Dec 2026, Randy Robson's catch, Rob approved): the s07 film recap tells every viewer 'You said yes. You were right.' at 7.68-9.72. For the not_anymore and no-answer I-01 paths the player pauses at startAt holding the question card, plays the path's approved alternate line, and resumes at resumeAt. yes_i_do plays the film untouched. Windows measured on the served films (EN card cut 7.62-7.66, REWARDS card 9.86-9.87; ES subtitle beat 6.92-8.60, RECOMPENSAS settled 8.78)."
     }
   },
   "faq": {

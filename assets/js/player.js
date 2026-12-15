@@ -3133,10 +3133,15 @@
     if (recapSwap.active) cancelRecapSwap();
     recapSwap.done = false;
     recapSwap.clipPlayed = false;
+    if (beliefSwap.active) cancelBeliefSwap();
+    beliefSwap.done = false;
+    beliefSwap.clipPlayed = false;
+    beliefSwap.lineKey = null;
+    beliefSwap.win = null;
     if (hookTie.active) cancelHookTieback();
     hookTie.done = false;
     hookTie.clipPlayed = false;
-    if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); preloadHookTieback(); }
+    if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); preloadBeliefSwap(); preloadHookTieback(); }
   }
 
   function updateProgress() {
@@ -3197,7 +3202,8 @@
     return true;
   }
   function transportSwapActive() {
-    return (typeof recapSwap !== "undefined" && recapSwap && recapSwap.active) ||
+    return (typeof beliefSwap !== "undefined" && beliefSwap && beliefSwap.active) ||
+      (typeof recapSwap !== "undefined" && recapSwap && recapSwap.active) ||
       (typeof hookTie !== "undefined" && hookTie && hookTie.active) ||
       (typeof closeSwap !== "undefined" && closeSwap && closeSwap.active) ||
       (typeof senderSwap !== "undefined" && senderSwap && senderSwap.active);
@@ -4144,6 +4150,7 @@
     stopSpokenAudio();
     stopDreamChain();
     stopRecapSwapClip();
+    stopBeliefSwapClip();
     stopHookChain();
     stopHookTiebackClip();
   }
@@ -4940,6 +4947,208 @@
       playIntent = false;
       try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
       playRecapSwapClip(cfg);
+    }
+  }
+
+  /* ---------------- s07 belief-answer swap (I-01, 15 Dec 2026) ----
+     Manifest-driven (personalization.beliefSwap): Section 7's film
+     recap opens by telling EVERY viewer "You said yes. You were
+     right." (film-local 7.68-9.72: narration plus the full-screen
+     "YOU SAID YES." card) — including viewers who answered I-01 with
+     "Honestly… not anymore" and viewers who never answered at all
+     (Randy Robson's catch, verified against the shipped film on
+     15 Dec 2026). The film beat cannot branch, so the player swaps
+     it, on the recapSwap pattern: the film PAUSES at startAt (7.50,
+     holding the belief-question card, BEFORE the YES card lands at
+     ~7.64), an Aria clip carrying the approved end-screen alternate
+     line for the viewer's actual path plays, and on its end the film
+     seeks to resumeAt (9.87, the REWARDS card) and resumes. The
+     yes_i_do path never arms — the film plays untouched. The line
+     and the window are captured at activation, so a mid-hold state
+     change cannot swap clips. The ES film speaks the beat earlier
+     and carries it as a subtitle over the held question card, so ES
+     uses its own window (esStartAt/esResumeAt) and the approved
+     Spanish lines (linesES). A viewer action that stops the clip
+     (Play tap -> playVideo -> stopAuxAudio) aborts the swap quietly
+     — viewer intent wins, exactly as the recap swap rules it. */
+  var beliefSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false, lineKey: null, win: null };
+  var beliefAudio = null, beliefToken = 0, beliefTimer = null;
+  function beliefSwapCfg() {
+    var p = S.manifest && S.manifest.personalization && S.manifest.personalization.beliefSwap;
+    return (p && p.active && p.lines) ? p : null;
+  }
+  function beliefWindow() {
+    var cfg = beliefSwapCfg();
+    if (!cfg) return null;
+    if (langES() && typeof cfg.esStartAt === "number" && typeof cfg.esResumeAt === "number") {
+      return { startAt: cfg.esStartAt, resumeAt: cfg.esResumeAt };
+    }
+    return { startAt: cfg.startAt, resumeAt: cfg.resumeAt };
+  }
+  function beliefLineKey() {
+    /* Which path is this viewer on? yes_i_do is the film's own path
+       (no swap); not_anymore and no-answer get their approved lines. */
+    var meta = S.answerMeta["I-01"];
+    var opt = meta && meta.value ? meta.value.option : null;
+    if (opt === "yes_i_do") return null;
+    if (opt === "not_anymore") return "not_anymore";
+    return "no_answer";
+  }
+  function beliefLine() {
+    var cfg = beliefSwapCfg();
+    if (!cfg) return null;
+    var key = beliefLineKey();
+    if (!key) return null;
+    if (langES() && cfg.linesES && cfg.linesES[key] && cfg.linesES[key].src) return cfg.linesES[key];
+    return (cfg.lines[key] && cfg.lines[key].src) ? cfg.lines[key] : null;
+  }
+  function stopBeliefSwapClip() {
+    beliefToken++;
+    if (beliefTimer) { clearTimeout(beliefTimer); beliefTimer = null; }
+    if (beliefAudio) {
+      try { beliefAudio.pause(); } catch (e) { /* already gone */ }
+      beliefAudio = null;
+    }
+  }
+  function preloadBeliefSwap() {
+    var cfg = beliefSwapCfg();
+    if (!cfg || beliefSwap.preloaded || typeof window.Audio !== "function") return;
+    var line = beliefLine();
+    if (!line) return;
+    beliefSwap.preloaded = true;
+    try { var a = new window.Audio(); a.preload = "auto"; a.src = line.src; } catch (e) { /* best-effort */ }
+  }
+  function finishBeliefSwap() {
+    /* Clip over (or unrecoverable): land past the film's YES beat
+       and resume, on the window captured at activation. */
+    var win = beliefSwap.win || beliefWindow();
+    if (!win) { beliefSwap.active = false; return; }
+    beliefSwap.finishing = true;
+    stopBeliefSwapClip();
+    beliefSwap.active = false;
+    beliefSwap.done = true;
+    beliefSwap.finishing = false;
+    try {
+      if (video && video.currentTime < win.resumeAt) {
+        /* The seek guard clamps any seek past its watermark back to
+           the watermark, and the watermark here is still startAt —
+           raise it to the landing point first (the S07 glitch fix's
+           pattern, shared with finishRecapSwap). */
+        var g = activeSeek();
+        if (g) { if (g.max < win.resumeAt) g.max = win.resumeAt; g.lastCT = win.resumeAt; }
+        video.currentTime = win.resumeAt;
+      }
+    } catch (e) { /* shim */ }
+    playVideo();
+  }
+  function abortBeliefSwap() {
+    /* The clip was stopped from outside (viewer intent) while the
+       film is already playing: the film's own beat owns the moment;
+       never re-fire. */
+    stopBeliefSwapClip();
+    beliefSwap.active = false;
+    beliefSwap.done = true;
+  }
+  function cancelBeliefSwap() {
+    /* Section changed under the swap: stop the clip, drop the hold.
+       The incoming section's own load path owns playback from here. */
+    stopBeliefSwapClip();
+    beliefSwap.active = false;
+    beliefSwap.done = false;
+    beliefSwap.clipPlayed = false;
+    beliefSwap.lineKey = null;
+    beliefSwap.win = null;
+  }
+  function playBeliefSwapClip(line) {
+    /* AUDIO FOCUS: take the audio from every other auxiliary voice. */
+    stopNarration();
+    stopSpokenAudio();
+    stopDreamChain();
+    stopBeliefSwapClip();
+    var token = ++beliefToken;
+    var called = false;
+    function finishOnce() {
+      if (called || token !== beliefToken) return;
+      called = true;
+      finishBeliefSwap();
+    }
+    beliefSwap.clipPlayed = true;
+    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    try {
+      var a = new window.Audio(line.src);
+      beliefAudio = a;
+      var startedAt = Date.now();
+      /* Duration-aware watchdog (the recapSwap pattern, sized for a
+         ~5s clip): real duration + 2.5s of grace once known, a 30s
+         absolute cap behind it. finishOnce pauses the clip first
+         (inside finishBeliefSwap's stop), so the watchdog can
+         shorten the hold but can never overlap the resumed film. */
+      var tick = function () {
+        if (called || token !== beliefToken) return;
+        if (a.ended) { finishOnce(); return; }
+        var elapsed = Date.now() - startedAt;
+        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+        if (dur) {
+          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
+        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
+        if (elapsed >= 30000) { finishOnce(); return; }
+        beliefTimer = setTimeout(tick, 250);
+        if (beliefTimer && typeof beliefTimer.unref === "function") beliefTimer.unref();
+      };
+      beliefTimer = setTimeout(tick, 250);
+      if (beliefTimer && typeof beliefTimer.unref === "function") beliefTimer.unref();
+      a.addEventListener("ended", finishOnce);
+      a.addEventListener("error", finishOnce);
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { finishOnce(); });
+    } catch (e) { finishOnce(); }
+  }
+  function syncBeliefSwap() {
+    var cfg = beliefSwapCfg();
+    if (!cfg || !video || !S.manifest) { if (beliefSwap.active) cancelBeliefSwap(); return; }
+    var sec = currentSection();
+    if (!sec || sec.id !== (cfg.section || "s07")) { if (beliefSwap.active) cancelBeliefSwap(); return; }
+    var win = beliefSwap.win || beliefWindow();
+    if (!win) return;
+    var ct = video.currentTime;
+    if (beliefSwap.active) {
+      if (ct < win.startAt - 0.5 || ct >= win.resumeAt) {
+        /* The playhead left the window while the clip held the film
+           (a viewer seek): the seek owns the moment — stop the clip,
+           stand down, and leave playback as the viewer set it (a
+           paused film resumes: the hold was ours, not theirs). */
+        var wasHeld = !!video.paused;
+        stopBeliefSwapClip();
+        beliefSwap.active = false;
+        beliefSwap.done = true;
+        beliefSwap.win = null;
+        if (wasHeld) playVideo();
+        return;
+      }
+      if (!beliefAudio && !beliefSwap.finishing) {
+        /* The clip died without finishing (an outside stopAuxAudio —
+           a Play tap, a card, a section nav): if the film is playing,
+           its own beat owns the moment; if it is still held, land
+           the designed resume rather than sit in silence. */
+        if (video.paused) finishBeliefSwap(); else abortBeliefSwap();
+      }
+      return;
+    }
+    if (beliefSwap.done) {
+      if (ct < win.startAt - 1) { beliefSwap.done = false; beliefSwap.win = null; } // scrubbed back: re-arm
+      return;
+    }
+    if (ct >= win.resumeAt) { beliefSwap.done = true; return; } // window passed (seek, or the yes path playing through)
+    if (ct >= win.startAt && !video.paused) {
+      var line = beliefLine();
+      if (!line) return; // yes_i_do (or no line banked): the film's own beat is the right one
+      beliefSwap.win = win;
+      beliefSwap.lineKey = beliefLineKey();
+      beliefSwap.active = true;
+      try { video.pause(); } catch (e) { /* shim */ }
+      playIntent = false;
+      try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
+      playBeliefSwapClip(line);
     }
   }
 
@@ -8979,7 +9188,7 @@
     buildAcro();
     buildDemo();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); syncHookTieback(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); syncBeliefSwap(); syncHookTieback(); requestAnimationFrame(chipLoop); };
     var signpostEl = $("signpost");
     if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
@@ -9476,6 +9685,15 @@
       };
     },
     /* I-00 hook (7 Dec 2026): read-only views for tests + debugging. */
+    /* I-01 belief swap (15 Dec 2026): read-only view for tests. */
+    beliefState: function () {
+      return {
+        configured: !!beliefSwapCfg(),
+        active: beliefSwap.active, done: beliefSwap.done,
+        clipPlayed: beliefSwap.clipPlayed, lineKey: beliefSwap.lineKey,
+        audioSrc: beliefAudio ? beliefAudio.src : null
+      };
+    },
     hookState: function () {
       var stage = $("hook-stage");
       var cap = $("tieback-caption");
