@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B94 (15 Dec 2026): Spanish Section 7 v8 — manifest pointer only (sections[6].fileES: es/s07-v7-20261213.mp4 -> es/s07-v8-20261214.mp4). Fixes Kevin Conover's two catches on the live v7 (his 14 Dec email): English burned into the ~4:00-4:24 passage before The Choice (the 'IT COMES DOWN TO ONE CHOICE.' card, the 'CONTINUE SELLING YOUR DAYS FOR PAYCHECKS.' and 'TAKE YOUR POWER BACK.' bands, the $100 exchange animation, and the doubled 'LET THE FINANCIAL MATRIX SIPHON AWAY YOUR VALUE.' line) and a single RED PILL frame at ~4:17 (frame 7706). All rebuilt from the film's decided Spanish wording; audio bit-identical to v7 (stream-copied, zero spoken changes). The rebuilt choice card reads 'UNA SOLA ELECCIÓN' per the film's own Spanish line of record; the player's Spanish fork string elsewhere uses 'decisión' — flagged to Kevin for a ruling. EN/CA files, fork timings, B91 beliefSwap, B92 s06 portrait geometry and the B93 watchdog patch are untouched. Rollback: B93 (be4cbb8).",
+  "buildNote": "B95 (15 Dec 2026): Section 1 — the 5,000-year flip counter is LIVE in all four variants (manifest pointers only: sections[0] file/fileCA/fileES/filePortrait). Rob approved mock v3 verbatim ('This is perfect. Ship it', 15 Dec 2026). The counter is baked into the Section 1 films: it fades in at the pyramids dissolve at 5,000 YEARS AGO, ticks 4,000 / 3,000 / 2,000 / 1,000 slaved to the film's background changes (the leftover tick subdivided per Rob's fit-it-in ruling), lands on 250 YEARS AGO exactly on the founders' first frame, and fades out over the founders scene's final 0.4 s — gone on the first horse-and-buggy frame, never returns. Every variant was re-measured on its own picture beats (portrait, Canada and Spanish timings differ from EN landscape). The Spanish counter reads HACE 5.000 AÑOS -> HACE 250 AÑOS (Spanish thousands separator), flagged to Kevin Conover for his ruling as Spanish reviewer. Audio is stream-copied bit-identical in every variant; no other picture changes. New files: s01-counter-20261215.mp4 (EN landscape), portrait/s01-portrait-counter-20261215.mp4, s01-ca-counter-20261215.mp4, es/s01-counter-20261215.mp4. player.js untouched; B91 beliefSwap, B92 s06 portrait geometry, B93 watchdog patch and B94 ES S07 v8 untouched. Rollback: B94 (7508e5a).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7743,10 +7743,10 @@ window.PLAYER_MANIFEST = {
       "title": "Segment 1 — The American Dream",
       "titleCA": "Segment 1 — The North American Dream",
       "titleES": "Segmento 1 — El sueño norteamericano",
-      "file": "s01-b88-20261214.mp4",
-      "fileCA": "s01-v5-ca.mp4",
-      "fileES": "es/s01-v5-20261209.mp4",
-      "filePortrait": "portrait/s01-portrait-b88-20261214.mp4",
+      "file": "s01-counter-20261215.mp4",
+      "fileCA": "s01-ca-counter-20261215.mp4",
+      "fileES": "es/s01-counter-20261215.mp4",
+      "filePortrait": "portrait/s01-portrait-counter-20261215.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
         {
