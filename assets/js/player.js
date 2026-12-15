@@ -8777,6 +8777,21 @@
       playNarration(leadFaqUrl);
     }
   }
+  /* B89 per-entry FAQ share links (14 Dec 2026): ?faq=<entry-id>
+     (e.g. ?faq=d5) opens the library and goes straight into that
+     entry's video through openFaqEntry — the exact handler a menu
+     tap uses, so watch tracking, the seek guard, the get-started
+     door and the back path (closeFaqEntry -> library) behave as if
+     the viewer tapped through. Returns false for "1", an absent
+     value, or an unknown id: the caller has already opened the
+     plain library, which is the fallback — never an error screen. */
+  function openFaqDeepLink() {
+    var id = params.get("faq");
+    if (!id || id === "1") return false;
+    if (!faqEntryById(id)) return false;
+    openFaqEntry(id);
+    return true;
+  }
   function openFaqEntry(id) {
     var e = faqEntryById(id);
     if (!e) return;
@@ -9382,12 +9397,19 @@
       faqDoorSession = true;
       openFaq();
       ltEvent("faq_opened", { via: "faq_link" });
+      // B89: a sponsor door may also name one entry (?faq=<id>) —
+      // land in that video, same deep link as the public share form.
+      openFaqDeepLink();
     }
     // Direct FAQ door for testing (28 Nov 2026, Rob's request): ?faq=1
     // lands straight on the FAQ library instead of the start screen.
     // Normal prospect links never carry the parameter, so the standard
     // flow (film -> fork -> blue -> GO DEEPER) is unchanged.
     else if (params.get("faq") === "1") openFaq();
+    // B89 per-entry share links: any other ?faq value opens the
+    // library, then openFaqDeepLink routes a known entry id into
+    // its video; an unknown id stays on the plain library.
+    else if (params.get("faq") !== null) { openFaq(); openFaqDeepLink(); }
   }
 
   /* Test/automation hook — drives the exact same handlers the buttons call. */
