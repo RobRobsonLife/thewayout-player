@@ -3450,8 +3450,15 @@
     wdLastCT = ct;
     wdStallTicks++;
     // Stalled inside the trigger window: 'ended' may never arrive after a
-    // stalled tail, so deliver the boundary outcome directly.
-    if (dur - ct <= 1.5 && wdStallTicks >= 2) { wdStallTicks = 0; onEnded(); return; }
+    // stalled tail, so deliver the boundary outcome directly. B93
+    // (15 Dec 2026): the window is the last 0.3s and needs 3 stall ticks,
+    // not 1.5s and 2 — the old window could deliver the end while a
+    // section's closing words were still playing (Rob's live catch:
+    // Chris Brady's Section 7 benediction cut mid-sentence on a tail
+    // stall). The benediction's last word decays ~0.5s before the EN
+    // file's end (~1.0s ES, ~0.4s CA), so a 0.3s window keeps the early
+    // fire inside the final music tail of every variant, after speech.
+    if (dur - ct <= 0.3 && wdStallTicks >= 3) { wdStallTicks = 0; onEnded(); return; }
     // Mid-section stall: nudge play once, reload the section media once
     // (restoring position), then keep nudging — never a silent dead-end.
     if (wdStallTicks >= 4) {
