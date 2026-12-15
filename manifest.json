@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B91 (15 Dec 2026): Section 7 belief-answer swap — player.js + this note only. The s07 film recap told every viewer 'You said yes. You were right.' (film-local 7.68-9.72) whatever their I-01 answer was, and the same for viewers who never answered (Randy Robson's catch, verified against the shipped film). New personalization.beliefSwap: for not_anymore and no-answer viewers the player pauses at 7.50 holding the belief-question card — before the 'YOU SAID YES.' card lands — plays the path's approved alternate Aria line (verbatim excerpts of the approved end-screen alternate lines L91/L92; four new clips under assets/audio/ and assets/audio/es-cards/), then seeks to 9.87 and resumes. yes_i_do plays the film untouched. Spanish uses the Kevin-approved Spanish L91/L92 excerpts with its own window (6.80/8.78) — the ES film speaks the beat earlier and carries it as a subtitle. Canada plays the EN audio and the EN window. B90's s06 portrait chip stopgap is untouched. No media changes, no other manifest changes. Rollback: B90 (72c371c9).",
+  "buildNote": "B92 (15 Dec 2026): Section 6 portrait name chips, the full fix — player.js + manifest.json + manifest-fallback.js. The s06 phone-demo name beats and the Activity header window now carry portrait-measured geometry (listChipsP/contactChipsP/welcomeChipsP factories + the maria-activity-p manifest window, frame-measured on the 1080x1920 portrait master and composite-fitted), selected by the aspect of the file playing (chipAspectNow, B90): portrait viewers see their own and their inviter's names in the demo, covering the baked Maria/Rob slots exactly. Landscape beats and geometry unchanged; the B91 belief-answer swap is untouched. Verified in headless drives at every demo beat in both orientations, short and long names. Rollback: B91.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16524,6 +16524,27 @@
               "fs": 4.2,
               "weight": 800,
               "pad": 0.3,
+              "maxChars": 7,
+              "textFrom": "viewerFirstName"
+            }
+          ]
+        },
+        {
+          "id": "maria-activity-p",
+          "aspect": "portrait",
+          "from": 19.7,
+          "to": 28.767,
+          "chips": [
+            {
+              "x": 61.85,
+              "y": 7.73,
+              "w": 27.0,
+              "h": 6.3,
+              "bg": "linear-gradient(180deg, #2566E5 0%, #215EDC 100%)",
+              "color": "#FFFFFF",
+              "fs": 4.69,
+              "weight": 800,
+              "pad": 1.1,
               "maxChars": 7,
               "textFrom": "viewerFirstName"
             }

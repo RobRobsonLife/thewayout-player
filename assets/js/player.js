@@ -1612,6 +1612,58 @@
         C(53.28, 62.36, 8.36, 3.06, I, { bg: "#042253", color: "#C1DDFF", fs: 2.64, weight: 800, font: NFONT, pad: 0.23, cond: "inviter", maxChars: 10 })
       ];
     }
+    /* S06 PORTRAIT DEMO GEOMETRY (15 Dec 2026): the portrait cut's
+       phone demo is a different render — the phone fills the 1080x1920
+       frame — so the landscape-measured chips above land mid-word on
+       it ("MariaRob", "Activity · RobMaria"). The factories below are
+       frame-measured on the portrait film itself (b88 portrait master,
+       grabs at 6.9 / 10.0 / 13.4 / 15.35 / 17.6 / 24.0s, verified by
+       column scans and composite fits; the portrait edit's cut points
+       are identical to landscape: 5.6 / 8.333 / 11.567 / 15.2 / 15.5 /
+       19.7 / 28.767). Baked slots: list row 1 — disc x 155-268,
+       y 613-726; name ink x 308-476, cap y 652-693 (cap 41px).
+       Contact — header name ink x 175-447, cap y 165-227; disc
+       x 409-650, y 507-747, letter cap 127px; name under disc ink
+       x 428-630, cap y 838-883. Welcome — "Maria" ink x 635-862,
+       cap y 992-1049 (cap 57px; a template match puts the slot in
+       Montserrat 800 — "Maria" renders 230px wide at the cap-matched
+       size vs the baked 227px); sender "Rob" ink x 655-741, cap
+       y 1206-1241, ascender top y 1204, line colour median #B6D2FB.
+       Activity header — "Maria" ink x 680-937, cap y 178-241
+       (manifest window maria-activity-p). Backgrounds are the slots'
+       own sampled colours (list/page #EFF0F3, contact header
+       gradient #2768E7 -> #2462E0, disc fill #2D71EF, welcome navy
+       #032153). Font sizes are set off the baked cap heights;
+       baselines are placed with the same flex-centre math as the
+       landscape pass. Beats built from these factories carry
+       aspect:"portrait" and paint only while the portrait file
+       plays (chipAspectNow, B90). */
+    function listChipsP(narrow) {
+      return [
+        C(27.78, 32.67, narrow ? 33.0 : 37.0, 4.6, V, { bg: "#EFF0F3", color: "#252D32", fs: 3.07, weight: 600, pad: 0.7, maxChars: 13 }),
+        C(14.35, 31.93, 10.46, 5.89, V.charAt(0), { bg: "#3377F2", fs: 4.43, weight: 700, circle: true, align: "center" })
+      ];
+    }
+    function contactChipsP(name, initial) {
+      return [
+        C(15.56, 7.05, 34.7, 6.25, name, { bg: "linear-gradient(180deg, #2768E7 0%, #2462E0 100%)", fs: 4.61, weight: 800, pad: 0.65, maxChars: 12 }),
+        C(37.87, 26.41, 22.31, 12.5, initial, { bg: "#2D71EF", fs: 9.43, weight: 800, circle: true, align: "center" }),
+        C(35.98, 42.45, 26.0, 4.69, name, { bg: "#EFF0F3", color: "#202932", fs: 3.35, weight: 800, align: "center", maxChars: 14 })
+      ];
+    }
+    function welcomeChipsP() {
+      var NFONT = "'Nunito', 'Montserrat', sans-serif";
+      /* Same shrink compensation as the landscape welcome chip: as
+         maxChars shrinks the font, the box grows downward (top edge
+         pinned above the baked ink tops at y 969) so the painted
+         baseline holds at y 1049 at any name length. */
+      var sc = (V1 && V1.length > 5.7) ? 5.7 / V1.length : 1;
+      var nameH = 7.6 + 3.02 * (1 - sc);
+      return [
+        C(56.67, 49.35, 31.5, nameH, V1, { bg: "#032153", color: "#FFFFFF", fs: 4.24, weight: 800, pad: 2.1, maxChars: 5.7 }),
+        C(59.91, 62.5, 24.0, 2.6, I, { bg: "#032153", color: "#B6D2FB", fs: 2.51, weight: 800, font: NFONT, pad: 0.7, cond: "inviter", maxChars: 10 })
+      ];
+    }
     /* S06 DIAGRAM DOUBLING FIX (6 Dec 2026, Rob's screenshot): the
        v8-v12 film fixes settled the two-team diagram's baked labels as
        FIRST NAMES ONLY (LARRY / MOE / CURLY, italic) and baked ROB at
@@ -1698,6 +1750,11 @@
       { id: "demo-welcome", sec: "s06", from: 11.567, to: 15.2, aspect: "landscape", chips: welcomeChips() },
       { id: "demo-contact-2", sec: "s06", from: 15.2, to: 15.5, aspect: "landscape", chips: contactChips(V, V.charAt(0), "#3278F2", null) },
       { id: "demo-list-2", sec: "s06", from: 15.5, to: 19.7, aspect: "landscape", chips: listChips(true) },
+      { id: "demo-list-1-p", sec: "s06", from: 5.6, to: 8.333, aspect: "portrait", chips: listChipsP() },
+      { id: "demo-contact-1-p", sec: "s06", from: 8.333, to: 11.567, aspect: "portrait", chips: contactChipsP(V, V.charAt(0)) },
+      { id: "demo-welcome-p", sec: "s06", from: 11.567, to: 15.2, aspect: "portrait", chips: welcomeChipsP() },
+      { id: "demo-contact-2-p", sec: "s06", from: 15.2, to: 15.5, aspect: "portrait", chips: contactChipsP(V, V.charAt(0)) },
+      { id: "demo-list-2-p", sec: "s06", from: 15.5, to: 19.7, aspect: "portrait", chips: listChipsP(true) },
       /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
          compression removed the figures-diagram shot (old s06
          21.90-25.81) from the film along with the leverage arithmetic
