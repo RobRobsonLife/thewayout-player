@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B98 (15 Dec 2026): Hotfix on B97 — adds the portraitStageActive() helper to the live player.js. B97's Section 6 taproot fix calls that helper from syncDemo, but it existed only in the staging build (it came with the Section 7 portrait staging work); on live it would have thrown when the taproot scene changed stage. The helper is transplanted verbatim from the staging build, where the B97 fan fix was drive-verified (sender names Randy and Alexander, portrait: zero overlaps, no branch line touching either name). No other change: B97's branch geometry, player.css, films, timings and chips are exactly as shipped in B97. Rollback: restore the B97 player.js, manifest.json and manifest-fallback.js.",
+  "buildNote": "B99 (15 Dec 2026): Section 5 — Orrin Woodward's silent mouth tail is frozen before the cut to Chris Brady in EN landscape, EN portrait and ES (manifest pointers only: sections[4] file/filePortrait/fileES; Section 5 has no fileCA — Canada rides the EN landscape file, so Canada is covered). Rob's catch 15 Dec 2026, watching the staging player (the passage was first thought to be in Section 7; frame measurement proved it is the founders' passage in Section 5): after Orrin says 'people are the asset in the jar' (voice ends 191.58 s EN / 216.68 s ES) his mouth and hands keep moving with no voice for about 0.89 s — Brady is already speaking — until Brady's picture cuts in. Fix, per Rob's direction to stop Orrin's video right after the line and hold him until Chris takes over: only the speaker's picture is frozen. EN (both orientations): Orrin is held on frame 5755, the settled frame as the 'jar' gesture lands, from frame 5756 through 5773; Brady's picture enters unchanged at frame 5774 (192.467 s). ES: the identical 0.89 s tail measured on the ES film — Orrin is held on frame 6508 from 6509 through 6526; Brady's picture enters unchanged at frame 6527 (217.567 s). The baked caption/name swaps keep their original frames (EN 5757, ES 6510 — on Brady's first spoken word); frame counts (6899 / 6899 / 7694), durations and audio are unchanged in every variant (audio stream-copied, streamhash verified identical), so no player timing or overlay moves anywhere. New files: s05-orrinfreeze-20261215.mp4 (EN landscape), portrait/s05-portrait-orrinfreeze-20261215.mp4, es/s05-orrinfreeze-20261215.mp4. player.js untouched. Rollback: restore the previous sections[4] pointers (the media files under the old keys are unchanged in R2).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16403,12 +16403,12 @@
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "titleES": "Paso 3 — Construcción de Riqueza",
-      "file": "s05-b88-20261214.mp4",
-      "fileES": "es/s05-v5-20261209.mp4",
+      "file": "s05-orrinfreeze-20261215.mp4",
+      "fileES": "es/s05-orrinfreeze-20261215.mp4",
       "filmRange": "10:44.4-14:34.4",
       "interactions": [],
       "duration": 229.967,
-      "filePortrait": "portrait/s05-portrait-b88-20261214.mp4"
+      "filePortrait": "portrait/s05-portrait-orrinfreeze-20261215.mp4"
     },
     {
       "id": "s06",
