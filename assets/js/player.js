@@ -1714,6 +1714,35 @@
         C(54.5, 38.6, 13.5, 3.7, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 11 })
       ];
     }
+    /* S06 PORTRAIT DIAGRAM + GO LEADER (15 Dec 2026, Rob): these
+       two beats never had portrait variants, so on the 9:16 cut the
+       landscape boxes painted — the YOU cover sat off the portrait
+       diagram's baked YOU (the viewer's name read through it as
+       "ROBU") and the Go Leader name chip landed on the slide's
+       Team 1 cluster. Rob's ruling: the person's name sits next to
+       the LEADER, not next to the person in their first team.
+       Portrait geometry frame-measured on the staging portrait film
+       (s06-portrait-v3): the diagram's YOU ink spans x 59.91-68.61% /
+       y 49.06-50.52% on the label's own uniform navy #0D1F39, cap
+       ~28px on the 1920 frame — fs 3.0 reproduces the baked label
+       weight at the landscape pass's cap ratio, and the cover box
+       carries the landscape recipe's margins with its text starting
+       at the baked label's own left edge. On the Go Leader slide the
+       leader's head rides top-centre-right (centre x ~70-73% across
+       the slow push-in, right edge <= 78.2%); the chip starts at
+       x 79.5% — beside the leader, clear of the head at every zoom
+       state, above the Team 2 label (top ~32.5%) — in the landscape
+       chip's own style. */
+    function teamCoversP() {
+      return [
+        C(59.3, 48.2, 10.5, 3.2, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
+      ];
+    }
+    function goLeaderChipsP() {
+      return [
+        C(79.5, 27.3, 13.5, 3.7, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 11 })
+      ];
+    }
     function stackChips(which) {
       // B30 (28 Nov 2026): stacking rebuilt in the film — four circles below
       // the viewer (friend + Larry/Moe/Curly Stooge, Stooge names baked in),
@@ -1781,14 +1810,16 @@
          header for the whole shot in the final film (22.7-43.2,
          frame-measured on s06-final). Keeping both let this stale beat
          shadow the manifest window for its first 9 seconds. */
-      { id: "team-2", sec: "s06", from: 65.74, to: 76.267, chips: teamCovers() },
+      { id: "team-2", sec: "s06", from: 65.74, to: 76.267, aspect: "landscape", chips: teamCovers() },
+      { id: "team-2-p", sec: "s06", from: 65.74, to: 76.267, aspect: "portrait", chips: teamCoversP() },
       /* GO LEADER (7 Dec 2026): the team-2 end moves 76.88 -> 76.267
          (the chain picture's last frame) so its cover no longer
          bleeds onto the slide, and this beat carries the viewer's
          name beside the leader figure's head for the slide's whole
          span, 76.267-97.500. [from, to): the two beats abut, so
          exactly one owns every instant. */
-      { id: "go-leader", sec: "s06", from: 76.267, to: 97.5, chips: goLeaderChips() },
+      { id: "go-leader", sec: "s06", from: 76.267, to: 97.5, aspect: "landscape", chips: goLeaderChips() },
+      { id: "go-leader-p", sec: "s06", from: 76.267, to: 97.5, aspect: "portrait", chips: goLeaderChipsP() },
       /* B39 calculator numbers (Rob, 30 Nov 2026): the film's baked
          $63 / $756 is the 2.5%-floor example on typical spending, but
          the close presents it AS the viewer's result ("YOUR NUMBER",
@@ -1888,6 +1919,7 @@
          caption is empty card gradient. Reveal-2 is unchanged. */
       { id: "calc-reveal-1", sec: "s07", from: 9.90, to: 13.30, chips: [
         C(24, 11.0, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
+        C(38.8, 17.5, 22.7, 3.9, "", { bg: "#000A3B", fs: 3.0, dyn: "yourNumberCover" }),
         C(24, 25.5, 52, 31.5, "", { bg: "linear-gradient(180deg, #07204A 0%, #061B3E 100%)", color: "#CD362F", fs: 42, weight: 900, italic: true, align: "center", dyn: "calcMo", fitChars: 4 }),
         C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
         C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
@@ -2244,6 +2276,12 @@
       if (dc.dyn === "beliefAnswer") txt = storedAnswerText("I-01");
       else if (dc.dyn === "lidAnswer") txt = storedAnswerText("I-04");
       else if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
+      /* Skipped path only: a solid cover over the film card's baked
+         "YOUR NUMBER" header — it renders (as a blank navy box in
+         the card's own #000A3B) exactly when the TYPICAL MEMBER
+         label does, so the two headers never stack. On the
+         personal path it resolves empty and never renders. */
+      else if (dc.dyn === "yourNumberCover") txt = typical ? " " : "";
       else if (dc.dyn === "skipNote") txt = typical ? "YOU SKIPPED THE CALCULATOR \u2014 SO HERE'S THE TYPICAL MEMBER'S NUMBER." : "";
       /* On the typical path the number chips quote the $52.80 anchor
          figure itself, to the cent ($52.80 / $633.60): it is a quoted
