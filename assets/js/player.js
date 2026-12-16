@@ -1724,10 +1724,17 @@
        Portrait geometry frame-measured on the staging portrait film
        (s06-portrait-v3): the diagram's YOU ink spans x 59.91-68.61% /
        y 49.06-50.52% on the label's own uniform navy #0D1F39, cap
-       ~28px on the 1920 frame — fs 3.0 reproduces the baked label
-       weight at the landscape pass's cap ratio, and the cover box
-       carries the landscape recipe's margins with its text starting
-       at the baked label's own left edge. On the Go Leader slide the
+       ~28px on the 1920 frame. CORRECTED 16 Dec 2026 (Rob's staging
+       catch: the name read "ROI…"): fs is HEIGHT-relative (1 em =
+       1% of picture height), so fs 3.0 (a 57.6px font on the 1920
+       frame) renders "ROB" ≈140px wide in Montserrat 800 italic —
+       wider than the old 10.5%-of-WIDTH box (113px) — and .nchip's
+       overflow:hidden sliced the final glyph for the whole fan
+       window. fs 2.05 renders the baked ~28px cap; the box is
+       widened to 14.0% (the film right of the label is clean navy
+       past x 76% for the whole window, frame-checked) and maxChars
+       4 makes the shrink engage before a longer name can reach
+       the box edge. On the Go Leader slide the
        leader's head rides top-centre-right (centre x ~70-73% across
        the slow push-in, right edge <= 78.2%); the chip starts at
        x 79.5% — beside the leader, clear of the head at every zoom
@@ -1735,7 +1742,7 @@
        chip's own style. */
     function teamCoversP() {
       return [
-        C(59.3, 48.2, 10.5, 3.2, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
+        C(59.3, 48.2, 14.0, 3.2, V1, { bg: "#0D1F39", fs: 2.05, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 4 })
       ];
     }
     function goLeaderChipsP() {
@@ -1771,18 +1778,22 @@
          straight across the welcome insert it was never designed
          for: Rob's "Maria and Manasseh fighting in every scene"
          and the "little glitch". The welcome insert now carries its
-         own beat (demo-welcome, welcomeChips()). demo-contact-2 is
-         the 0.3s return to the contact page before list 2. Spec and
+         own beat (demo-welcome, welcomeChips()). demo-contact-2 was
+         the 0.3s return to the contact page before list 2 — RETIRED
+         16 Dec 2026 with the screen itself: the film's contact-
+         detail screen is deleted (Rob's ruling), the Welcome and
+         list holds own 15.200-15.500, and no chip paints there.
+         Spec and
          frame map: s06-v6-demo-rebuild-progress.md §7. */
       { id: "demo-list-1", sec: "s06", from: 5.6, to: 8.333, aspect: "landscape", chips: listChips() },
       { id: "demo-contact-1", sec: "s06", from: 8.333, to: 11.567, aspect: "landscape", chips: contactChips(V, V.charAt(0), "#3278F2", null) },
       { id: "demo-welcome", sec: "s06", from: 11.567, to: 15.2, aspect: "landscape", chips: welcomeChips() },
-      { id: "demo-contact-2", sec: "s06", from: 15.2, to: 15.5, aspect: "landscape", chips: contactChips(V, V.charAt(0), "#3278F2", null) },
+      /* demo-contact-2 retired 16 Dec 2026 — see the note above. */
       { id: "demo-list-2", sec: "s06", from: 15.5, to: 19.7, aspect: "landscape", chips: listChips(true) },
       { id: "demo-list-1-p", sec: "s06", from: 5.6, to: 8.333, aspect: "portrait", chips: listChipsP() },
       { id: "demo-contact-1-p", sec: "s06", from: 8.333, to: 11.567, aspect: "portrait", chips: contactChipsP(V, V.charAt(0)) },
       { id: "demo-welcome-p", sec: "s06", from: 11.567, to: 15.2, aspect: "portrait", chips: welcomeChipsP() },
-      { id: "demo-contact-2-p", sec: "s06", from: 15.2, to: 15.5, aspect: "portrait", chips: contactChipsP(V, V.charAt(0)) },
+      /* demo-contact-2-p retired 16 Dec 2026 — see the note above. */
       { id: "demo-list-2-p", sec: "s06", from: 15.5, to: 19.7, aspect: "portrait", chips: listChipsP(true) },
       /* Cut D (1 Dec 2026): the demo-figures beat is GONE — the B12
          compression removed the figures-diagram shot (old s06

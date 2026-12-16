@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B99 (15 Dec 2026): Section 6 portrait name placement + Section 7 reveal-1 header cover, transplanted from the staging build where both were drive-verified on Rob's exact route (sequence play from Section 5 into 6, portrait phone viewport, name=Rob, ref=Randy). The team-2 and go-leader beats gain aspect tags and portrait variants (teamCoversP / goLeaderChipsP): on the live 9:16 Section 6 the landscape-measured boxes painted, so the YOU cover missed the portrait diagram's baked YOU label (the viewer's name read through it) and the Go Leader name chip landed on the slide's Team 1 cluster; per Rob's ruling the name now sits beside the leader figure, and the YOU cover is frame-measured on the portrait film. calc-reveal-1 gains the yourNumberCover chip and its dyn branch: on the skipped-calculator path the TYPICAL MEMBER label stacked over the film card's baked YOUR NUMBER header — a solid cover in the card's own navy now blanks the baked header exactly when the typical label shows, and never renders on the personal path. Nothing else changes: no start-gate code (the live player has none), no calc-price timing (already ends at 105.7 live), no films, no CSS. Rollback: restore the B98 player.js, manifest.json and manifest-fallback.js.",
+  "buildNote": "B100 (16 Dec 2026): Section 6 fix package — shipped under Rob's standing rule (16 Dec) that a verified fix goes live immediately in every format it touches. FILMS: all four S06 variants replaced by the captionhold-netfix set (EN landscape s06-captionhold-netfix-20261216.mp4, EN portrait portrait/s06-portrait-captionhold-netfix-20261216.mp4, Canada s06-ca-captionhold-netfix-20261216.mp4, Spanish es/s06-captionhold-netfix-20261216.mp4). One film set carries three fixes: (1) Orrin's quote captions — the first card is deleted and \"BUILD A BIGGER NET.\" now holds the full 54.500-60.233 span (Spanish likewise, its second card held 57.767-63.567); (2) the phone-demo flash — the contact-detail screen that flashed past at 15.200-15.500 is deleted, the Welcome and Contacts-list holds own the freed frames; (3) the net-grid flash at 30.100-30.200 (B96's fix folded back in — the caption-hold rebuild had been cut from pre-B96 sources, so shipping it alone would have regressed B96; the wide icon grid no longer appears and the static icon frame holds through, Spanish at 33.367-33.467). Frame counts and durations unchanged (3243/3243/3291/3430); audio bit-identical in all four (streamhash-verified). PLAYER: (a) the demo-contact-2 / demo-contact-2-p beats are retired — they painted the viewer's name/initial chips over the contact screen the film no longer shows; nothing paints at 15.200-15.500 now (the identical beat removal is drive-verified on the staging build). (b) The portrait taproot-fan name chip is fixed (teamCoversP: fs 3.0 -> 2.05, box 10.5% -> 14.0% wide, maxChars 10 -> 4): the font size is height-relative while the box was width-relative, so on the tall frame the name overflowed the box and .nchip clipped its last letter (Rob's staging catch: \"ROI…\"); the identical geometry was live here. The fix is the staging-verified one (fan chip drive-verified on staging for Rob/Will/Alexander/Christopher); the landscape fan chip was measured in-player with six names and does not clip, so it is unchanged. No start-gate code (the live player has none), no Section 7 changes, no other sections touched. Rollback: restore the B99 player.js, manifest.json and manifest-fallback.js (S06 back to the s06-netfix-20261215 set).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16415,13 +16415,13 @@
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-netfix-20261215.mp4",
-      "fileCA": "s06-ca-netfix-20261215.mp4",
-      "fileES": "es/s06-netfix-20261215.mp4",
+      "file": "s06-captionhold-netfix-20261216.mp4",
+      "fileCA": "s06-ca-captionhold-netfix-20261216.mp4",
+      "fileES": "es/s06-captionhold-netfix-20261216.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
-      "filePortrait": "portrait/s06-portrait-netfix-20261215.mp4"
+      "filePortrait": "portrait/s06-portrait-captionhold-netfix-20261216.mp4"
     },
     {
       "id": "s07",
