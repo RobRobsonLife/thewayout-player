@@ -2683,6 +2683,13 @@
     } catch (e) { /* geometry is best-effort; the scene hides rather than misplace */ }
   }
 
+  function portraitStageActive() {
+    try {
+      var st = document.querySelector ? document.querySelector(".stage") : null;
+      return !!(st && st.classList && st.classList.contains("portrait-film"));
+    } catch (e) { return false; }
+  }
+
   function syncDemo() {
     if (!demoLayerEl || !demoFrameEl || !demoSceneEl) return;
     var stage = "";
