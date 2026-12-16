@@ -268,6 +268,18 @@ body {
 .scene-mover.m1 { left: 66.8%; top: 13.3%; transition-delay: 0s, 0s, 0s; }
 .scene-mover.m2 { left: 66.8%; top: 24.3%; transition-delay: 0s, 0s, 0s; }
 .scene-mover.m3 { left: 66.8%; top: 35.3%; transition-delay: 0s, 0s, 0s; }
+/* Portrait fan re-seat (15 Dec 2026): mover tops put their centers at
+   32.5/38/43.5% of frame height — below the inviter's name, above the
+   viewer's name, for any name length. The s3/s4 chain rules below carry
+   equal specificity and come later in this file, so the move into the
+   chain is unchanged. */
+.scene.pf .scene-mover.m1 { top: 30.7%; }
+.scene.pf .scene-mover.m2 { top: 36.2%; }
+.scene.pf .scene-mover.m3 { top: 41.7%; }
+.scene-lines .brp { stroke: #8FB8F5; stroke-width: 5; opacity: 0; transition: opacity .5s ease; display: none; }
+.scene.pf .scene-lines .br { display: none; }
+.scene.pf .scene-lines .brp { display: block; }
+.scene.pf.s2 .scene-lines .brp, .scene.pf.s3 .scene-lines .brp { opacity: .8; }
 .scene.s2 .scene-mover, .scene.s3 .scene-mover, .scene.s4 .scene-mover { opacity: 1; }
 .scene.s3 .scene-mover.m1, .scene.s4 .scene-mover.m1 { left: 41.8%; top: 58.8%; transition-delay: 0s, 0s, 0s; }
 .scene.s3 .scene-mover.m2, .scene.s4 .scene-mover.m2 { left: 41.8%; top: 70.3%; transition-delay: .18s, .18s, 0s; }

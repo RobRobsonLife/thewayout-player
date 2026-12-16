@@ -2617,6 +2617,19 @@
         ln.setAttribute("class", "br");
         svg.appendChild(ln);
       });
+      /* Portrait fan (15 Dec 2026): in the tall frame the middle branch
+         row IS the inviter's label row — Moe's node sat on the sender's
+         name and the diagonals crossed it. The .brp set runs from the
+         same junction (795,270 — below the portrait label band) down to
+         the re-seated portrait mover centers; CSS shows .brp and hides
+         .br only while the scene carries .pf. */
+      [293, 342, 392].forEach(function (yy) {
+        var ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", "795"); ln.setAttribute("y1", "270");
+        ln.setAttribute("x2", "1069"); ln.setAttribute("y2", String(yy));
+        ln.setAttribute("class", "brp");
+        svg.appendChild(ln);
+      });
       scene.appendChild(svg);
     }
     var centers = [7, 18.5, 30, 41.5, 53, 64.5, 76, 87.5];
@@ -2682,7 +2695,7 @@
     demoStateKey = stage;
     demoLayerEl.hidden = !stage;
     if (stage) {
-      demoSceneEl.className = "scene " + stage;
+      demoSceneEl.className = "scene " + stage + (portraitStageActive() ? " pf" : "");
       layoutDemoFrame();
     }
   }
