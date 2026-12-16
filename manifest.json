@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B95 (15 Dec 2026): Section 1 — the 5,000-year flip counter is LIVE in all four variants (manifest pointers only: sections[0] file/fileCA/fileES/filePortrait). Rob approved mock v3 verbatim ('This is perfect. Ship it', 15 Dec 2026). The counter is baked into the Section 1 films: it fades in at the pyramids dissolve at 5,000 YEARS AGO, ticks 4,000 / 3,000 / 2,000 / 1,000 slaved to the film's background changes (the leftover tick subdivided per Rob's fit-it-in ruling), lands on 250 YEARS AGO exactly on the founders' first frame, and fades out over the founders scene's final 0.4 s — gone on the first horse-and-buggy frame, never returns. Every variant was re-measured on its own picture beats (portrait, Canada and Spanish timings differ from EN landscape). The Spanish counter reads HACE 5.000 AÑOS -> HACE 250 AÑOS (Spanish thousands separator), flagged to Kevin Conover for his ruling as Spanish reviewer. Audio is stream-copied bit-identical in every variant; no other picture changes. New files: s01-counter-20261215.mp4 (EN landscape), portrait/s01-portrait-counter-20261215.mp4, s01-ca-counter-20261215.mp4, es/s01-counter-20261215.mp4. player.js untouched; B91 beliefSwap, B92 s06 portrait geometry, B93 watchdog patch and B94 ES S07 v8 untouched. Rollback: B94 (7508e5a).",
+  "buildNote": "B96 (15 Dec 2026): Section 6 — the 3-frame 'net' flash is removed in all four variants (manifest pointers only: sections[5] file/filePortrait/fileES/fileCA). Rob's catch, watching the portrait staging player 15 Dec 2026: a wide network-grid image flashed for 3 frames (0.100 s) immediately before Orrin Woodward's 'We're going to build that team one together' — frames 903-905 (30.100-30.200 s) in EN landscape, EN portrait and CA, frames 1001-1003 (33.367-33.467 s) in ES. The flash frames are replaced by the preceding picture (the static single person icon) held 3 frames longer, per Rob's ruling that a visual that cannot hold for about a good second should not flash — the previous picture holds instead. Frame counts (3243 / 3243 / 3291 / 3430), total durations and audio are unchanged in every variant (audio stream-copied; streamhash verified identical), so no timing shifts anywhere: the B92 Section 6 portrait demo chip geometry and every other chip beat land exactly as before. New files: s06-netfix-20261215.mp4 (EN landscape), portrait/s06-portrait-netfix-20261215.mp4, s06-ca-netfix-20261215.mp4, es/s06-netfix-20261215.mp4. player.js untouched; B91 beliefSwap, B92 s06 portrait geometry, B93 watchdog patch, B94 ES S07 v8 and B95 S01 counter untouched. Rollback: restore the previous sections[5] pointers (media files under the old keys are unchanged in R2).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16415,13 +16415,13 @@
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-b88-20261214.mp4",
-      "fileCA": "s06-v13-ca.mp4",
-      "fileES": "es/s06-v6-20261214.mp4",
+      "file": "s06-netfix-20261215.mp4",
+      "fileCA": "s06-ca-netfix-20261215.mp4",
+      "fileES": "es/s06-netfix-20261215.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
-      "filePortrait": "portrait/s06-portrait-b88-20261214.mp4"
+      "filePortrait": "portrait/s06-portrait-netfix-20261215.mp4"
     },
     {
       "id": "s07",
