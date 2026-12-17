@@ -1685,8 +1685,16 @@
        in the diagram's label style (800 italic, fs 2.9 = the baked
        15px cap height). maxChars 10 shrinks long names to fit the
        wider box instead of clipping at its edge. */
+    /* D9 (16 Dec 2026, Rob's staging catch): the inviter cover
+       removed by the 6 Dec doubling fix is restored, re-measured
+       on the served film — baked ROB ink x 55.0-58.6 / y 24.31-
+       26.25 on the seat's own band #03183B (the YOU seat's band
+       below is #0D1F39). Without it the top of the chain read the
+       baked placeholder "ROB" for every viewer; the top seat is
+       the INVITER (B28 design), the YOU seat is the viewer. */
     function teamCovers() {
       return [
+        C(53.9, 23.4, 12.0, 3.7, I, { bg: "#03183B", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, cond: "inviter", maxChars: 10 }),
         C(53.9, 48.3, 12.0, 3.7, V1, { bg: "#0D1F39", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
       ];
     }
@@ -1742,6 +1750,7 @@
        chip's own style. */
     function teamCoversP() {
       return [
+        C(59.1, 28.6, 14.0, 3.2, I, { bg: "#03183B", fs: 2.05, weight: 800, italic: true, upper: true, pad: 0.4, cond: "inviter", maxChars: 4 }),
         C(59.3, 48.2, 14.0, 3.2, V1, { bg: "#0D1F39", fs: 2.05, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 4 })
       ];
     }
