@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B101 (16 Dec 2026): D9 name-seat fix — player only, no film or pointer changes. In the Section 6 two-team diagram (beat team-2, 65.74-76.267) the film bakes \"ROB\" in the inviter seat (top of the chain) and \"YOU\"/\"TÚ\" in the viewer seat; the player is designed to cover both with the real names (B28 design), but the 6 Dec diagram-doubling fix had removed the inviter cover from teamCovers() / teamCoversP() entirely, so the top seat read the baked placeholder \"ROB\" for every viewer (Rob's staging catch, 16 Dec: with ?name=Rob&ref=Randy both seats read ROB). The inviter cover is restored in both factories, re-measured on the served captionhold films (landscape ROB ink x 55.0-58.6 / y 24.31-26.25; portrait x 59.72-68.80 / y 29.43-30.94; the seat's own band #03183B — the YOU seat's band is #0D1F39), geometry mirroring the YOU cover in the same factory, cond \"inviter\" so a link with no ref keeps the baked label as designed. The patched factories are byte-identical to the staging-verified build (drive-verified on staging: portrait + landscape, Rob/Randy and Maria/James pairs); one shared player, so the same fix covers the Canada and Spanish playback of the diagram (the ES film's viewer seat bakes \"TÚ\", the inviter seat \"ROB\" — same cover behaviour). Shipped under Rob's standing rule (16 Dec): verified fixes go live immediately in every format they touch; the Section 7 portrait release gate is unaffected. Rollback: restore the B100 player.js, manifest.json and manifest-fallback.js.",
+  "buildNote": "B101 (16 Dec 2026): D9 name-seat fix — player only, no film or pointer changes. In the Section 6 two-team diagram (beat team-2, 65.74-76.267) the film bakes \"ROB\" in the inviter seat (top of the chain) and \"YOU\"/\"TÚ\" in the viewer seat; the player is designed to cover both with the real names (B28 design), but the 6 Dec diagram-doubling fix had removed the inviter cover from teamCovers() / teamCoversP() entirely, so the top seat read the baked placeholder \"ROB\" for every viewer (Rob's staging catch, 16 Dec: with ?name=Rob&ref=Randy both seats read ROB). The inviter cover is restored in both factories, re-measured on the served captionhold films (landscape ROB ink x 55.0-58.6 / y 24.31-26.25; portrait x 59.72-68.80 / y 29.43-30.94; the seat's own band #03183B — the YOU seat's band is #0D1F39), geometry mirroring the YOU cover in the same factory, cond \"inviter\" so a link with no ref keeps the baked label as designed. The patched factories are byte-identical to the staging-verified build (drive-verified on staging: portrait + landscape, Rob/Randy and Maria/James pairs); one shared player, so the same fix covers the Canada and Spanish playback of the diagram (the ES film's viewer seat bakes \"TÚ\", the inviter seat \"ROB\" — same cover behaviour). Shipped under Rob's standing rule (16 Dec): verified fixes go live immediately in every format they touch; the Section 7 portrait release gate is unaffected. Rollback: restore the B100 player.js, manifest.json and manifest-fallback.js. | B102 (16 Dec 2026): D10 fix — Defect A (Orrin silent-mouth span, S6) and Defect B (team-diagram covers late). Films: all four S6 cuts re-issued as the dissolvefix builds (media/s06-dissolvefix-20261216.mp4, media/portrait/s06-portrait-dissolvefix-20261216.mp4, media/s06-ca-dissolvefix-20261216.mp4, media/es/s06-dissolvefix-20261216.mp4): the v3 freeze at the 'just getting started' seam (frames 1626-1634 PT / 1625-1634 LS+CA / 1725-1732 ES) is replaced by an even 0.1-step cross-dissolve into the net shot; durations and audio bit-identical. Player: team-2/team-2-p beats now start at 63.75 (the diagram's first frame, 63.767) instead of 65.74, with fromES 66.92 for the Spanish cut, carried through the chipBeatEls runtime rebuild; the baked ROB/YOU seats are never exposed. Verified on staging (editor's pass + full drive matrix); see DEFECT-REPORT-3.md. Rollback: restore the B101 player.js, manifest.json and manifest-fallback.js and the captionhold film keys.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16415,13 +16415,13 @@ window.PLAYER_MANIFEST = {
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-captionhold-netfix-20261216.mp4",
-      "fileCA": "s06-ca-captionhold-netfix-20261216.mp4",
-      "fileES": "es/s06-captionhold-netfix-20261216.mp4",
+      "file": "s06-dissolvefill-20261216.mp4",
+      "fileCA": "s06-ca-dissolvefill-20261216.mp4",
+      "fileES": "es/s06-dissolvefix-20261216.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
-      "filePortrait": "portrait/s06-portrait-captionhold-netfix-20261216.mp4"
+      "filePortrait": "portrait/s06-portrait-dissolvefill-20261216.mp4"
     },
     {
       "id": "s07",

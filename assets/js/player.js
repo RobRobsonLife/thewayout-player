@@ -1698,6 +1698,25 @@
         C(53.9, 48.3, 12.0, 3.7, V1, { bg: "#0D1F39", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 10 })
       ];
     }
+    /* D10 v3 (16 Dec 2026, DEFECT-REPORT-3B): the Spanish film holds
+       a frozen entrance composite — the two-team diagram under the
+       hand-up caption — from its cut-in at frame 2008 (66.933s)
+       until the settled diagram cuts in at frame 2062 (68.733s).
+       The composite's top seat is the ENTRANCE seat: baked ROB ink
+       x 54.38-57.73% / y 27.78-29.58% (frame-measured on the served
+       ES film), on the same #03183B band as the settled seat. The
+       entrance window therefore gets its own inviter cover, built
+       like the settled one (same box size and style; the box is the
+       settled box's construction shifted onto the entrance ink:
+       ink centre 56.06 / 28.68, box x = centre - 2.9, y = centre
+       - 1.88). The lower seat gets NO cover in this window: the
+       caption line crosses it and the baked TU sits behind the
+       caption bar — a cover there would eat the caption's "UNA". */
+    function teamCoverESX() {
+      return [
+        C(53.2, 26.8, 12.0, 3.7, I, { bg: "#03183B", fs: 2.9, weight: 800, italic: true, upper: true, pad: 0.4, cond: "inviter", maxChars: 10 })
+      ];
+    }
     /* GO LEADER NAME CHIP (7 Dec 2026, Rob): Rob caught the team-2
        cover bleeding 0.61s onto the Go Leader slide (the slide cuts
        in at 76.267; the beat ran to 76.88), painting the viewer's
@@ -1830,8 +1849,38 @@
          header for the whole shot in the final film (22.7-43.2,
          frame-measured on s06-final). Keeping both let this stale beat
          shadow the manifest window for its first 9 seconds. */
-      { id: "team-2", sec: "s06", from: 65.74, to: 76.267, aspect: "landscape", chips: teamCovers() },
-      { id: "team-2-p", sec: "s06", from: 65.74, to: 76.267, aspect: "portrait", chips: teamCoversP() },
+      /* D10 (16 Dec 2026, Rob's staging catch): the two-team diagram
+         is ON SCREEN from frame 1913 (63.767s) — the 14 Dec film fix
+         fills 1913-1963 with the diagram ahead of the shot proper —
+         but these beats started at 65.74, so the film's baked seats
+         (ROB over YOU) sat exposed for ~2s on every playthrough
+         before the covers landed ("it fixes itself but it still
+         wasn't right"). The beats now start a hair before the
+         diagram's first frame, so the covers are seated as the
+         picture arrives; the D2 frame-presented gate judges them
+         against the same start. The Spanish cut reaches the diagram
+         at frame 2008 (66.933s), so the landscape beat carries
+         fromES 66.92 and Spanish links see no early covers. */
+      /* D10 v3 (16 Dec 2026, DEFECT-REPORT-3B): two corrections to
+         the D10 note above. (1) The fill frames 1913-1964 are an
+         ENTRANCE composition — their baked labels sit ~3.4% below
+         the settled seats — so in EN/CA/PT the dissolvefill films
+         now fill 1913-1964 with the settled frame 1965 itself, and
+         the covers below own the settled diagram from its first
+         frame, exactly as D10 intended. (2) The Spanish film's
+         frames 2008-2061 are a frozen entrance composite UNDER the
+         hand-up caption, which stays live until the settled diagram
+         cuts in at frame 2062 (68.733s); it cannot be filled without
+         killing the caption early. So on Spanish links the entrance
+         window is owned by team-2-esx (authored first — syncChips
+         takes the first matching beat — and matching ONLY on
+         Spanish links, via fromES/toES), carrying the entrance-seat
+         inviter cover alone; team-2's Spanish start moves to the
+         settled cut (fromES 68.71), where both settled covers land
+         together on the settled seats, clear of the caption. */
+      { id: "team-2-esx", sec: "s06", from: 9999, fromES: 66.92, to: 9999.9, toES: 68.71, aspect: "landscape", chips: teamCoverESX() },
+      { id: "team-2", sec: "s06", from: 63.75, fromES: 68.71, to: 76.267, aspect: "landscape", chips: teamCovers() },
+      { id: "team-2-p", sec: "s06", from: 63.75, to: 76.267, aspect: "portrait", chips: teamCoversP() },
       /* GO LEADER (7 Dec 2026): the team-2 end moves 76.88 -> 76.267
          (the chain picture's last frame) so its cover no longer
          bleeds onto the slide, and this beat carries the viewer's
@@ -2211,7 +2260,7 @@
       }
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, to: b.to, aspect: b.aspect || null, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, fromES: (typeof b.fromES === "number") ? b.fromES : null, to: b.to, toES: (typeof b.toES === "number") ? b.toES : null, aspect: b.aspect || null, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
       }
     });
     /* Item 14: board state is known by chip-build time on a fresh
@@ -2462,7 +2511,7 @@
 
   function syncChips() {
     if (!chipLayerEl || !chipFrameEl) return;
-    var active = null;
+    var active = null, activeFrom = 0;
     var sp = $("screen-player");
     if (sp && !sp.hidden && $("overlay").hidden && !S.finished && video && S.manifest) {
       var sec = currentSection();
@@ -2474,7 +2523,18 @@
              cleanly at their shared boundary — with <= the outgoing
              beat double-drew one rAF tick over the incoming picture,
              one of the visible flicker sources (6 Dec 2026). */
-          if (b.sec === sec.id && t >= b.from && t < b.to) {
+          /* D10 (16 Dec 2026): a beat may carry a Spanish start
+             (fromES) — the ES cut's own timing for the same picture,
+             the beat-level analogue of the interactions' timingES.
+             On Spanish links fromES governs the start; every other
+             link keeps from, byte-identical in behaviour. */
+          var bf = (langES() && typeof b.fromES === "number") ? b.fromES : b.from;
+          /* D10 v3 (16 Dec 2026): a beat may also carry a Spanish end
+             (toES) — the ES entrance-cover beat ends when the Spanish
+             film cuts to the settled diagram. Every other link keeps
+             to, byte-identical in behaviour. */
+          var bt = (langES() && typeof b.toES === "number") ? b.toES : b.to;
+          if (b.sec === sec.id && t >= bf && t < bt) {
             /* Aspect gate (15 Dec 2026): a beat measured for one
                aspect never paints on the other aspect's file. */
             if (b.aspect && b.aspect !== playingAspect()) continue;
@@ -2482,7 +2542,7 @@
             if (b.pickList && !refreshPickBeat(b)) continue;
             if (b.collageList && !refreshCollageBeat(b)) continue;
             if (b.flashSubs && !refreshFlashBeat(b, t)) continue;
-            active = b; break;
+            active = b; activeFrom = bf; break;
           }
         }
       }
