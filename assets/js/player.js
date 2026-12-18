@@ -95,6 +95,18 @@
      library for a door arrival; see the boot tail and renderFaq. */
   var faqDoorEntry = params.get("view") === "faq" && !!ltToken;
 
+  /* STAGING-ONLY deep link (15 Dec 2026, Rob's section reviews): the
+     target of a ?section=N link, N counted the way a viewer counts
+     (Section 7 -> 7). -1 when the parameter is absent or out of range.
+     Resolved lazily at boot-tail time because the range check needs
+     the loaded manifest. This door exists only in the staging build;
+     the live player does not carry it. */
+  function sectionDoorIndex() {
+    var n = parseInt(params.get("section") || "", 10);
+    if (!n || !S.manifest || !S.manifest.sections) return -1;
+    return (n >= 1 && n <= S.manifest.sections.length) ? n - 1 : -1;
+  }
+
   /* Display form of the inviter ref. The ref VALUE stays the member slug
    * (e.g. "Rob-Robson") everywhere it is used in URLs, event payloads and
    * storage; only text rendered for the viewer de-hyphenates it
@@ -648,10 +660,35 @@
    * stranded out of fullscreen. */
   var fsCardExit = false;
   var fsRestoreArmed = false;
+  /* S07 V5 (15 Dec 2026): pseudo-fullscreen. Where element fullscreen
+     is unavailable or refused (iPhone Safari above all), the player
+     container itself expands to fill the visible viewport instead of
+     handing the bare <video> to the iOS native player — the native
+     player shows the film WITHOUT the player's overlay layer, so the
+     personalized figures vanished in fullscreen and returned on exit
+     (Rob's catch on the Section 7 portrait watch). The native video
+     fullscreen path is never entered now; every overlay (dyn figures,
+     pick cards, chips) stays on screen in fullscreen exactly as
+     inline. fsSetPseudo keeps the button label and the chip frame in
+     step with the container's new box. */
+  var fsPseudo = false;
+  function fsSetPseudo(on) {
+    var container = $("screen-player");
+    fsPseudo = !!on;
+    if (container && container.classList) {
+      if (on) container.classList.add("pseudo-fs");
+      else container.classList.remove("pseudo-fs");
+    }
+    var b = $("btn-fullscreen");
+    if (b) b.textContent = fsIsActive() ? "⛶ Exit full screen" : "⛶ Full screen";
+    try { window.dispatchEvent(new Event("resize")); } catch (e) { /* shim */ }
+    layoutChipFrame();
+  }
   function fsIsActive() {
     try {
+      if (fsPseudo) return true;
       if (document.fullscreenElement || document.webkitFullscreenElement) return true;
-      if (video && video.webkitDisplayingFullscreen) return true;  // iPhone native
+      if (video && video.webkitDisplayingFullscreen) return true;  // iPhone native (legacy state only — never entered now)
     } catch (e) { /* shim */ }
     return false;
   }
@@ -659,6 +696,9 @@
     if (!fsIsActive()) return;
     fsCardExit = true;
     try {
+      /* S07 V5: pseudo-fullscreen exits by collapsing the container;
+         the card is in the same DOM, so it presents immediately. */
+      if (fsPseudo) { fsSetPseudo(false); return; }
       /* B54 (2 Dec 2026): iPhone native video fullscreen — the ONLY
          exit is the video element's own webkitExitFullscreen. iPhone
          Safari has no document.exitFullscreen / webkitExitFullscreen
@@ -685,12 +725,17 @@
     try {
       if (container && container.requestFullscreen) {
         var rp = container.requestFullscreen();
-        if (rp && rp.catch) rp.catch(function () { fsCardExit = true; fsArmGestureRestore(); });
+        /* S07 V5: a refused element-fullscreen request falls back to
+           the pseudo-fullscreen container — never to the native video
+           player (which drops the overlay layer). */
+        if (rp && rp.catch) rp.catch(function () { fsSetPseudo(true); });
         return true;
       }
       if (container && container.webkitRequestFullscreen) { container.webkitRequestFullscreen(); return true; }
-      if (video && video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); return true; }
-    } catch (e) { /* fall through to the gesture retry */ }
+    } catch (e) { /* fall through to pseudo-fullscreen */ }
+    /* No element fullscreen (iPhone): expand the container itself so
+       the film AND its overlays stay on screen together. */
+    if (container) { fsSetPseudo(true); return true; }
     return false;
   }
   function fsArmGestureRestore() {
@@ -1326,6 +1371,18 @@
     var ov = $("overlay");
     if (ov && !ov.hidden) return;
     if (S.pendingInteraction) return; // B41: pending card owns the flow
+    /* Wedge fix (15 Dec 2026): while a standby start gate holds the
+       INCOMING section, the visible element still holds the OUTGOING
+       film — a plain seek from here rewinds a detached element and
+       strands the session behind the gate (Rob's rewind at the
+       S6->S7 boundary). Viewer intent wins: cancel the gate and
+       re-enter the outgoing section 15s before its end through the
+       normal jump machinery. */
+    if (gateHold && gateHold.mode === "standby" && gateHold.idx === S.sectionIndex) {
+      var backIdx = gateHold.idx - 1;
+      clearGate(); unfreezeLayers(); hideSpinner();
+      if (backIdx >= 0) { jumpToSection(backIdx, 15); return; }
+    }
     var t = video.currentTime || 0;
     if (t >= 15) {
       try { video.currentTime = t - 15; } catch (e) { /* shim */ }
@@ -1348,6 +1405,11 @@
      owner's note instead of looking broken. */
   function forward15() {
     if (!video || !activeSeek()) return;
+    /* Wedge fix: a forward tap while a start gate holds this
+       section is the viewer asking to start — route it to
+       playVideo(), whose gate path releases a ready gate or keeps
+       the honest wait. Never seek the element the gate owns. */
+    if (gateHold && gateHold.idx === S.sectionIndex) { playVideo(); return; }
     var target = seekUnlocked
       ? (video.duration ? Math.min(video.currentTime + 15, video.duration) : video.currentTime + 15)
       : Math.min(video.currentTime + 15, activeSeek().max);
@@ -1444,11 +1506,89 @@
     if (langES() || countryCA()) return null;
     return portraitViewport() ? sec.filePortrait : null;
   }
+
+  /* ---------------- s07 variant films (staging, 17 Dec 2026) ----
+     Personalization by FILE SELECTION, replacing the runtime
+     clip-swap recap (belief swap / low-numbers swap / average skip
+     / hook tie-back). The swap architecture failed repeatedly on
+     real iOS Safari — three runtime systems (the swap state
+     machines, the average-skip seek, the picture-presence ladder)
+     took turns pausing and seeking one playhead inside the recap,
+     and a deep-linked session whose stored answers never restored
+     ran the no-answer omission into the same machinery. The staging
+     manifest's s07 section carries a variantsPortrait table:
+     complete portrait films with the recap baked in, one per
+     answer combination (belief Y/N/A x numbers L/S/H; the
+     skipped-calculator path shares the S film and differs only in
+     its painted chips). mediaUrl resolves the variant file BEFORE
+     the section starts and latches the descriptor; while a variant
+     is latched for the playing section, the four swap syncs stand
+     down, the swap-clip preloads are skipped, s07 chip beats run
+     on translated windows (s07BeatShift), and the fork timing
+     translates by the same offsets. No mid-playback element swaps
+     remain in the recap path. Landscape / ES / CA never enter
+     here: the table is read only on the portrait-file branch. */
+  var s07Variant = null; // { key, dB, dN, file } latched at mediaUrl time
+  function s07VariantFor(sec) {
+    if (!sec || sec.id !== "s07" || !sec.variantsPortrait) return null;
+    if (langES() || countryCA()) return null;
+    if (!portraitViewport()) return null;
+    var vt = sec.variantsPortrait;
+    var bv = storedAnswerValue("I-01");
+    var belief = "A";
+    if (bv && bv.option === "not_anymore") belief = "N";
+    else if (bv && bv.option === "yes_i_do") belief = "Y";
+    var mo = calcResultMonthly();
+    var num;
+    if (mo == null) num = "T";
+    else if (calculatorBranch(mo) === "low") num = "L";
+    else if (mo >= CALC_AVERAGE_MONTHLY) num = "H";
+    else num = "S";
+    var file = vt.files && vt.files[belief + "-" + (num === "T" ? "S" : num)];
+    if (!file) return null;
+    return {
+      key: belief + "-" + num, file: file,
+      dB: (vt.belief && typeof vt.belief[belief] === "number") ? vt.belief[belief] : 0,
+      dN: (vt.numbers && typeof vt.numbers[num] === "number") ? vt.numbers[num] : 0
+    };
+  }
+  function s07Section() {
+    if (!S.manifest || !S.manifest.sections) return null;
+    for (var i = 0; i < S.manifest.sections.length; i++) {
+      if (S.manifest.sections[i].id === "s07") return S.manifest.sections[i];
+    }
+    return null;
+  }
+  function s07VariantEngaged() { return !!s07VariantFor(s07Section()); }
+  function s07VariantActive() {
+    var sec = null;
+    try { sec = currentSection(); } catch (e) { /* boot */ }
+    return !!(s07Variant && sec && sec.id === "s07");
+  }
+  /* Chip-beat window translation for variant films: beats at/after
+     the pick montage (base 29.60) shift by dB + dN; the numbers
+     reveal beats between the two edit regions shift by dB alone.
+     No s07 beats exist inside either edit region, so the two-step
+     rule is exact for every s07 beat in the manifest set. */
+  function s07BeatShift(b) {
+    if (!s07Variant || !b || b.sec !== "s07") return 0;
+    return s07Variant.dB + (b.from >= 29.60 ? s07Variant.dN : 0);
+  }
+  function s07BeatWin(b) {
+    var sh = s07BeatShift(b);
+    return [b.from + sh, b.to + sh];
+  }
+
   function mediaUrl(sec) {
     var f = sec.file;
     if (langES() && sec.fileES) f = sec.fileES;
     else if (countryCA() && sec.fileCA) f = sec.fileCA;
     else { var pf = portraitFileFor(sec); if (pf) f = pf; }
+    if (sec && sec.id === "s07") {
+      var vr = s07VariantFor(sec);
+      if (vr) { s07Variant = vr; f = vr.file; }
+      else s07Variant = null;
+    }
     return (S.manifest.presentation.mediaBase || "") + f;
   }
 
@@ -1460,6 +1600,27 @@
      other link reads the shipped timing, unchanged frame-for-frame. */
   function timingFor(it) {
     if (langES() && it.timingES) return it.timingES;
+    /* S07 variant films: the fork's absolute trigger sits after
+       both edit regions in the base film, so on a variant film it
+       translates by dB + dN (the latched descriptor). Every
+       consumer compares against the element's own currentTime, so
+       translating here keeps them all on the variant timeline. */
+    if (it && it.id === "I-11" && s07Variant && it.timing && it.timing.mode === "at") {
+      /* B110 live-ship base (18 Dec 2026): on live, the landscape S07
+         film is the 266.6s montage re-lift cut (fork question completes
+         at 257.56 = it.timing), while the portrait variant films are
+         built on the 269.27s portrait cut whose fork question completes
+         at 260.60 (Rob's 15 Dec retime — at 257.56 the pause cut the
+         word "go" mid-tail in the portrait file). The manifest carries
+         timingPortrait for the fork; when a variant is latched it is
+         the base that translates by dB + dN. Landscape / CA keep
+         it.timing; ES keeps timingES above. */
+      var base = (it.timingPortrait && it.timingPortrait.mode === "at") ? it.timingPortrait : it.timing;
+      var cp = {};
+      for (var k in base) cp[k] = base[k];
+      cp.atSeconds = (base.atSeconds || 0) + s07Variant.dB + s07Variant.dN;
+      return cp;
+    }
     return it.timing;
   }
 
@@ -1518,6 +1679,8 @@
       circle: !!o.circle, align: o.align || "left", pad: o.pad || 0, cond: o.cond || null,
       font: o.font || null,
       maxChars: o.maxChars || 0, dyn: o.dyn || null, fitChars: o.fitChars || 0,
+      ringDash: o.ringDash || null, ringMaskTop: o.ringMaskTop || 0,
+      ringSvg: o.ringSvg || null,
       pick: o.pick || null, pickText: o.pickText || null, collage: !!o.collage,
       boardNote: !!o.boardNote };
   }
@@ -1752,16 +1915,15 @@
        (s06-portrait-v3): the diagram's YOU ink spans x 59.91-68.61% /
        y 49.06-50.52% on the label's own uniform navy #0D1F39, cap
        ~28px on the 1920 frame. CORRECTED 16 Dec 2026 (Rob's staging
-       catch: the name read "ROI…"): fs is HEIGHT-relative (1 em =
-       1% of picture height), so fs 3.0 (a 57.6px font on the 1920
-       frame) renders "ROB" ≈140px wide in Montserrat 800 italic —
-       wider than the old 10.5%-of-WIDTH box (113px) — and .nchip's
-       overflow:hidden sliced the final glyph for the whole fan
-       window. fs 2.05 renders the baked ~28px cap; the box is
-       widened to 14.0% (the film right of the label is clean navy
-       past x 76% for the whole window, frame-checked) and maxChars
-       4 makes the shrink engage before a longer name can reach
-       the box edge. On the Go Leader slide the
+       catch: the name read "ROI…"): fs is HEIGHT-relative, so
+       fs 3.0 on the 1920 frame renders a ~41px cap and ~140px of
+       Montserrat 800 italic for "ROB" — wider than the old
+       10.5%-of-WIDTH box (113px) — and .nchip's overflow:hidden
+       sliced the final glyph for the whole fan window. fs 2.05
+       renders the baked ~28px cap; the box is widened to 14.0%
+       (the film right of the label is clean navy past x 76% for
+       the whole window, frame-checked) and maxChars 4 makes the
+       shrink engage before a longer name can reach the box edge. On the Go Leader slide the
        leader's head rides top-centre-right (centre x ~70-73% across
        the slow push-in, right edge <= 78.2%); the chip starts at
        x 79.5% — beside the leader, clear of the head at every zoom
@@ -1993,12 +2155,25 @@
         C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
         C(7, 76.0, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
       ] },
-      { id: "calc-reveal-2", sec: "s07", from: 13.37, to: 25.17, chips: [
-        C(24, 3.5, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
+      /* BEAT-SYNC SPLIT (15 Dec 2026, Rob's rule: screen text backs
+         the narrator on their beat): the old calc-reveal-2 held the
+         yearly framing from 13.37 — 2.8s before the voice says
+         "every year" (16.14) — and kept every figure up through the
+         "hold on to that number" tease to 25.17. It is now two
+         beats: 2a carries the monthly figure alone (the calcMoLine
+         seat) while the voice is still on the monthly line
+         (13.34-15.84); 2b opens on the word "Every" (16.14) with
+         the x12 line and the yearly figure, and every figure is off
+         at 18.32, the end of the matrix line. The TYPICAL MEMBER
+         label and the skip note live in calc-reveal-1 only — they
+         are the number's introduction, not its escort. */
+      { id: "calc-reveal-2a", sec: "s07", from: 13.37, to: 16.10, chips: [
+        C(24, 9.0, 52, 11.4, "", { bg: "#07214F", color: "#CD362F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMo", fitChars: 16 })
+      ] },
+      { id: "calc-reveal-2b", sec: "s07", from: 16.14, to: 18.32, chips: [
         C(24, 9.0, 52, 11.4, "", { bg: "#07214F", color: "#CD362F", fs: 7.0, weight: 800, italic: true, align: "center", dyn: "calcMoLine", fitChars: 16 }),
         C(18, 24.4, 64, 32.0, "", { bg: "#0A2049", color: "#CD362F", fs: 43, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
-        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 }),
-        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "skipNote", fitChars: 67 })
+        C(7, 68.5, 86, 10, "", { fs: 3.8, weight: 800, italic: true, align: "center", dyn: "calcStartLine", fitChars: 46 })
       ] },
       /* Recap pick cards (5 Dec 2026, evening): the film's recap
          montage names the viewer's ride + home picks in the voice
@@ -2028,9 +2203,26 @@
       { id: "recap-home-2b", sec: "s07", from: 35.30, to: 37.53, chips: [
         C(0, 0, 100, 83.5, "", { pick: "home" })
       ] },
-      { id: "calc-price", sec: "s07", from: 89.43, to: 105.7, chips: [
+      /* Rob's ruling (15 Dec 2026) reverses the beat-sync trim:
+         the rewards figure stays in its panel beside the $139
+         for the whole pricing passage — the film's stack holds
+         to 105.70, so the chip does too (the V6.1.1 design). */
+      { id: "calc-price", sec: "s07", from: 89.43, to: 105.70, chips: [
         C(59.5, 22, 33, 22.5, "", { bg: "#192B3C", color: "#CD362F", fs: 19, weight: 900, italic: true, align: "center", dyn: "calcYr", fitChars: 5 }),
         C(59.5, 53.5, 33, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" })
+      ] },
+      /* Stage-composition pass (17 Dec 2026): the film's "$1 FOR
+         EVERY AUDIO — UP TO $30 BACK" lower-third (the Brady banner
+         beat's summary line, baked at film y 91.9-93.4%) outstays its
+         shot and bleeds across the first testimonial-montage frames
+         (film 120.7-126.0, the "we are excited" quote frame) before
+         the film cuts to the family shot. A solid plate in the
+         frame's own near-black covers the strip zone only — the
+         founder names ride at 94.4-97.3%, below the plate, and the
+         quote text sits far above it. Portrait only: the landscape
+         film composes the banner differently. */
+      { id: "montage-strip-cover", sec: "s07", from: 120.70, to: 126.05, aspect: "portrait", chips: [
+        C(0, 91.2, 100, 2.9, " ", { bg: "#090909" })
       ] },
       /* S07 V6.1.1 directed beats (6 Dec 2026; spec in
          s07-final-v6.1.mp4.spec.json): the v6.1 film's recap stretch
@@ -2045,6 +2237,7 @@
          paints RED #CD362F — the film carries the REWARDS label
          beside each figure on these cards. */
       { id: "answers-belief", sec: "s07", from: 38.90, to: 40.10, chips: [
+        C(10, 32, 80, 16, "", { fs: 4.3, weight: 900, italic: true, align: "center", dyn: "beliefQ" }),
         C(10, 63, 80, 12, "", { fs: 5.0, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 })
       ] },
       { id: "answers-lid", sec: "s07", from: 40.10, to: 41.30, chips: [
@@ -2070,31 +2263,19 @@
       { id: "board-escape", sec: "s07", from: 47.30, to: 49.67, chips: [
         C(0, 15.5, 100, 84.5, "", { pick: "escape" }),
         C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "escape", fitChars: 20 }),
-        C(9, 96.1, 82, 3.9, "You skipped the Dream Board \u2014 so we picked some dreams for you.", { bg: "rgba(4,14,32,0.92)", color: "#C1DDFF", fs: 2.5, weight: 700, italic: true, align: "center", boardNote: true })
       ] },
-      { id: "board-legacy", sec: "s07", from: 49.67, to: 52.03, chips: [
+      { id: "board-legacy", sec: "s07", from: 49.67, to: 52.67, chips: [
         C(0, 15.5, 100, 84.5, "", { pick: "legacy" }),
         C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "legacy", fitChars: 20 }),
-        C(9, 96.1, 82, 3.9, "You skipped the Dream Board \u2014 so we picked some dreams for you.", { bg: "rgba(4,14,32,0.92)", color: "#C1DDFF", fs: 2.5, weight: 700, italic: true, align: "center", boardNote: true })
       ] },
       { id: "recap-flash", sec: "s07", from: 79.20, to: 82.37, chips: [], flashSteps: [
-        { key: "belief", chips: [
-          C(10, 42, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 })
-        ] },
-        { key: "lid", chips: [
-          C(10, 42, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", dyn: "lidAnswer", fitChars: 20 })
+        { key: "answers", chips: [
+          C(10, 28, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 }),
+          C(10, 48, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", dyn: "lidAnswer", fitChars: 20 })
         ] },
         { key: "number", chips: [
           C(24, 30, 52, 5, "", { fs: 3.8, weight: 800, italic: true, align: "center", color: "#38BDF8", dyn: "typicalLabel" }),
           C(19, 38, 62, 20, "", { fs: 16, weight: 900, italic: true, align: "center", color: "#CD362F", dyn: "calcMo", fitChars: 4 })
-        ] },
-        { key: "ride", chips: [
-          C(10, 16, 80, 66, "", { pick: "ride" }),
-          C(24, 84, 52, 9, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "ride", fitChars: 24 })
-        ] },
-        { key: "home", chips: [
-          C(10, 16, 80, 66, "", { pick: "home" }),
-          C(24, 84, 52, 9, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "home", fitChars: 20 })
         ] },
         { key: "collage", chips: [
           C(17, 15, 66, 0, "", { collage: true })
@@ -2106,6 +2287,33 @@
            centered-ish, same window; each pick now lands ~19-20%
            of frame width. */
         C(11, 52, 78, 0, "", { collage: true })
+      ] },
+      /* Seat completion (stage-composition pass 17 Dec 2026, corrected
+         same day by the seat-fix follow-up): the film's act/wait stack
+         compositions render only the top arc of the next-spot seat
+         below CURLY — the film's arc dashes end at film y~1122 and
+         nothing of the seat exists below that. The seat itself,
+         measured on the film's own whole seats in the build sequence:
+         outer x 732-880, y 1050-1236 of the 1080x1920 frame,
+         centreline ellipse cx 806, cy 1143, rx 69.5, ry 88.5, stroke
+         ~9, dashes ~17/8, colour #A9BEEB. The first version drew a
+         CSS dashed-border ellipse on inferred geometry (x 693-883,
+         y 1045-1210, stroke ~24): WebKit painted only a detached
+         bottom sliver of it on Rob's phone, and the geometry never
+         matched the film's seat. These beats draw the completion as
+         an inline SVG (ringSvg in addChip) on the measured geometry,
+         clipped to film y>=1122 so it starts where the film's arc
+         stops. Windows cover the arc's full on-screen spans — the
+         act hold's arc is complete from ~203.0 (the first version
+         started at 205.30, leaving 203-205.3 uncovered) and the wait
+         hold's arc persists to ~213.95 (first version ended 213.50).
+         Placed AFTER bestcase-goals so the goals card keeps its
+         window (207.37-209.37) — the seat must not paint over it. */
+      { id: "stack-seat-arc-fix", sec: "s07", from: 203.00, to: 207.30, aspect: "portrait", chips: [
+        C(67.8, 54.7, 13.7, 9.7, " ", { ringSvg: "#A9BEEB" })
+      ] },
+      { id: "stack-seat-arc-fix-2", sec: "s07", from: 209.45, to: 213.95, aspect: "portrait", chips: [
+        C(67.8, 54.7, 13.7, 9.7, " ", { ringSvg: "#A9BEEB" })
       ] },
       /* B39 (Addendum 2): the s07 stacking beats are no longer name chips —
          the whole sequence is the full-frame STACK SCENE below (six people,
@@ -2165,6 +2373,127 @@
      cut plays with its baked demo names. */
   var chipAspectNow = "landscape";
   function playingAspect() { return chipAspectNow; }
+  /* ===== S07 V5 portrait overlay geometry (15 Dec 2026) =====
+     The Section 7 chips were authored in 16:9 geometry: box positions
+     and widths are % of the picture, but font sizes are em of picture
+     HEIGHT (layoutChipFrame sets 1em = height/100). On the 9:16 stage
+     the same % box is ~3.16x narrower while the em is unchanged, so
+     the personalized text burst its boxes on both sides — the $52.80 /
+     $633.60 figures bled off-frame, the "TYPICAL MEMBER" label and
+     the Dream Board pick labels were clipped, and the calc-price
+     figure sprawled across the $139 card because its anchor matched
+     the landscape card, not the portrait one (Rob's phone watch of
+     the v4 staging build). The table re-seats every Section 7 chip
+     for the 9:16 stage and the portrait film's own card positions,
+     and fitTextChipP backstops every text chip so no dyn or pick
+     label can cross the frame edge in portrait again. Landscape
+     rendering is untouched: overrides apply only while the stage
+     wears .portrait-film, and pvMode restores the authored geometry
+     when it does not. Wording and figures are unchanged — this is a
+     fit repair, not a rewording. */
+  function portraitStageActive() {
+    try {
+      var st = document.querySelector ? document.querySelector(".stage") : null;
+      return !!(st && st.classList && st.classList.contains("portrait-film"));
+    } catch (e) { return false; }
+  }
+  var S07_PV = {
+    "calc-reveal-1|dyn:typicalLabel": { x: 19, y: 11, w: 62, h: 5, fs: 3.3 },
+    "calc-reveal-1|dyn:yourNumberCover": { x: 24.3, y: 17.9, w: 51.8, h: 3.5 },
+    "calc-reveal-1|dyn:calcMo": { x: 6, y: 34, w: 88, h: 24, fs: 30, fitChars: 4 },
+    "calc-reveal-1|dyn:calcStartLine": { x: 7, y: 76, w: 86, h: 10, fs: 2.6, wrap: 1 },
+    "calc-reveal-1|dyn:skipNote": { x: 7, y: 76, w: 86, h: 10, fs: 2.6, wrap: 1 },
+    "calc-reveal-2a|dyn:calcMo": { x: 9, y: 10, w: 82, h: 9, fs: 5.6, fitChars: 19 },
+    "calc-reveal-2b|dyn:calcMoLine": { x: 9, y: 10, w: 82, h: 9, fs: 5.6, fitChars: 19 },
+    "calc-reveal-2b|dyn:calcYr": { x: 9, y: 20, w: 82, h: 19, fs: 24, fitChars: 7 },
+    "calc-reveal-2b|dyn:calcStartLine": { x: 7, y: 70, w: 86, h: 10, fs: 2.6, wrap: 1 },
+    "recap-ride-1|pick:ride": { x: 4, y: 29, w: 92, h: 34 },
+    "recap-ride-1|pickText:ride": { x: 7, y: 79, w: 86, h: 8, fs: 4.6, fitChars: 24 },
+    "answers-ride|pick:ride": { x: 2.2, y: 15.2, w: 95.2, h: 66, contain: true, bgc: "#E9EBEF" },
+    "answers-ride|pickText:ride": { x: 7, y: 79, w: 86, h: 8, fs: 4.6, fitChars: 24 },
+    "recap-home-2|pickText:home": { x: 9, y: 85.5, w: 82, h: 9.5, fs: 4.4, fitChars: 20 },
+    "answers-home|pickText:home": { x: 9, y: 85.5, w: 82, h: 9.5, fs: 4.4, fitChars: 20 },
+    "answers-belief|dyn:beliefAnswer": { x: 10, y: 56, w: 80, h: 12, fs: 4.0, fitChars: 18 },
+    "answers-belief|dyn:beliefQ": { x: 6, y: 32, w: 88, h: 16, fs: 4.3, wrap: 1 },
+    "answers-lid|dyn:lidAnswer": { fs: 4.6, fitChars: 18 },
+    "answers-calc|dyn:typicalLabel": { x: 19, y: 41.5, w: 62, h: 4, fs: 3.0 },
+    "answers-calc|dyn:calcMo": { x: 9, y: 45.5, w: 82, h: 10, fs: 16, fitChars: 4 },
+    "board-calendar|pickText:calendar": { x: 9, y: 85.5, w: 82, h: 9.5, fs: 4.4, fitChars: 20 },
+    "board-escape|pickText:escape": { x: 9, y: 85.5, w: 82, h: 9.5, fs: 4.4, fitChars: 20 },
+    "board-legacy|pickText:legacy": { x: 9, y: 85.5, w: 82, h: 9.5, fs: 4.4, fitChars: 20 },
+    "board-calendar|note": { x: 6, y: 78.5, w: 88, h: 5.7, fs: 2.2, wrap: 1 },
+    "calc-price|dyn:calcYr": { x: 56.5, y: 30, w: 39, h: 17, fs: 6.2, fitChars: 7 },
+    "calc-price|dyn:typicalLabel": { x: 56, y: 59.2, w: 41, h: 4.5, fs: 2.6 },
+    "recap-flash/answers|dyn:beliefAnswer": { fs: 4.4, fitChars: 18 },
+    "recap-flash/answers|dyn:lidAnswer": { fs: 4.4, fitChars: 18 },
+    "recap-flash/number|dyn:typicalLabel": { x: 19, y: 30, w: 62, h: 5, fs: 3.3 },
+    "recap-flash/number|dyn:calcMo": { x: 9, y: 38, w: 82, h: 16, fs: 22, fitChars: 4 },
+    /* Dream Board full-frame fix (Rob, 17 Dec 22:40): the whole-
+       board collage rendered as a small mosaic (uneven spans,
+       photos as thin contain-strips) inside a 92x60 seat. Both
+       collage beats now take the full frame height at the portrait
+       safe-area width (x9/w82 — the same convention as the big
+       number chips: on taller-than-9:16 stages the film frame is
+       wider than the visible area, and seats inside x9..91 stay
+       uncropped). The grid re-lay lives in player.css
+       (.nchip-collage.pv .board-collage). */
+    "recap-flash/collage|collage": { x: 9, y: 10, w: 82, h: 82 },
+    "bestcase-goals|collage": { x: 9, y: 10, w: 82, h: 82 }
+  };
+  function pvSig(c) {
+    if (c.collage) return "collage";
+    if (c.dyn) return "dyn:" + c.dyn;
+    if (c.pick) return "pick:" + c.pick;
+    if (c.pickText) return "pickText:" + c.pickText;
+    if (c.boardNote) return "note";
+    return "text";
+  }
+  function pvFor(key, c) { return key ? (S07_PV[key + "|" + pvSig(c)] || null) : null; }
+  /* Apply the entry's portrait override for the stage's current mode,
+     or restore its authored (landscape) geometry when the stage is
+     not wearing a portrait film. Returns true in portrait mode. */
+  function pvMode(entry) {
+    if (!entry || !entry.pv || !entry.node) return false;
+    var n = entry.node, pv = entry.pv, on = portraitStageActive();
+    var g = on ? pv : entry.land;
+    if (g) {
+      if (g.x != null) n.style.left = g.x + "%";
+      if (g.y != null) n.style.top = g.y + "%";
+      if (g.w != null) n.style.width = g.w + "%";
+      if (g.h != null) n.style.height = g.h + "%";
+    }
+    if (pv.wrap) {
+      n.style.whiteSpace = on ? "normal" : "";
+      n.style.lineHeight = on ? "1.15" : "";
+    }
+    return on;
+  }
+  var pvMeasureCtx = null;
+  /* Shrink-to-fit guard (portrait stage only): measure the chip's
+     text with its own computed font; if it is wider than the box,
+     scale the font down until it fits. One pass; a guard, never a
+     gate — any failure leaves the designed size in place. */
+  function fitTextChipP(node) {
+    if (!node || !portraitStageActive()) return;
+    var txt = node.textContent;
+    if (!txt) return;
+    try {
+      var cs = window.getComputedStyle ? getComputedStyle(node) : null;
+      if (!cs) return;
+      /* Wrapped chips (the long note lines) fit by wrapping — the
+         one-line measurement would only shrink them pointlessly. */
+      if (cs.whiteSpace === "normal") return;
+      if (!pvMeasureCtx) pvMeasureCtx = document.createElement("canvas").getContext("2d");
+      pvMeasureCtx.font = cs.font;
+      var w = pvMeasureCtx.measureText(txt).width;
+      var avail = node.clientWidth - 4;
+      if (avail > 0 && w > avail) {
+        var fsPx = parseFloat(cs.fontSize) || 0;
+        if (fsPx > 0) node.style.fontSize = (fsPx * avail / w) + "px";
+      }
+    } catch (e) { /* the guard never blocks rendering */ }
+  }
+
   function buildChips() {
     chipLayerEl = $("chip-layer");
     chipFrameEl = $("chip-frame");
@@ -2177,7 +2506,12 @@
     /* One chip node, built exactly as the beats have always built
        them; returns 1 when a node was made (0 when the chip's cond
        retires it) so beat holders can count their contents. */
-    function addChip(holder, c, dynList, pickList, collageList) {
+    function addChip(holder, c, dynList, pickList, collageList, pvKey) {
+      /* S07 V5: the chip's portrait override (if any) and its authored
+         geometry ride along on every refresh entry; pvMode applies or
+         restores them per activation. */
+      var pv = pvFor(pvKey, c);
+      var land = { x: c.x, y: c.y, w: c.w, h: c.h };
       if (c.cond === "viewer" && !viewer.name) return 0;
       if (c.cond === "inviter" && !inviterFirstName()) return 0;
       if (c.collage) {
@@ -2190,7 +2524,7 @@
         cd.style.left = c.x + "%"; cd.style.top = c.y + "%";
         cd.style.width = c.w + "%";
         holder.appendChild(cd);
-        collageList.push({ node: cd, populated: false });
+        collageList.push({ node: cd, populated: false, pv: pv, land: land });
         return 1;
       }
       if (!c.text && !c.dyn && !c.pick && !c.pickText) return 0;
@@ -2198,6 +2532,60 @@
       d.style.left = c.x + "%"; d.style.top = c.y + "%";
       d.style.width = c.w + "%"; d.style.height = c.h + "%";
       if (c.bg) d.style.background = c.bg;
+      /* Stage-composition pass (17 Dec 2026): ringDash chips draw a
+         dashed ellipse outline (border on the chip box, which is the
+         frame-% box) instead of a filled label — used to complete a
+         film graphic the film itself clips. ringMaskTop masks the
+         top of the ellipse away so the overlay only paints the part
+         the film is missing and never doubles the part it has. */
+      if (c.ringDash) {
+        d.style.background = "transparent";
+        d.style.border = "0.47em dashed " + c.ringDash;
+        if (c.ringMaskTop) {
+          var mg = "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) " + c.ringMaskTop + "%, #000 " + c.ringMaskTop + "%, #000 100%)";
+          d.style.webkitMaskImage = mg;
+          d.style.maskImage = mg;
+        }
+      }
+      if (c.ringSvg) {
+        /* Seat-fix follow-up (17 Dec 2026): the ringDash CSS-border
+           ellipse does not survive iOS WebKit (Rob's phone painted
+           only its bottom-centre dash). The seat completion is an
+           inline SVG instead: a full ellipse on the seat's MEASURED
+           centreline (viewBox 148x186 == film x 732-880, y 1050-1236;
+           ellipse cx 74, cy 93, rx 69.5, ry 88.5, stroke 9, dashes
+           17/8 — the film's own dash rhythm), clipped to local y>=72
+           (film y>=1122), exactly where the film's arc dashes end, so
+           the overlay starts where the film stops. The textContent
+           assignment below is skipped for these chips — it would
+           wipe the SVG. */
+        d.style.background = "transparent";
+        var svgNS = "http://www.w3.org/2000/svg";
+        var svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 148 186");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.style.display = "block";
+        svg.style.width = "100%";
+        svg.style.height = "100%";
+        var clipId = "seatclip-" + String(pvKey || "x").replace(/[^a-z0-9-]/gi, "");
+        var defs = document.createElementNS(svgNS, "defs");
+        var cp = document.createElementNS(svgNS, "clipPath");
+        cp.setAttribute("id", clipId);
+        var cr = document.createElementNS(svgNS, "rect");
+        cr.setAttribute("x", "0"); cr.setAttribute("y", "72");
+        cr.setAttribute("width", "148"); cr.setAttribute("height", "114");
+        cp.appendChild(cr); defs.appendChild(cp); svg.appendChild(defs);
+        var ell = document.createElementNS(svgNS, "ellipse");
+        ell.setAttribute("cx", "74"); ell.setAttribute("cy", "93");
+        ell.setAttribute("rx", "69.5"); ell.setAttribute("ry", "88.5");
+        ell.setAttribute("fill", "none");
+        ell.setAttribute("stroke", c.ringSvg);
+        ell.setAttribute("stroke-width", "9");
+        ell.setAttribute("stroke-dasharray", "17 8");
+        ell.setAttribute("clip-path", "url(#" + clipId + ")");
+        svg.appendChild(ell);
+        d.appendChild(svg);
+      }
       d.style.color = c.color;
       var fs = c.fs;
       if (c.maxChars && c.text.length > c.maxChars) fs = fs * c.maxChars / c.text.length;
@@ -2208,24 +2596,24 @@
       d.style.justifyContent = c.align === "right" ? "flex-end" : (c.align === "center" ? "center" : "flex-start");
       if (c.pad && c.align === "left") d.style.paddingLeft = c.pad + "%";
       if (c.pad && c.align === "right") d.style.paddingRight = c.pad + "%";
-      d.textContent = c.text;
+      if (!c.ringSvg) d.textContent = c.text;
       if (c.dyn) {
         /* dynamic-number chips: the viewer's figure can be wider/taller
            than the baked one it covers — never clip it */
         d.style.overflow = "visible";
-        dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars });
+        dynList.push({ node: d, dyn: c.dyn, fs: fs, fitChars: c.fitChars, land: land, pv: pv });
       }
       if (c.pick || c.pickText) {
         /* recap pick chips: photo + caption resolved from the
            viewer's Dream Board at activation (refreshPickBeat) */
-        pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars });
+        pickList.push({ node: d, cat: c.pick || c.pickText, img: !!c.pick, fs: fs, fitChars: c.fitChars, land: land, pv: pv });
       }
       if (c.boardNote) {
         /* S07 typical-board note (7 Dec 2026): a static-text chip
            whose visibility refreshPickBeat owns — it shows only on
            the no-picks path, where the pick chips beside it resolve
            from TYPICAL_BOARD instead of the viewer's board. */
-        pickList.push({ node: d, note: true });
+        pickList.push({ node: d, note: true, fs: fs, land: land, pv: pv });
       }
       holder.appendChild(d);
       return 1;
@@ -2237,7 +2625,7 @@
       var dynList = [];
       var pickList = [];
       var collageList = [];
-      b.chips.forEach(function (c) { made += addChip(holder, c, dynList, pickList, collageList); });
+      b.chips.forEach(function (c) { made += addChip(holder, c, dynList, pickList, collageList, b.id); });
       /* S07 V6.1.1 flash beat: one sub-holder per step; the beat
          cycles them inside its window (refreshFlashBeat). */
       var flashSubs = null;
@@ -2249,7 +2637,7 @@
           sub.hidden = true;
           var sd = [], sp2 = [], sc = [];
           var smade = 0;
-          st.chips.forEach(function (c) { smade += addChip(sub, c, sd, sp2, sc); });
+          st.chips.forEach(function (c) { smade += addChip(sub, c, sd, sp2, sc, b.id + "/" + st.key); });
           if (smade) {
             holder.appendChild(sub);
             flashSubs.push({ key: st.key, node: sub, dynList: sd.length ? sd : null, pickList: sp2.length ? sp2 : null, collageList: sc.length ? sc : null });
@@ -2267,6 +2655,22 @@
        start (link-carried board) and on a restored session — start
        the recap-photo preloads now. */
     preloadPickImages();
+    /* E2 fix (16 Dec 2026): the calc reveal's first-paint oversize —
+       fitTextChipP measures with the canvas font, so a chip fitted
+       before the Montserrat faces arrive is measured against fallback
+       metrics and renders wide for the first frames once the real
+       face swaps in (Rob's recording: "$633.60" bursting its box at
+       the 2b seam, snapping right ~0.5s later). Force the used faces
+       now and re-fit the active beat the moment they land. */
+    try {
+      if (document.fonts && document.fonts.load) {
+        var flE2 = ["900 italic 40px Montserrat", "800 italic 40px Montserrat", "900 40px Montserrat", "800 40px Montserrat"];
+        Promise.all(flE2.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+          .then(function () { try { syncChips(); } catch (e) { /* best-effort */ } });
+      } else if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { try { syncChips(); } catch (e) { /* best-effort */ } });
+      }
+    } catch (e) { /* font priming is best-effort */ }
   }
 
   /* Position #chip-frame over the video's rendered picture (the element
@@ -2320,14 +2724,50 @@
      the typicalLabel / skipNote chips wake — the beat is always
      viable, and calcStartLine stays dark on the typical path on its
      own (52.80 is not below the 52.80 average). */
-  function storedAnswerText(itId) {
+  /* Recap-reliability fix (17 Dec 2026): ONE derivation source for
+     every recap surface. The value an interaction's recap surfaces
+     speak and print resolves through this single lookup — answerMeta
+     first, the capture store (S.answers) as the D5 fallback
+     (recordAnswer writes the same value object to both stores,
+     keyed "belief" (I-01) and "scarcities" (I-04)) — so the opening
+     swap's spoken line and the answers roll's printed card can never
+     disagree. The split this replaces (beliefLineKey reading
+     answerMeta alone while the roll re-derived from S.answers) was
+     the latent contradiction of Randy Robson's catch family. */
+  function storedAnswerValue(itId) {
     var meta = S.answerMeta && S.answerMeta[itId];
     var v = meta && meta.value;
-    if (!v) return "";
-    if (itId === "I-01") return v.label || "";
+    if (!v) {
+      var cap = itId === "I-01" ? "belief" : (itId === "I-04" ? "scarcities" : null);
+      if (cap && S.answers) v = S.answers[cap] || null;
+    }
+    return v || null;
+  }
+  function storedAnswerText(itId) {
+    /* The D5 derivation now lives in storedAnswerValue (above) —
+       the one lookup every recap surface resolves through. */
+    var v = storedAnswerValue(itId);
+    if (itId === "I-01") {
+      if (v && v.label) return v.label;
+      /* No belief answer on record in either store: the answer
+         line renders NOTHING (recap-reliability fix, 17 Dec 2026).
+         The old fallback sentence was fit-shrunk into an
+         18-character seat at ~1.6vw for 1.2s — unreadable on a
+         phone, and a recap assertion for a viewer who never gave
+         an answer. Rob's ruling: the neutral line is removed, not
+         resized — the beat carries its question header alone. */
+      return "";
+    }
     if (itId === "I-04") {
-      if (v.response === "none" || !(v.labels && v.labels.length)) return "";
-      return v.labels.join(" \u00b7 ");
+      /* No lid answer on record at all: assert nothing. ("None of
+         them" below is the summary of an actual stored "none"
+         answer, never a fallback for missing data.) */
+      if (!v) return "";
+      if (v.response !== "none" && v.labels && v.labels.length) return v.labels.join(" \u00b7 ");
+      /* The end-screen recap's own summary of the no-lid state
+         (summarizeAnswer: "None of them") — a viewer who answered
+         "none of them" painted blank here before this fix too. */
+      return langES() ? "" : "None of them";
     }
     return "";
   }
@@ -2338,12 +2778,23 @@
     var mo = typical ? CALC_AVERAGE_MONTHLY : real;
     var anyVisible = false;
     b.dynList.forEach(function (dc) {
+      /* S07 V5: seat the chip for the stage's current mode first
+         (portrait override or authored geometry). */
+      var onP = dc.pv ? pvMode(dc) : false;
       var txt;
       /* S07 V6.1.1: the answers-roll chips resolve the viewer's
          stored interaction answers (the same stored values the
          end-screen recap reads). */
       if (dc.dyn === "beliefAnswer") txt = storedAnswerText("I-01");
       else if (dc.dyn === "lidAnswer") txt = storedAnswerText("I-04");
+      /* H2 fix (16 Dec 2026): the belief roll step's header — the
+         film's own I-01 question, verbatim from its card. The lid
+         step's question is baked into the film; the belief step's
+         ground is bare swirl, which is why Rob's watch showed one
+         small answer line alone on an empty screen. Spanish keeps
+         its established behavior (no header) until the ES film's
+         wording is verified. */
+      else if (dc.dyn === "beliefQ") txt = langES() ? "" : "DO YOU STILL BELIEVE THE DREAM IS POSSIBLE?";
       else if (dc.dyn === "typicalLabel") txt = typical ? "TYPICAL MEMBER" : "";
       /* Skipped path only: a solid cover over the film card's baked
          "YOUR NUMBER" header — it renders (as a blank navy box in
@@ -2366,9 +2817,11 @@
          line in an at/above-average world) must not render at all —
          .nchip is display:flex, so the hidden attribute cannot do it. */
       dc.node.style.display = txt ? "" : "none";
-      var fs = dc.fs;
-      if (dc.fitChars && txt.length > dc.fitChars) fs = fs * dc.fitChars / txt.length;
+      var fs = (onP && dc.pv.fs) ? dc.pv.fs : dc.fs;
+      var fc = (onP && dc.pv.fitChars != null) ? dc.pv.fitChars : dc.fitChars;
+      if (fc && txt.length > fc) fs = fs * fc / txt.length;
       dc.node.style.fontSize = fs + "em";
+      if (onP) fitTextChipP(dc.node);
     });
     /* V6.1.1: the return now reports whether ANY chip resolved
        visible, so a beat whose only content is a missing stored
@@ -2448,23 +2901,51 @@
     for (var i = 0; i < b.pickList.length; i++) {
       var pc = b.pickList[i];
       if (pc.note) { notes.push(pc); continue; }
+      /* S07 V5: seat the chip for the stage's current mode first. */
+      var onP = pc.pv ? pvMode(pc) : false;
       var entry = board[pc.cat];
       if ((!entry || !entry.photo) && noPicks) entry = TYPICAL_BOARD[pc.cat] || entry;
       if (!entry || !entry.photo) return false;
       if (pc.img) {
         var url = 'url("' + entry.photo + '")';
         if (pc.node.style.backgroundImage !== url) pc.node.style.backgroundImage = url;
+        if (pc.pv) {
+          /* Portrait pick photos keep the full-bleed cover treatment;
+             the ride cards instead get a wide window inside the
+             film's tall mat (see the S07_PV geometry), so the whole
+             vehicle reads — cover in the tall box center-cropped the
+             truck's front and rear. (A pv.contain entry, if one is
+             ever added, switches that chip to contain on its mat
+             color.) */
+          if (onP && pc.pv.contain) {
+            pc.node.style.backgroundSize = "contain";
+            pc.node.style.backgroundColor = pc.pv.bgc || "";
+            pc.node.style.borderRadius = "20px";
+          } else {
+            pc.node.style.borderRadius = "";
+            pc.node.style.backgroundSize = "";
+            pc.node.style.backgroundColor = "";
+          }
+        }
       } else {
         var fmt = PICK_CAPTION_FORMATS[pc.cat] || "THE {label}";
         if (entry.typical && pc.cat === "ride") fmt = "THE {label}";
         var txt = fmt.replace("{label}", String(entry.label || "").toUpperCase());
         if (pc.node.textContent !== txt) pc.node.textContent = txt;
-        var fs = pc.fs;
-        if (pc.fitChars && txt.length > pc.fitChars) fs = fs * pc.fitChars / txt.length;
+        var fs = (onP && pc.pv.fs) ? pc.pv.fs : pc.fs;
+        var fc = (onP && pc.pv.fitChars != null) ? pc.pv.fitChars : pc.fitChars;
+        if (fc && txt.length > fc) fs = fs * fc / txt.length;
         pc.node.style.fontSize = fs + "em";
+        if (onP) fitTextChipP(pc.node);
       }
     }
-    for (var n = 0; n < notes.length; n++) notes[n].node.style.display = noPicks ? "" : "none";
+    for (var n = 0; n < notes.length; n++) {
+      notes[n].node.style.display = noPicks ? "" : "none";
+      if (notes[n].pv) {
+        var onN = pvMode(notes[n]);
+        notes[n].node.style.fontSize = ((onN && notes[n].pv.fs) ? notes[n].pv.fs : notes[n].fs) + "em";
+      }
+    }
     return true;
   }
 
@@ -2474,13 +2955,31 @@
      the chip stage at activation. Returns false when the viewer
      has no board material: the beat/step then stays dark and the
      film's own card stands. */
-  function refreshCollageBeat(b) {
+  function refreshCollageBeat(b, typicalOk) {
     if (!b.collageList) return true;
     var ok = false;
     b.collageList.forEach(function (cc) {
+      /* C2 fix (16 Dec 2026): seat the collage for the stage's mode
+         and mark portrait instances, so the mosaic renders as a tall
+         board that fills the portrait frame instead of the landscape
+         16/9 strip stranded at the top (Rob's circled frame). */
+      if (cc.pv) {
+        var onC = pvMode(cc);
+        try { cc.node.classList.toggle("pv", !!onC); } catch (e) { /* best-effort */ }
+        if (!onC) cc.node.style.height = "";
+      }
       if (cc.populated) { ok = true; return; }
-      if (!viewerHasBoardPicks()) return;
-      var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+      /* D7 fix (16 Dec 2026): with typicalOk (the flash beat's
+         call path only), a viewer with no board of their own gets
+         the collage step from the typical board — the same
+         typical material the flash's pick steps already resolve
+         — so the flash shows its sixth step. The bestcase-goals
+         beat calls without the flag and keeps its established
+         behavior: no board of their own, no collage. */
+      var board = null;
+      if (viewerHasBoardPicks()) board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
+      else if (typicalOk) board = TYPICAL_BOARD;
+      if (!board) return;
       var col = savedCollageEl(board);
       if (col) { cc.node.appendChild(col); cc.populated = true; ok = true; }
     });
@@ -2488,11 +2987,16 @@
   }
 
   /* S07 V6.1.1 flash beat (79.20-82.37): the viewer's own material
-     cycles over the film's neutral ground at ~0.53s a step — belief
-     answer, lid answer, their number, ride pick, home pick, board
-     collage — skipping any step whose material the viewer doesn't
-     have. Returns false when nothing is available (the neutral
-     ground stands, as filmed). */
+     cycles over the film's neutral ground — skipping any step whose
+     material the viewer doesn't have. Returns false when nothing is
+     available (the neutral ground stands, as filmed).
+     C1 restructure (16 Dec 2026, Rob's staging watch): the six
+     ~0.53s steps stacked and ghosted on the empty swirl and broke
+     his no-flash rule (no visual under a good second). The steps are
+     now three — the two answers composed on one step, the number,
+     and the board collage (the ride/home photos live in its tiles) —
+     so every step holds >= ~1.06s and each element still shows
+     exactly once. */
   function refreshFlashBeat(b, t) {
     if (!b.flashSubs) return true;
     var avail = [];
@@ -2500,11 +3004,25 @@
       var ok = true;
       if (sub.dynList) ok = refreshDynBeat({ dynList: sub.dynList });
       if (ok && sub.pickList) ok = refreshPickBeat({ pickList: sub.pickList });
-      if (ok && sub.collageList) ok = refreshCollageBeat({ collageList: sub.collageList });
+      if (ok && sub.collageList) ok = refreshCollageBeat({ collageList: sub.collageList }, true);
       if (ok) avail.push(sub);
     });
     if (!avail.length) return false;
-    var idx = Math.floor((t - b.from) / 0.53) % avail.length;
+    /* Rob, 15 Dec 2026: each available step shows ONCE, held evenly
+       across the whole window. The old fixed 0.53s step wrapped
+       modulo the available count, so a short list (the demo path's
+       number + ride + home) cycled twice inside the window — every
+       dream flashing up two times in quick succession. Now the
+       window is divided by the number of available steps and the
+       index never wraps: each step earns the full stretch it is
+       given, and the last step holds to the window's end. Any step
+       count behaves: 6 steps ~0.53s each (as before), 3 steps
+       ~1.06s each, 2 steps ~1.58s each, 1 step the whole window. */
+    var fw = s07BeatWin(b);
+    var step = (fw[1] - fw[0]) / avail.length;
+    var idx = Math.floor((t - fw[0]) / step);
+    if (idx >= avail.length) idx = avail.length - 1;
+    if (idx < 0) idx = 0;
     b.flashSubs.forEach(function (sub) { sub.node.hidden = sub !== avail[idx]; });
     return true;
   }
@@ -2534,6 +3052,10 @@
              film cuts to the settled diagram. Every other link keeps
              to, byte-identical in behaviour. */
           var bt = (langES() && typeof b.toES === "number") ? b.toES : b.to;
+          /* S07 variant films: translate the beat window onto the
+             variant timeline (the latch can only exist on the EN
+             portrait path, never on ES). */
+          if (s07Variant && b.sec === "s07") { var sh = s07BeatShift(b); bf += sh; bt += sh; }
           if (b.sec === sec.id && t >= bf && t < bt) {
             /* Aspect gate (15 Dec 2026): a beat measured for one
                aspect never paints on the other aspect's file. */
@@ -2548,6 +3070,34 @@
       }
     }
     var key = active ? active.id : "";
+    /* D2 fix (16 Dec 2026): frame-presented gate. A beat CHANGE
+       paints only once a frame from at/near the new beat's start
+       has actually been PRESENTED (pfCT, fed by
+       requestVideoFrameCallback in bindVideo). At the
+       belief-answer seam the settle freeze can release on
+       'seeked'/'canplay' while the phone still presents the
+       belief card's tail; the playhead had already crossed into
+       the next beat, so card 1's chips painted over the card.
+       Holding the outgoing beat until the presented frame
+       catches up sequences the two the way the viewer sees
+       them. Where no frame has ever been presented-tracked
+       (pfCT -1: test shims), the gate is inert. It also stands
+       down while paused: a paused seek presents its target
+       frame, and with no further timeupdate coming, a held
+       switch would strand the outgoing beat on screen. */
+    /* Cycle-3 tightening of the D2 gate: after a belief-swap
+       landing the seek presents the landing frame (resumeAt 9.87),
+       which sits only 0.03s before card 1's beat start (9.90) —
+       inside the 0.05 tolerance above, so the gate waved card 1's
+       chips through while a phone was still presenting the YES
+       card's last frame with the audio already running: the layers
+       stacked. For the first beat at/after a swap landing, the
+       tolerance is ZERO — the chips wait until a frame from the
+       beat itself has been presented. */
+    var chipTol = 0.05;
+    if (chipStrictFrom >= 0 && active && activeFrom >= chipStrictFrom - 0.01 && activeFrom <= chipStrictFrom + 1.0) chipTol = 0;
+    if (active && key !== chipActiveId && video && !video.paused && pfCT >= 0 && pfCT < activeFrom - chipTol) return;
+    if (chipStrictFrom >= 0 && active && activeFrom >= chipStrictFrom - 0.01 && pfCT >= activeFrom) chipStrictFrom = -1;
     if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); if (active.collageList) refreshCollageBeat(active); if (active.flashSubs) refreshFlashBeat(active, video ? video.currentTime : 0); layoutChipFrame(); } return; }
     chipActiveId = key;
     chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
@@ -2801,13 +3351,6 @@
     } catch (e) { /* geometry is best-effort; the scene hides rather than misplace */ }
   }
 
-  function portraitStageActive() {
-    try {
-      var st = document.querySelector ? document.querySelector(".stage") : null;
-      return !!(st && st.classList && st.classList.contains("portrait-film"));
-    } catch (e) { return false; }
-  }
-
   function syncDemo() {
     if (!demoLayerEl || !demoFrameEl || !demoSceneEl) return;
     var stage = "";
@@ -2866,8 +3409,62 @@
    * at a backward settle the mirror image runs. Returning to a pooled
    * section promotes its retained element — no src change, no load(). */
   var standby = { idx: -1, ready: false };
+  /* Stall hardening (16 Dec 2026, Rob's iPhone recording): the
+     next-section prime ran at full tilt while Section 6 played and
+     starved the PLAYING film near its end (Orrin's closing frame
+     sat frozen under the spinner for ~6s). The prime must yield:
+     whenever the playing element's buffered head drops below 5s,
+     both pooled primes pause; they resume only when the playing
+     head is comfortable again (> 10s) or playback stops. Near a
+     section's end the head can never exceed the remaining seconds,
+     so the prime simply finishes during the boundary gate — a
+     short honest wait there instead of a frozen film mid-sentence,
+     which is exactly Rob's buffer-over-drag ruling. */
+  var primeYielded = false;
+  function yieldPrimesNow() {
+    primeYielded = true;
+    try { if (preloadVideo) preloadVideo.pause(); } catch (e) { /* best-effort */ }
+    try { if (prevVideo) prevVideo.pause(); } catch (e) { /* best-effort */ }
+  }
+  function standbyYieldCheck() {
+    if (!video || !playIntent || video.paused || video.ended) {
+      if (primeYielded) { primeYielded = false; playStandby(); playPrev(); }
+      return;
+    }
+    var head = 0;
+    try { head = bufferedAhead(video, video.currentTime || 0); } catch (e) { head = 0; }
+    /* E1 fix (16 Dec 2026, Rob's staging watch): the yield hysteresis
+       starved the next section's prime for most of Section 6 — the
+       resume bar (head > 10) rarely clears on a just-in-time link, so
+       at the boundary the gate had to pull its whole head under the
+       spinner (~13s over S6's frozen closing card). When the playing
+       film's own buffer already covers everything left of it, the
+       prime cannot starve it: release the yield for the rest of the
+       section so the prime finishes BEFORE the boundary. The resume
+       bar also narrows (10 -> 7) so the prime makes progress in the
+       stretches where the playing film holds any real cushion.
+       REWIND FIX (17 Dec 2026): the resume bar narrows again, 7 -> 5
+       (the engage floor itself). The 5-7 band is exactly where a
+       just-in-time link lives, and a yield latched by a 'waiting'
+       event (any stall, any seek) could hold there for the rest of
+       a section — the prime frozen while the film demonstrably had
+       a working cushion. The engage side (head < 5) is untouched:
+       it, not the resume bar, is what protects the playing film. */
+    var covered = false;
+    try {
+      var durE = video.duration || 0, ctE = video.currentTime || 0;
+      if (durE && head >= (durE - ctE) - 1) covered = true;
+    } catch (e) { /* best-effort */ }
+    if (!primeYielded && head < 5 && !covered) {
+      yieldPrimesNow();
+      logEvent("prime_yield", { section: currentSection() ? currentSection().id : "", head: Math.round(head * 10) / 10 });
+    } else if (primeYielded && (head >= 5 || covered)) {
+      primeYielded = false;
+      playStandby(); playPrev();
+    }
+  }
   var prevHeld = { idx: -1, ready: false };
-  var STANDBY_HEAD_SECONDS = 25;
+  var STANDBY_HEAD_SECONDS = 12;   /* E1 fix (16 Dec 2026): was 25 — a prime that had pulled 12-24s of head was still 'not ready' and the boundary gate re-pulled from there; 12s of head is the runway the gate itself was built on. */
   var swapPending = false;
   var swapKind = null, swapOutgoing = null;
 
@@ -2889,6 +3486,9 @@
 
   function playStandby() {
     if (!preloadVideo || standby.idx < 0 || standby.ready) return;
+    if (primeYielded) return;   // the playing film owns the pipe
+    /* B95: a cold start gate owns the pipe until it releases. */
+    if (gateHold && gateHold.mode === "cold" && gateHold.idx === S.sectionIndex) return;
     var ov = $("overlay");
     if (ov && !ov.hidden) return;   // a card holds ALL media still
     /* The standby is a picture buffer only — it must NEVER be an
@@ -2914,11 +3514,6 @@
     if (done) {
       standby.ready = true;
       try { el.pause(); } catch (e) { /* best-effort */ }
-      /* B88: park the primed element back at the section start — its
-         resting position is 0, so a later promotion has nothing
-         mid-word to resume from (see promotePlayAt). The buffered
-         head is untouched: the seek stays inside it. */
-      try { if (el.currentTime > 0.05) el.currentTime = 0; } catch (e) { /* shim */ }
     }
   }
 
@@ -2944,6 +3539,9 @@
 
   function playPrev() {
     if (!prevVideo || prevHeld.idx < 0 || prevHeld.ready) return;
+    if (primeYielded) return;   // the playing film owns the pipe
+    /* B95: a cold start gate owns the pipe until it releases. */
+    if (gateHold && gateHold.mode === "cold" && gateHold.idx === S.sectionIndex) return;
     var ov = $("overlay");
     if (ov && !ov.hidden) return;   // a card holds ALL media still
     try { prevVideo.muted = true; } catch (e) { /* shim */ }
@@ -2985,76 +3583,30 @@
     } catch (e) { return true; }
   }
 
-  /* B88 (14 Dec 2026, Rob's "…freshed" report): a promoted element must
-     never sound before its playhead is AT the section start. The
-     standby parks wherever its head-buffer check caught it — on a
-     fast connection a second or two into the section (at the s01→s02
-     boundary, right at the end of "refreshed", s02 1.64–2.06s) — and
-     the old promote order (unmute, set currentTime, play) let the
-     element RESUME audibly from that parked position for the few
-     hundred ms the seek to the section start needed to land: the
-     tail of "refreshed" leaked ahead of Section 2's true start, only
-     on the interaction-advance path that promotes a primed standby
-     (a rewind is a plain seek on the active element; a cold load
-     starts at 0 in order). Now the element stays MUTED and PAUSED
-     until the seek is confirmed — the 'seeked' event, or the playhead
-     already sitting at the target — and only then unmutes and plays.
-     A hang-guard (one re-seek at ~1s, release regardless at ~2.5s)
-     keeps a seek that never reports from wedging the boundary; and
-     checkStandby now parks the primed element back at 0, so even
-     the guard path starts clean. */
-  function promotePlayAt(incoming, startAt) {
-    var released = false;
-    function release() {
-      if (released) return;
-      released = true;
-      if (incoming.removeEventListener) incoming.removeEventListener("seeked", onSeeked);
-      try { incoming.muted = false; } catch (e) { /* shim */ }
-      try { var p = incoming.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* best-effort */ }
-    }
-    function onSeeked() { release(); }
-    if (incoming.addEventListener) incoming.addEventListener("seeked", onSeeked);
-    try { incoming.currentTime = startAt; } catch (e) { release(); return; }
-    /* Poll for the playhead arriving (a no-op seek to the parked
-       position may never fire 'seeked'). If a full second passes
-       without arrival, issue the seek once more; only after ~2.5s
-       total does the guard release regardless — a state an in-buffer
-       seek cannot actually reach, kept so the boundary can never
-       wedge shut. */
-    var tries = 0, reseeked = false;
-    (function poll() {
-      if (released) return;
-      try { if (Math.abs(incoming.currentTime - startAt) <= 0.05) { release(); return; } } catch (e) { /* shim */ }
-      if (++tries === 10 && !reseeked) {
-        reseeked = true;
-        try { incoming.currentTime = startAt; } catch (e) { /* shim */ }
-      }
-      if (tries >= 25) { release(); return; }
-      var t = setTimeout(poll, 100);
-      if (t && typeof t.unref === "function") t.unref();
-    })();
-  }
-
   function tryPromote(idx, startAt) {
-    if (!standby.ready || standby.idx !== idx || !preloadVideo) return false;
+    if ((!standby.ready && !gateForcePromote) || standby.idx !== idx || !preloadVideo) return false;
     /* A swap under the iOS native fullscreen player would yank the
        viewer out of it — cold-load instead, exactly as today. */
     if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
     if (!primedSrcMatches(preloadVideo, idx)) return false;
     var incoming = preloadVideo, outgoing = video;
+    /* Stall hardening (16 Dec 2026): a promotion that cannot show a
+       frame yet is declined, frame or no buffer claims — the caller
+       takes the standby-wait / cold path under the hold card
+       instead of swapping a black element onto the stage. */
+    try { if (incoming.readyState < 2) return false; } catch (e) { /* shim */ }
     try { outgoing.pause(); } catch (e) { /* best-effort */ }
     video = incoming; preloadVideo = outgoing;
     swapPending = true; swapKind = "fwd"; swapOutgoing = outgoing;
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
+      incoming.muted = false;
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
-      /* B88: seek + unmute + play are sequenced by promotePlayAt —
-         the element stays muted and paused until its playhead is
-         confirmed at startAt (see the helper above). */
-      promotePlayAt(incoming, startAt);
+      incoming.currentTime = startAt;
+      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
   }
@@ -3068,20 +3620,19 @@
     if (video.webkitDisplayingFullscreen || video.webkitPresentationMode === "fullscreen") return false;
     if (!primedSrcMatches(prevVideo, idx)) return false;
     var incoming = prevVideo, outgoing = video;
+    try { if (incoming.readyState < 2) return false; } catch (e) { /* shim */ }
     try { outgoing.pause(); } catch (e) { /* best-effort */ }
     video = incoming; prevVideo = outgoing;
     swapPending = true; swapKind = "back"; swapOutgoing = outgoing;
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
+      incoming.muted = false;
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
-      /* B88: same sequencing as the forward promotion — the element
-         stays muted and paused until its playhead is confirmed at
-         startAt, so a backward promotion cannot leak its parked
-         position either (see promotePlayAt above). */
-      promotePlayAt(incoming, startAt);
+      incoming.currentTime = startAt;
+      var p = incoming.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
   }
@@ -3092,6 +3643,11 @@
     var outgoing = swapOutgoing; swapOutgoing = null;
     var kind = swapKind; swapKind = null;
     if (video.classList) video.classList.remove("promoting");
+    /* Stall hardening (16 Dec 2026): a settled promotion HAS proven
+       playable — record it, so the playback watchdog's one reload
+       recovery is armed for the promoted element (its loadeddata
+       fired while it was still the standby and never set this). */
+    try { if (video.readyState >= 2) wdCanplaySeen = true; } catch (e) { /* shim */ }
     if (outgoing && outgoing !== video) {
       try { outgoing.pause(); } catch (e) { /* best-effort */ }
       outgoing.hidden = true;
@@ -3131,6 +3687,241 @@
     applySectionLabel();
   }
 
+  /* ---------------- B95 (staging, 15 Dec 2026): start gate + settle freeze ----------------
+   * Rob's ruling after his venue-5G re-watch of the s07 portrait
+   * staging: the recap beats arrived half-painted (doubled cards,
+   * ghost text, figures mid-render) because the section started —
+   * and his seeks landed — with almost no buffer under them. His
+   * words: "I would rather have a couple of seconds of buffering
+   * and have the video look good than have it look like that", and
+   * his design: viewers watch in sequence, so give the next section
+   * its buffer time WHILE the current one plays.
+   * The pool (B38/B51/B66) already primes the next section during
+   * the current one; what was missing is the floor under a start:
+   *   (a) STANDBY-WAIT — at a boundary where the standby is already
+   *       pointed at the incoming section but has not reached the
+   *       25s readiness bar, the old code cold-loaded the active
+   *       element and threw the standby's partial buffer away. Now
+   *       the outgoing frame holds, the standby keeps priming, and
+   *       it promotes the moment its head clears the gate floor.
+   *   (b) START GATE — every non-promoted start (boundary standby-
+   *       wait, cold entry, resume, menu jump, the ?section door)
+   *       holds playback until the playing element carries
+   *       GATE_HEAD_SECONDS of contiguous buffer ahead of the start
+   *       position. The cold path primes the B38 way — muted play,
+   *       playhead held in a short loop at the anchor — because a
+   *       paused element downloads almost nothing on iOS. While the
+   *       gate holds: the spinner (the player's existing loading
+   *       treatment) is up from the first moment, the timed overlay
+   *       layers are frozen, triggers/marks stand down (the
+   *       timeupdate guard in bindVideo), and the stall watchdog
+   *       stands down so it cannot "recover" the prime loop into a
+   *       reload that would destroy the buffer being built.
+   *   (c) SETTLE FREEZE — the same layer freeze on every seek and
+   *       stall of the active element, released once on the settled
+   *       frame. See the 'seeking' binding in bindVideo.
+   * Thresholds: the gate floor is 12s of head. At the capped
+   * delivery rates (portrait v5 peaks 8 Mbps, averages ~2.7 Mbps)
+   * 12s in hand absorbs roughly 10-25s of stall-free playback on a
+   * congested link while the stream refills ahead of the playhead —
+   * it covers Section 7's whole opening run to the first recap card
+   * (7.7s) with margin, and on a healthy link the standby's 25s
+   * head (or a few seconds of priming during the previous section /
+   * start screen) clears it with no visible wait at all. Failsafes
+   * keep a starving link from locking the presentation: 30s of
+   * waiting releases with >= 3s of head, 60s with >= 1s; below that
+   * the honest spinner stays up rather than a degraded picture. */
+  var GATE_HEAD_SECONDS = 6;   /* E1 fix (16 Dec 2026): was 12 — on Rob's link the gate's 12s head took ~13s to pull at the 6->7 boundary; 6s of head plus the failsafes is the honest floor, and the end-of-section prime release (standbyYieldCheck) makes the gate the rare path, not the every-time path. */
+  var GATE_MIN_RELEASE_SECONDS = 2;
+  var GATE_SOFT_WAIT_MS = 30000;
+  var GATE_HARD_WAIT_MS = 60000;
+  var GATE_ABSOLUTE_WAIT_MS = 90000;
+  var GATE_LOOP_SECONDS = 0.35;
+  var gateHold = null;   // { idx, startAt, anchor, mode, since, bufferReady, suspended, readyLogged }
+  var gateTimer = null;
+  var gateForcePromote = false;
+  var settleFreeze = false;
+  var FREEZE_LAYER_IDS = ["chip-layer", "acro-layer", "demo-layer", "stack-layer", "tieback-caption"];
+
+  function bufferedAhead(el, pos) {
+    try {
+      if (!el || !el.buffered || !el.buffered.length) return 0;
+      for (var i = 0; i < el.buffered.length; i++) {
+        var st = el.buffered.start(i), en = el.buffered.end(i);
+        if (pos >= st - 0.1 && pos <= en) return Math.max(0, en - pos);
+        if (pos < st && st - pos <= 0.25) return Math.max(0, en - pos);
+      }
+    } catch (e) { /* shim elements report nothing */ }
+    return 0;
+  }
+
+  function freezeLayers() {
+    if (settleFreeze) return;
+    settleFreeze = true;
+    for (var i = 0; i < FREEZE_LAYER_IDS.length; i++) {
+      var n = $(FREEZE_LAYER_IDS[i]);
+      if (n) n.style.visibility = "hidden";
+    }
+  }
+  function unfreezeLayers() {
+    if (!settleFreeze) return;
+    settleFreeze = false;
+    for (var i = 0; i < FREEZE_LAYER_IDS.length; i++) {
+      var n = $(FREEZE_LAYER_IDS[i]);
+      if (n) n.style.visibility = "";
+    }
+    /* Land every layer on the settled playhead in one pass — the
+       same sync set the old 'seeking' handler used to fire early. */
+    syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap();
+  }
+
+  function gateShowWait() { var sp = $("spinner"); if (sp) sp.hidden = false; }
+
+  function armGate(mode, idx, startAt) {
+    gateHold = { idx: idx, startAt: startAt, anchor: startAt, mode: mode,
+                 since: Date.now(), bufferReady: false, suspended: false, readyLogged: false };
+    freezeLayers();
+    if (playIntent) gateShowWait();
+    if (gateTimer) clearInterval(gateTimer);
+    gateTimer = setInterval(gateTick, 250);
+    if (gateTimer && typeof gateTimer.unref === "function") gateTimer.unref();
+    logEvent("start_gate_armed", { section: S.manifest.sections[idx].id, mode: mode });
+    gateTick();
+  }
+  function clearGate() {
+    gateHold = null;
+    if (gateTimer) { clearInterval(gateTimer); gateTimer = null; }
+  }
+  /* playVideo() lands here while the gate holds and the head is not
+     there yet: keep the wait honest (spinner up, layers frozen) and
+     make sure the watcher is driving the prime. */
+  function gateEngage() {
+    if (!gateHold) return;
+    gateHold.suspended = false;
+    freezeLayers();
+    gateShowWait();
+    gateTick();
+  }
+  function gateTick() {
+    var g = gateHold;
+    if (!g) { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } return; }
+    if (g.idx !== S.sectionIndex || S.finished) { clearGate(); unfreezeLayers(); hideSpinner(); return; }
+    var el = g.mode === "standby" ? preloadVideo : video;
+    if (!el) return;
+    var ov = $("overlay");
+    var cardUp = !!(ov && !ov.hidden);
+    if (!cardUp && !g.bufferReady) {
+      if (g.mode === "standby") {
+        /* Wedge fix: the standby prime keeps running while the
+           gate is suspended (a pause during the prime). The standby
+           element is hidden and muted, so priming it never fights
+           the viewer's pause — it only lets the buffer reach the
+           floor the failsafes and the release wait on. Cold mode
+           below keeps the suspended behavior: its prime plays the
+           VISIBLE element, which a deliberate pause must stop. */
+        playStandby();
+      } else if (!g.suspended) {
+        /* Cold prime: muted play is the only download signal iOS
+           honors (the B38 lesson); the playhead loops in a short
+           window at the anchor while the buffer builds ahead of it.
+           An external landing (a resume position, a jump's land())
+           re-anchors the gate instead of fighting the seek. */
+        try { el.muted = true; } catch (e) { /* shim */ }
+        if (el.paused) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+        var ct = el.currentTime || 0;
+        /* An external landing re-anchors the gate AND its
+           release target, so the release starts where the viewer
+           actually landed, not where the gate first armed. */
+        if (ct < g.anchor - 0.5 || ct > g.anchor + 2) { g.anchor = ct; g.startAt = ct; }
+        else if (ct > g.anchor + GATE_LOOP_SECONDS) { try { el.currentTime = g.anchor; } catch (e) { /* best-effort */ } }
+      }
+    }
+    var head = bufferedAhead(el, g.anchor);
+    var dur = 0;
+    try { dur = el.duration || 0; } catch (e) { /* shim */ }
+    if (!g.bufferReady) {
+      if (head >= GATE_HEAD_SECONDS || (dur && g.anchor + head >= dur - 0.5)) {
+        g.bufferReady = true;
+      } else {
+        /* Wedge fix (15 Dec 2026): the failsafes run on wall-clock
+           from gate start, unconditionally. This block used to
+           require playIntent && !suspended, so a viewer who rewound
+           and paused during the prime (Rob, at the S6->S7 boundary)
+           starved it forever: bufferReady could never set, the gate
+           never released, and the transport never recovered. The
+           90s absolute tier releases on time alone. Setting
+           bufferReady only ARMS the release — the release itself
+           still waits for play intent (the check at the foot of
+           this tick and playVideo's gate path), so a deliberate
+           pause is respected, never overridden; it just cannot
+           hold the gate hostage. */
+        var waited = Date.now() - g.since;
+        if ((waited >= GATE_HARD_WAIT_MS && head >= 1) ||
+            (waited >= GATE_SOFT_WAIT_MS && head >= GATE_MIN_RELEASE_SECONDS) ||
+            waited >= GATE_ABSOLUTE_WAIT_MS) {
+          g.bufferReady = true;
+          logEvent("start_gate_failsafe_release", { section: currentSection().id, head: Math.round(head * 10) / 10, waitedMs: waited });
+        }
+      }
+      if (g.bufferReady) {
+        logEvent("start_gate_ready", { section: currentSection().id, mode: g.mode, head: Math.round(head * 10) / 10, waitedMs: Date.now() - g.since });
+        if (g.mode === "cold") {
+          /* Park the primed element exactly on the anchor until the
+             real start — the buffer stays, the picture holds. */
+          try { el.pause(); } catch (e) { /* best-effort */ }
+          try { el.currentTime = g.anchor; } catch (e) { /* best-effort */ }
+        }
+      }
+    }
+    if (g.bufferReady && playIntent && !g.suspended && !cardUp) gateRelease();
+  }
+  function gateRelease() {
+    var g = gateHold;
+    if (!g) return;
+    clearGate();
+    hideSpinner();
+    unfreezeLayers();
+    if (g.mode === "standby") {
+      /* Stall hardening (16 Dec 2026): never force-promote a standby
+         element that holds no displayable frame at the start
+         position. On Rob's iPhone the starved prime reported
+         buffered ranges yet had no frame; the forced promotion put
+         a black element on stage in a "playing" state and nothing
+         recovered it for 60+ seconds. No frame: take the cold load
+         under the hold card instead. */
+      var framed = false;
+      try { framed = !!(preloadVideo && preloadVideo.readyState >= 2 && bufferedAhead(preloadVideo, g.startAt) > 0.25); } catch (e) { framed = false; }
+      var ok = false;
+      if (framed) {
+        gateForcePromote = true;
+        try { ok = tryPromote(g.idx, g.startAt); } catch (e) { /* fall through to the cold load */ }
+        gateForcePromote = false;
+      }
+      if (!ok) {
+        /* Promotion declined (the iOS native player is up, or the
+           primed file no longer matches the variant choice): take
+           the cold load — the gate has already done the waiting the
+           ruling asks for, so the start proceeds on it. */
+        if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+        showHoldCard();
+        video.src = mediaUrl(currentSection());
+        video.load();
+        if (g.startAt > 0) {
+          if (activeSeek()) { activeSeek().max = g.startAt; activeSeek().lastCT = g.startAt; }
+          try { video.currentTime = g.startAt; } catch (e) { /* shim */ }
+        }
+      }
+    } else {
+      try { video.muted = false; } catch (e) { /* shim */ }
+      /* Stall hardening (16 Dec 2026): re-assert the gate's start
+         position at release — a seek issued to an element whose
+         metadata had not landed is dropped by some engines, and
+         the release must start where the gate promised. */
+      try { if (Math.abs((video.currentTime || 0) - g.startAt) > 0.5 && video.readyState >= 1) video.currentTime = g.startAt; } catch (e) { /* shim */ }
+    }
+    playVideo();
+  }
+
   /* Spinner: shown only when a stall outlasts ~700ms — a primed cut
      never flashes it, a real stall still gets its signal. */
   var spinnerTimer = null;
@@ -3147,21 +3938,299 @@
     var sp = $("spinner"); if (sp) sp.hidden = true;
   }
 
+  /* ---------------- hold card + stall watchdog (16 Dec 2026) ----------------
+   * Rob's iPhone recordings, same staging watch, twice: (1) at the
+   * S6->S7 boundary the start gate held on the signpost card; his
+   * rewind re-entered Section 6 through a cold src swap that threw
+   * the outgoing frame away, and the picture never came back.
+   * (2) Inside Section 6 the next-section prime starved the playing
+   * film (frozen frame, spinner, ~6s); at the boundary the gate's
+   * wall-clock failsafe then force-promoted a standby element that
+   * held buffered ranges but NO displayable frame — black stage,
+   * DOM chips painting over it, transport claiming "playing", and
+   * 60+ seconds of black-plus-spinner with no recovery: the
+   * playback watchdog stands down during any gate, and its one
+   * reload is gated on wdCanplaySeen, which a promoted standby
+   * never sets (its loadeddata fired while it was the standby).
+   * The fixes, structurally:
+   *   - HOLD CARD: any path that swaps the active element's src
+   *     first snapshots the outgoing frame onto a stage-sized
+   *     canvas (or shows the section title when no frame exists);
+   *     the card hides when the new element's first frame lands.
+   *     A viewer is never left looking at a frameless element.
+   *   - FRAME GUARDS: promotions (direct, prev, gate-forced) are
+   *     declined unless the incoming element can show a frame.
+   *   - STALL WATCHDOG: an independent 1s interval that does NOT
+   *     stand down for the gate. With play intent and no card up:
+   *     a frozen playhead or a frameless element (readyState < 2)
+   *     climbs a ladder — ~4s nudge play() (plus load() when the
+   *     element has no source), ~8s reload the section media at
+   *     the intended position, ~14s re-set the src and reload,
+   *     ~20s TERMINAL: spinner off, pause on the current frame if
+   *     one exists, else the hold card's title — a stable visible
+   *     state with working controls; tapping play re-enters
+   *     playVideo() cleanly. While a start gate holds, the same
+   *     interval watches the PRIMING element's buffer: 10s with
+   *     no buffer progress re-primes it once; 10 more seconds end
+   *     the gate onto the hold card in the same terminal state.
+   *     HARD CEILING: 20 seconds from stall detection to a visible
+   *     frame or a stable visible state — no spinner on black,
+   *     ever, indefinitely. */
+  var holdCardEl = null, holdCanvas = null, holdTitleEl = null;
+  function holdCardBuild() {
+    if (holdCardEl) return holdCardEl;
+    try {
+      var stage = document.querySelector ? document.querySelector(".stage") : null;
+      if (!stage || !document.createElement) return null;
+      var d = document.createElement("div");
+      d.id = "hold-card";
+      d.style.cssText = "position:absolute;inset:0;z-index:2;background:#0D1F39;display:none;";
+      var cv = document.createElement("canvas");
+      cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;";
+      var t = document.createElement("div");
+      t.style.cssText = "position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;text-align:center;padding:72px 24px 24px;color:#F5F6F8;font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:.04em;";
+      d.appendChild(cv); d.appendChild(t);
+      var sp = $("spinner");
+      if (sp && sp.parentNode === stage) stage.insertBefore(d, sp); else stage.appendChild(d);
+      holdCardEl = d; holdCanvas = cv; holdTitleEl = t;
+    } catch (e) { /* hold card is best-effort */ }
+    return holdCardEl;
+  }
+  function showHoldCard() {
+    var hc = holdCardBuild();
+    if (!hc) return;
+    var snapped = false;
+    try {
+      if (video && video.readyState >= 2 && video.videoWidth) {
+        holdCanvas.width = video.videoWidth; holdCanvas.height = video.videoHeight;
+        holdCanvas.getContext("2d").drawImage(video, 0, 0);
+        snapped = true;
+      }
+    } catch (e) { snapped = false; }
+    holdCanvas.style.display = snapped ? "block" : "none";
+    holdTitleEl.style.display = snapped ? "none" : "flex";
+    if (!snapped) {
+      var sec = null;
+      try { sec = currentSection(); } catch (e) { sec = null; }
+      holdTitleEl.textContent = sec ? ("Section " + sec.n + " of 7" + (sec.title ? " — " + sec.title : "")) : "";
+    }
+    hc.style.display = "block";
+  }
+  function hideHoldCard() { if (holdCardEl) holdCardEl.style.display = "none"; }
+
+  var SW_CEILING_TICKS = 20;
+  var swLastCT = -1, swStallTicks = 0, swStep = 0;
+  var swGateHead = -1, swGateStaleTicks = 0, swGateReloaded = false;
+  function swReset() { swLastCT = -1; swStallTicks = 0; swStep = 0; swGateHead = -1; swGateStaleTicks = 0; swGateReloaded = false; }
+
+  /* Picture-presence tracking (D4 fix, 16 Dec 2026). The stall
+     watchdog detects a frozen playhead or a starved buffer; it
+     cannot see the failure Rob's phone hit in Section 7 — the
+     playhead advancing, audio playing, chips painting, readyState
+     high, and NO frame being presented (the video layer stopped
+     compositing; the film underneath was intact). pfStamp (wall
+     clock) records the last presented-frame evidence on the
+     active element from any source; pfCT records the media time
+     of the last frame presented via requestVideoFrameCallback
+     (-1 where the engine offers none). */
+  var pfStamp = 0, pfCT = -1, pfCount = -1, pfTicks = 0, pfStep = 0;
+  function pfNote(ct) { pfStamp = Date.now(); if (typeof ct === "number" && ct >= 0) pfCT = ct; }
+  function pfSampleCounters(el) {
+    try {
+      if (!el) return;
+      var n = -1;
+      if (typeof el.webkitDecodedFrameCount === "number") n = el.webkitDecodedFrameCount;
+      else if (el.getVideoPlaybackQuality) n = el.getVideoPlaybackQuality().totalVideoFrames;
+      if (n >= 0) { if (pfCount >= 0 && n !== pfCount) pfStamp = Date.now(); pfCount = n; }
+    } catch (e) { /* counters are best-effort */ }
+  }
+  function swReloadAt(pos) {
+    try {
+      var restored = false;
+      video.addEventListener("loadedmetadata", function () {
+        if (restored) return; restored = true;
+        try { video.currentTime = pos; } catch (e) { /* position restore is best-effort */ }
+      });
+      video.load();
+    } catch (e) { /* reload is best-effort */ }
+  }
+  function swTerminal() {
+    hideSpinner();
+    /* D4: readyState >= 2 only claims a frame is DECODED. When
+       frame tracking has data and no frame has been presented
+       recently, there is no frame to pause on — show the hold
+       card instead of leaving a dead picture up. With no
+       tracking data (test shims), the legacy rule stands. */
+    var hasFrame = video && video.readyState >= 2;
+    if (hasFrame && pfStamp > 0 && Date.now() - pfStamp > 2500) hasFrame = false;
+    if (hasFrame) { hideHoldCard(); try { video.pause(); } catch (e) { /* best-effort */ } }
+    else showHoldCard();
+    playIntent = false;
+    setPlayUI(false);
+    try { logEvent("stall_watchdog_terminal", { section: currentSection() ? currentSection().id : "" }); } catch (e) { /* shim */ }
+    swReset();
+  }
+  function stallWatchTick() {
+    if (!video || !S.manifest || S.finished) return;
+    var scr = $("screen-player");
+    if (!scr || scr.hidden) return;
+    var ov = $("overlay");
+    if ((ov && !ov.hidden) || S.pendingInteraction) { swReset(); return; }
+    if (gateHold) {
+      /* Gate watch: is the priming element's buffer growing? A
+         deliberate pause (no play intent) is respected, exactly as
+         the gate's own release respects it. REWIND FIX (17 Dec
+         2026): the stale windows double (10 -> 20 ticks each). On a
+         merely slow link the priming head can grow slower than the
+         0.25s-per-10s progress bar for long stretches; the old
+         windows re-primed (a load() that discards the head the gate
+         is waiting on) at ~10s and terminated the gate at ~20s —
+         converting a slow crossing into a much longer one. Rob's
+         ruling is buffer-over-drag: a longer honest wait beats a
+         recovery that restarts the download. The gate's own
+         wall-clock failsafes (30/60/90s) still bound the wait. */
+      if (!playIntent) { swGateStaleTicks = 0; swGateHead = -1; return; }
+      var el = gateHold.mode === "standby" ? preloadVideo : video;
+      if (!el) return;
+      var head = 0;
+      try { head = bufferedAhead(el, gateHold.anchor); } catch (e) { head = 0; }
+      if (swGateHead < 0 || head > swGateHead + 0.25) { swGateHead = head; swGateStaleTicks = 0; return; }
+      swGateStaleTicks++;
+      if (swGateStaleTicks >= 20 && !swGateReloaded) {
+        swGateReloaded = true; swGateStaleTicks = 0;
+        try { logEvent("stall_watchdog_gate_reprime", { section: currentSection().id, mode: gateHold.mode }); } catch (e) { /* shim */ }
+        try {
+          if (gateHold.mode === "standby") { preloadVideo.src = mediaUrl(currentSection()); preloadVideo.load(); playStandby(); }
+          else { video.load(); var gp = video.play(); if (gp && gp.catch) gp.catch(function () {}); }
+        } catch (e) { /* best-effort */ }
+      } else if (swGateStaleTicks >= 20 && swGateReloaded) {
+        var gi = gateHold.idx;
+        clearGate(); unfreezeLayers();
+        showHoldCard(); hideSpinner();
+        playIntent = false; setPlayUI(false);
+        try { logEvent("stall_watchdog_gate_terminal", { section: S.manifest.sections[gi] ? S.manifest.sections[gi].id : "" }); } catch (e) { /* shim */ }
+        swReset();
+      }
+      return;
+    }
+    if (!playIntent) { swReset(); return; }
+    if (video.ended || video.paused || video.seeking) { swStallTicks = 0; swLastCT = -1; return; }
+    var ct = 0, rs = 0;
+    try { ct = video.currentTime || 0; rs = video.readyState; } catch (e) { return; }
+    var frameless = rs < 2;
+    var frozen = !frameless && swLastCT >= 0 && Math.abs(ct - swLastCT) < 0.05;
+    /* D4: picture lost — the clock advances and the buffer is
+       healthy, but no frame has been presented for over 2.5 s
+       and the presented frame (when tracked) lags the playhead.
+       The frozen/frameless checks cannot see this state; it is
+       exactly how Rob's Section 7 recording failed (audio,
+       playhead and chips alive over a dead picture from ~37 s
+       to the end of the recording). The ladder mirrors the
+       stall ladder's shape: re-assert the stage (including
+       force-settling a swap whose 'playing' never arrived),
+       then reload at the position, then reset the source,
+       then the terminal state. A hidden (backgrounded) page is
+       exempt — the OS owns its frames, and the tracker
+       re-baselines when the viewer returns. */
+    pfSampleCounters(video);
+    var picLost = !document.hidden && pfStamp > 0 && ct > 0.25 &&
+      (Date.now() - pfStamp > 2500) &&
+      !(swLastCT >= 0 && Math.abs(ct - swLastCT) < 0.05) &&
+      !(pfCT >= 0 && pfCT >= ct - 0.05);
+    if (picLost) {
+      swLastCT = ct;
+      pfTicks++;
+      var psecId = "";
+      try { psecId = currentSection().id; } catch (e) { psecId = ""; }
+      if (pfTicks >= 3 && pfStep < 1) {
+        pfStep = 1;
+        try { logEvent("picture_lost_nudge", { section: psecId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+        try { if (swapPending) settleSwap(); } catch (e) { /* best-effort */ }
+        try { video.hidden = false; } catch (e) { /* best-effort */ }
+        try { if (preloadVideo && preloadVideo !== video) preloadVideo.hidden = true; } catch (e) { /* best-effort */ }
+        try { if (prevVideo && prevVideo !== video) prevVideo.hidden = true; } catch (e) { /* best-effort */ }
+        try { var vp = video.play(); if (vp && vp.catch) vp.catch(function () {}); } catch (e) { /* best-effort */ }
+      } else if (pfTicks >= 6 && pfStep < 2) {
+        pfStep = 2;
+        showHoldCard();
+        try { logEvent("picture_lost_reload", { section: psecId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+        swReloadAt(ct);
+      } else if (pfTicks >= 12 && pfStep < 3) {
+        pfStep = 3;
+        showHoldCard();
+        try { logEvent("picture_lost_srcreset", { section: psecId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+        try { video.src = mediaUrl(currentSection()); } catch (e) { /* best-effort */ }
+        swReloadAt(ct);
+      } else if (pfTicks >= SW_CEILING_TICKS) {
+        swTerminal();
+      }
+      return;
+    }
+    pfTicks = 0; pfStep = 0;
+    if (!frameless && !frozen) { swReset(); swLastCT = ct; return; }
+    swLastCT = ct;
+    swStallTicks++;
+    var secId = "";
+    try { secId = currentSection().id; } catch (e) { secId = ""; }
+    if (swStallTicks >= 4 && swStep < 1) {
+      swStep = 1;
+      try { logEvent("stall_watchdog_nudge", { section: secId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+      try { if (video.networkState === 0 || video.networkState === 3) video.load(); var np = video.play(); if (np && np.catch) np.catch(function () {}); } catch (e) { /* best-effort */ }
+    } else if (swStallTicks >= 8 && swStep < 2) {
+      swStep = 2;
+      showHoldCard();
+      try { logEvent("stall_watchdog_reload", { section: secId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+      swReloadAt(ct);
+    } else if (swStallTicks >= 14 && swStep < 3) {
+      swStep = 3;
+      showHoldCard();
+      try { logEvent("stall_watchdog_srcreset", { section: secId, at: Math.round(ct * 10) / 10, rs: rs }); } catch (e) { /* shim */ }
+      try { video.src = mediaUrl(currentSection()); } catch (e) { /* best-effort */ }
+      swReloadAt(ct);
+    } else if (swStallTicks >= SW_CEILING_TICKS) {
+      swTerminal();
+    }
+  }
+
+
   /* One binding for BOTH stage elements: events from the standby feed
      only the standby machine; events from the active element drive the
      player, whichever physical element that currently is. */
   function bindVideo(el) {
+    /* D4: presented-frame callbacks for the picture-presence
+       tracker — registered once per element; the loop re-arms
+       itself and stamps only while this element is the active
+       one, so standby/previous elements never feed it. */
+    if (!el._pfBound) {
+      el._pfBound = 1;
+      if (typeof el.requestVideoFrameCallback === "function") {
+        var pfLoop = function (now, meta) {
+          if (el === video) pfNote(meta && typeof meta.mediaTime === "number" ? meta.mediaTime : el.currentTime);
+          try { el.requestVideoFrameCallback(pfLoop); } catch (e) { /* engine dropped the callback */ }
+        };
+        try { el.requestVideoFrameCallback(pfLoop); } catch (e) { /* best-effort */ }
+      }
+    }
     el.addEventListener("timeupdate", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
+      /* B95: while the start gate holds this section, the priming
+         element's ticks drive nothing — no label flip, no triggers,
+         no chips, no watched-marks. The gate watcher owns the
+         element until release. */
+      if (gateHold && gateHold.idx === S.sectionIndex) return;
+      if (settleFreeze && el.readyState >= 3 && !el.seeking) unfreezeLayers();
       /* B66: a frame is displayable at the playhead (readyState >= 2)
          — the header may flip now if it is still waiting on the cold
          path (loadeddata/playing are the other two arrival signals).
          A non-numeric readyState exists only in test shims; real
          engines always report a number. */
       if (labelPending && (typeof el.readyState !== "number" || el.readyState >= 2)) applySectionLabel();
-      checkTriggers(); updateProgress(); syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap();
+      checkTriggers(); updateProgress();
+      /* B95: while a seek/stall settle is frozen, the timed layers
+         do not repaint — they land once, on the settled frame. */
+      if (!settleFreeze) { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); }
       if (activeSeek() && S.manifest) {
         var secNow = currentSection();
         if (secNow && (activeSeek().max || 0) > (S.sectionMarks[secNow.id] || 0)) S.sectionMarks[secNow.id] = activeSeek().max;
@@ -3169,7 +4238,66 @@
         if (nowMs - lastProgressSave > 3000) { lastProgressSave = nowMs; saveProgress(); reportProgress(false); }
       }
     });
-    el.addEventListener("seeking", function () { if (el === video) { syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); } });
+    el.addEventListener("seeking", function () {
+      if (el !== video) return;
+      /* Wedge fix: a seek landing on the active element while a
+         standby gate holds the incoming section is aimed at the
+         OUTGOING film — the only picture this element can show.
+         Cancel the gate and re-enter the outgoing section at the
+         seek target (mirroring jumpToSection's watermark restore);
+         the cold gate loadSection arms adopts the landing through
+         its re-anchor, so the viewer ends where they scrubbed. */
+      if (gateHold && gateHold.mode === "standby" && gateHold.idx === S.sectionIndex) {
+        var seekT = 0;
+        try { seekT = el.currentTime || 0; } catch (e) { /* shim */ }
+        var outIdx = gateHold.idx - 1;
+        clearGate(); unfreezeLayers(); hideSpinner(); showHoldCard();
+        if (outIdx >= 0) {
+          loadSection(outIdx);
+          var secOut = S.manifest.sections[outIdx];
+          var markOut = Math.max(S.sectionMarks[secOut.id] || 0, sectionStartOffset(secOut));
+          var landT = Math.min(seekT, markOut);
+          if (activeSeek()) { activeSeek().max = markOut; activeSeek().lastCT = landT; }
+          try { el.currentTime = landT; } catch (e) { /* shim */ }
+          /* Stall hardening (16 Dec 2026): the seek above is issued
+             to an element whose metadata may not have landed (the
+             re-entry just reloaded it) — engines that drop an early
+             seek get it re-applied once metadata arrives. */
+          try {
+            var vm = video, lt = landT, relanded = false;
+            vm.addEventListener("loadedmetadata", function () {
+              if (relanded) return; relanded = true;
+              try { if (Math.abs((vm.currentTime || 0) - lt) > 0.5) vm.currentTime = lt; } catch (e) { /* best-effort */ }
+            });
+          } catch (e) { /* best-effort */ }
+          updateForwardBtn(); updateProgress();
+          playVideo();
+        }
+        return;
+      }
+      /* B95 settle freeze: the seek target's frame is not
+         displayable yet, so the target time's chips must not paint
+         over the held frame — that half-settled composite is the
+         exact defect in Rob's 15 Dec recording. The layers freeze;
+         'seeked'/'canplay'/'playing' release them onto the real
+         frame. (During a start gate the freeze is already up.) */
+      if (!gateHold) freezeLayers();
+    });
+    el.addEventListener("seeked", function () {
+      if (el !== video) return;
+      if (settleFreeze && !gateHold && el.readyState >= 3) unfreezeLayers();
+      /* REWIND FIX (17 Dec 2026): a settled seek is a new incident.
+         The old playback watchdog's stall/recovery counters reset —
+         a stall after a deliberate rewind starts the ladder at the
+         nudge instead of inheriting a count earned minutes earlier
+         (drive-verified: pre-rewind stalls armed the buffer-
+         destroying reload for the post-rewind approach). And the
+         pooled primes are re-kicked the moment the film settles:
+         both plays self-guard on the yield, the overlay and
+         readiness, so this only resumes a prime the state allows. */
+      wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0;
+      if (!gateHold) { playStandby(); playPrev(); }
+    });
     el.addEventListener("loadedmetadata", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el === prevVideo) { checkPrev(); return; }
@@ -3179,24 +4307,29 @@
     el.addEventListener("loadeddata", function () {
       if (el !== video) return;
       wdCanplaySeen = true;
+      hideHoldCard();
       /* B66: the cold path's first frame has arrived — the header may
          flip now, with the picture. */
       if (labelPending) applySectionLabel();
     });
     el.addEventListener("ended", function () { if (el === video) onEnded(); });
-    el.addEventListener("waiting", function () { if (el === video) armSpinner(); });
+    el.addEventListener("waiting", function () { if (el === video) { armSpinner(); if (!gateHold) freezeLayers(); yieldPrimesNow(); } });
     el.addEventListener("playing", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
-      hideSpinner();
+      if (!gateHold) hideSpinner();
       if (swapPending) settleSwap();
+      try { if (el.readyState >= 2) hideHoldCard(); } catch (e) { /* shim */ }
       if (labelPending) applySectionLabel();
+      if (settleFreeze && !gateHold && el.readyState >= 3) unfreezeLayers();
     });
     el.addEventListener("canplay", function () {
       if (el === preloadVideo) { checkStandby(); return; }
       if (el !== video) return;
-      hideSpinner(); wdCanplaySeen = true;
+      if (!gateHold) hideSpinner();
+      wdCanplaySeen = true;
+      if (settleFreeze && !gateHold && el.readyState >= 3) unfreezeLayers();
     });
     el.addEventListener("progress", function () {
       if (el === preloadVideo) { checkStandby(); return; }
@@ -3237,6 +4370,7 @@
        boundary-crossing Back 15s. Nothing else calls loadSection. */
     if (idx > S.furthestSection) S.furthestSection = idx;
     wdLastCT = -1; wdStallTicks = 0; wdRecoveries = 0; wdCanplaySeen = false;
+    swReset();
     var sec = currentSection();
     /* Portrait wiring (13 Dec 2026): the stage wears the aspect of the
        file THIS section start chose — with a 9:16 file the stage's
@@ -3250,6 +4384,12 @@
       if (stageEl2 && stageEl2.classList) {
         if (portraitFileFor(sec)) stageEl2.classList.add("portrait-film");
         else stageEl2.classList.remove("portrait-film");
+        /* H5 fix (16 Dec 2026): the screen-level companion class —
+           the CSS lifts a portrait stage in plain browser view so
+           the film's bottom edge (speaker names) clears the mobile
+           browser toolbar. */
+        var spEl2 = $("screen-player");
+        if (spEl2 && spEl2.classList) spEl2.classList.toggle("portrait-stage", !!portraitFileFor(sec));
       }
       /* Aspect-gated chips (15 Dec 2026): record the aspect of the
          file this section start chose, from the same portraitFileFor
@@ -3270,17 +4410,41 @@
        path below: exactly the pre-B38 behavior (guard reset, fresh
        src + load, start skip applied to the element). */
     var promoted = tryPromotePrev(idx, startAt) || tryPromote(idx, startAt);
-    if (!promoted) {
+    if (promoted) {
+      /* B95: a promotion already carries the pool's primed head —
+         past the gate floor by construction — so no gate arms; any
+         stale gate from an earlier start is dropped. */
+      if (gateHold) { clearGate(); unfreezeLayers(); }
+    } else if (standby.idx === idx && preloadVideo && primedSrcMatches(preloadVideo, idx)) {
+      /* B95 standby-wait: the pool is already priming THIS section
+         on the standby element (the ordinary boundary on a slow
+         link — it simply has not reached readiness yet). Do NOT
+         cold-load the active element over it: that would throw the
+         partial buffer away and double the download. The outgoing
+         frame stays up, the seek-guard reset matches the cold path,
+         and the start gate promotes the standby the moment its head
+         clears the floor. */
+      if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+      armGate("standby", idx, startAt);
+    } else if (!promoted) {
       /* Seek guard: the watermark belongs to the section — a new
          section starts at 0, so nothing watched elsewhere can be
          jumped to here. */
       if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+      /* Stall hardening (16 Dec 2026): the src swap discards the
+         outgoing frame the moment load() runs — hold that frame
+         (or the section title card) on stage until the new
+         section's first frame lands. Never a black stage. */
+      showHoldCard();
       video.src = mediaUrl(sec);
       video.load();
       if (startAt > 0) {
         if (activeSeek()) { activeSeek().max = startAt; activeSeek().lastCT = startAt; }
         try { video.currentTime = startAt; } catch (e) { /* shim */ }
       }
+      /* B95: the cold path arms the start gate — playVideo() will
+         hold on the spinner until the primed head is real. */
+      armGate("cold", idx, startAt);
     }
     updateForwardBtn();
     /* B66: no immediate header flip — see applySectionLabel above.
@@ -3292,7 +4456,7 @@
        is buffered — B51). Skipped after a promotion — the outgoing element is
        still on screen holding the last frame; settleSwap primes the
        following section once it hides. */
-    if (!promoted) {
+    if (!promoted && !(gateHold && gateHold.mode === "standby")) {
       primeStandby(idx + 1);
       /* B66: fill the pool's back window on cold entries too (resume,
          menu jumps) — unless the prev holder already carries the
@@ -3319,24 +4483,40 @@
     closeSwap.done = false;
     closeSwap.clipPlayed = false;
     closeSwap.dreamChain = false;
-    /* Signposts: this section may open a part — the card is offered to
-       the next playVideo() call, which shows it only if playback is at
-       the section's start (a resume seek lands past it and skips). */
-    signpostPending = partForSection(sec.id);
+    /* Signposts REMOVED (Rob, 16 Dec 2026): the inter-section part
+       cards (section name + runtime, film paused under the card) are
+       friction at every boundary — his ruling, after Muse's and
+       Gemini's sales verdicts agreed the cards and their clocks break
+       the presentation's momentum. No card is ever offered: a section
+       entered at its start simply plays, and the next section starts
+       directly when the current one ends. The manifest's signpost
+       data stays in the data; it never renders. */
+    signpostPending = null;
     senderSwap.done = false;
     senderSwap.clipPlayed = false;
     if (recapSwap.active) cancelRecapSwap();
     recapSwap.done = false;
     recapSwap.clipPlayed = false;
+    recapSwap.phase = null;
     if (beliefSwap.active) cancelBeliefSwap();
     beliefSwap.done = false;
     beliefSwap.clipPlayed = false;
     beliefSwap.lineKey = null;
     beliefSwap.win = null;
+    beliefSwap.phase = null;
+    beliefSwap.line = null;
+    beliefSwap.omitPhase = null;
+    beliefSwap.omitDone = false;
+    avgSkip.done = false;
     if (hookTie.active) cancelHookTieback();
     hookTie.done = false;
     hookTie.clipPlayed = false;
     if (sec.id === "s07") { preloadDreamChain(); preloadRecapSwap(); preloadBeliefSwap(); preloadHookTieback(); }
+    /* Recap-reliability fix (17 Dec 2026): the s07 swaps' clips
+       start warming one section early, on their kept elements — by
+       the time Section 7 opens, the derived variant has had a whole
+       section to become provably ready. */
+    if (sec.id === "s06") { preloadRecapSwap(); preloadBeliefSwap(); preloadHookTieback(); }
   }
 
   function updateProgress() {
@@ -3408,11 +4588,13 @@
     if (!t) return;
     if (!startArmed && !transportAllowed()) { hideTransport(); return; }
     t.classList.add("on");
+    var spOn = $("screen-player"); if (spOn && spOn.classList) spOn.classList.remove("chrome-idle");
     armTransportFade();
   }
   function hideTransport() {
     var t = $("transport-overlay");
     if (t) { t.classList.remove("on"); t.classList.remove("start"); }
+    var spOff = $("screen-player"); if (spOff && spOff.classList) spOff.classList.add("chrome-idle");
     if (transportFadeTimer) { clearTimeout(transportFadeTimer); transportFadeTimer = null; }
   }
   function armTransportFade() {
@@ -3449,6 +4631,14 @@
          leak) — the hook/welcome sequence belongs to Section 1 only;
          fall through to the normal toggle for the current section. */
     }
+    /* B95: while the start gate holds this section, the film is
+       not playing in any sense the viewer means — the muted prime
+       loop merely leaves the element un-paused. A tap here is the
+       start tap: route it to playVideo, whose gate branch engages
+       (or releases) the gate. Without this, the paused-check below
+       would call pauseVideo and suspend the gate the tap meant to
+       start. */
+    if (gateHold && gateHold.idx === S.sectionIndex) { playVideo(); return; }
     /* Item 3 fix (8 Dec 2026): while the spoken hook chain is live,
        the toggle pauses/resumes the CHAIN — the hook is Audio
        elements, not the video. This branch runs BEFORE the pending
@@ -3498,6 +4688,17 @@
 
   function playVideo() {
     playIntent = true;
+    /* B95 start gate: a section start with a gate armed does not
+       play on hope — it plays when the buffer is real (gateRelease
+       re-enters here with the gate cleared), and waits on the
+       spinner until then (gateEngage). Mid-section resumes never
+       see this: the gate exists only between loadSection and the
+       section's first settled play. */
+    if (gateHold && gateHold.idx === S.sectionIndex) {
+      if (gateHold.bufferReady) { gateRelease(); return; }
+      gateEngage();
+      return;
+    }
     /* AUDIO FOCUS (5 Dec 2026, Rob live): the film may not start or
        resume over a player-owned voice clip. Every auxiliary voice
        (narration, spoken names, the dream-name chain) is stopped
@@ -3507,9 +4708,9 @@
     var swapUnderlay = (typeof closeSwap !== "undefined" && closeSwap.active) ||
       (typeof senderSwap !== "undefined" && senderSwap.active);
     if (!swapUnderlay) stopAuxAudio();
-    /* Signposts: a part card pending for a section entered at its start
-       precedes playback — the film stays paused under the card and this
-       call resumes it when the card dismisses. */
+    /* Signposts removed (Rob, 16 Dec 2026): maybeShowSignpost() is a
+       permanently-closed gate — it discards any pending offer and
+       returns false, so playback proceeds directly into the section. */
     if (maybeShowSignpost()) return;
     /* B32: re-assert the chosen speed on every play — some engines
        reset playbackRate when a new section's media loads. */
@@ -3528,6 +4729,9 @@
 
   function pauseVideo() {
     playIntent = false;
+    /* B95: a deliberate pause suspends the gate (its prime pauses
+       with the film; the next playVideo re-engages it). */
+    if (gateHold) { gateHold.suspended = true; hideSpinner(); }
     video.pause();
     setPlayUI(false);
     /* B32: a pause is a natural leaving point — snapshot progress. */
@@ -3548,7 +4752,16 @@
       var tm = timingFor(it);
       if (tm.mode === "at") due = video.currentTime >= tm.atSeconds;
       else if (tm.mode === "endMinus") due = (video.duration - video.currentTime) <= tm.secondsBeforeEnd;
-      if (due) { fireInteraction(it); break; }
+      if (due) {
+        /* Closing restructure (Rob, 15 Dec 2026): a fork interaction is
+           never fired mid-film. The film plays its COMPLETE close first
+           — the question, the benediction, the music tail and the motto
+           end card — and the choice card opens only once the film has
+           ended (onEnded's safety net fires it there). Leaving S.fired
+           unset here is what lets that net fire it. */
+        if (it.type === "fork") break;
+        fireInteraction(it); break;
+      }
     }
   }
 
@@ -3572,6 +4785,15 @@
     for (var i = 0; i < sec.interactions.length; i++) {
       if (!S.fired[sec.interactions[i].id]) { fireInteraction(sec.interactions[i]); return; }
     }
+    /* Closing restructure (Rob, 15 Dec 2026): the fork can also stand
+       marked fired without a recorded choice (a restored save whose
+       position sat past the old mid-film trigger). The choice is the
+       presentation's one ask — if it was never answered, its card
+       opens here, at the film's end, before any advance. */
+    for (var j = 0; j < sec.interactions.length; j++) {
+      var fit = sec.interactions[j];
+      if (fit.type === "fork" && !(fit.capture && S.answers[fit.capture])) { fireInteraction(fit); return; }
+    }
     completeSection();
   }
 
@@ -3582,6 +4804,12 @@
     if (!video || !S.manifest || S.finished) return;
     if ($("screen-player").hidden || !$("overlay").hidden || S.pendingInteraction) { wdLastCT = -1; wdStallTicks = 0; return; }
     if (!playIntent || video.ended) return;
+    standbyYieldCheck();
+    /* B95: while the start gate holds, the muted prime loop is
+       intentional motion, not a stall — the watchdog stands down
+       so its reload recovery can never destroy the buffer the
+       gate is building. */
+    if (gateHold) return;
     var dur = video.duration, ct = video.currentTime;
     if (!dur || isNaN(dur)) return;
     if (wdLastCT >= 0 && ct - wdLastCT >= 0.2) { wdLastCT = ct; wdStallTicks = 0; return; }
@@ -3597,22 +4825,22 @@
     // file's end (~1.0s ES, ~0.4s CA), so a 0.3s window keeps the early
     // fire inside the final music tail of every variant, after speech.
     if (dur - ct <= 0.3 && wdStallTicks >= 3) { wdStallTicks = 0; onEnded(); return; }
-    // Mid-section stall: nudge play once, reload the section media once
-    // (restoring position), then keep nudging — never a silent dead-end.
+    // Mid-section stall: nudge play, then keep nudging — never a
+    // silent dead-end. REWIND FIX (17 Dec 2026): the attempt-2
+    // video.load() reload is GONE. A load() discards the element's
+    // ENTIRE buffer; for a download-starvation stall (the ordinary
+    // kind on a thin link) that is pure loss — drive-verified on
+    // Rob's rewind route: the reload fired mid-Section-6 on the
+    // second stall (once on the post-rewind approach) and cost
+    // ~4-5s of rebuffering each time, and it raced the 16 Dec
+    // stall watchdog's own ladder, which fired in the same second.
+    // Reload-class recovery now belongs to that watchdog alone
+    // (it stands down during gates and respects seeking); this
+    // older watchdog keeps its nudge and its tail-window rescue.
     if (wdStallTicks >= 4) {
       wdStallTicks = 0;
       wdRecoveries++;
       logEvent("playback_stall_recovery", { section: currentSection().id, at: Math.round(ct * 10) / 10, attempt: wdRecoveries });
-      if (wdRecoveries === 2 && wdCanplaySeen) {
-        try {
-          var t = ct, restored = false;
-          video.addEventListener("loadedmetadata", function () {
-            if (restored) return; restored = true;
-            try { video.currentTime = t; } catch (e) { /* position restore is best-effort */ }
-          });
-          video.load();
-        } catch (e) { /* reload is best-effort; the play nudge below still applies */ }
-      }
       playVideo();
     }
   }
@@ -4999,7 +6227,7 @@
      paths never arm it. A viewer action that stops the clip (Play tap
      -> playVideo -> stopAuxAudio) aborts the swap quietly and the
      film's own block plays — viewer intent wins. */
-  var recapSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false };
+  var recapSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false, el: null, elSrc: null, elReady: false, elFailed: false, phase: null, holdSince: 0 };
   var recapAudio = null, recapToken = 0, recapTimer = null;
   function recapSwapCfg() {
     var p = S.manifest && S.manifest.personalization && S.manifest.personalization.recapSwap;
@@ -5018,11 +6246,38 @@
     }
   }
   function preloadRecapSwap() {
+    if (s07VariantEngaged()) return; // variant films: no swap clips exist in the recap path
     var cfg = recapSwapCfg();
     if (!cfg || recapSwap.preloaded || typeof window.Audio !== "function") return;
     if (!recapSwapEligible()) return;
     recapSwap.preloaded = true;
-    try { var a = new window.Audio(); a.preload = "auto"; a.src = cfg.src; } catch (e) { /* best-effort */ }
+    /* Recap-reliability fix (17 Dec 2026): KEEP the element (the
+       cycle-3 belief pattern). The old preload discarded it, so the
+       play-time element started cold at fire time — and this swap
+       had no gate at all, so a cold failure silently deleted the
+       film's whole 9.9s recap block. The kept element is the one
+       playRecapSwapClip reuses, and its readiness is what the fire
+       gate in syncRecapSwap checks. */
+    try {
+      var a = new window.Audio();
+      a.preload = "auto";
+      a.src = cfg.src;
+      if (a.load) a.load();
+      recapSwap.el = a;
+      recapSwap.elSrc = cfg.src;
+      recapSwap.elReady = false;
+      recapSwap.elFailed = false;
+      a.addEventListener("canplaythrough", function () { recapSwap.elReady = true; });
+      a.addEventListener("error", function () { recapSwap.elFailed = true; });
+    } catch (e) { /* best-effort */ }
+  }
+  function recapClipReady() {
+    /* Has the recap clip proven it can speak — data buffered on the
+       kept element? The belief gate's rule, shared shape. */
+    var a = recapSwap.el;
+    if (!a || recapSwap.elFailed) return false;
+    if (recapSwap.elReady) return true;
+    try { return a.readyState >= 3 || (a.readyState >= 2 && a.duration > 0); } catch (e) { return false; }
   }
   function finishRecapSwap() {
     /* Clip over (or unrecoverable): land past the block and resume. */
@@ -5048,6 +6303,12 @@
         video.currentTime = cfg.resumeAt;
       }
     } catch (e) { /* shim */ }
+    /* Recap-reliability fix: re-baseline the picture-presence
+       tracker on the landing (the pf analogue of the chips'
+       chipStrictFrom) — a swap landing is a presented-frame-lag
+       moment by construction, and the D4 ladder must measure from
+       the landing frame, not from the held frame behind it. */
+    pfNote(cfg.resumeAt); pfTicks = 0; pfStep = 0;
     playVideo();
   }
   function abortRecapSwap() {
@@ -5058,6 +6319,19 @@
     recapSwap.active = false;
     recapSwap.done = true;
   }
+  function fallbackRecapSwap() {
+    /* Recap-reliability fix (17 Dec 2026): the clip could not
+       speak — rejected play(), an error, or no currentTime
+       advance. The film's own block owns the moment: release the
+       pause and play the film THROUGH its block from the pause
+       point. Never seek: a failed swap degrades to the film, it
+       does not delete the block. */
+    stopRecapSwapClip();
+    recapSwap.active = false;
+    recapSwap.done = true;
+    recapSwap.phase = null;
+    playVideo();
+  }
   function cancelRecapSwap() {
     /* Section changed under the swap: stop the clip, drop the hold.
        The incoming section's own load path owns playback from here. */
@@ -5065,6 +6339,7 @@
     recapSwap.active = false;
     recapSwap.done = false;
     recapSwap.clipPlayed = false;
+    recapSwap.phase = null;
   }
   function playRecapSwapClip(cfg) {
     /* AUDIO FOCUS: take the audio from every other auxiliary voice. */
@@ -5074,42 +6349,71 @@
     stopRecapSwapClip();
     var token = ++recapToken;
     var called = false;
+    /* Recap-reliability fix (17 Dec 2026): success is decided by
+       EVIDENCE, not by events (the belief swap's rule, applied here
+       as the diagnosis directed). The clip counts as speaking only
+       when its currentTime actually advances (sampled every
+       ~150ms); any failure before that — a rejected play(), an
+       error, or a silent accept — falls back to the film's own
+       block via fallbackRecapSwap. The seek in finishRecapSwap is
+       reachable only from the `ended` of a clip that demonstrably
+       spoke, or from the duration watchdog behind such a clip. */
+    var spoke = false;
     function finishOnce() {
       if (called || token !== recapToken) return;
       called = true;
       finishRecapSwap();
     }
+    function fallbackOnce() {
+      if (called || token !== recapToken) return;
+      called = true;
+      fallbackRecapSwap();
+    }
     recapSwap.clipPlayed = true;
-    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    if (typeof window.Audio !== "function") { fallbackOnce(); return; }
     try {
-      var a = new window.Audio(cfg.src);
+      /* Kept-element reuse: the preloaded element's buffered data
+         is what the fire gate certified. */
+      var a = (recapSwap.el && recapSwap.elSrc === cfg.src) ? recapSwap.el : new window.Audio(cfg.src);
+      try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
       recapAudio = a;
       var startedAt = Date.now();
-      /* Duration-aware watchdog (the playSpokenClip pattern, sized
-         for a ~26s clip): real duration + 2.5s of grace once known,
-         a 60s absolute cap behind it. finishOnce pauses the clip
-         first (inside finishRecapSwap's stop), so the watchdog can
-         shorten the hold but can never overlap the resumed film. */
+      var startCT = 0;
+      try { startCT = a.currentTime || 0; } catch (e) { /* shim */ }
       var tick = function () {
         if (called || token !== recapToken) return;
-        if (a.ended) { finishOnce(); return; }
+        if (a.ended) { if (spoke) finishOnce(); else fallbackOnce(); return; }
+        if (!spoke) {
+          try { if (a.currentTime > startCT + 0.02) spoke = true; } catch (e) { /* shim */ }
+        }
         var elapsed = Date.now() - startedAt;
-        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
-        if (dur) {
-          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
-        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
-        if (elapsed >= 60000) { finishOnce(); return; }
-        recapTimer = setTimeout(tick, 250);
+        if (!spoke) {
+          /* Speak-evidence deadline: five ~150ms samples with no
+             advance is a clip that will never speak on this phone. */
+          if (elapsed >= 750) { fallbackOnce(); return; }
+        } else {
+          /* Duration-aware watchdog behind a speaking clip: real
+             duration + 2.5s of grace once known, a 60s absolute cap
+             behind it. finishOnce stops the clip first, so the
+             watchdog can shorten the hold but never overlap the
+             resumed film. */
+          var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+          if (dur) { if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; } }
+          else if (elapsed >= 60000) { finishOnce(); return; }
+        }
+        recapTimer = setTimeout(tick, 150);
         if (recapTimer && typeof recapTimer.unref === "function") recapTimer.unref();
       };
-      recapTimer = setTimeout(tick, 250);
+      recapTimer = setTimeout(tick, 150);
       if (recapTimer && typeof recapTimer.unref === "function") recapTimer.unref();
-      a.addEventListener("ended", finishOnce);
-      a.addEventListener("error", finishOnce);
+      a.addEventListener("ended", function () { if (spoke) finishOnce(); else fallbackOnce(); });
+      var failEvent = function () { if (spoke) finishOnce(); else fallbackOnce(); };
+      a.addEventListener("error", failEvent);
       var p = a.play();
-      if (p && p.catch) p.catch(function () { finishOnce(); });
-    } catch (e) { finishOnce(); }
+      if (p && p.catch) p.catch(failEvent);
+    } catch (e) { fallbackOnce(); }
   }
+
   function syncRecapSwap() {
     var cfg = recapSwapCfg();
     if (!cfg || !video || !S.manifest) { if (recapSwap.active) cancelRecapSwap(); return; }
@@ -5129,12 +6433,23 @@
         if (wasHeld) playVideo();
         return;
       }
+      if (recapSwap.phase === "hold") {
+        /* Recap-reliability fix: the film is held at startAt on the
+           reveal card, gated on the kept clip's data-readiness (the
+           start-gate pattern — buffer over drag, on a real card).
+           Ready -> the clip starts. Failed, or still unready past
+           the hold bound -> the film's own block plays. */
+        if (recapClipReady()) { recapSwap.phase = "play"; playRecapSwapClip(cfg); return; }
+        if (recapSwap.elFailed || Date.now() - recapSwap.holdSince > 3000) { fallbackRecapSwap(); return; }
+        return;
+      }
       if (!recapAudio && !recapSwap.finishing) {
         /* The clip died without finishing (an outside stopAuxAudio —
            a Play tap, a card, a section nav): if the film is playing,
-           its own block owns the moment; if it is still held, land
-           the designed resume rather than sit in silence. */
-        if (video.paused) finishRecapSwap(); else abortRecapSwap();
+           its own block owns the moment; if it is still held, the
+           film's own block plays from the pause point — a failure
+           falls back to the film, never to the seek. */
+        if (video.paused) fallbackRecapSwap(); else abortRecapSwap();
       }
       return;
     }
@@ -5144,11 +6459,64 @@
     }
     if (ct >= cfg.resumeAt) { recapSwap.done = true; return; } // window passed (seek or standard path)
     if (ct >= cfg.startAt && !video.paused && recapSwapEligible()) {
+      /* Recap-reliability fix: pause first, then gate on the kept
+         clip's data-readiness (the hold in the active branch
+         above) — the clip starts only when it has proven it can
+         speak; if it never proves it, the hold falls back to the
+         film's own block and nothing is deleted. */
       recapSwap.active = true;
+      recapSwap.phase = "hold";
+      recapSwap.holdSince = Date.now();
       try { video.pause(); } catch (e) { /* shim */ }
       playIntent = false;
       try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
-      playRecapSwapClip(cfg);
+      if (recapClipReady()) { recapSwap.phase = "play"; playRecapSwapClip(cfg); }
+    }
+  }
+
+  /* ---------------- s07 average-beat skip (Rob, 15 Dec 2026) ----
+     The typical-member average at film 25.22-28.86 (the spoken line
+     "The average member gets back $52.80 a month in perks." over the
+     baked TYPICAL MEMBER card, 25.23-28.90) is a COMPARISON, and Rob
+     ruled it is only worth making when the viewer's own number is
+     the smaller one: personal path, own number below $52.80 -> their
+     number (beats A-C) then the average, exactly as filmed. Own
+     number at/above the average -> the beat is cut completely: this
+     sync jumps the playhead from the card's edge (25.17) to the
+     pick montage (29.60) — no average card, no average line. The
+     low branch never reaches here (recapSwap owns 18.78-28.70 for
+     those viewers, and their numbers are below the average anyway);
+     the typical path never arms (calcResultMonthly() is null — the
+     average is that viewer's only number, so the passage plays as
+     filmed). EN files only: the ES/CA films do not carry the baked
+     card and their beat timings differ. A manual seek INTO the span
+     on an eligible path is jumped out on the next frame — the cut
+     holds under scrubbing, the same rule the swaps keep. */
+  var AVG_SKIP = { at: 25.17, to: 29.60 };
+  var avgSkip = { done: false };
+  function avgSkipEligible() {
+    if (langES() || countryCA()) return false;
+    var mo = calcResultMonthly();
+    return mo != null && mo >= CALC_AVERAGE_MONTHLY;
+  }
+  function syncAvgSkip() {
+    if (!video || !S.manifest) return;
+    var sec = currentSection();
+    if (!sec || sec.id !== "s07") return;
+    var ct = video.currentTime;
+    if (ct < AVG_SKIP.at - 1) { avgSkip.done = false; return; } // scrubbed back: re-arm
+    if (avgSkip.done) return;
+    if (ct >= AVG_SKIP.to) { avgSkip.done = true; return; }     // already past it
+    if (ct >= AVG_SKIP.at && avgSkipEligible()) {
+      avgSkip.done = true;
+      try {
+        /* Raise the seek watermark first (the finishRecapSwap
+           pattern): the guard would otherwise clamp this landing
+           back to the pre-skip playhead. */
+        var g = activeSeek();
+        if (g) { if (g.max < AVG_SKIP.to) g.max = AVG_SKIP.to; g.lastCT = AVG_SKIP.to; }
+        video.currentTime = AVG_SKIP.to;
+      } catch (e) { /* shim */ }
     }
   }
 
@@ -5173,8 +6541,15 @@
      Spanish lines (linesES). A viewer action that stops the clip
      (Play tap -> playVideo -> stopAuxAudio) aborts the swap quietly
      — viewer intent wins, exactly as the recap swap rules it. */
-  var beliefSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false, lineKey: null, win: null };
+  var beliefSwap = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false, lineKey: null, win: null, el: null, elSrc: null, elReady: false, elFailed: false, phase: null, holdSince: 0, line: null, omitPhase: null, omitSince: 0, omitStamp: 0, omitDone: false };
   var beliefAudio = null, beliefToken = 0, beliefTimer = null;
+  /* Cycle-3 (17 Dec 2026): the film time of the latest belief-swap
+     landing (finishBeliefSwap's seek target). While a chip beat
+     starting within a second past this point has not yet had a
+     frame PRESENTED at its own start, syncChips holds the beat
+     change with zero tolerance — see the D2 gate in syncChips.
+     -1 = no landing outstanding. */
+  var chipStrictFrom = -1;
   function beliefSwapCfg() {
     var p = S.manifest && S.manifest.personalization && S.manifest.personalization.beliefSwap;
     return (p && p.active && p.lines) ? p : null;
@@ -5188,13 +6563,30 @@
     return { startAt: cfg.startAt, resumeAt: cfg.resumeAt };
   }
   function beliefLineKey() {
-    /* Which path is this viewer on? yes_i_do is the film's own path
-       (no swap); not_anymore and no-answer get their approved lines. */
-    var meta = S.answerMeta["I-01"];
-    var opt = meta && meta.value ? meta.value.option : null;
+    /* Which path is this viewer on? Resolved through the ONE
+       derivation (storedAnswerValue — answerMeta with the capture
+       store as fallback), the same lookup the answers roll prints
+       from, so the spoken line and the printed card can never
+       disagree. (The old code read answerMeta alone here while the
+       roll re-derived from S.answers: on a split restore the
+       opening could speak "no answer" to a viewer whose roll card
+       printed their real answer.) yes_i_do is the film's own path
+       (no swap). A stored not_anymore gets its approved line. NO
+       stored answer returns null too: the swap never arms for that
+       viewer — the beat is omitted by the planned jump in
+       syncBeliefSwap, and no neutral line is spoken or printed
+       anywhere. */
+    var v = storedAnswerValue("I-01");
+    var opt = v ? v.option : null;
     if (opt === "yes_i_do") return null;
     if (opt === "not_anymore") return "not_anymore";
-    return "no_answer";
+    if (v) return "no_answer";
+    return null;
+  }
+  function beliefOmissionApplies() {
+    /* The planned-omission path owns the beat exactly when no I-01
+       answer exists in either store. */
+    return !storedAnswerValue("I-01");
   }
   function beliefLine() {
     var cfg = beliefSwapCfg();
@@ -5213,12 +6605,42 @@
     }
   }
   function preloadBeliefSwap() {
+    if (s07VariantEngaged()) return; // variant films: no swap clips exist in the recap path
     var cfg = beliefSwapCfg();
     if (!cfg || beliefSwap.preloaded || typeof window.Audio !== "function") return;
     var line = beliefLine();
     if (!line) return;
     beliefSwap.preloaded = true;
-    try { var a = new window.Audio(); a.preload = "auto"; a.src = line.src; } catch (e) { /* best-effort */ }
+    /* Cycle-3: KEEP the element (the old code discarded it, so the
+       play-time element started cold — on a phone, over the same
+       connection still streaming the film, into an element no user
+       gesture had ever touched: the load raced the pause and lost,
+       and the swap collapsed into dead air). The kept element is
+       the one playBeliefSwapClip reuses, and its readiness is what
+       the fire gate in syncBeliefSwap checks. */
+    try {
+      var a = new window.Audio();
+      a.preload = "auto";
+      a.src = line.src;
+      if (a.load) a.load();
+      beliefSwap.el = a;
+      beliefSwap.elSrc = line.src;
+      beliefSwap.elReady = false;
+      beliefSwap.elFailed = false;
+      a.addEventListener("canplaythrough", function () { beliefSwap.elReady = true; });
+      a.addEventListener("error", function () { beliefSwap.elFailed = true; });
+    } catch (e) { /* best-effort */ }
+  }
+  function beliefClipReady(line) {
+    /* Has THIS line's clip proven it can speak — data buffered on
+       the kept element? readyState >= 3 is "can play through the
+       current position and beyond"; the canplaythrough listener
+       covers engines that signal it earlier. A failed element is
+       never ready. */
+    var a = beliefSwap.el;
+    if (!a || beliefSwap.elSrc !== line.src || beliefSwap.elFailed) return false;
+    if (beliefSwap.elReady) return true;
+    try { return a.readyState >= 3 || (a.readyState >= 2 && a.duration > 0); } catch (e) { return false; }
   }
   function finishBeliefSwap() {
     /* Clip over (or unrecoverable): land past the film's YES beat
@@ -5230,6 +6652,15 @@
     beliefSwap.active = false;
     beliefSwap.done = true;
     beliefSwap.finishing = false;
+    /* Cycle-3: mark the landing so syncChips sequences the next
+       beat's chips behind a PRESENTED frame at the beat's own
+       start (zero tolerance), not behind the seek's landing frame. */
+    chipStrictFrom = win.resumeAt;
+    /* Recap-reliability fix: re-baseline the picture-presence
+       tracker on the landing, as above for the chips — the D4
+       ladder measures presented-frame lag from the landing frame
+       forward, not from the held question card behind it. */
+    pfNote(win.resumeAt); pfTicks = 0; pfStep = 0;
     try {
       if (video && video.currentTime < win.resumeAt) {
         /* The seek guard clamps any seek past its watermark back to
@@ -5251,15 +6682,38 @@
     beliefSwap.active = false;
     beliefSwap.done = true;
   }
+  function fallbackBeliefSwap() {
+    /* Recap-reliability fix (17 Dec 2026): the clip could not
+       speak — a rejected play(), an error, or no currentTime
+       advance (the silent accept Rob's phone hit: the gate had
+       certified the clip's DATA, never its playability). The
+       film's own beat owns the moment: release the pause and play
+       the film THROUGH its beat from the pause point. Never seek:
+       a failed swap degrades to the film, it does not delete the
+       beat — the old finish path's seek jumped both the alternate
+       line and the film's own passage, leaving the YES card as a
+       one-frame landing flash. */
+    stopBeliefSwapClip();
+    beliefSwap.active = false;
+    beliefSwap.done = true;
+    beliefSwap.phase = null;
+    beliefSwap.line = null;
+    playVideo();
+  }
   function cancelBeliefSwap() {
     /* Section changed under the swap: stop the clip, drop the hold.
        The incoming section's own load path owns playback from here. */
     stopBeliefSwapClip();
+    chipStrictFrom = -1;
     beliefSwap.active = false;
     beliefSwap.done = false;
     beliefSwap.clipPlayed = false;
     beliefSwap.lineKey = null;
     beliefSwap.win = null;
+    beliefSwap.phase = null;
+    beliefSwap.line = null;
+    beliefSwap.omitPhase = null;
+    beliefSwap.omitDone = false;
   }
   function playBeliefSwapClip(line) {
     /* AUDIO FOCUS: take the audio from every other auxiliary voice. */
@@ -5269,42 +6723,77 @@
     stopBeliefSwapClip();
     var token = ++beliefToken;
     var called = false;
+    /* Recap-reliability fix (17 Dec 2026): success is decided by
+       EVIDENCE, not by events. The clip counts as speaking only
+       when its currentTime actually advances (sampled every
+       ~150ms); a clip that produces no advance — a rejected play(),
+       an error, or the silent accept — fails over to the film's
+       own beat via fallbackBeliefSwap, which releases the pause and
+       plays the film THROUGH the beat. The seek in finishBeliefSwap
+       is now reachable only from the `ended` of a clip that
+       demonstrably spoke, or from the duration watchdog behind
+       such a clip. */
+    var spoke = false;
     function finishOnce() {
       if (called || token !== beliefToken) return;
       called = true;
       finishBeliefSwap();
     }
+    function fallbackOnce() {
+      if (called || token !== beliefToken) return;
+      called = true;
+      fallbackBeliefSwap();
+    }
     beliefSwap.clipPlayed = true;
-    if (typeof window.Audio !== "function") { finishOnce(); return; }
+    if (typeof window.Audio !== "function") { fallbackOnce(); return; }
     try {
-      var a = new window.Audio(line.src);
+      /* Cycle-3: reuse the preloaded element when it carries this
+         line — its buffered data (and any playback blessing the
+         session has earned it) is the whole point of keeping it. */
+      var a = (beliefSwap.el && beliefSwap.elSrc === line.src) ? beliefSwap.el : new window.Audio(line.src);
+      try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
       beliefAudio = a;
       var startedAt = Date.now();
-      /* Duration-aware watchdog (the recapSwap pattern, sized for a
-         ~5s clip): real duration + 2.5s of grace once known, a 30s
-         absolute cap behind it. finishOnce pauses the clip first
-         (inside finishBeliefSwap's stop), so the watchdog can
-         shorten the hold but can never overlap the resumed film. */
+      var startCT = 0;
+      try { startCT = a.currentTime || 0; } catch (e) { /* shim */ }
       var tick = function () {
         if (called || token !== beliefToken) return;
-        if (a.ended) { finishOnce(); return; }
+        if (a.ended) { if (spoke) finishOnce(); else fallbackOnce(); return; }
+        if (!spoke) {
+          try { if (a.currentTime > startCT + 0.02) spoke = true; } catch (e) { /* shim */ }
+        }
         var elapsed = Date.now() - startedAt;
-        var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
-        if (dur) {
-          if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
-        } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
-        if (elapsed >= 30000) { finishOnce(); return; }
-        beliefTimer = setTimeout(tick, 250);
+        if (!spoke) {
+          /* Speak-evidence deadline: five ~150ms samples with no
+             advance is a clip that will never speak on this phone
+             (the 17 Dec failure: data ready, play() accepted or
+             rejected, silence). Fail over while the pause point
+             still IS the beat's start. */
+          if (elapsed >= 750) { fallbackOnce(); return; }
+        } else {
+          /* Duration-aware watchdog behind a speaking clip (the
+             recapSwap pattern, sized for a ~5s clip): real duration
+             + 2.5s of grace once known, a 30s absolute cap behind
+             it. finishOnce stops the clip first (inside
+             finishBeliefSwap's stop), so the watchdog can shorten
+             the hold but can never overlap the resumed film. */
+          var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+          if (dur) { if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; } }
+          else if (elapsed >= 30000) { finishOnce(); return; }
+        }
+        beliefTimer = setTimeout(tick, 150);
         if (beliefTimer && typeof beliefTimer.unref === "function") beliefTimer.unref();
       };
-      beliefTimer = setTimeout(tick, 250);
+      beliefTimer = setTimeout(tick, 150);
       if (beliefTimer && typeof beliefTimer.unref === "function") beliefTimer.unref();
-      a.addEventListener("ended", finishOnce);
-      a.addEventListener("error", finishOnce);
+      a.addEventListener("ended", function () { if (spoke) finishOnce(); else fallbackOnce(); });
+      var failEvent = function () { if (spoke) finishOnce(); else fallbackOnce(); };
+      a.addEventListener("error", failEvent);
       var p = a.play();
-      if (p && p.catch) p.catch(function () { finishOnce(); });
-    } catch (e) { finishOnce(); }
+      if (p && p.catch) p.catch(failEvent);
+    } catch (e) { fallbackOnce(); }
   }
+
   function syncBeliefSwap() {
     var cfg = beliefSwapCfg();
     if (!cfg || !video || !S.manifest) { if (beliefSwap.active) cancelBeliefSwap(); return; }
@@ -5323,16 +6812,95 @@
         stopBeliefSwapClip();
         beliefSwap.active = false;
         beliefSwap.done = true;
+        beliefSwap.phase = null;
+        beliefSwap.line = null;
         beliefSwap.win = null;
         if (wasHeld) playVideo();
+        return;
+      }
+      if (beliefSwap.phase === "hold") {
+        /* Recap-reliability fix: the film is held at startAt on the
+           question card, gated on the kept clip's data-readiness
+           (the start-gate pattern — buffer over drag, on a real
+           card). Ready -> the clip starts. Failed, or still unready
+           past the hold bound -> the film's own beat plays from the
+           pause point; the beat is never deleted. */
+        var heldLine = beliefSwap.line;
+        if (heldLine && beliefClipReady(heldLine)) {
+          beliefSwap.phase = "play";
+          playBeliefSwapClip(heldLine);
+          return;
+        }
+        if ((heldLine && beliefSwap.elFailed && beliefSwap.elSrc === heldLine.src) ||
+            Date.now() - beliefSwap.holdSince > 3000) { fallbackBeliefSwap(); return; }
         return;
       }
       if (!beliefAudio && !beliefSwap.finishing) {
         /* The clip died without finishing (an outside stopAuxAudio —
            a Play tap, a card, a section nav): if the film is playing,
-           its own beat owns the moment; if it is still held, land
-           the designed resume rather than sit in silence. */
-        if (video.paused) finishBeliefSwap(); else abortBeliefSwap();
+           its own beat owns the moment; if it is still held, the
+           film's own beat plays from the pause point — a failure
+           falls back to the film, never to the seek. */
+        if (video.paused) fallbackBeliefSwap(); else abortBeliefSwap();
+      }
+      return;
+    }
+    /* Recap-reliability fix: the NO-ANSWER path never arms the swap
+       and never speaks or prints a neutral line. The beat is omitted
+       by a PLANNED JUMP, gated like a section start: crossing the
+       window's edge pauses the film on the question card (a real
+       card, not a void), seeks to the landing, and the film does
+       not proceed until the landing frame is presented (buffer over
+       drag). Executed once per pass; scrubbing back before the
+       window re-arms it. */
+    if (beliefOmissionApplies()) {
+      if (beliefSwap.omitPhase === "land") {
+        var oElapsed = Date.now() - beliefSwap.omitSince;
+        if (oElapsed > 300 && ct < win.resumeAt - 0.25) {
+          /* The viewer took the playhead during the landing: their
+             seek owns the moment — stand down quietly. */
+          beliefSwap.omitPhase = null;
+          return;
+        }
+        var oPresented = false;
+        try {
+          if (pfCT >= win.resumeAt - 0.1 && pfStamp >= beliefSwap.omitStamp) oPresented = true;
+          else if (!video.seeking && video.readyState >= 2 && oElapsed >= 400) oPresented = true;
+        } catch (e) { /* shim */ }
+        if (oPresented || oElapsed >= 4000) {
+          beliefSwap.omitPhase = null;
+          beliefSwap.omitDone = true;
+          beliefSwap.done = true;
+          /* The landing is a swap landing for every sequencer that
+             watches one: chips hold for a presented frame at the
+             landing (chipStrictFrom), and the picture-presence
+             tracker re-baselines on the landing frame. */
+          chipStrictFrom = win.resumeAt;
+          pfNote(win.resumeAt); pfTicks = 0; pfStep = 0;
+          playVideo();
+        }
+        return;
+      }
+      if (beliefSwap.omitDone) {
+        if (ct < win.startAt - 1) beliefSwap.omitDone = false; // scrubbed back: re-arm
+        return;
+      }
+      if (ct >= win.resumeAt) { beliefSwap.omitDone = true; return; }
+      if (ct >= win.startAt - 0.05) {
+        beliefSwap.omitPhase = "land";
+        beliefSwap.omitSince = Date.now();
+        beliefSwap.omitStamp = beliefSwap.omitSince;
+        try { video.pause(); } catch (e) { /* shim */ }
+        playIntent = false;
+        try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
+        try {
+          /* Raise the seek watermark first (the finishBeliefSwap
+             pattern): the guard would otherwise clamp this landing
+             back to the pre-jump playhead. */
+          var og = activeSeek();
+          if (og) { if (og.max < win.resumeAt) og.max = win.resumeAt; og.lastCT = win.resumeAt; }
+          video.currentTime = win.resumeAt;
+        } catch (e) { /* shim */ }
       }
       return;
     }
@@ -5343,14 +6911,27 @@
     if (ct >= win.resumeAt) { beliefSwap.done = true; return; } // window passed (seek, or the yes path playing through)
     if (ct >= win.startAt && !video.paused) {
       var line = beliefLine();
-      if (!line) return; // yes_i_do (or no line banked): the film's own beat is the right one
+      if (!line) return; // yes_i_do: the film's own beat is the right one
+      /* Recap-reliability fix: pause first, then gate on the kept
+         clip's data-readiness (the hold in the active branch
+         above). The cycle-3 stand-down deadline is retired: with
+         failure falling back to the film, holding briefly for a
+         ready clip costs the viewer nothing, and a slow load can
+         no longer delete the beat — worst case the hold bound
+         expires and the film plays its own beat through. */
       beliefSwap.win = win;
       beliefSwap.lineKey = beliefLineKey();
+      beliefSwap.line = line;
       beliefSwap.active = true;
+      beliefSwap.phase = "hold";
+      beliefSwap.holdSince = Date.now();
       try { video.pause(); } catch (e) { /* shim */ }
       playIntent = false;
       try { setPlayUI(false); } catch (e) { /* label is cosmetic */ }
-      playBeliefSwapClip(line);
+      if (beliefClipReady(line)) {
+        beliefSwap.phase = "play";
+        playBeliefSwapClip(line);
+      }
     }
   }
 
@@ -5368,7 +6949,7 @@
      action that stops the clip (Play tap -> playVideo -> stopAuxAudio)
      aborts the hold quietly and the film's own recap owns the moment —
      viewer intent wins, exactly as the recap swap rules it. */
-  var hookTie = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false };
+  var hookTie = { active: false, done: false, clipPlayed: false, finishing: false, preloaded: false, el: null, elSrc: null };
   var hookTieAudio = null, hookTieToken = 0, hookTieTimer = null;
   function hookTiebackCfg() {
     var p = S.manifest && S.manifest.personalization && S.manifest.personalization.hookTieback;
@@ -5405,10 +6986,24 @@
     if (cap) cap.hidden = true;
   }
   function preloadHookTieback() {
+    if (s07VariantEngaged()) return; // variant films: the tie-back is retired on the variant path
     var line = hookTiebackLine();
     if (!line || hookTie.preloaded || typeof window.Audio !== "function") return;
     hookTie.preloaded = true;
-    try { var a = new window.Audio(); a.preload = "auto"; a.src = line.src; } catch (e) { /* best-effort */ }
+    /* Recap-reliability fix (17 Dec 2026): KEEP the element (the
+       cycle-3 belief pattern) — playHookTiebackClip reuses it, so
+       the clip that fires is the one that has been buffering since
+       Section 6/7 entry, not a cold element created at fire time
+       whose instant failure could flash the caption. (This swap's
+       failure already fell back correctly — resume in place.) */
+    try {
+      var a = new window.Audio();
+      a.preload = "auto";
+      a.src = line.src;
+      if (a.load) a.load();
+      hookTie.el = a;
+      hookTie.elSrc = line.src;
+    } catch (e) { /* best-effort */ }
   }
   function finishHookTieback() {
     /* Clip over (or unrecoverable): lift the caption and resume the
@@ -5456,7 +7051,8 @@
     hookTie.clipPlayed = true;
     if (typeof window.Audio !== "function") { finishOnce(); return; }
     try {
-      var a = new window.Audio(line.src);
+      var a = (hookTie.el && hookTie.elSrc === line.src) ? hookTie.el : new window.Audio(line.src);
+      try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
       hookTieAudio = a;
       var startedAt = Date.now();
       /* Duration-aware watchdog (the recap-swap pattern): real
@@ -5537,7 +7133,13 @@
      ITS START and the film PAUSES under it for ~2s — the card precedes
      playback, so every section-local and interaction timing (all keyed
      to video.currentTime) is untouched. A mid-section entry (resume)
-     never sees a card. Tap dismisses early. */
+     never sees a card. Tap dismisses early.
+     REMOVED (Rob, 16 Dec 2026): the cards no longer show, anywhere.
+     loadSection offers none and maybeShowSignpost() below discards any
+     pending offer and returns false. showSignpost/dismissSignpost and
+     partForSection remain only as dead code (the #signpost click
+     handler references dismissSignpost); the manifest's signpost data
+     (parts, duration labels) stays in the manifest and never renders. */
   var signpostPending = null, signpostActive = false, signpostTimer = null;
   function partForSection(id) {
     var sp = S.manifest && S.manifest.signposts;
@@ -5546,14 +7148,11 @@
     return null;
   }
   function maybeShowSignpost() {
-    if (!signpostPending || signpostActive) return false;
-    var sec = currentSection();
-    var p = signpostPending;
+    /* Signposts REMOVED (Rob, 16 Dec 2026) — see loadSection. The
+       inter-section part card never shows: any pending offer is
+       discarded and playback proceeds directly into the section. */
     signpostPending = null;
-    if (!sec || !video) return false;
-    if (video.currentTime > sectionStartOffset(sec) + 0.75) return false; // mid-section entry (resume)
-    showSignpost(p);
-    return true;
+    return false;
   }
   function showSignpost(p) {
     var box = $("signpost");
@@ -5596,7 +7195,7 @@
     $("overlay").hidden = true;
     $("overlay").replaceChildren();
     S.currentCard = null;
-    if (it.timing.mode === "at") { playVideo(); }  // mid-section card: resume the film
+    if (it.timing.mode === "at") { if (video.ended) completeSection(); else playVideo(); }  // mid-section card: resume the film — unless the film already ended under it (the deferred fork), where completing is the only forward path
     else if (it.timing.mode === "prelude") { hideHookStage(); playVideo(); } // I-00 hook: the film (s01, loaded and held) starts
     else { completeSection(); }                     // boundary card: the section is done
     /* B32: the card is answered and the film is moving again — return
@@ -5763,8 +7362,9 @@
     var cc = S.currentCard;
     if (!cc) return;
     /* A visible validation Continue is the card's own defined forward
-       action — run IT (the fork's blue Continue is rebound to finish();
-       showValidation's runs closeCardAndProceed + its onContinue). */
+       action — run IT (the fork's blue Continue runs the fork's own
+       close path; showValidation's runs closeCardAndProceed + its
+       onContinue). */
     var vbox = $("overlay").querySelector(".validation");
     var vbtn = vbox ? vbox.querySelector("button.btn-primary") : null;
     if (vbtn) { vbtn.click(); return; }
@@ -8476,16 +10076,23 @@
        dynamic number chips (the viewer's calculator result over the
        baked reveal cards) and the play-over Dream Board cover + zoom
        (its heading strings live in manifest.closeCover). The five real
-       interactions keep their stop-and-answer design, the fork
-       included. The cards' overlay-only written lines are inventoried
+       interactions keep their stop-and-answer design — except the
+       fork, which since Rob's 15 Dec 2026 restructure no longer stops
+       the film at all (see the fork renderer below). The cards' overlay-only written lines are inventoried
        in hidden_files/recap-straight-through-fix-20261202.md for Rob's
        decision; nothing they carried was spoken. */
 
     /* The Fork (I-11) — the film's final beat and only ask. The film itself
-       speaks the question; the card opens in the film's decision hold.
-       RED: resume the film — its closing tail IS the red response — and the
-       enrollment screen follows. BLUE: the blue readback plays, then the
-       recap end screen (the film tail is NOT played).
+       speaks the question mid-close, and the COMPLETE close plays for
+       every viewer first — benediction, music tail, motto end card
+       (Rob's restructure, 15 Dec 2026: "the whole close before you say
+       yes"). The card opens only once the film has ended: checkTriggers
+       defers the fork and onEnded fires it at the end. RED: the
+       enrollment screen follows (completeSection -> finish). BLUE: the
+       blue readback plays, then Continue completes to the recap end
+       screen. Neither path replays the close. (History: the card used
+       to open in the film's decision hold at the fork trigger, RED
+       resuming the tail and BLUE skipping it.)
        B48 (Rob, 1 Dec 2026): the two pill BUTTONS are retired — the fork
        renders as two stacked cards (a bold brand-blue primary over a
        muted slate secondary; B82: the badge tags read THE WAY OUT /
@@ -8539,7 +10146,13 @@
             $("overlay").hidden = true;
             $("overlay").replaceChildren();
             S.currentCard = null;
-            playVideo();
+            /* Closing restructure (Rob, 15 Dec 2026): the card now opens
+               AFTER the film's close has played in full, so there is no
+               tail left to resume — completing the section routes to
+               the enrollment screen. (An ended film must never be
+               "resumed": play() would restart it from the top.) The
+               mid-film branch is kept for any legacy mid-film showing. */
+            if (video.ended) completeSection(); else playVideo();
             return;
           }
           b.classList.add("picked");
@@ -8547,9 +10160,12 @@
           if (it.blueAudio) playNarration(it.blueAudio);
           var link = forkContactLink();
           if (link) box.appendChild(link);
-          /* The blue path's Continue ends the experience on the recap screen
-             instead of resuming the film — rebind it away from the default
-             closeCardAndProceed (which would resume the red tail). */
+          /* Closing restructure (Rob, 15 Dec 2026): the fork card opens
+             only AFTER the film's complete close has played for every
+             viewer, so Continue no longer resumes anything — it
+             completes the section, and finish() sends the blue choice
+             to the recap screen (red goes to enrollment). The mid-film
+             branch is kept for any legacy mid-film showing. */
           var cont = box.querySelector("button.btn-primary");
           if (cont) {
             var fresh = cont.cloneNode(true);
@@ -8559,7 +10175,7 @@
               $("overlay").hidden = true;
               $("overlay").replaceChildren();
               S.currentCard = null;
-              finish();
+              if (video.ended) completeSection(); else playVideo();
             });
           }
         });
@@ -9211,21 +10827,6 @@
       playNarration(leadFaqUrl);
     }
   }
-  /* B89 per-entry FAQ share links (14 Dec 2026): ?faq=<entry-id>
-     (e.g. ?faq=d5) opens the library and goes straight into that
-     entry's video through openFaqEntry — the exact handler a menu
-     tap uses, so watch tracking, the seek guard, the get-started
-     door and the back path (closeFaqEntry -> library) behave as if
-     the viewer tapped through. Returns false for "1", an absent
-     value, or an unknown id: the caller has already opened the
-     plain library, which is the fallback — never an error screen. */
-  function openFaqDeepLink() {
-    var id = params.get("faq");
-    if (!id || id === "1") return false;
-    if (!faqEntryById(id)) return false;
-    openFaqEntry(id);
-    return true;
-  }
   function openFaqEntry(id) {
     var e = faqEntryById(id);
     if (!e) return;
@@ -9390,7 +10991,7 @@
     buildAcro();
     buildDemo();
     if (typeof requestAnimationFrame === "function") {
-      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); syncRecapSwap(); syncBeliefSwap(); syncHookTieback(); requestAnimationFrame(chipLoop); };
+      var chipLoop = function () { syncChips(); syncAcro(); syncDemo(); syncCloseCover(); syncCloseSwap(); syncSenderSwap(); if (!s07VariantActive()) { syncRecapSwap(); syncBeliefSwap(); syncAvgSkip(); syncHookTieback(); } requestAnimationFrame(chipLoop); };
     var signpostEl = $("signpost");
     if (signpostEl) signpostEl.addEventListener("click", dismissSignpost);
       requestAnimationFrame(chipLoop);
@@ -9411,6 +11012,8 @@
     if (typeof setInterval === "function") {
       var wd = setInterval(watchdogTick, 1000);
       if (wd && typeof wd.unref === "function") wd.unref(); // Node test rigs: never hold the process open
+      var sw = setInterval(stallWatchTick, 1000);
+      if (sw && typeof sw.unref === "function") sw.unref();
     }
 
     $("btn-start").addEventListener("click", function () {
@@ -9535,36 +11138,34 @@
 
     /* Full screen (27 Nov 2026): fullscreen the player container so the
        header, stage (film + any open card) and controls stay together.
-       iPhone Safari has no element fullscreen — fall back to the active
-       video element's webkitEnterFullscreen. The single main element
-       carries every section, so this works across section changes and
-       never touches playback state. Null-guarded: older test rigs whose
-       DOM predates the button must still boot. */
+       S07 V5 (15 Dec 2026): iPhone Safari has no element fullscreen —
+       the container now expands as a pseudo-fullscreen instead of
+       falling back to the video element's webkitEnterFullscreen,
+       whose native player hides the overlay layer (the personalized
+       figures vanished; Rob's Section 7 portrait catch). The single
+       main element carries every section, so this works across
+       section changes and never touches playback state. Null-guarded:
+       older test rigs whose DOM predates the button must still boot. */
     var fsBtn = $("btn-fullscreen");
     if (fsBtn) {
       fsBtn.addEventListener("click", function () {
-        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        if (fsEl) {
+        /* S07 V5: one door for both fullscreen forms — real element
+           fullscreen where the platform offers it, the pseudo
+           container everywhere else; the bare video element is never
+           handed to a native player (its overlay layer would be
+           lost). fsEnterPlayer owns the choice. */
+        if (fsIsActive()) {
+          if (fsPseudo) { fsSetPseudo(false); return; }
           if (document.exitFullscreen) document.exitFullscreen();
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (video && video.webkitExitFullscreen) video.webkitExitFullscreen();
           return;
         }
-        var container = $("screen-player");
-        if (container.requestFullscreen) {
-          var rp = container.requestFullscreen();
-          if (rp && rp.catch) rp.catch(function () {
-            if (video && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-          });
-        } else if (container.webkitRequestFullscreen) {
-          container.webkitRequestFullscreen();
-        } else if (video && video.webkitEnterFullscreen) {
-          video.webkitEnterFullscreen();
-        }
+        fsEnterPlayer();
       });
       if (typeof document.addEventListener === "function") {
         var onFsChange = function () {
-          var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-          fsBtn.textContent = fsEl ? "⛶ Exit full screen" : "⛶ Full screen";
+          fsBtn.textContent = fsIsActive() ? "⛶ Exit full screen" : "⛶ Full screen";
           layoutChipFrame();  // B28: chips track the picture into/out of fullscreen
         };
         document.addEventListener("fullscreenchange", onFsChange);
@@ -9831,19 +11432,26 @@
       faqDoorSession = true;
       openFaq();
       ltEvent("faq_opened", { via: "faq_link" });
-      // B89: a sponsor door may also name one entry (?faq=<id>) —
-      // land in that video, same deep link as the public share form.
-      openFaqDeepLink();
     }
     // Direct FAQ door for testing (28 Nov 2026, Rob's request): ?faq=1
     // lands straight on the FAQ library instead of the start screen.
     // Normal prospect links never carry the parameter, so the standard
     // flow (film -> fork -> blue -> GO DEEPER) is unchanged.
     else if (params.get("faq") === "1") openFaq();
-    // B89 per-entry share links: any other ?faq value opens the
-    // library, then openFaqDeepLink routes a known entry id into
-    // its video; an unknown id stays on the plain library.
-    else if (params.get("faq") !== null) { openFaq(); openFaqDeepLink(); }
+    // STAGING-ONLY section door (15 Dec 2026): ?section=N lands
+    // directly on section N with the exact landing the start button
+    // gives Section 1 — player screen, the section loaded and held,
+    // the on-video start state armed — except sections before N are
+    // never loaded or played. The armed-start tap then runs the
+    // normal transport toggle for that section (the B82 fall-through:
+    // no hook, no welcome stitch — those belong to Section 1), so the
+    // section's own interactions and the closing fork fire exactly as
+    // they do for a viewer who arrives the long way.
+    else if (sectionDoorIndex() >= 0) {
+      showScreen("screen-player");
+      loadSection(sectionDoorIndex());
+      enterStartState();
+    }
   }
 
   /* Test/automation hook — drives the exact same handlers the buttons call. */
@@ -9944,6 +11552,11 @@
         prevReady: prevHeld.ready,
         poolSize: prevVideo ? 3 : 2,
         labelPending: labelPending,
+        /* B95: start-gate + settle-freeze state, for tests. */
+        gate: gateHold ? { idx: gateHold.idx, mode: gateHold.mode, anchor: Math.round(gateHold.anchor * 10) / 10,
+                           ready: gateHold.bufferReady, suspended: gateHold.suspended,
+                           waitedMs: Date.now() - gateHold.since } : null,
+        settleFreeze: settleFreeze,
         activeIsPreloadEl: !!(elPre0 && video === elPre0)
       };
     }
