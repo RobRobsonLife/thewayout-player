@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B106 (17 Dec 2026): FAQ i1 'Is this a pyramid scheme?' film - endorsement-card photo fixes per Rob's final choices on his watch of the B104 film (22:24 MST 17 Dec). faq entry i1 now points to faq/faq-i1-pyramid-with-endorsements-v9-20261217.mp4 (812.7s; 24,378 frames, same count and timing as the v7 film; MD5 49cd55139ca9c402e4fe8dbb8e6acd40; R2 etag-verified and serve-verified byte-identical through the media worker). Content: the B104 v7 film with its endorsements segment (205.62-389.60s) replaced by segment v3, identical in timing, duration, audio (level-matched -14.8 LUFS / -1 dBTP) and card text; only three cards' imagery changed. (1) Trump & Kiyosaki beat: Rob chose the BOOK-COVER version - the actual 2006 'Why We Want You to Be Rich' cover split across the two slots, both faces fully framed (the earlier photo version is not used). (2) Pilzer beat: the orange event photo is replaced by the complete cover of his book 'The Next Millionaires', full slot height, uncropped. (3) Name-wall beat: the Brian Tracy panel, previously cropped from a two-person photo with the second man's face filling the right third, is now a clean solo crop of Tracy from the same licensed Globen photo (Daniel Wikberg / Upsales, CC BY 2.0, via Wikimedia Commons); Canfield and Les Brown panels untouched. Full film measures -14.78 LUFS integrated (same as v7); segment region -14.80 LUFS / -0.96 dBTP. fileCA/durationCA unchanged. Player.js untouched. SEQUENCING NOTE: this film preserves the v7 film's exact frame count and all timestamps outside the segment, so the pending narration-cut edit at ~532s (Rob-directed 21:54 MST 17 Dec) re-bases onto this film unchanged if it has not shipped yet. Build/verification record: SHIP-REPORT.md (B106) in faq-pyramid-endorsements-20261215 in the film workspace. Rollback: restore the i1 file pointer to faq/faq-i1-pyramid-with-endorsements-v7-20261217.mp4 (duration stays 812.7); the v7 film stays on R2 and on disk.",
+  "buildNote": "B108 (18 Dec 2026): Canada FAQ i1 film cut for variant parity with the English B107 film (Rob's ruling: Canada and Spanish always match) - the same P21 sentence ('And that's before you count the tens of millions who are customers, pure and simple.', CA film ~404.5-408.6s) removed with the identical recipe (natural pause kept, 20ms micro-fades, 0.3s picture dissolve on the 'THE TEAM ITSELF' card). New CA film faq/faq-i1-ca-v3-20261218.mp4, 700.6s (was 705.4s), verified from served bytes (MD5 + ASR of the passage). Manifest fallback re-synced to this manifest (it had lagged at B106). English i1 film and player.js untouched. Spanish: no ES i1 film exists in the player or on R2, and the ES i1 script source was already fixed by the cut workstream, so a future ES render cannot carry the sentence.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16710,10 +16710,10 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-with-endorsements-v9-20261217.mp4",
-            "fileCA": "faq/faq-i1-ca-v2-20261209.mp4",
-            "duration": 812.7,
-            "durationCA": 705.4,
+            "file": "faq/faq-i1-pyramid-with-endorsements-v10-20261217.mp4",
+            "fileCA": "faq/faq-i1-ca-v3-20261218.mp4",
+            "duration": 887.4,
+            "durationCA": 700.6,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
           {
