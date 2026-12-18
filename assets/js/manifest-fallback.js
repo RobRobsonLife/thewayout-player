@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B108 (18 Dec 2026): Canada FAQ i1 film cut for variant parity with the English B107 film (Rob's ruling: Canada and Spanish always match) - the same P21 sentence ('And that's before you count the tens of millions who are customers, pure and simple.', CA film ~404.5-408.6s) removed with the identical recipe (natural pause kept, 20ms micro-fades, 0.3s picture dissolve on the 'THE TEAM ITSELF' card). New CA film faq/faq-i1-ca-v3-20261218.mp4, 700.6s (was 705.4s), verified from served bytes (MD5 + ASR of the passage). Manifest fallback re-synced to this manifest (it had lagged at B106). English i1 film and player.js untouched. Spanish: no ES i1 film exists in the player or on R2, and the ES i1 script source was already fixed by the cut workstream, so a future ES render cannot carry the sentence.",
+  "buildNote": "B109 (18 Dec 2026): FAQ i1 spare-fragment fixes from the sound audit Rob ordered (his ear caught syllables left over from previous cuts). ENGLISH film faq/faq-i1-pyramid-with-endorsements-v11-20261218.mp4, 885.3s (was 887.4s): (F-2) the dangling AARP-passage tail 'for their whole involvement.' after '...can outstrip the income.' is cut - the pause re-closes at ~0.58s into 'So why does it fail?', 20ms micro-fades, and the picture hard-cuts on the film's own card boundary so the dropped passage's AARP card leaves with the fragment (join sits in true digital silence, sample-step 0.00000); (F-1) the stray 'self.' syllable (tail of the cut P25 sentence) in the pause after 'the red flags.' is muted, duration-neutral. CANADA film faq/faq-i1-ca-v4-20261218.mp4, 700.6s (duration unchanged; video stream-copied): the same 'self.' burst muted at ~470.5s - Canada carries the full AARP passage intact, so no F-2 cut applies there. Both films verified from served bytes (full-GET MD5 + ASR of every fixed region + join acoustics). F-4 (the word 'dollars' never recorded after two figures) deliberately NOT touched - the original stem never said it; that is Rob's call. player.js untouched.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16710,9 +16710,9 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-with-endorsements-v10-20261217.mp4",
-            "fileCA": "faq/faq-i1-ca-v3-20261218.mp4",
-            "duration": 887.4,
+            "file": "faq/faq-i1-pyramid-with-endorsements-v11-20261218.mp4",
+            "fileCA": "faq/faq-i1-ca-v4-20261218.mp4",
+            "duration": 885.3,
             "durationCA": 700.6,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
