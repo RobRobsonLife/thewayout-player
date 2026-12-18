@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B107 (17 Dec 2026): FAQ i1 'Is this a pyramid scheme?' film rebuilt with Rob's approved merged 'run the test' section (887.4s): new two-products beats - the Starfish platform ($60 a year, better cash back than any card, $5 back each month you spend $100+, 12 x $5 = the whole $60 back) and Royal Starfish (even higher cash back; the $52.80 average-member card now backs the Royal beat where the figure is first spoken, with the 15+ times a month qualifier; full access to the LIFE Leadership Wealth Thinking Library - over $1 billion in revenue and tens of thousands of transformational testimonials before Royal was ever offered, RLAA: reading, listening, associating, and taking massive action toward their dreams; new content monthly; at the average the cash back covers the library) - plus the dedupe-edited customer line (no repeated $52.80 figure). Also carries the narration cut (the 'tens of millions of customers pure and simple' sentence removed) and the B106 endorsement card fixes (book-cover Trump & Kiyosaki, Pilzer Next Millionaires cover, clean Brian Tracy panel). CA film and player.js untouched.",
+  "buildNote": "B108 (18 Dec 2026): Canada FAQ i1 film cut for variant parity with the English B107 film (Rob's ruling: Canada and Spanish always match) - the same P21 sentence ('And that's before you count the tens of millions who are customers, pure and simple.', CA film ~404.5-408.6s) removed with the identical recipe (natural pause kept, 20ms micro-fades, 0.3s picture dissolve on the 'THE TEAM ITSELF' card). New CA film faq/faq-i1-ca-v3-20261218.mp4, 700.6s (was 705.4s), verified from served bytes (MD5 + ASR of the passage). Manifest fallback re-synced to this manifest (it had lagged at B106). English i1 film and player.js untouched. Spanish: no ES i1 film exists in the player or on R2, and the ES i1 script source was already fixed by the cut workstream, so a future ES render cannot carry the sentence.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16711,9 +16711,9 @@
             "id": "i1",
             "title": "Is this a pyramid scheme?",
             "file": "faq/faq-i1-pyramid-with-endorsements-v10-20261217.mp4",
-            "fileCA": "faq/faq-i1-ca-v2-20261209.mp4",
+            "fileCA": "faq/faq-i1-ca-v3-20261218.mp4",
             "duration": 887.4,
-            "durationCA": 705.4,
+            "durationCA": 700.6,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
           {
