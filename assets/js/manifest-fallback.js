@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B104 (17 Dec 2026): FAQ i1 'Is this a pyramid scheme?' film finalized - the endorsements splice Rob approved on sight of the verified candidate ('Make the candidate the FAQ film', 21:04 MST 17 Dec). faq entry i1 now points to faq/faq-i1-pyramid-with-endorsements-v7-20261217.mp4 (812.7s; MD5 e790107ff40bee109362045e363375b4; R2 etag-verified and serve-verified byte-identical through the media worker). Content: the v6 film (633.96s) with span 205.62-210.94 replaced by the approved 183.98s endorsements segment (Documented Voices; segment audio level-matched to -14.8 LUFS / -1 dBTP, wording and timing unchanged; film outside the splice untouched). The splice also removes the v6 bridge line, the Clinton card tail, the ~0.5s franchise-card flash and ~1s of dead silence in that span. Endorsements run 205.6-389.6s in the new film. fileCA/durationCA unchanged (Canada variant untouched). Player.js untouched. Build/verification record: faq-pyramid-endorsements-20261215/BUILD-NOTE-v7-candidate-20261217.md and FINALIZE-REPORT.md in the film workspace. Rollback: restore the i1 file pointer to faq/faq-i1-pyramid-nm-validation-v6-20261209.mp4 and duration 634.0; the v6 film stays on R2 and on disk.",
+  "buildNote": "B103 (17 Dec 2026): S07 testimonial-montage re-lift — film-only ship (player.js untouched). The montage at S7 120.83-128.20 (blessed/couple/feel-good/record shots, lifted in the original build from the corporate 'Welcome to Starfish' at ~1.1 Mbps) was smeared and posterized in the shipped films, worst in the portrait crops; Rob screen-recorded the corporate video at 1080p on 17 Dec and the four shots were re-lifted from that capture (true 1280x720 picture, no upscale), verified clearly better on every shot in both formats (see broll-relift-20261217/REPORT.md). Rob approved the portrait candidate on sight ('go ahead and ship it'). The first 140 frames of the beat (the four lifted shots, cuts and captions matched to the approved candidate, banner re-laid) replace the same 140 frames in each film; each film keeps its own family-album tail (EN 81f / CA 71f / ES 78f) and its own audio bit-identical (stream-copied); total frame counts and durations unchanged (EN 7992f, CA 8046f, ES 8355f). New R2 keys: s07-montagerelift-20261217.mp4, s07-ca-montagerelift-20261217.mp4, es/s07-es-montagerelift-20261217.mp4. The portrait candidate is folded into the STAGING portrait S7 only (v12) — the live S7 portrait release gate is unaffected. Shipped under Rob's standing fix rule (16 Dec). Rollback: restore the B101/B102 manifest pointers (s07-b88-20261214.mp4, s07-v67-ca.mp4, es/s07-v8-20261214.mp4); old files stay on R2.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16428,9 +16428,9 @@ window.PLAYER_MANIFEST = {
       "n": 7,
       "title": "The Choice",
       "titleES": "La decisión",
-      "file": "s07-b88-20261214.mp4",
-      "fileCA": "s07-v67-ca.mp4",
-      "fileES": "es/s07-v8-20261214.mp4",
+      "file": "s07-montagerelift-20261217.mp4",
+      "fileCA": "s07-ca-montagerelift-20261217.mp4",
+      "fileES": "es/s07-es-montagerelift-20261217.mp4",
       "filmRange": "16:22.5-20:49.1",
       "interactions": [
         {
