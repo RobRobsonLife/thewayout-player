@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B103 (17 Dec 2026): S07 testimonial-montage re-lift — film-only ship (player.js untouched). The montage at S7 120.83-128.20 (blessed/couple/feel-good/record shots, lifted in the original build from the corporate 'Welcome to Starfish' at ~1.1 Mbps) was smeared and posterized in the shipped films, worst in the portrait crops; Rob screen-recorded the corporate video at 1080p on 17 Dec and the four shots were re-lifted from that capture (true 1280x720 picture, no upscale), verified clearly better on every shot in both formats (see broll-relift-20261217/REPORT.md). Rob approved the portrait candidate on sight ('go ahead and ship it'). The first 140 frames of the beat (the four lifted shots, cuts and captions matched to the approved candidate, banner re-laid) replace the same 140 frames in each film; each film keeps its own family-album tail (EN 81f / CA 71f / ES 78f) and its own audio bit-identical (stream-copied); total frame counts and durations unchanged (EN 7992f, CA 8046f, ES 8355f). New R2 keys: s07-montagerelift-20261217.mp4, s07-ca-montagerelift-20261217.mp4, es/s07-es-montagerelift-20261217.mp4. The portrait candidate is folded into the STAGING portrait S7 only (v12) — the live S7 portrait release gate is unaffected. Shipped under Rob's standing fix rule (16 Dec). Rollback: restore the B101/B102 manifest pointers (s07-b88-20261214.mp4, s07-v67-ca.mp4, es/s07-v8-20261214.mp4); old files stay on R2.",
+  "buildNote": "B105 (17 Dec 2026): Kevin Conover's two 16 Dec 2026 Spanish rulings, built and shipped — Spanish-only fix; player.js untouched; EN and Canada untouched. (1) ELECCION governs the Spanish fork: the film's voice and its card say «elección» (ES S07 v8 card: «TODO SE REDUCE A UNA SOLA ELECCIÓN»), so the player's Spanish fork text now matches it — sections[6] fork interaction I-11 textES question «Todo se reduce a una sola decisión. ¿Qué camino tomas?» -> «Todo se reduce a una sola elección. ¿Qué camino tomas?», redValidation «Buena decisión.…» -> «Buena elección.…», and the section titleES «La decisión» -> «La elección» (the EN title is 'The Choice'). Left unchanged as not the fork keyword: the verb in the blue option sub («después decido») and the hook tie-back line («esa decisión» — a different interaction, about the viewer's hook answer). (2) The Section 1 Spanish 5,000-year counter now writes four-digit years together, per Kevin's ruling (no point or comma grouping thousands in Spanish): sections[0]/fileES -> es/s01-es-counter-nopoint-20261217.mp4 — the B95 ES counter build re-rendered from the same pre-counter source (es/s01-v5-20261209.mp4) with the same renderer, geometry and beat timings and stops 5000|4000|3000|2000|1000|250, so the counter reads «HACE 5000 AÑOS» -> «HACE 250 AÑOS»; audio stream-copied bit-identical; duration 135.081 s and 4,052 frames unchanged. Rollback: restore fileES to es/s01-counter-20261215.mp4 and the three ES strings; the old film stays on R2.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -7745,7 +7745,7 @@ window.PLAYER_MANIFEST = {
       "titleES": "Segmento 1 — El sueño norteamericano",
       "file": "s01-counter-20261215.mp4",
       "fileCA": "s01-ca-counter-20261215.mp4",
-      "fileES": "es/s01-counter-20261215.mp4",
+      "fileES": "es/s01-es-counter-nopoint-20261217.mp4",
       "filePortrait": "portrait/s01-portrait-counter-20261215.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
@@ -16427,7 +16427,7 @@ window.PLAYER_MANIFEST = {
       "id": "s07",
       "n": 7,
       "title": "The Choice",
-      "titleES": "La decisión",
+      "titleES": "La elección",
       "file": "s07-montagerelift-20261217.mp4",
       "fileCA": "s07-ca-montagerelift-20261217.mp4",
       "fileES": "es/s07-es-montagerelift-20261217.mp4",
@@ -16474,7 +16474,7 @@ window.PLAYER_MANIFEST = {
           },
           "blueAudioES": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/es-cards/i11-blue.mp3",
           "textES": {
-            "question": "Todo se reduce a una sola decisión. ¿Qué camino tomas?",
+            "question": "Todo se reduce a una sola elección. ¿Qué camino tomas?",
             "options": {
               "blue": {
                 "label": "TODAVÍA NO — VOY A ESPERAR Y APRENDER MÁS",
@@ -16486,7 +16486,7 @@ window.PLAYER_MANIFEST = {
               }
             },
             "blueValidation": "No hay problema. Tu lugar no está apartado, y la tapa sigue puesta — pero tienes el resumen, las respuestas y a la persona que te compartió esto. Cuando estés listo, sabes dónde encontrarlo.",
-            "redValidation": "Buena decisión. Acabas de apartar tu lugar. Este es tu primer paso para salir del frasco.",
+            "redValidation": "Buena elección. Acabas de apartar tu lugar. Este es tu primer paso para salir del frasco.",
             "recapQuestionShort": "qué camino tomaste"
           }
         }
