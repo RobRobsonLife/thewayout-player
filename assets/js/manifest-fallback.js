@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B109 (18 Dec 2026): FAQ i1 spare-fragment fixes from the sound audit Rob ordered (his ear caught syllables left over from previous cuts). ENGLISH film faq/faq-i1-pyramid-with-endorsements-v11-20261218.mp4, 885.3s (was 887.4s): (F-2) the dangling AARP-passage tail 'for their whole involvement.' after '...can outstrip the income.' is cut - the pause re-closes at ~0.58s into 'So why does it fail?', 20ms micro-fades, and the picture hard-cuts on the film's own card boundary so the dropped passage's AARP card leaves with the fragment (join sits in true digital silence, sample-step 0.00000); (F-1) the stray 'self.' syllable (tail of the cut P25 sentence) in the pause after 'the red flags.' is muted, duration-neutral. CANADA film faq/faq-i1-ca-v4-20261218.mp4, 700.6s (duration unchanged; video stream-copied): the same 'self.' burst muted at ~470.5s - Canada carries the full AARP passage intact, so no F-2 cut applies there. Both films verified from served bytes (full-GET MD5 + ASR of every fixed region + join acoustics). F-4 (the word 'dollars' never recorded after two figures) deliberately NOT touched - the original stem never said it; that is Rob's call. player.js untouched.",
+  "buildNote": "B110 (18 Dec 2026): Section 7 portrait variant build SHIPPED LIVE from staging (Rob's staging watch + approval, 18 Dec: 'Section seven went great'). Player promoted to the staging build: signpost part cards removed at every boundary (Rob, 16 Dec), fullscreen/stage fix, rewind-stall fix, S6/S7 name-seat and caption fixes, Dream Board collage full-frame grid. S07 portrait is now personalization by FILE SELECTION: filePortrait = the v12 montage re-lift base plus 9 v13 variant films (belief x numbers) latched before the section starts — no runtime clip swaps remain in the recap path; the hook tie-back is retired on the portrait variant path only (landscape/ES/CA unchanged). S07 landscape/CA/ES pointers stay on the B103 montage re-lift films; FAQ stays at B109; Spanish fork text stays ELECCION (B105). One player delta vs the staging bytes: timingFor selects the manifest's new I-11 timingPortrait (260.6) as the fork base on the variant path (the portrait cut's own fork beat; landscape keeps 257.56). Rollback: restore the four B109-era files saved in s07-staging-watch-20261216/liveship/rollback-*-pre-b110.* (player.js 59572df0..., manifest 783696d7..., fallback 0226afab..., css 5a6c77bc...).",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16488,10 +16488,42 @@ window.PLAYER_MANIFEST = {
             "blueValidation": "No hay problema. Tu lugar no está apartado, y la tapa sigue puesta — pero tienes el resumen, las respuestas y a la persona que te compartió esto. Cuando estés listo, sabes dónde encontrarlo.",
             "redValidation": "Buena elección. Acabas de apartar tu lugar. Este es tu primer paso para salir del frasco.",
             "recapQuestionShort": "qué camino tomaste"
-          }
+          },
+          "timingPortrait": {
+            "mode": "at",
+            "atSeconds": 260.6
+          },
+          "timingPortraitNote": "B110 (18 Dec 2026): portrait S07 films (the v12 base and its v13 variants) run the retimed portrait timeline: the fork question ('Which way do you go?', 258.85-260.29 in the portrait file) completes at 260.60, before Chris's benediction at 260.90 (STAGING V5 RETIME, 15 Dec 2026, Rob's ruling — the 257.56 landscape pause cut the word 'go' mid-tail in the portrait file). timingFor uses this as the base on the variant path and translates it by the latched dB + dN; all other paths read timing / timingES as before."
         }
       ],
-      "duration": 266.6
+      "duration": 266.6,
+      "filePortrait": "portrait/s07-portrait-v12-montagerelift-20261217.mp4",
+      "variantsPortrait": {
+        "note": "S07 variant films (17 Dec 2026, staging): personalization by FILE SELECTION, replacing the runtime clip-swap recap (belief swap / low-numbers swap / average skip / hook tie-back). Complete portrait films with the recap baked in: belief (Y = yes_i_do / N = not_anymore / A = no stored answer) x numbers (L = low branch / S = standard below the average, also the skipped-calculator typical path / H = at-or-above the average, average passage cut). The player computes the key before the section starts and loads the matching film as the section source; no mid-playback element swaps remain in the recap path. belief/numbers values are the chip-window and fork-timing shifts vs the base film, in seconds (N +58 frames, A -71 frames, L +469 frames, H -133 frames at 30fps). The hook tie-back is retired on the variant path only (its lines are unapproved draft wording; the I-00 answer still prints in the answers roll). Landscape / ES / CA keep the previous mechanism until Rob approves the variant build for promotion.",
+        "belief": {
+          "Y": 0,
+          "N": 1.933333,
+          "A": -2.366667
+        },
+        "numbers": {
+          "L": 15.633333,
+          "S": 0,
+          "H": -4.433333,
+          "T": 0
+        },
+        "files": {
+          "Y-S": "portrait/s07-portrait-v13-var-y-s-20261217.mp4",
+          "Y-H": "portrait/s07-portrait-v13-var-y-h-20261217.mp4",
+          "Y-L": "portrait/s07-portrait-v13-var-y-l-20261217.mp4",
+          "N-S": "portrait/s07-portrait-v13-var-n-s-20261217.mp4",
+          "N-H": "portrait/s07-portrait-v13-var-n-h-20261217.mp4",
+          "N-L": "portrait/s07-portrait-v13-var-n-l-20261217.mp4",
+          "A-S": "portrait/s07-portrait-v13-var-a-s-20261217.mp4",
+          "A-H": "portrait/s07-portrait-v13-var-a-h-20261217.mp4",
+          "A-L": "portrait/s07-portrait-v13-var-a-l-20261217.mp4"
+        }
+      },
+      "buildNote": "B110 (18 Dec 2026): S07 portrait variant build promoted from staging (Rob watched staging and approved, 18 Dec: 'Section seven went great'). sections[6]/filePortrait = portrait/s07-portrait-v12-montagerelift-20261217.mp4 (269.267s base) and the variantsPortrait table (9 complete v13 variant films, personalization by FILE SELECTION) are live; the player latches the matching variant before S7 starts and the recap swap machinery stands down while it is latched. Landscape/CA/ES S7 pointers are UNCHANGED (B103 montage re-lift films; the Canada YES-card films are a separate ship). I-11 gains timingPortrait {at 260.6}: the portrait cut's fork base (Rob's 15 Dec retime), translated by the latched variant offsets in timingFor; landscape keeps timing {at 257.56}, ES keeps timingES {at 269.11}. player.js = the staging build (signpost removal, fullscreen/stage fix, rewind-stall fix, Dream Board collage full-frame seats) plus that one timingFor base selection; player.css = the staging build byte-identical."
     }
   ],
   "personalization": {
