@@ -141,6 +141,13 @@ body {
 /* ---------- player screen ---------- */
 
 #screen-player { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+/* S07 V5 pseudo-fullscreen (15 Dec 2026): where element fullscreen is
+   unavailable (iPhone Safari), the player container itself fills the
+   visible viewport so the film and every overlay layer — the
+   personalized figures, pick cards and chips — stay on screen
+   together. The bare <video> is never handed to the iOS native
+   player, which showed the film with the overlays stripped. */
+#screen-player.pseudo-fs { position: fixed; inset: 0; z-index: 200; background: var(--bg-grad); overflow: hidden; }
 .player-top { display: flex; align-items: center; gap: 12px; padding: 2px 4px; }
 .progress-wrap { flex: 1; }
 .progress-meta { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; opacity: .9; margin-bottom: 5px; gap: 10px; }
@@ -2754,3 +2761,72 @@ body.board-mode .overlay { overflow: hidden; }
    portrait file — and every landscape/desktop view — never carry the
    class, so their geometry is byte-identical to before. */
 .stage.portrait-film video { width: auto; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; max-height: 100%; }
+
+/* ---- S07 staging cycle-2 fixes (16 Dec 2026) ---- */
+/* Full-bleed portrait (17 Dec 2026, Rob's phone check): the H5 /
+   stage-composition reserve model is retired. Reserving layout
+   space for the browser toolbar (88px) and pinning the player to
+   100svh starved the stage of height, and the 9:16 film —
+   height-bound inside that shortened stage — rendered as a narrow
+   column with pillar bars, giving up roughly half the screen. Now
+   the portrait stage IS the screen: fixed, edge-to-edge at 100dvh,
+   and the player chrome (section header, progress, control deck)
+   floats over the film instead of taking layout space from it.
+   The video keeps its height-bound 9:16 hug with the width cap
+   lifted: on a taller-than-9:16 phone the box is wider than the
+   viewport and the stage's overflow crops the sides symmetrically
+   — the same crop a native full-screen player makes — and
+   layoutChipFrame's picture math reads the element's real box, so
+   every chip, name cover and seat overlay tracks the cropped
+   picture exactly. Founder names (baked at 94.4–97.3% of frame
+   height) are protected by the fade, not by a reserve: player.js
+   mirrors the transport overlay's visibility onto the screen as
+   .chrome-idle, so while the film plays the chrome fades out with
+   the transport (2.6s) and the name band stays uncovered; paused
+   or just-tapped, chrome is up — the same contract the transport
+   overlay itself has always had. The :has() guard keeps chrome up
+   while a Speed / Sections / Menu popover is open; browsers
+   without :has() simply keep the chrome visible (today's overlay
+   behaviour, minus the shrink). Scoped to .portrait-stage, which
+   only a portrait file on a portrait viewport ever sets: landscape
+   sections and desktop keep the previous geometry byte-for-byte. */
+#screen-player.portrait-stage { flex: none; height: 100dvh; padding: 0; gap: 0; }
+#screen-player.portrait-stage .stage {
+  position: fixed; inset: 0; height: 100dvh; border-radius: 0; z-index: 0;
+}
+#screen-player.portrait-stage .stage.portrait-film video { max-width: none; }
+#screen-player.portrait-stage .player-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 18px;
+  background: linear-gradient(to bottom, rgba(4, 10, 24, .62), rgba(4, 10, 24, 0));
+  transition: opacity .25s ease, visibility 0s linear 0s;
+}
+#screen-player.portrait-stage .player-controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  padding: 18px 10px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(4, 10, 24, .62), rgba(4, 10, 24, 0));
+  transition: opacity .25s ease, visibility 0s linear 0s;
+}
+#screen-player.portrait-stage.chrome-idle:not(:has(.player-controls .open)) .player-top,
+#screen-player.portrait-stage.chrome-idle:not(:has(.player-controls .open)) .player-controls {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s ease, visibility 0s linear .25s;
+}
+/* C2: a collage chip on the portrait stage renders as a tall board
+   (two columns, the chip's full height) instead of the landscape
+   16/9 strip stranded at the top of the frame. */
+.nchip-collage.pv .board-collage { height: 100%; aspect-ratio: auto; grid-template-columns: repeat(2, 1fr); }
+/* Dream Board full-frame fix (Rob, 17 Dec 22:40): inside the s07
+   collage chips the mosaic's uneven spans (a double-size hero tile,
+   wide strips) shrank every dream photo to a thin contain-strip in
+   a tall thin cell — the whole board read small and dim. Re-laid
+   as an even 2x3 grid of near-square cells at the full-frame seat
+   (see S07_PV in player.js): every dream photo gets a full cell,
+   labels at readable sizes. Scoped to the chip context — the
+   board builder, close cover and end-screen boards keep the
+   mosaic layout they were designed with. */
+.nchip-collage.pv .board-collage { gap: 6px; }
+.nchip-collage.pv .board-collage .tile { grid-column: span 1 !important; grid-row: span 1 !important; }
+.nchip-collage.pv .tile-cat { font-size: .8rem; }
+.nchip-collage.pv .tile-pick { font-size: 1.02rem; line-height: 1.3; }
+.nchip-collage.pv .words-text { font-size: clamp(1.2rem, 5.6vw, 1.75rem); }
