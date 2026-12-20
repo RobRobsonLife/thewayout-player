@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B110 (18 Dec 2026): Section 7 portrait variant build SHIPPED LIVE from staging (Rob's staging watch + approval, 18 Dec: 'Section seven went great'). Player promoted to the staging build: signpost part cards removed at every boundary (Rob, 16 Dec), fullscreen/stage fix, rewind-stall fix, S6/S7 name-seat and caption fixes, Dream Board collage full-frame grid. S07 portrait is now personalization by FILE SELECTION: filePortrait = the v12 montage re-lift base plus 9 v13 variant films (belief x numbers) latched before the section starts — no runtime clip swaps remain in the recap path; the hook tie-back is retired on the portrait variant path only (landscape/ES/CA unchanged). S07 landscape/CA/ES pointers stay on the B103 montage re-lift films; FAQ stays at B109; Spanish fork text stays ELECCION (B105). One player delta vs the staging bytes: timingFor selects the manifest's new I-11 timingPortrait (260.6) as the fork base on the variant path (the portrait cut's own fork beat; landscape keeps 257.56). Rollback: restore the four B109-era files saved in s07-staging-watch-20261216/liveship/rollback-*-pre-b110.* (player.js 59572df0..., manifest 783696d7..., fallback 0226afab..., css 5a6c77bc...).",
+  "buildNote": "B117 (20 Dec 2026): Canada FAQ i1 rebuilt to parity with the English final film, per Rob's ruling that Canada always matches. CANADA film faq/faq-i1-ca-v5-20261220.mp4, 920.4s (was faq-i1-ca-v4, 700.6s): (1) endorsements segment spliced in at the same position as English (replaces the old Clinton passage and the franchise passage, which English dropped in phase 3); (2) the merged two-products value passage woven into the 'run the test' answer with Canada figures - average $54.20 Canadian (Rob's ruled wording), Royal $78 paired with $74.10 in P37 untouched, platform facts carried over ($60 a year, $100+ month -> $5 back, 12 x $5 = the whole $60 back); 18 card stages timed to the voice; (3) P33 wording fix: 'pay by debit instead of credit' -> 'pay with Starfish instead of credit' (audio-only, duration held). English i1 entry untouched. Verified from served bytes (full-GET MD5 + ASR spot-checks of all three regions). player.js untouched.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16743,9 +16743,9 @@
             "id": "i1",
             "title": "Is this a pyramid scheme?",
             "file": "faq/faq-i1-pyramid-with-endorsements-v11-20261218.mp4",
-            "fileCA": "faq/faq-i1-ca-v4-20261218.mp4",
+            "fileCA": "faq/faq-i1-ca-v5-20261220.mp4",
             "duration": 885.3,
-            "durationCA": 700.6,
+            "durationCA": 920.4,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
           {
