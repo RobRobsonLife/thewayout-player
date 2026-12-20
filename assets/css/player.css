@@ -324,6 +324,15 @@ body {
   font-size: 6.6em; color: var(--paper); letter-spacing: .01em; line-height: 1;
   animation: acro-in .28s ease both;
 }
+/* RANDY FIX (19 Dec 2026): on the portrait stage the acro sizes are
+   height-relative em, so at 9:16 the RLAA stack renders ~2.7x wider
+   relative to the frame than on landscape — "ASSOCIATE" ran off the
+   right edge of the frame (Randy's screenshot: "ASSOCIAT", the final E
+   clipped ~64px on the 1080 frame). Portrait-only scale-down (0.82x)
+   of the letter/word sizes brings the longest row's right edge to
+   ~89% of the frame width. Landscape is untouched. */
+.stage.portrait-film .acro-letter { font-size: 13.5em; }
+.stage.portrait-film .acro-word { font-size: 5.4em; }
 .acro-word[hidden] { display: none; }
 @keyframes acro-in { from { opacity: 0; transform: translateX(-1.4em); } to { opacity: 1; transform: none; } }
 /* B37b: NET letters now match RLAA's size exactly — the expansion words
