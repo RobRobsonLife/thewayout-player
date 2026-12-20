@@ -129,6 +129,15 @@
     if (!name) out = langES() ? out.replace(/\. la persona/g, ". La persona") : out.replace(/\. the person/g, ". The person");
     return out;
   }
+  /* B112 close redesign (Rob's ruling, 19 Dec 2026): the NO-path screen
+     addresses the inviter by the link's display name — the {inviter}
+     token in the manifest's blueValidation. With no inviter on the
+     link, the sentence carries Rob's approved generic stand-in so it
+     still reads cleanly. */
+  function noPathText(text) {
+    var d = refDisplay().trim();
+    return String(text || "").split("{inviter}").join(d || "the person who sent you this");
+  }
   /* The inviter's phone, when the link payload carries one. Accepted
      spellings: phone= / tel=, and refphone= — the name OUR CRM's /p/
      redirect emits for the member's mobile (thewayout-crm worker.js,
@@ -152,7 +161,12 @@
      film's own fork labels — THE WAY OUT (primary) / STAY THE COURSE
      (secondary); no red/blue pill language anywhere in the player.
      NO gold anywhere (hard brand rule). The copy
-     below is LOCKED, verbatim — do not reword. The branch follows the
+     below is LOCKED, verbatim — do not reword.
+     B112 SUPERSESSION (Rob's close redesign, 19 Dec 2026): the
+     SECONDARY (NO) copy below is Rob's new warm not-yet wording —
+     the old STAY THE COURSE badge and walk-of-shame headlines are
+     retired on both branches. The PRIMARY (YES) copy is unchanged,
+     byte for byte. The branch follows the
      jar answer (the same answerMeta source the recap's Golden Lid
      line reads): a Golden Lid pick at I-04 gets the golden cards;
      every other lid — or no recorded pick — gets the standard cards.
@@ -166,9 +180,9 @@
         subtext: "Claim your position in the placement order today, put true system leverage behind your leadership, and mentor others to break out — backed by our 30-day refund policy."
       },
       secondary: {
-        badge: "STAY THE COURSE — STAY ON THE TREADMILL",
-        headline: "Not Yet — Keep Trading Hours & Let Somebody Else Take My Spot",
-        subtext: "Stay in the solo grind for now, pass up my placement spot, and review my recap & Q&A first."
+        badge: "NOT YET — I HAVE A FEW MORE QUESTIONS",
+        headline: "NOT QUITE READY YET",
+        subtext: "Most people have a few more questions first — reach back out to your inviter, or check our FAQ section."
       }
     },
     standard: {
@@ -178,9 +192,9 @@
         subtext: "Start today for $139, claim your place in the team build before the next person takes it, and try it risk-free for 30 days."
       },
       secondary: {
-        badge: "STAY THE COURSE — STAY WHERE I AM",
-        headline: "Not Yet — Close the Lid & Let Somebody Else Take My Spot",
-        subtext: "Stay on the current path for now, let others stack ahead of my spot, and review my recap & Q&A first."
+        badge: "NOT YET — I HAVE A FEW MORE QUESTIONS",
+        headline: "NOT QUITE READY YET",
+        subtext: "Most people have a few more questions first — reach back out to your inviter, or check our FAQ section."
       }
     }
   };
@@ -1530,10 +1544,17 @@
      here: the table is read only on the portrait-file branch. */
   var s07Variant = null; // { key, dB, dN, file } latched at mediaUrl time
   function s07VariantFor(sec) {
-    if (!sec || sec.id !== "s07" || !sec.variantsPortrait) return null;
+    if (!sec || sec.id !== "s07") return null;
     if (langES() || countryCA()) return null;
-    if (!portraitViewport()) return null;
-    var vt = sec.variantsPortrait;
+    /* B111 (staging, Dream Board batch, 18 Dec 2026): landscape gets
+       the same file-selection treatment via variantsLandscape. The
+       recap's runtime swaps hard-stopped the film — and its music —
+       on every choice path; baked landscape variants take the swaps
+       out of the landscape path too, so the music runs unbroken
+       through every recap variant and choice path. Portrait keeps
+       variantsPortrait; ES/CA keep their single films + swaps. */
+    var vt = portraitViewport() ? sec.variantsPortrait : sec.variantsLandscape;
+    if (!vt) return null;
     var bv = storedAnswerValue("I-01");
     var belief = "A";
     if (bv && bv.option === "not_anymore") belief = "N";
@@ -1547,9 +1568,10 @@
     var file = vt.files && vt.files[belief + "-" + (num === "T" ? "S" : num)];
     if (!file) return null;
     return {
-      key: belief + "-" + num, file: file,
+      key: belief + "-" + num, file: file, ls: !portraitViewport(),
       dB: (vt.belief && typeof vt.belief[belief] === "number") ? vt.belief[belief] : 0,
-      dN: (vt.numbers && typeof vt.numbers[num] === "number") ? vt.numbers[num] : 0
+      dN: (vt.numbers && typeof vt.numbers[num] === "number") ? vt.numbers[num] : 0,
+      ins: (vt && vt.insertShift) || null
     };
   }
   function s07Section() {
@@ -1569,10 +1591,35 @@
      the pick montage (base 29.60) shift by dB + dN; the numbers
      reveal beats between the two edit regions shift by dB alone.
      No s07 beats exist inside either edit region, so the two-step
-     rule is exact for every s07 beat in the manifest set. */
+     rule is exact for every s07 beat in the manifest set.
+     B115 (20 Dec 2026): a third term joins the two — the insertion
+     shift below, which is not a variant delta at all. */
   function s07BeatShift(b) {
-    if (!s07Variant || !b || b.sec !== "s07") return 0;
-    return s07Variant.dB + (b.from >= 29.60 ? s07Variant.dN : 0);
+    if (!b || b.sec !== "s07") return 0;
+    var sh = 0;
+    /* The v14 Dream Board batch inserted 15.0667s into every s07
+       film at base 52.3333s (build-v14.py: INS_FRAME 1570,
+       INS_FRAMES 452) and updated the manifest's fork timing and
+       duration, but never the chip-beat windows — every beat
+       at/after the cut fired 15.07s early on the v14 films (Rob's
+       S7 close report, 20 Dec 2026: the savings number started
+       early and left early). The insertion is declared in the
+       manifest — insertShift on the latched variant's table, else
+       on the s07 section itself for the EN base film — never
+       hard-coded here: a beat whose base start is at/after the
+       cut gains the delta. ES/CA films carry no insertion, and
+       no descriptor applies to them. The decision keys on the
+       beat's base start for both window ends (syncChips and
+       s07BeatWin apply this one value to from and to alike), so
+       board-legacy (49.67-52.67), which straddles the cut on the
+       held Dream Board frame, keeps its unshifted window exactly
+       as the v14 builders left it. */
+    var insDesc = null;
+    if (s07Variant && s07Variant.ins) insDesc = s07Variant.ins;
+    else if (!langES() && !countryCA()) { var secI = s07Section(); if (secI) insDesc = secI.insertShift || null; }
+    if (insDesc && typeof insDesc.at === "number" && typeof insDesc.delta === "number" && b.from >= insDesc.at) sh += insDesc.delta;
+    if (!s07Variant) return sh;
+    return sh + s07Variant.dB + (b.from >= 29.60 ? s07Variant.dN : 0);
   }
   function s07BeatWin(b) {
     var sh = s07BeatShift(b);
@@ -1606,16 +1653,10 @@
        consumer compares against the element's own currentTime, so
        translating here keeps them all on the variant timeline. */
     if (it && it.id === "I-11" && s07Variant && it.timing && it.timing.mode === "at") {
-      /* B110 live-ship base (18 Dec 2026): on live, the landscape S07
-         film is the 266.6s montage re-lift cut (fork question completes
-         at 257.56 = it.timing), while the portrait variant films are
-         built on the 269.27s portrait cut whose fork question completes
-         at 260.60 (Rob's 15 Dec retime — at 257.56 the pause cut the
-         word "go" mid-tail in the portrait file). The manifest carries
-         timingPortrait for the fork; when a variant is latched it is
-         the base that translates by dB + dN. Landscape / CA keep
-         it.timing; ES keeps timingES above. */
-      var base = (it.timingPortrait && it.timingPortrait.mode === "at") ? it.timingPortrait : it.timing;
+      /* B111 (staging): a landscape variant film carries the landscape
+         cut's own fork beat — timingLandscape is its base, translated
+         by the same dB + dN. The portrait base (timing) is untouched. */
+      var base = (s07Variant.ls && it.timingLandscape) ? it.timingLandscape : it.timing;
       var cp = {};
       for (var k in base) cp[k] = base[k];
       cp.atSeconds = (base.atSeconds || 0) + s07Variant.dB + s07Variant.dN;
@@ -1937,7 +1978,21 @@
     }
     function goLeaderChipsP() {
       return [
-        C(79.5, 27.3, 13.5, 3.7, V1, { bg: "#0D1F39", fs: 3.0, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 11 })
+        /* RANDY FIX (19 Dec 2026): the portrait Go Leader name chip clipped
+           the viewer's name at the box edge ("RAN" for RANDY, "ORRIN" cut on
+           Orrin's link — Randy's + Rob's catches on the live player). fs is
+           HEIGHT-relative: fs 3.0 on the 1920 frame renders ~57.6px, so a
+           5-letter name is ~200-221px wide against the 13.5%-of-width box
+           (145.8px), and maxChars 11 never engaged the shrink for real
+           names. Now mirrors the settled teamCoversP treatment on the same
+           page (16 Dec 2026): fs 2.05 + maxChars 4 — the shrink engages
+           before a longer name can reach the box edge (RANDY ~121px,
+           ORRIN ~109px at the 1080x1920 frame). Landscape chip untouched:
+           its 13.5% box is 172.8px against a 21.6px font and fits.
+           (Restored 19 Dec by the calc/board fix: the B112 close-redesign
+           deploy was built on a base that predated this fix and silently
+           reverted it on staging.) */
+        C(79.5, 27.3, 13.5, 3.7, V1, { bg: "#0D1F39", fs: 2.05, weight: 800, italic: true, upper: true, pad: 0.4, maxChars: 4 })
       ];
     }
     function stackChips(which) {
@@ -3052,10 +3107,12 @@
              film cuts to the settled diagram. Every other link keeps
              to, byte-identical in behaviour. */
           var bt = (langES() && typeof b.toES === "number") ? b.toES : b.to;
-          /* S07 variant films: translate the beat window onto the
-             variant timeline (the latch can only exist on the EN
-             portrait path, never on ES). */
-          if (s07Variant && b.sec === "s07") { var sh = s07BeatShift(b); bf += sh; bt += sh; }
+          /* S07 films: translate the beat window onto the playing
+             film's timeline — the variant deltas when a variant is
+             latched, and the manifest's insertion shift on every
+             EN path (variant or base film). s07BeatShift returns 0
+             for ES/CA, whose films carry no insertion. */
+          if (b.sec === "s07") { var sh = s07BeatShift(b); if (sh) { bf += sh; bt += sh; } }
           if (b.sec === sec.id && t >= bf && t < bt) {
             /* Aspect gate (15 Dec 2026): a beat measured for one
                aspect never paints on the other aspect's file. */
@@ -3583,6 +3640,99 @@
     } catch (e) { return true; }
   }
 
+  /* B116 (20 Dec 2026): a section start is a hard sync point. The
+     active element may be PLAYING — playhead advanced — well before
+     the official start: the standby prime free-runs while it buffers
+     (B38), and Rob's B115 iPhone recording proves the seam still
+     bites through it: the Section 1 element started silently under
+     the I-00 validation clip and its audio only arrived ~5s in,
+     mid-sentence ("For most of history" was the first film line
+     heard; "The American dream..." never sounded), while his other
+     watch heard the film's head as a stray syllable before the
+     start. The same-tick un-mute + seek + play() at promotion and
+     release cannot re-sync an element on iOS: the seek is
+     asynchronous and can be dropped, and the un-mute was tied to no
+     frame evidence at all. The rules now:
+       - a promotion keeps the incoming element MUTED through the
+         seek and play(); settleSwap — which B115 already gates on
+         presented-frame evidence — performs the un-mute;
+       - a gate release that does not promote arms the same wait
+         against the element's first presented frame directly;
+       - the un-mute first re-seeks if the playhead has drifted more
+         than 0.5s from the start position, and a plain 1200ms
+         one-shot fallback un-mutes regardless, so a start can never
+         be left muted by a failure in the evidence machinery. */
+  var startUnmute = null;   // { el, startAt, timer, resought }
+  function armStartUnmute(el, startAt) {
+    cancelStartUnmute();
+    if (!el) return;
+    var rec = startUnmute = { el: el, startAt: startAt, timer: null, resought: false };
+    rec.timer = setTimeout(function () {
+      if (startUnmute !== rec) return;
+      startUnmute = null;
+      finishStartUnmute(rec, "fallback-1200ms");
+    }, 1200);
+    if (rec.timer && typeof rec.timer.unref === "function") rec.timer.unref();
+  }
+  function cancelStartUnmute() {
+    if (startUnmute && startUnmute.timer) clearTimeout(startUnmute.timer);
+    startUnmute = null;
+  }
+  function finishStartUnmute(rec, how) {
+    try {
+      var el = rec.el;
+      if (!el || el !== video) return;
+      var drift = Math.abs((el.currentTime || 0) - rec.startAt);
+      if (drift > 0.5 && !rec.resought) {
+        /* The start seek did not land: issue it again and give it a
+           short settle before sounding — un-muting first is what
+           put the film's head in the wrong place. */
+        rec.resought = true;
+        try { el.currentTime = rec.startAt; } catch (e) { /* shim */ }
+        startUnmute = rec;
+        rec.timer = setTimeout(function () {
+          if (startUnmute !== rec) return;
+          startUnmute = null;
+          finishStartUnmute(rec, "reseek-settle");
+        }, 600);
+        if (rec.timer && typeof rec.timer.unref === "function") rec.timer.unref();
+        return;
+      }
+      el.muted = false;
+      try { logEvent("start_unmute", { how: how, at: Math.round((el.currentTime || 0) * 10) / 10 }); } catch (e) { /* shim */ }
+    } catch (e) { /* shim */ }
+  }
+  function settleStartUnmute(how) {
+    var rec = startUnmute;
+    if (!rec) return;
+    startUnmute = null;
+    if (rec.timer) clearTimeout(rec.timer);
+    finishStartUnmute(rec, how);
+  }
+  /* Gate releases that take the cold / fallback path have no swap
+     to settle: wait for the active element's first presented frame
+     at/after the start position directly (rVFC where offered; the
+     1200ms fallback in armStartUnmute backstops engines without). */
+  function armGateStartUnmute(startAt) {
+    var el = video;
+    if (!el) return;
+    armStartUnmute(el, startAt);
+    var rec = startUnmute;
+    if (!rec || typeof el.requestVideoFrameCallback !== "function") return;
+    var onFrame = function (now, meta) {
+      if (startUnmute !== rec) return;
+      var mt = meta && typeof meta.mediaTime === "number" ? meta.mediaTime : null;
+      if (mt !== null && mt < startAt - 0.3) {
+        /* A frame from before the start position — wait for the
+           frame the start actually presents. */
+        try { el.requestVideoFrameCallback(onFrame); } catch (e) { /* fallback remains */ }
+        return;
+      }
+      settleStartUnmute("presented-frame");
+    };
+    try { el.requestVideoFrameCallback(onFrame); } catch (e) { /* fallback remains */ }
+  }
+
   function tryPromote(idx, startAt) {
     if ((!standby.ready && !gateForcePromote) || standby.idx !== idx || !preloadVideo) return false;
     /* A swap under the iOS native fullscreen player would yank the
@@ -3601,11 +3751,18 @@
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
-      incoming.muted = false;
+      /* B116: the incoming element stays MUTED through the seek and
+         play() below; settleSwap un-mutes it on presented-frame
+         evidence (armStartUnmute). Un-muting in this same tick is
+         what let a primed element sound from wherever its playhead
+         had wandered to. */
+      try { incoming.muted = true; } catch (e) { /* shim */ }
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
       incoming.currentTime = startAt;
+      filmHasPlayed = true;
+      armStartUnmute(incoming, startAt);
       var p = incoming.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
@@ -3627,11 +3784,18 @@
     try {
       incoming.classList.add("promoting");
       incoming.hidden = false;
-      incoming.muted = false;
+      /* B116: the incoming element stays MUTED through the seek and
+         play() below; settleSwap un-mutes it on presented-frame
+         evidence (armStartUnmute). Un-muting in this same tick is
+         what let a primed element sound from wherever its playhead
+         had wandered to. */
+      try { incoming.muted = true; } catch (e) { /* shim */ }
       applySpeed();
       var g = guardFor(incoming);
       if (g) { g.max = startAt; g.lastCT = startAt; }
       incoming.currentTime = startAt;
+      filmHasPlayed = true;
+      armStartUnmute(incoming, startAt);
       var p = incoming.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) { /* any failure leaves the outgoing frame up; play nudges continue */ }
     return true;
@@ -3639,10 +3803,19 @@
 
   function settleSwap() {
     if (!swapPending) return;
+    /* B115: name every promotion settle in the event log — with the
+       gate_release / gate_release_refused events above, the
+       on-device log (?debug=1) now names the exact release path. */
+    try { logEvent("promotion_settled", { kind: swapKind }); } catch (e) { /* shim */ }
     swapPending = false;
     var outgoing = swapOutgoing; swapOutgoing = null;
     var kind = swapKind; swapKind = null;
     if (video.classList) video.classList.remove("promoting");
+    /* B116: the swap settled on a presented frame at the start
+       position — the start is real now, so the active element may
+       sound (finishStartUnmute re-seeks first if its playhead
+       drifted from the swap's start position). */
+    settleStartUnmute("presented-frame");
     /* Stall hardening (16 Dec 2026): a settled promotion HAS proven
        playable — record it, so the playback watchdog's one reload
        recovery is armed for the promoted element (its loadeddata
@@ -3685,6 +3858,68 @@
     if (!rotated) primeStandby(S.sectionIndex + 1);
     /* B66: the header/progress flip lands WITH the new picture. */
     applySectionLabel();
+  }
+
+  /* B115 seam fix (20 Dec 2026): a promotion settles on a PRESENTED
+     frame, not on the 'playing' event. iOS fires 'playing' for
+     audio-only playback — the promoted element can be sounding with
+     no picture presented — and the old settle hid the outgoing frame
+     on that signal alone, leaving the ~0.5s black beat the
+     picture-lost ladder then had to fight (the ghosting/doubled
+     captions in Rob's I-00 recordings). The outgoing frame now stays
+     visible until the incoming element presents a frame at/after
+     the swap's start position (requestVideoFrameCallback where the
+     engine offers it, the decoded-frame counter otherwise). If no
+     frame evidence arrives within ~600ms, the settle falls back to
+     the legacy immediate path, so the existing hold-card / watchdog
+     machinery owns the failure instead of a frozen swap. */
+  var settleWatch = null;
+  function armSettleWatch() {
+    if (!swapPending || settleWatch) return;
+    var el = video;
+    var startAt = 0;
+    try { startAt = el.currentTime || 0; } catch (e) { /* shim */ }
+    try { var gg = guardFor(el); if (gg && typeof gg.lastCT === "number" && gg.lastCT >= 0) startAt = gg.lastCT; } catch (e) { /* shim */ }
+    var base = -1;
+    try {
+      if (typeof el.webkitDecodedFrameCount === "number") base = el.webkitDecodedFrameCount;
+      else if (el.getVideoPlaybackQuality) base = el.getVideoPlaybackQuality().totalVideoFrames;
+    } catch (e) { base = -1; }
+    var w = settleWatch = { since: Date.now(), startAt: startAt, baseCount: base, rearmed: false };
+    if (typeof el.requestVideoFrameCallback === "function") {
+      var onFrame = function (now, meta) {
+        if (settleWatch !== w) return;
+        var mt = meta && typeof meta.mediaTime === "number" ? meta.mediaTime : null;
+        if (mt !== null && mt < w.startAt - 0.3 && !w.rearmed) {
+          /* A frame from before the start position — the tail of
+             the primed loop. Wait for one more. */
+          w.rearmed = true;
+          try { el.requestVideoFrameCallback(onFrame); } catch (e) { /* counter/fallback paths remain */ }
+          return;
+        }
+        finishSettleWatch("presented-frame");
+      };
+      try { el.requestVideoFrameCallback(onFrame); } catch (e) { /* counter/fallback paths remain */ }
+    }
+    var iv = setInterval(function () {
+      if (settleWatch !== w) { clearInterval(iv); return; }
+      if (!swapPending) { settleWatch = null; clearInterval(iv); return; }
+      var n = -1;
+      try {
+        if (typeof el.webkitDecodedFrameCount === "number") n = el.webkitDecodedFrameCount;
+        else if (el.getVideoPlaybackQuality) n = el.getVideoPlaybackQuality().totalVideoFrames;
+      } catch (e) { n = -1; }
+      if (n >= 0 && w.baseCount >= 0 && n > w.baseCount) { clearInterval(iv); finishSettleWatch("decoded-frame"); return; }
+      if (Date.now() - w.since >= 600) { clearInterval(iv); finishSettleWatch("fallback-600ms"); }
+    }, 50);
+    if (iv && typeof iv.unref === "function") iv.unref();
+  }
+  function finishSettleWatch(how) {
+    if (!settleWatch) return;
+    settleWatch = null;
+    if (!swapPending) return;
+    try { logEvent("swap_settled", { how: how }); } catch (e) { /* shim */ }
+    settleSwap();
   }
 
   /* ---------------- B95 (staging, 15 Dec 2026): start gate + settle freeze ----------------
@@ -3740,6 +3975,11 @@
   var gateHold = null;   // { idx, startAt, anchor, mode, since, bufferReady, suspended, readyLogged }
   var gateTimer = null;
   var gateForcePromote = false;
+  /* B114 (19 Dec 2026): true once the film has really played on this
+     page load (set at playVideo's play and at each promotion's play).
+     Until then a section start takes the first-start branch in
+     loadSection: the head primes on the standby, never on video-main. */
+  var filmHasPlayed = false;
   var settleFreeze = false;
   var FREEZE_LAYER_IDS = ["chip-layer", "acro-layer", "demo-layer", "stack-layer", "tieback-caption"];
 
@@ -3820,6 +4060,21 @@
            below keeps the suspended behavior: its prime plays the
            VISIBLE element, which a deliberate pause must stop. */
         playStandby();
+        /* B116: hold the gated standby's playhead in the same
+           anchor loop the cold prime uses below. The free-running
+           prime let the standby wander seconds into the section
+           while its buffer built; the release's seek back to the
+           start then had seconds to undo, and on iOS it could be
+           dropped outright — the film effectively started
+           mid-sentence. Looping at the anchor keeps the element
+           within GATE_LOOP_SECONDS of the start while the buffer
+           still builds ahead of the playhead. (Ordinary next-section
+           priming during playback is untouched.) */
+        if (preloadVideo) {
+          var gct = 0;
+          try { gct = preloadVideo.currentTime || 0; } catch (e) { gct = 0; }
+          if (gct > g.anchor + GATE_LOOP_SECONDS) { try { preloadVideo.currentTime = g.anchor; } catch (e) { /* best-effort */ } }
+        }
       } else if (!g.suspended) {
         /* Cold prime: muted play is the only download signal iOS
            honors (the B38 lesson); the playhead loops in a short
@@ -3878,9 +4133,41 @@
   function gateRelease() {
     var g = gateHold;
     if (!g) return;
+    /* B115 seam fix (20 Dec 2026): the release itself holds the line
+       the seam findings named. While a card is open or an interaction
+       is pending (its lead-in still sounding), the gate may not
+       release or promote — the same two checks completeSection
+       already makes. gateRelease previously trusted caller-side
+       flags only, and on Rob's iPhone a release fired under the
+       I-00 card: the film started from t=0 underneath it, the
+       validation clip was never cut, and the card's own proceed
+       found the film already running mid-passage. A refused release
+       leaves the gate armed (gateHold and its timer are NOT
+       cleared); the card's proceed starts the film the moment the
+       card closes. The refusal is logged once per arm so the
+       on-device event log (?debug=1) names this path. */
+    var ovR = $("overlay");
+    if ((ovR && !ovR.hidden) || S.pendingInteraction) {
+      if (!g.refusedLogged) {
+        g.refusedLogged = true;
+        try { logEvent("start_gate_release_refused_card", { section: S.manifest.sections[g.idx] ? S.manifest.sections[g.idx].id : "", pending: S.pendingInteraction ? (S.pendingInteraction.id || "") : "" }); } catch (e) { /* shim */ }
+      }
+      return;
+    }
     clearGate();
     hideSpinner();
     unfreezeLayers();
+    try { logEvent("start_gate_release", { section: S.manifest.sections[g.idx] ? S.manifest.sections[g.idx].id : "", mode: g.mode }); } catch (e) { /* shim */ }
+    /* B115: the gate path obeys audio focus, like every other
+       playVideo entry — the film never starts over a player-owned
+       voice. (playVideo's own stop sits behind its gate branch,
+       which returns through here first; a stray release can now
+       never overlap a sounding validation clip.) Swap beats are
+       playVideo's designed exception and cannot exist while a
+       gate holds, but the same check is mirrored for safety. */
+    var gateSwapUnderlay = (typeof closeSwap !== "undefined" && closeSwap.active) ||
+      (typeof senderSwap !== "undefined" && senderSwap.active);
+    if (!gateSwapUnderlay) stopAuxAudio();
     if (g.mode === "standby") {
       /* Stall hardening (16 Dec 2026): never force-promote a standby
          element that holds no displayable frame at the start
@@ -3906,19 +4193,33 @@
         showHoldCard();
         video.src = mediaUrl(currentSection());
         video.load();
+        /* B116 (20 Dec 2026): no un-mute in this tick — every gate
+           release now un-mutes on presented-frame evidence via
+           armGateStartUnmute (armed just before playVideo below),
+           the same rule the promotions follow. A real start still
+           never leaves the film muted: the 1200ms fallback inside
+           armStartUnmute guarantees the un-mute lands. */
         if (g.startAt > 0) {
           if (activeSeek()) { activeSeek().max = g.startAt; activeSeek().lastCT = g.startAt; }
           try { video.currentTime = g.startAt; } catch (e) { /* shim */ }
         }
       }
     } else {
-      try { video.muted = false; } catch (e) { /* shim */ }
+      /* B116: no un-mute in this tick either — armGateStartUnmute
+         below owns it for every release path. */
       /* Stall hardening (16 Dec 2026): re-assert the gate's start
          position at release — a seek issued to an element whose
          metadata had not landed is dropped by some engines, and
          the release must start where the gate promised. */
       try { if (Math.abs((video.currentTime || 0) - g.startAt) > 0.5 && video.readyState >= 1) video.currentTime = g.startAt; } catch (e) { /* shim */ }
     }
+    /* B116: whatever path the release took — promotion, fallback
+       load, cold start — the un-mute waits for the first presented
+       frame at the start position. (A promotion already armed its
+       own wait in tryPromote; this re-arms the same record against
+       the now-active element, and settleSwap may consume it first —
+       whichever evidence arrives first wins, the other no-ops.) */
+    armGateStartUnmute(g.startAt);
     playVideo();
   }
 
@@ -4319,7 +4620,7 @@
       if (el === prevVideo) { checkPrev(); return; }
       if (el !== video) return;
       if (!gateHold) hideSpinner();
-      if (swapPending) settleSwap();
+      if (swapPending) armSettleWatch();
       try { if (el.readyState >= 2) hideHoldCard(); } catch (e) { /* shim */ }
       if (labelPending) applySectionLabel();
       if (settleFreeze && !gateHold && el.readyState >= 3) unfreezeLayers();
@@ -4425,6 +4726,32 @@
          and the start gate promotes the standby the moment its head
          clears the floor. */
       if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+      armGate("standby", idx, startAt);
+    } else if (!filmHasPlayed && preloadVideo) {
+      /* B114 (19 Dec 2026): the first start of a page load never
+         primes on video-main. The B95 cold prime played the visible
+         element in a muted 0.35s loop, and the only thing between
+         that loop and the speaker was a same-tick JS muted assignment
+         on an element with no muted content attribute — on iOS the
+         loop's first syllable (Section 1 opens on "The" at t=0.00)
+         could sound before the intro card, on both of Rob's watches.
+         Now video-main still loads the section paused, so its held
+         first frame dresses the start state exactly as before, but
+         the gate's head is built on the hidden, markup-muted standby
+         and the gate arms in standby mode; the release promotes the
+         standby, and promotion unmutes it explicitly. The main
+         element's first-ever play is the real, intended start. If
+         promotion is declined at release, the standby fallback cold
+         load unmutes video-main and starts it there instead. */
+      if (activeSeek()) { activeSeek().max = 0; activeSeek().lastCT = -1; }
+      showHoldCard();
+      video.src = mediaUrl(sec);
+      video.load();
+      if (startAt > 0) {
+        if (activeSeek()) { activeSeek().max = startAt; activeSeek().lastCT = startAt; }
+        try { video.currentTime = startAt; } catch (e) { /* shim */ }
+      }
+      primeStandby(idx);
       armGate("standby", idx, startAt);
     } else if (!promoted) {
       /* Seek guard: the watermark belongs to the section — a new
@@ -4717,6 +5044,7 @@
     applySpeed();
     /* B31 (6b): session_started fires once, on the first actual play. */
     if (!ltSessionStarted) { ltSessionStarted = true; ltEvent("session_started", {}); }
+    filmHasPlayed = true;
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
     setPlayUI(true);
@@ -5333,6 +5661,11 @@
        clips never fire when scrubbing into a point. */
     var leadType = SPOKEN_FOR_INTERACTION[it.id];
     var leadUrl = leadType ? spokenUrl(leadType) : null;
+    /* B111 (staging, Dream Board batch): if the name index failed or
+       the name is not banked, the Dream Board lead-in still speaks — a
+       generic render of the same line without the name — instead of
+       the card opening in silence (diagnosis 18 Dec 2026, cause 3). */
+    if (!leadUrl && it.id === "I-10") leadUrl = "assets/audio/lead-dreamboard-generic.mp3";
     if (leadUrl) {
       playSpokenClip(leadUrl, function () { if (S.pendingInteraction === it) renderInteraction(it); });
       return;
@@ -5535,6 +5868,42 @@
      the only media the player loads besides its own sections). One shared
      element; fully guarded so headless or no-audio environments skip it. */
   var narrationAudio = null, narrationToken = 0, narrationFailed = false;
+  /* B111 (staging, Dream Board batch, 18 Dec 2026): iOS audio unlock.
+     iPhone Safari can reject play() on a FRESH Audio element created
+     long after the last user gesture — the board-open walkthrough
+     chains its clips off 'ended' events minutes after the Begin tap,
+     and could arrive in silence (diagnosis 18 Dec 2026, cause 2). The
+     narration and spoken channels now each own ONE persistent element,
+     primed with a silent clip on the first user gesture, and every
+     play reuses it. */
+  var narrationEl = null, spokenEl = null, auxPrimed = false;
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+  function getNarrationEl() {
+    if (!narrationEl) { try { narrationEl = new window.Audio(); narrationEl.preload = "auto"; } catch (e) { narrationEl = null; } }
+    return narrationEl;
+  }
+  function getSpokenEl() {
+    if (!spokenEl) { try { spokenEl = new window.Audio(); spokenEl.preload = "auto"; } catch (e) { spokenEl = null; } }
+    return spokenEl;
+  }
+  function primeAuxAudio() {
+    if (auxPrimed || typeof window.Audio !== "function") return;
+    auxPrimed = true;
+    [getNarrationEl(), getSpokenEl()].forEach(function (elm) {
+      if (!elm) return;
+      try {
+        elm.src = SILENT_WAV;
+        var pr = elm.play();
+        var settle = function () { if (elm.getAttribute("src") === SILENT_WAV) { try { elm.pause(); } catch (e) { /* best effort */ } } };
+        if (pr && pr.then) pr.then(settle); else settle();
+      } catch (e) { /* priming is best-effort */ }
+    });
+  }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    ["pointerdown", "touchend", "click"].forEach(function (ev) {
+      window.addEventListener(ev, primeAuxAudio, { capture: true, passive: true });
+    });
+  }
   function playNarration(src) {
     /* AUDIO FOCUS: a narration clip takes the audio from every other
        auxiliary voice before it makes a sound. */
@@ -5543,7 +5912,11 @@
     stopNarration();
     if (!src || typeof window.Audio !== "function") return;
     try {
-      narrationAudio = new window.Audio(src);
+      var narrEl = getNarrationEl();
+      if (!narrEl) { narrationAudio = null; narrationFailed = true; return; }
+      try { narrEl.pause(); } catch (e) { /* already gone */ }
+      narrEl.src = src;
+      narrationAudio = narrEl;
       narrationToken++;
       narrationFailed = false;
       var clip = narrationAudio, clipToken = narrationToken;
@@ -5637,6 +6010,18 @@
    * flow byte-identical. */
   var SPOKEN_CLIP_TYPES = ["lead_belief", "lead_lids", "lead_calculator", "lead_dreamboard", "lead_recap", "lead_faq", "welcome_hi", "lead_board_open"];
   var SPOKEN_FOR_INTERACTION = { "I-01": "lead_belief", "I-04": "lead_lids", "I-09": "lead_calculator", "I-10": "lead_dreamboard" };
+  /* STAGING-ONLY override (19 Dec 2026, aria-lead-fix): the shared clips
+     bank still serves lead_belief / lead_faq / lead_recap in the original
+     male voice — only lead_dreamboard was converted to Aria (14 Dec ship).
+     For the names listed here, staging serves Aria re-renders from this
+     player's own staging assets instead, so the shared bank (and therefore
+     the live player) stays untouched. Remove once the bank itself is
+     converted. KEEP THIS BLOCK in any staging player redeploy. */
+  var SPOKEN_OVERRIDES = {
+    "orrin/lead_belief": "clips/names/orrin/lead_belief.mp3",
+    "orrin/lead_faq": "clips/names/orrin/lead_faq.mp3",
+    "orrin/lead_recap": "clips/names/orrin/lead_recap.mp3"
+  };
   var spoken = {
     indexLoaded: false, names: null, inviters: null,
     prefetched: [], played: [], faqPlayed: false
@@ -5664,6 +6049,8 @@
     }
     var nk = spokenNameKey();
     if (!nk || !spoken.names || spoken.names.indexOf(nk) < 0) return null;
+    var ovr = SPOKEN_OVERRIDES[nk + "/" + kind];
+    if (ovr) return ovr;
     return base + "names/" + encodeURIComponent(nk) + "/" + kind + ".mp3";
   }
   function initSpokenNames() {
@@ -5741,10 +6128,12 @@
     stopSpokenAudio();
     var token = ++spokenToken;
     var called = false;
+    var readyTimer = null;
     function finishOnce() {
       if (called || token !== spokenToken) return;
       called = true;
       if (spokenTimer) { clearTimeout(spokenTimer); spokenTimer = null; }
+      if (readyTimer) { clearTimeout(readyTimer); readyTimer = null; }
       /* THE 5 Dec FIX: whatever ends this clip — its own 'ended', an
          error, a rejected play(), or the anti-wedge watchdog — the
          clip is PAUSED before done() runs. The old code ran done()
@@ -5758,7 +6147,11 @@
     spoken.played.push(url);
     if (typeof window.Audio !== "function") { finishOnce(); return; }
     try {
-      var a = new window.Audio(url);
+      var a = getSpokenEl();
+      if (!a) { finishOnce(); return; }
+      try { a.pause(); } catch (e) { /* already gone */ }
+      a.src = url;
+      try { a.load(); } catch (e) { /* load is implicit on play */ }
       spokenAudio = a;
       var startedAt = Date.now();
       /* Anti-wedge watchdog, duration-aware (replaces the flat 2.5s
@@ -5775,16 +6168,56 @@
         if (dur) {
           if (elapsed >= dur * 1000 + 2500) { finishOnce(); return; }
         } else if (elapsed > 2500 && !(a.currentTime > 0) && !(a.readyState >= 2)) { finishOnce(); return; }
-        if (elapsed >= 12000) { finishOnce(); return; }
+        /* B113 (staging, 19 Dec 2026): the 12s absolute cap below used
+           to fire even when a duration was known — it cut any clip
+           longer than ~9.5s at exactly 12s. Every bank clip is under
+           that, so the cap never bound them; but the Dream Board
+           opening now rides this element (B113) with a 13.9s
+           introduction and a 31.9s how-to, and the cap truncated both
+           mid-sentence on the verification drive. The cap now applies
+           only when no duration is known (the wedge case it was
+           written for); a clip with a known duration is bounded by its
+           own duration + grace above, which is the same bound every
+           existing bank clip already effectively had. */
+        if (!dur && elapsed >= 12000) { finishOnce(); return; }
         spokenTimer = setTimeout(tick, 250);
         if (spokenTimer && typeof spokenTimer.unref === "function") spokenTimer.unref();
       };
-      spokenTimer = setTimeout(tick, 250);
-      if (spokenTimer && typeof spokenTimer.unref === "function") spokenTimer.unref();
+      /* B116 (20 Dec 2026): play() is called only once the clip is
+         genuinely ready to sound. The old code called play() in the
+         same tick as src+load: on a cold load (Rob's first Dream
+         Board watch, 20 Dec) the data was not there, play() stalled
+         or was cut short, the watchdog above read the stall as a
+         dead clip and the sequence silently advanced — the name
+         sentence and the introduction were lost whole and the first
+         watch heard nothing until the how-to was already underway;
+         the second watch, every clip cached, played perfectly. Now
+         the watchdog starts counting only when playback actually
+         begins, and the chain waits for 'canplay' (readyState >= 3)
+         first — the wait holds on the current frame/card, per Rob's
+         buffer-over-drag ruling. The wait is capped at 12s: after
+         that play() is attempted anyway, so a truly dead clip still
+         cannot wedge the flow. A load error finishes the clip at
+         once, as before. */
       a.addEventListener("ended", finishOnce);
       a.addEventListener("error", finishOnce);
-      var p = a.play();
-      if (p && p.catch) p.catch(function () { finishOnce(); });
+      var playBegun = false;
+      function beginPlay() {
+        if (playBegun || called || token !== spokenToken) return;
+        playBegun = true;
+        if (readyTimer) { clearTimeout(readyTimer); readyTimer = null; }
+        startedAt = Date.now();
+        spokenTimer = setTimeout(tick, 250);
+        if (spokenTimer && typeof spokenTimer.unref === "function") spokenTimer.unref();
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { finishOnce(); });
+      }
+      if (a.readyState >= 3) beginPlay();
+      else {
+        readyTimer = setTimeout(beginPlay, 12000);
+        if (readyTimer && typeof readyTimer.unref === "function") readyTimer.unref();
+        a.addEventListener("canplay", function () { beginPlay(); });
+      }
     } catch (e) { finishOnce(); }
   }
   function playSpokenChain(urls, done) {
@@ -8374,19 +8807,60 @@
           introActive = true;
           watchIntroEnd();
         }
-        if (nameUrl) {
-          playSpokenClip(nameUrl, function () { playNarration(howto); });
-        } else {
-          playNarrationChain(["assets/audio/board-open-generic.mp3", howto]);
+        /* B113 (staging, 19 Dec 2026 — Rob's staging watch on iPhone):
+           the opening used to HAND OFF channels mid-chain: the name
+           sentence played on the spoken element, then its callback
+           started the introduction + how-to on the NARRATION element
+           (playNarrationChain). On Rob's phone the name sentence
+           played and then NOTHING — neither the new introduction nor
+           the how-to ever sounded. playNarrationChain advances
+           silently on a failed start (a rejected play() or a load
+           error just skips to the next clip), so a narration element
+           that would not start at that moment took both remaining
+           clips down without a trace. The whole opening now plays as
+           ONE sequence on the SPOKEN element — the element that had
+           just proved it could play by speaking the I-10 lead-in and
+           (below) the name sentence — via playSpokenClip, which loads
+           explicitly before play() and guarantees its callback. Each
+           long clip also gets one retry if its callback fires far too
+           early for the clip to have actually sounded (a rejected or
+           stalled start), so a single bad start can no longer erase
+           the introduction. The intro-watch remains as the backstop
+           for the validation queue; the sequence's own completion is
+           now what ends it. */
+        var introUrl = "assets/audio/board-open-intro.mp3";
+        if (typeof window.Audio === "function") {
+          [introUrl, howto].forEach(function (u) {
+            try { var pa = new window.Audio(); pa.preload = "auto"; pa.src = u; } catch (e) { /* preload is best-effort */ }
+          });
         }
+        var introSteps = nameUrl
+          ? [[nameUrl, 0], [introUrl, 10000], [howto, 20000]]
+          : [["assets/audio/board-open-generic.mp3", 0], [introUrl, 10000], [howto, 20000]];
+        (function nextIntroStep(i) {
+          if (i >= introSteps.length) { finishIntroWatch(); return; }
+          var url = introSteps[i][0], minRealMs = introSteps[i][1];
+          var startedAt = Date.now(), retried = false;
+          (function attempt() {
+            playSpokenClip(url, function () {
+              if (!retried && Date.now() - startedAt < minRealMs) {
+                retried = true; startedAt = Date.now(); attempt(); return;
+              }
+              nextIntroStep(i + 1);
+            });
+          })();
+        })(0);
       }
       var introActive = false, introWatch = null, introQueuedValidations = [];
-      /* The walkthrough is over when the how-to clip itself has been
-         seen on the narration channel and that channel is done with
-         it (ended, failed, or released). A 75s backstop (name
-         sentence + 31.9s how-to + load grace, worst case) and the
-         card leaving the document both end the watch so a queued
-         validation can never be held forever. */
+      /* The walkthrough is over when the spoken sequence reports
+         completion (playBoardIntro's sequence callback — B113). This
+         watch is the backstop: the card leaving the document, or the
+         110s cap below (name sentence + introduction + 31.9s how-to
+         + load grace, worst case), ends it so a queued validation can
+         never be held forever. (Pre-B113 the watch keyed off the
+         how-to appearing on the narration channel; the sequence no
+         longer routes through that channel, so that test simply never
+         fires now.) */
       function watchIntroEnd() {
         var startedAt = Date.now();
         var sawHowto = false;
@@ -8396,7 +8870,7 @@
           if (narrationAudio && /board-open-howto\.mp3/.test(narrationAudio.src || "")) sawHowto = true;
           if (gone) { finishIntroWatch(); return; }
           if (sawHowto && (!narrationAudio || narrationAudio.ended || narrationFailed)) { finishIntroWatch(); return; }
-          if (Date.now() - startedAt > 75000) finishIntroWatch();
+          if (Date.now() - startedAt > 110000) finishIntroWatch();
         }, 300);
         if (introWatch && typeof introWatch.unref === "function") introWatch.unref();
       }
@@ -10156,7 +10630,49 @@
             return;
           }
           b.classList.add("picked");
-          showValidation(box, it, function (bx) { textValidation(bx, forkCopyText(it.blueValidation || "")); });
+          showValidation(box, it, function (bx) {
+            /* B112: the NO-path screen — Rob's warm not-yet copy as
+               paragraphs, then a clearly tappable door into the FAQ
+               library (the same openFaq() the recap end screen's GO
+               DEEPER button uses, after the section completes the way
+               Continue completes it). */
+            var full = noPathText(forkCopyText(it.blueValidation || ""));
+            full.split(/\n\n+/).forEach(function (para) {
+              if (para.trim()) textValidation(bx, para.trim());
+            });
+            /* NOTE: this button must NOT carry the btn-primary class.
+               After showValidation, the fork handler finds the box's
+               first "button.btn-primary" (the Continue button) and
+               clones-and-rebinds it — a btn-primary FAQ button placed
+               here would be cloned (listeners stripped) and rebound
+               to Continue's behavior. The primary look is therefore
+               inlined from the .btn-primary rule instead. */
+            var faqBtn = el("button", "btn btn-big fork-faq-btn", tx("Check out our FAQ section"));
+            faqBtn.style.marginTop = "14px";
+            faqBtn.style.background = "var(--blue-grad)";
+            faqBtn.style.boxShadow = "0 8px 24px rgba(36, 86, 216, .45)";
+            faqBtn.addEventListener("click", function () {
+              stopNarration();
+              $("overlay").hidden = true;
+              $("overlay").replaceChildren();
+              S.currentCard = null;
+              /* Complete the section exactly the way Continue does,
+                 then open the FAQ library — finish() is synchronous,
+                 so on the ended film the end screen exists by the
+                 time openFaq() runs. On a not-yet-ended film (legacy
+                 mid-film showing) the tail plays out first and the
+                 library opens the moment finish() lands. */
+              if (video.ended) { completeSection(); openFaq(); }
+              else {
+                playVideo();
+                var faqPoll = setInterval(function () {
+                  if (S.finished) { clearInterval(faqPoll); openFaq(); }
+                }, 400);
+                setTimeout(function () { clearInterval(faqPoll); }, 90000);
+              }
+            });
+            bx.appendChild(faqBtn);
+          });
           if (it.blueAudio) playNarration(it.blueAudio);
           var link = forkContactLink();
           if (link) box.appendChild(link);
