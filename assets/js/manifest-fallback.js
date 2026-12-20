@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B118 (20 Dec 2026): FAQ i1 P33 wording fix, ENGLISH film faq/faq-i1-pyramid-with-endorsements-v12-20261220.mp4, 885.3s (duration unchanged). The clause at 681.02-683.42, 'When our members pay by debit instead of credit,' is re-recorded in the film's Aria pipeline as 'When our members pay with Starfish instead of credit,' - the wording Rob ruled when he flagged that the agreed change had never been built. Audio-only splice: the take was rendered as the full sentence so the clause keeps natural mid-sentence prosody, finished to the replaced clause's own measured level (speech RMS 0.173, peak cap 0.90, house de-ess), and set into the window 680.82-683.68 with 20ms crossfades in the surrounding silence; the served ASR puts the corrected sentence at exactly 681.02-683.42 and the film carries no 'by debit' anywhere. Picture is bit-identical (video stream-copied): per Rob's ruling the P33 B-roll stays as is, including its 'VISA DEBIT CARDS' graphic - the passage carries no narration caption (its burned captions are the B-roll's own), so no caption work applies. Script of record (es-faq-work/en/i1.md, P33 in both places) updated in the same pass. Full-film loudness -14.93 LUFS (v11: -14.92); outside the splice window the v12 word stream matches v11 at 99.65% (residual is ASR tokenization noise only). Canada i1 (B117 v5) already carries the same fix and is NOT touched here. player.js untouched.",
+  "buildNote": "B120 (20 Dec 2026): STAGED-BATCH LIVE SHIP — Rob watched the staging player (B116 + B119 state) and ruled it ready: 'I think it's ready to ship there's a few small edits but nothing structurally so let's ship what we have.' Promoted from staging as a deliberate merge onto the B118 live manifest (NOT a staging-manifest copy — staging sits on a stale base): (1) player.js = the staging build, MD5 8e2a498b9e65d07f22e67a60cb21bd4e — B111 landscape S7 variants + Dream Board generic lead-in, B112 NO-path close redesign, B113 Dream Board chain on the spoken element with per-clip retry, B114 first-start standby prime, B115 gate guard + frame-settled swaps + insertShift beat translation, B116 frame-gated un-mute and Dream Board canplay gating, the Randy Go Leader name-chip fix (portrait fs 2.05 / maxChars 4), and the SPOKEN_OVERRIDES block exactly as staged (Orrin's Aria lead_belief / lead_faq / lead_recap served from this player's own clips/ assets; the bank-wide Aria conversion of those three clip types remains a separate, unshipped decision). (2) player.css = the staging build (adds the Randy portrait RLAA scale fix only). (3) index.html = the staging build (adds the muted attribute on #video-main, the B114 cold-start fix). (4) Section 7 = the v14 batch (see sections[6] buildNote): EN v14 base + 9 portrait + 9 landscape variant films, insertShift declared, B112 fork NO-path redesign; CA/ES S7 films and Spanish fork text UNCHANGED (live B103/B105 state). (5) Section 4 = the Randy Brady-caption films (s04-listeningfix-20261219.mp4 + portrait): the burned caption now reads 'THAT LISTENING TO' — Brady says 'listening' (Rob's 19 Dec ruling); same cut, audio bit-identical, only the caption window re-rendered. NOTE: the current staging manifest had lost these pointers in a 19 Dec manifest overwrite (the same reversion that dropped the Go Leader chip fix, which was restored in player.js only); the fixed films were verified in R2 by MD5 and frame check and are promoted per the batch scope. CA watches the EN S4 film, so Canada inherits the caption fix. (6) Section 3 portrait = the B119 bitrate-capped re-encode of the v5 cut (portrait/s03-portrait-v5-capped-20261220.mp4, peak 8.1 Mbps, audio bit-identical to v5): the v5 encode's 43 Mbps spike at the cash beat froze Rob's staging watch and looped the stall recovery; content verified the same cut as the live B88 portrait (SSIM >= 0.996 every second, durations 200.978 vs 200.981). Landscape S3 keeps the live B88 film. (7) Calculator read (I-09) is now one Aria voice end to end: assets/audio/i09-opener.mp3 and i09-readback-bridge.mp3 on the media worker replaced with the staged Aria re-renders (the calc/board fix, 19 Dec); the manifest's worker URLs are unchanged. (8) New player assets added: assets/audio/board-open-intro.mp3 and assets/audio/lead-dreamboard-generic.mp3 (Dream Board introduction chain), clips/names/orrin/lead_{belief,faq,recap}.mp3. PRESERVED LIVE-ONLY STATE (staging predates it): FAQ i1 EN v12 (B118) and CA v5 (B117); Section 1 counter films (B95/B105); Section 2 and Section 5 films (live B88 / orrinfreeze are newer than staging's copies); S7 CA/ES films; all hook/personalization content. The YES-card card-free S7 films are NOT in this ship (separate gate, still pending Rob's go). Rollback: restore the B118 manifest + fallback and the B118 player.js/player.css/index.html from the repo history, and the two original i09 clips (saved in the ship work folder); every film object referenced by the old manifest is untouched in R2.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -8204,14 +8204,14 @@ window.PLAYER_MANIFEST = {
         }
       ],
       "duration": 200.961,
-      "filePortrait": "portrait/s03-portrait-b88-20261214.mp4"
+      "filePortrait": "portrait/s03-portrait-v5-capped-20261220.mp4"
     },
     {
       "id": "s04",
       "n": 4,
       "title": "Step 2 — Wealth Thinking",
       "titleES": "Paso 2 — Pensamiento de Riqueza",
-      "file": "s04-b88-20261214.mp4",
+      "file": "s04-listeningfix-20261219.mp4",
       "fileES": "es/s04-v7-20261209.mp4",
       "filmRange": "8:13.2-10:44.4",
       "interactions": [
@@ -16396,7 +16396,7 @@ window.PLAYER_MANIFEST = {
         }
       ],
       "duration": 151.233,
-      "filePortrait": "portrait/s04-portrait-b88-20261214.mp4"
+      "filePortrait": "portrait/s04-portrait-listeningfix-20261219.mp4"
     },
     {
       "id": "s05",
@@ -16428,10 +16428,10 @@ window.PLAYER_MANIFEST = {
       "n": 7,
       "title": "The Choice",
       "titleES": "La elección",
-      "file": "s07-montagerelift-20261217.mp4",
+      "file": "s07-landscape-v14-base-20261218.mp4",
       "fileCA": "s07-ca-montagerelift-20261217.mp4",
       "fileES": "es/s07-es-montagerelift-20261217.mp4",
-      "filmRange": "16:22.5-20:49.1",
+      "filmRange": "16:22.5-20:52.0",
       "interactions": [
         {
           "id": "I-11",
@@ -16440,19 +16440,19 @@ window.PLAYER_MANIFEST = {
           "remembered": true,
           "timing": {
             "mode": "at",
-            "atSeconds": 257.56
+            "atSeconds": 275.67
           },
           "timingES": {
             "mode": "at",
             "atSeconds": 269.11
           },
-          "timingNote": "FINAL FILM (5 Dec 2026): the fork question completes at s07-local 257.56s (film 1257.08); Chris's benediction follows in the same file at s07-local 258.24-266.0, then the music tail and motto end card. RED resumes s07 and its end lands on the enrollment screen (finish() red branch) - the old s08 tail section is gone. BLUE -> blue readback -> recap/FAQ as before.",
+          "timingNote": "FINAL FILM (5 Dec 2026): the fork question completes at s07-local 257.56s (film 1257.08); Chris's benediction follows in the same file at s07-local 258.24-266.0, then the music tail and motto end card. STAGING V5 RETIME (15 Dec 2026, Rob's ruling): the portrait cut's closing passage gains a 2.5s dream-slides runway before the fork question and a 0.35s beat after it — the question ('Which way do you go?', now 258.85-260.29 in the v5 portrait file) plays WHOLE and the fork pause at 260.60 lands after the word's full decay (~260.50, bed level) and before Chris's benediction (260.90); the v4 pause at 257.56 cut the word 'go' mid-tail. Portrait file is 269.27s. RED resumes s07 and its end lands on the enrollment screen (finish() red branch) - the old s08 tail section is gone. BLUE -> blue readback -> recap/FAQ as before.",
           "timingESNote": "ES FIX SWAP (9 Dec 2026): on Spanish links the fork fires at the Spanish cut's own beat. In es-s07-v3 the fork question «¿Qué píldora tomas?» completes at 269.111s (the section's subtitle/ASR timings, cues 90-91) and Chris's benediction follows at 269.371-277.771 in the 278.655s file — the old absolute 257.56 (tuned to the English 266.6s cut) fired ~11.5s before the question even finished, ~21s before the equivalent story beat. player.js timingFor() takes timingES on lang=ES links only; English behavior is unchanged frame-for-frame.",
           "question": "So it comes down to one choice. Which way do you go?",
           "options": [
             {
               "id": "blue",
-              "label": "NOT YET — I'LL WAIT & LEARN MORE",
+              "label": "NOT QUITE READY YET",
               "sub": "Answers first, then decide",
               "side": "left"
             },
@@ -16464,9 +16464,9 @@ window.PLAYER_MANIFEST = {
               "accent": "red"
             }
           ],
-          "blueValidation": "Fair enough — take a look around first. Just remember: your spot doesn’t freeze while you think it over, and anyone who acts while you wait stacks ahead of you. Below are straight answers to the biggest questions people ask — and since {inviterFirst} already has your recap, expect a quick call or text to see what stood out (or reach out to {inviterFirst} first when you’re ready).",
-          "blueAudio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i11-blue.mp3",
-          "blueAudioNote": "Re-rendered 30 Nov 2026 (B40) to Rob’s new blue copy in the house narrator voice (avocado_v2:MAI_03, /opt/hatch/bin/tts), ASR-verified against the copy. The two inviter-name slots are spoken generically (“the person who shared this with you”) because the clip is one flat file for every inviter’s link — the written box substitutes the actual first name at runtime. Per-inviter fork-blue clips are a flagged follow-up if Rob wants literal word-for-word on personal links.",
+          "blueValidation": "No problem at all. Most people have a few more questions before they're ready to get started.\n\nReach back out to {inviter}. They can answer your questions, and they can introduce you to one of the top leaders they're working with.\n\nAlso check out our FAQ section. It has answers to just about every question you could ever think of.\n\nJust don't wait too long. While you're waiting, your spot doesn't hold — and we don't want you to miss out.",
+          "blueAudio": "https://thewayout-media.thewayoutlife.workers.dev/assets/audio/i11-blue-notyet-20261219.mp3",
+          "blueAudioNote": "B112 (19 Dec 2026; shipped live in the B120 staged-batch ship, 20 Dec 2026): re-rendered to Rob's new NO-path copy in the house narrator voice (avocado_v2:MAI_03, /opt/hatch/bin/tts), ASR-verified word-for-word. The spoken clip carries the generic stand-in ('the person who sent you this') in the inviter slot, the same phrase the written box shows when a link carries no inviter; on named links the written box substitutes the inviter's display name. The live i11-blue.mp3 is untouched.",
           "redValidation": "Smart move — let’s lock in your spot. {inviterFirst} has already been notified and has your recap ready to help you get started smoothly. Complete your setup below, and expect a quick call or text from {inviterFirst} to welcome you aboard and answer any quick questions.",
           "redNote": "RED PATH NOTE (final film, 5 Dec 2026): the redValidation text box is TEXT ONLY - the film's own spoken red response plays in the s07 tail immediately after a red tap (Chris's benediction, s07-local 258.24-266.0, then the music tail and motto end card), so no spoken duplicate is rendered. The box sits on the ENROLLMENT screen, which follows when s07 ends.",
           "recap": {
@@ -16489,17 +16489,25 @@ window.PLAYER_MANIFEST = {
             "redValidation": "Buena elección. Acabas de apartar tu lugar. Este es tu primer paso para salir del frasco.",
             "recapQuestionShort": "qué camino tomaste"
           },
-          "timingPortrait": {
+          "timingLandscape": {
             "mode": "at",
-            "atSeconds": 260.6
-          },
-          "timingPortraitNote": "B110 (18 Dec 2026): portrait S07 films (the v12 base and its v13 variants) run the retimed portrait timeline: the fork question ('Which way do you go?', 258.85-260.29 in the portrait file) completes at 260.60, before Chris's benediction at 260.90 (STAGING V5 RETIME, 15 Dec 2026, Rob's ruling — the 257.56 landscape pause cut the word 'go' mid-tail in the portrait file). timingFor uses this as the base on the variant path and translates it by the latched dB + dN; all other paths read timing / timingES as before."
+            "atSeconds": 272.97
+          }
         }
       ],
-      "duration": 266.6,
-      "filePortrait": "portrait/s07-portrait-v12-montagerelift-20261217.mp4",
+      "duration": 284.3,
+      "filePortrait": "portrait/s07-portrait-v14-base-20261218.mp4",
+      "buildNote": "B120 (20 Dec 2026): the staged Section 7 v14 batch ships live on Rob's staging watch verdict (20 Dec: 'ready to ship... a few small edits but nothing structurally'). EN base films = the v14 cuts (landscape s07-landscape-v14-base-20261218.mp4, portrait portrait/s07-portrait-v14-base-20261218.mp4, duration 284.3): new Aria Dream Board introduction, Rob's near-close callbacks, Section 7 music rebuilt as one continuous bed, plus the 17 Dec low-end (drone) fix carried in the v14 lineage. Personalization by FILE SELECTION in both orientations: variantsPortrait (9 v14 films) and variantsLandscape (9 v14 films, new in B111) with insertShift {at 52.3333, delta 15.0667} declared on the section and both variant tables — the B115 beat-timing fix rides with the films (every s07 chip beat at/after the 52.3333 insertion gains 15.0667s; calc-price window verified 102-118s on the served player). Fork timing: timing {at 275.67} (portrait/base), timingLandscape {at 272.97}; the B110 timingPortrait/timingPortraitNote (tuned for the retired v12/v13 portrait films) are removed — the v14 portrait films run the base timing translated by the latched variant offsets, exactly as staged. B112 close redesign is in: the fork NO side is now badge 'NOT YET - I HAVE A FEW MORE QUESTIONS', button 'NOT QUITE READY YET', Rob's warm no-shame validation (inviter + FAQ + fear of loss, with the player's FAQ door) and the re-rendered blue audio (i11-blue-notyet-20261219.mp3 on the media worker); the YES side is byte-identical to B110. CA and ES Section 7 are NOT part of the v14 batch and keep their live B103 montage re-lift films and B105 Spanish fork text, exactly as before. player.js/player.css/index.html = the staging builds (B111-B116 player work + Randy fixes) in the same ship — see the top-level buildNote.",
+      "insertShift": {
+        "at": 52.3333,
+        "delta": 15.0667
+      },
       "variantsPortrait": {
-        "note": "S07 variant films (17 Dec 2026, staging): personalization by FILE SELECTION, replacing the runtime clip-swap recap (belief swap / low-numbers swap / average skip / hook tie-back). Complete portrait films with the recap baked in: belief (Y = yes_i_do / N = not_anymore / A = no stored answer) x numbers (L = low branch / S = standard below the average, also the skipped-calculator typical path / H = at-or-above the average, average passage cut). The player computes the key before the section starts and loads the matching film as the section source; no mid-playback element swaps remain in the recap path. belief/numbers values are the chip-window and fork-timing shifts vs the base film, in seconds (N +58 frames, A -71 frames, L +469 frames, H -133 frames at 30fps). The hook tie-back is retired on the variant path only (its lines are unapproved draft wording; the I-00 answer still prints in the answers roll). Landscape / ES / CA keep the previous mechanism until Rob approves the variant build for promotion.",
+        "insertShift": {
+          "at": 52.3333,
+          "delta": 15.0667
+        },
+        "note": "S07 variant films (17 Dec 2026, staging): personalization by FILE SELECTION, replacing the runtime clip-swap recap (belief swap / low-numbers swap / average skip / hook tie-back). Complete portrait films with the recap baked in: belief (Y = yes_i_do / N = not_anymore / A = no stored answer) x numbers (L = low branch / S = standard below the average, also the skipped-calculator typical path / H = at-or-above the average, average passage cut). The player computes the key before the section starts and loads the matching film as the section source; no mid-playback element swaps remain in the recap path. belief/numbers values are the chip-window and fork-timing shifts vs the base film, in seconds (N +58 frames, A -71 frames, L +469 frames, H -133 frames at 30fps). The hook tie-back is retired on the variant path only (its lines are unapproved draft wording; the I-00 answer still prints in the answers roll). Landscape / ES / CA keep the previous mechanism until Rob approves the variant build for promotion. | B111 v14 (18 Dec 2026): films rebuilt with Rob's new near-close lines before the asset beat and a from-scratch music bed; beat shifts unchanged (the insertion is common to every variant).",
         "belief": {
           "Y": 0,
           "N": 1.933333,
@@ -16512,18 +16520,46 @@ window.PLAYER_MANIFEST = {
           "T": 0
         },
         "files": {
-          "Y-S": "portrait/s07-portrait-v13-var-y-s-20261217.mp4",
-          "Y-H": "portrait/s07-portrait-v13-var-y-h-20261217.mp4",
-          "Y-L": "portrait/s07-portrait-v13-var-y-l-20261217.mp4",
-          "N-S": "portrait/s07-portrait-v13-var-n-s-20261217.mp4",
-          "N-H": "portrait/s07-portrait-v13-var-n-h-20261217.mp4",
-          "N-L": "portrait/s07-portrait-v13-var-n-l-20261217.mp4",
-          "A-S": "portrait/s07-portrait-v13-var-a-s-20261217.mp4",
-          "A-H": "portrait/s07-portrait-v13-var-a-h-20261217.mp4",
-          "A-L": "portrait/s07-portrait-v13-var-a-l-20261217.mp4"
+          "Y-S": "portrait/s07-portrait-v14-var-y-s-20261218.mp4",
+          "Y-H": "portrait/s07-portrait-v14-var-y-h-20261218.mp4",
+          "Y-L": "portrait/s07-portrait-v14-var-y-l-20261218.mp4",
+          "N-S": "portrait/s07-portrait-v14-var-n-s-20261218.mp4",
+          "N-H": "portrait/s07-portrait-v14-var-n-h-20261218.mp4",
+          "N-L": "portrait/s07-portrait-v14-var-n-l-20261218.mp4",
+          "A-S": "portrait/s07-portrait-v14-var-a-s-20261218.mp4",
+          "A-H": "portrait/s07-portrait-v14-var-a-h-20261218.mp4",
+          "A-L": "portrait/s07-portrait-v14-var-a-l-20261218.mp4"
         }
       },
-      "buildNote": "B110 (18 Dec 2026): S07 portrait variant build promoted from staging (Rob watched staging and approved, 18 Dec: 'Section seven went great'). sections[6]/filePortrait = portrait/s07-portrait-v12-montagerelift-20261217.mp4 (269.267s base) and the variantsPortrait table (9 complete v13 variant films, personalization by FILE SELECTION) are live; the player latches the matching variant before S7 starts and the recap swap machinery stands down while it is latched. Landscape/CA/ES S7 pointers are UNCHANGED (B103 montage re-lift films; the Canada YES-card films are a separate ship). I-11 gains timingPortrait {at 260.6}: the portrait cut's fork base (Rob's 15 Dec retime), translated by the latched variant offsets in timingFor; landscape keeps timing {at 257.56}, ES keeps timingES {at 269.11}. player.js = the staging build (signpost removal, fullscreen/stage fix, rewind-stall fix, Dream Board collage full-frame seats) plus that one timingFor base selection; player.css = the staging build byte-identical."
+      "variantsLandscape": {
+        "insertShift": {
+          "at": 52.3333,
+          "delta": 15.0667
+        },
+        "note": "B111 (staging, 18 Dec 2026): landscape file-selection variants, mirroring variantsPortrait — the runtime swaps are stood down on the landscape path too, so the music runs unbroken through every choice path.",
+        "belief": {
+          "Y": 0,
+          "N": 1.933333,
+          "A": -2.366667
+        },
+        "numbers": {
+          "L": 15.633333,
+          "S": 0,
+          "H": -4.433333,
+          "T": 0
+        },
+        "files": {
+          "Y-S": "s07-landscape-v14-var-y-s-20261218.mp4",
+          "Y-H": "s07-landscape-v14-var-y-h-20261218.mp4",
+          "Y-L": "s07-landscape-v14-var-y-l-20261218.mp4",
+          "N-S": "s07-landscape-v14-var-n-s-20261218.mp4",
+          "N-H": "s07-landscape-v14-var-n-h-20261218.mp4",
+          "N-L": "s07-landscape-v14-var-n-l-20261218.mp4",
+          "A-S": "s07-landscape-v14-var-a-s-20261218.mp4",
+          "A-H": "s07-landscape-v14-var-a-h-20261218.mp4",
+          "A-L": "s07-landscape-v14-var-a-l-20261218.mp4"
+        }
+      }
     }
   ],
   "personalization": {
@@ -16972,7 +17008,7 @@ window.PLAYER_MANIFEST = {
     "categoryNote": "Categories reorganized 7 Dec 2026 (Rob's four, by each question's primary frame): A = Why the Old Plan Stopped Working, B = Is This Legit?, C = How Starfish Works, D = Could I Actually Do This? Every entry sits in exactly one category. Only entries with built videos appear. The Orrin entry uses a web re-encode (the 115 MB master exceeded GitHub's 100 MB file limit)."
   },
   "signposts": {
-    "note": "Signposting (final film, 5 Dec 2026): five parts over the 7-section Aria film. A ~2s full-screen marker card shows at each part's start - the film PAUSES under the card. Problem s01+s02 4:52 / Step 1 Wealth Savings s03 3:20 / Step 2 Wealth Thinking s04 2:31 / Step 3 Wealth Building s05+s06 5:38 / Taking Action s07 4:27.",
+    "note": "Signposting (final film, 5 Dec 2026): five parts over the 7-section Aria film. A ~2s full-screen marker card shows at each part's start - the film PAUSES under the card. Problem s01+s02 4:52 / Step 1 Wealth Savings s03 3:20 / Step 2 Wealth Thinking s04 2:31 / Step 3 Wealth Building s05+s06 5:38 / Taking Action s07 4:29.",
     "durationMs": 2000,
     "parts": [
       {
@@ -17030,8 +17066,8 @@ window.PLAYER_MANIFEST = {
         "kicker": "THE DECISION",
         "title": "TAKING ACTION",
         "blueWord": "ACTION",
-        "durationLabel": "4:27",
-        "durationSeconds": 266.564,
+        "durationLabel": "4:29",
+        "durationSeconds": 269.267,
         "startsAtSection": "s07",
         "sections": [
           "s07"
