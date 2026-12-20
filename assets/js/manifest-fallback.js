@@ -1,6 +1,6 @@
 window.PLAYER_MANIFEST = {
   "manifestVersion": 2,
-  "buildNote": "B117 (20 Dec 2026): Canada FAQ i1 rebuilt to parity with the English final film, per Rob's ruling that Canada always matches. CANADA film faq/faq-i1-ca-v5-20261220.mp4, 920.4s (was faq-i1-ca-v4, 700.6s): (1) endorsements segment spliced in at the same position as English (replaces the old Clinton passage and the franchise passage, which English dropped in phase 3); (2) the merged two-products value passage woven into the 'run the test' answer with Canada figures - average $54.20 Canadian (Rob's ruled wording), Royal $78 paired with $74.10 in P37 untouched, platform facts carried over ($60 a year, $100+ month -> $5 back, 12 x $5 = the whole $60 back); 18 card stages timed to the voice; (3) P33 wording fix: 'pay by debit instead of credit' -> 'pay with Starfish instead of credit' (audio-only, duration held). English i1 entry untouched. Verified from served bytes (full-GET MD5 + ASR spot-checks of all three regions). player.js untouched.",
+  "buildNote": "B118 (20 Dec 2026): FAQ i1 P33 wording fix, ENGLISH film faq/faq-i1-pyramid-with-endorsements-v12-20261220.mp4, 885.3s (duration unchanged). The clause at 681.02-683.42, 'When our members pay by debit instead of credit,' is re-recorded in the film's Aria pipeline as 'When our members pay with Starfish instead of credit,' - the wording Rob ruled when he flagged that the agreed change had never been built. Audio-only splice: the take was rendered as the full sentence so the clause keeps natural mid-sentence prosody, finished to the replaced clause's own measured level (speech RMS 0.173, peak cap 0.90, house de-ess), and set into the window 680.82-683.68 with 20ms crossfades in the surrounding silence; the served ASR puts the corrected sentence at exactly 681.02-683.42 and the film carries no 'by debit' anywhere. Picture is bit-identical (video stream-copied): per Rob's ruling the P33 B-roll stays as is, including its 'VISA DEBIT CARDS' graphic - the passage carries no narration caption (its burned captions are the B-roll's own), so no caption work applies. Script of record (es-faq-work/en/i1.md, P33 in both places) updated in the same pass. Full-film loudness -14.93 LUFS (v11: -14.92); outside the splice window the v12 word stream matches v11 at 99.65% (residual is ASR tokenization noise only). Canada i1 (B117 v5) already carries the same fix and is NOT touched here. player.js untouched.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16742,7 +16742,7 @@ window.PLAYER_MANIFEST = {
           {
             "id": "i1",
             "title": "Is this a pyramid scheme?",
-            "file": "faq/faq-i1-pyramid-with-endorsements-v11-20261218.mp4",
+            "file": "faq/faq-i1-pyramid-with-endorsements-v12-20261220.mp4",
             "fileCA": "faq/faq-i1-ca-v5-20261220.mp4",
             "duration": 885.3,
             "durationCA": 920.4,
