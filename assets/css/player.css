@@ -1078,6 +1078,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .faq-entry-main { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .faq-entry-title { font-weight: 800; font-size: 1rem; line-height: 1.35; }
 .faq-entry-note { font-weight: 600; font-size: .82rem; opacity: .8; line-height: 1.4; }
+a.faq-entry { text-decoration: none; }
+.faq-highlight { border-left-color: var(--cyan); }
+.faq-highlight-btn { font-weight: 800; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); white-space: nowrap; }
 .faq-dur { flex: none; font-weight: 900; color: #9DBEFF; font-size: .9rem; }
 .faq-tick { flex: none; font-weight: 800; color: #8FD07E; font-size: .82rem; }
 .faq-footer { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
