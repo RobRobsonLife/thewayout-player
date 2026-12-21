@@ -1597,6 +1597,21 @@
   function s07BeatShift(b) {
     if (!b || b.sec !== "s07") return 0;
     var sh = 0;
+    /* B120 (20 Dec 2026): postInsert beats (the Dream Board passage
+       hold + Define/Learn/Do beats in chipBeatData) are authored in
+       WITH-insert coordinates — they live inside the inserted block,
+       which has no base-timeline extent, so the insert delta must
+       NOT be added to them. Both edit regions precede the cut, so on
+       a variant film they translate by dB + dN exactly like every
+       other post-montage beat (verified against the builds: the
+       N-L variant's spoken "Define" lands at base + dB + dN to the
+       frame); on the EN base film they stand as authored. ES/CA
+       films carry no insertion, and the syncChips gate below never
+       admits these beats there. */
+    if (b.postInsert) {
+      if (langES() || countryCA()) return 0;
+      return s07Variant ? s07Variant.dB + s07Variant.dN : 0;
+    }
     /* The v14 Dream Board batch inserted 15.0667s into every s07
        film at base 52.3333s (build-v14.py: INS_FRAME 1570,
        INS_FRAMES 452) and updated the manifest's fork timing and
@@ -1624,6 +1639,17 @@
   function s07BeatWin(b) {
     var sh = s07BeatShift(b);
     return [b.from + sh, b.to + sh];
+  }
+  /* B120: the insertion exists only on EN paths — the variant tables
+     and the EN base film declare it; the ES/CA films were never given
+     the block. postInsert beats are admitted only while the playing
+     path carries it (the same condition s07BeatShift's insDesc
+     resolution uses). */
+  function s07InsertApplies() {
+    if (langES() || countryCA()) return false;
+    if (s07Variant) return !!s07Variant.ins;
+    var secI = s07Section();
+    return !!(secI && secI.insertShift);
   }
 
   function mediaUrl(sec) {
@@ -2323,6 +2349,45 @@
         C(0, 15.5, 100, 84.5, "", { pick: "legacy" }),
         C(24, 86.5, 52, 10, "", { bg: "linear-gradient(180deg, rgba(6,20,44,0.55) 0%, rgba(4,14,32,0.96) 100%)", fs: 5.0, weight: 800, italic: true, align: "center", pickText: "legacy", fitChars: 20 }),
       ] },
+      /* B120 (20 Dec 2026, Rob's ruling from his staging watch): the
+         v14 insert plays the new Dream Board product-tie lines over
+         the film's bare YOUR DREAM BOARD ground — an empty blue
+         frame for the whole passage. The viewer has just walked
+         their board one picture at a time (the board-* beats above),
+         so the COMPLETED board now sits there for the whole passage:
+         the saved-board collage the close cover and the flash beat
+         render, resolved from the viewer's own picks — the typical
+         board for a board-skipper (typicalOk, the D7 pattern — the
+         focus beats just before carry the skip note, and the close
+         cover's collage carries none, so the hold is board-only). At the
+         bridge's "Define. Learn. Do." (spoken 59.28-60.86 on the
+         base film, ASR-measured; the next word lands 61.20) the
+         board stays up and the words land BIG over it; the text
+         leaves when the beat ends and the board holds alone again
+         to the insert's end (67.40). Windows are WITH-insert
+         coordinates (postInsert: the shift adds only the variant
+         deltas). The Define beat is aspect-split — chip font ems
+         ride on frame height, so one authored size cannot be big
+         in both aspects. board-legacy above still owns the first
+         0.34s of the insert (it sits earlier in this list), so the
+         handoff to the full board lands as the pick sequence ends,
+         exactly as the v14 builders left that straddle. */
+      { id: "board-tie-hold", sec: "s07", postInsert: true, typicalOk: true, from: 52.3333, to: 59.20, chips: [
+        C(17, 15, 66, 0, "", { collage: true })
+      ] },
+      { id: "board-tie-define", sec: "s07", postInsert: true, typicalOk: true, aspect: "landscape", from: 59.20, to: 61.10, chips: [
+        C(17, 15, 66, 0, "", { collage: true }),
+        C(5, 41, 90, 18, " ", { bg: "rgba(4,14,32,0.88)" }),
+        C(5, 42.5, 90, 15, "Define. Learn. Do.", { fs: 12, weight: 900, italic: true, align: "center", upper: true })
+      ] },
+      { id: "board-tie-define-p", sec: "s07", postInsert: true, typicalOk: true, aspect: "portrait", from: 59.20, to: 61.10, chips: [
+        C(17, 15, 66, 0, "", { collage: true }),
+        C(0, 41, 100, 18, " ", { bg: "rgba(4,14,32,0.88)" }),
+        C(2, 43, 96, 14, "Define. Learn. Do.", { fs: 3.8, weight: 900, italic: true, align: "center", upper: true })
+      ] },
+      { id: "board-tie-hold-2", sec: "s07", postInsert: true, typicalOk: true, from: 61.10, to: 67.40, chips: [
+        C(17, 15, 66, 0, "", { collage: true })
+      ] },
       { id: "recap-flash", sec: "s07", from: 79.20, to: 82.37, chips: [], flashSteps: [
         { key: "answers", chips: [
           C(10, 28, 80, 16, "", { fs: 6.5, weight: 800, italic: true, align: "center", upper: true, dyn: "beliefAnswer", fitChars: 22 }),
@@ -2493,7 +2558,15 @@
        uncropped). The grid re-lay lives in player.css
        (.nchip-collage.pv .board-collage). */
     "recap-flash/collage|collage": { x: 9, y: 10, w: 82, h: 82 },
-    "bestcase-goals|collage": { x: 9, y: 10, w: 82, h: 82 }
+    "bestcase-goals|collage": { x: 9, y: 10, w: 82, h: 82 },
+    /* B120: the passage hold seats the completed board under the
+       film's baked YOUR DREAM BOARD header (its underline ends at
+       ~y10.4% on the portrait cut; the board-focus pick chips start
+       at y15.5) — the same x9/w82 portrait convention as the other
+       board seats. */
+    "board-tie-hold|collage": { x: 9, y: 15, w: 82, h: 77 },
+    "board-tie-define-p|collage": { x: 9, y: 15, w: 82, h: 77 },
+    "board-tie-hold-2|collage": { x: 9, y: 15, w: 82, h: 77 },
   };
   function pvSig(c) {
     if (c.collage) return "collage";
@@ -2703,7 +2776,7 @@
       }
       if (made) {
         chipFrameEl.appendChild(holder);
-        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, fromES: (typeof b.fromES === "number") ? b.fromES : null, to: b.to, toES: (typeof b.toES === "number") ? b.toES : null, aspect: b.aspect || null, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
+        chipBeatEls.push({ id: b.id, sec: b.sec, from: b.from, fromES: (typeof b.fromES === "number") ? b.fromES : null, to: b.to, toES: (typeof b.toES === "number") ? b.toES : null, aspect: b.aspect || null, postInsert: !!b.postInsert, typicalOk: !!b.typicalOk, node: holder, dynList: dynList.length ? dynList : null, pickList: pickList.length ? pickList : null, collageList: collageList.length ? collageList : null, flashSubs: flashSubs });
       }
     });
     /* Item 14: board state is known by chip-build time on a fresh
@@ -3117,9 +3190,12 @@
             /* Aspect gate (15 Dec 2026): a beat measured for one
                aspect never paints on the other aspect's file. */
             if (b.aspect && b.aspect !== playingAspect()) continue;
+            /* B120: passage beats inside the v14 insert exist only
+               on paths that carry the insertion (EN films). */
+            if (b.postInsert && !s07InsertApplies()) continue;
             if (b.dynList && !refreshDynBeat(b)) continue;
             if (b.pickList && !refreshPickBeat(b)) continue;
-            if (b.collageList && !refreshCollageBeat(b)) continue;
+            if (b.collageList && !refreshCollageBeat(b, b.typicalOk)) continue;
             if (b.flashSubs && !refreshFlashBeat(b, t)) continue;
             active = b; activeFrom = bf; break;
           }
@@ -3155,7 +3231,7 @@
     if (chipStrictFrom >= 0 && active && activeFrom >= chipStrictFrom - 0.01 && activeFrom <= chipStrictFrom + 1.0) chipTol = 0;
     if (active && key !== chipActiveId && video && !video.paused && pfCT >= 0 && pfCT < activeFrom - chipTol) return;
     if (chipStrictFrom >= 0 && active && activeFrom >= chipStrictFrom - 0.01 && pfCT >= activeFrom) chipStrictFrom = -1;
-    if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); if (active.collageList) refreshCollageBeat(active); if (active.flashSubs) refreshFlashBeat(active, video ? video.currentTime : 0); layoutChipFrame(); } return; }
+    if (key === chipActiveId) { if (active) { refreshDynBeat(active); refreshPickBeat(active); if (active.collageList) refreshCollageBeat(active, active.typicalOk); if (active.flashSubs) refreshFlashBeat(active, video ? video.currentTime : 0); layoutChipFrame(); } return; }
     chipActiveId = key;
     chipBeatEls.forEach(function (b) { b.node.hidden = b !== active; });
     chipLayerEl.hidden = !active;
