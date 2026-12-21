@@ -7818,9 +7818,9 @@
       "n": 2,
       "title": "The Jar",
       "titleES": "El frasco",
-      "file": "s02-b88-20261214.mp4",
+      "file": "s02-brollpass-20261220.mp4",
       "fileES": "es/s02-v6-20261213.mp4",
-      "filePortrait": "portrait/s02-portrait-b88-20261214.mp4",
+      "filePortrait": "portrait/s02-portrait-brollpass-20261220.mp4",
       "filmRange": "1:38.3-4:52.2",
       "interactions": [
         {
@@ -16403,32 +16403,32 @@
       "n": 5,
       "title": "Step 3 — Wealth Building",
       "titleES": "Paso 3 — Construcción de Riqueza",
-      "file": "s05-orrinfreeze-20261215.mp4",
+      "file": "s05-brollpass-20261220.mp4",
       "fileES": "es/s05-orrinfreeze-20261215.mp4",
       "filmRange": "10:44.4-14:34.4",
       "interactions": [],
       "duration": 229.967,
-      "filePortrait": "portrait/s05-portrait-orrinfreeze-20261215.mp4"
+      "filePortrait": "portrait/s05-portrait-brollpass-20261220.mp4"
     },
     {
       "id": "s06",
       "n": 6,
       "title": "The System at Work",
       "titleES": "El sistema en acción",
-      "file": "s06-dissolvefill-20261216.mp4",
+      "file": "s06-brollpass-20261220.mp4",
       "fileCA": "s06-ca-dissolvefill-20261216.mp4",
       "fileES": "es/s06-dissolvefix-20261216.mp4",
       "filmRange": "14:34.4-16:22.5",
       "interactions": [],
       "duration": 108.099,
-      "filePortrait": "portrait/s06-portrait-dissolvefill-20261216.mp4"
+      "filePortrait": "portrait/s06-portrait-brollpass-20261220.mp4"
     },
     {
       "id": "s07",
       "n": 7,
       "title": "The Choice",
       "titleES": "La elección",
-      "file": "s07-landscape-v14-base-20261218.mp4",
+      "file": "s07-landscape-v15-brollpass-20261220.mp4",
       "fileCA": "s07-ca-montagerelift-20261217.mp4",
       "fileES": "es/s07-es-montagerelift-20261217.mp4",
       "filmRange": "16:22.5-20:52.0",
@@ -16496,7 +16496,7 @@
         }
       ],
       "duration": 284.3,
-      "filePortrait": "portrait/s07-portrait-v14-base-20261218.mp4",
+      "filePortrait": "portrait/s07-portrait-v15-brollpass-20261220.mp4",
       "buildNote": "B120 (20 Dec 2026): the staged Section 7 v14 batch ships live on Rob's staging watch verdict (20 Dec: 'ready to ship... a few small edits but nothing structurally'). EN base films = the v14 cuts (landscape s07-landscape-v14-base-20261218.mp4, portrait portrait/s07-portrait-v14-base-20261218.mp4, duration 284.3): new Aria Dream Board introduction, Rob's near-close callbacks, Section 7 music rebuilt as one continuous bed, plus the 17 Dec low-end (drone) fix carried in the v14 lineage. Personalization by FILE SELECTION in both orientations: variantsPortrait (9 v14 films) and variantsLandscape (9 v14 films, new in B111) with insertShift {at 52.3333, delta 15.0667} declared on the section and both variant tables — the B115 beat-timing fix rides with the films (every s07 chip beat at/after the 52.3333 insertion gains 15.0667s; calc-price window verified 102-118s on the served player). Fork timing: timing {at 275.67} (portrait/base), timingLandscape {at 272.97}; the B110 timingPortrait/timingPortraitNote (tuned for the retired v12/v13 portrait films) are removed — the v14 portrait films run the base timing translated by the latched variant offsets, exactly as staged. B112 close redesign is in: the fork NO side is now badge 'NOT YET - I HAVE A FEW MORE QUESTIONS', button 'NOT QUITE READY YET', Rob's warm no-shame validation (inviter + FAQ + fear of loss, with the player's FAQ door) and the re-rendered blue audio (i11-blue-notyet-20261219.mp3 on the media worker); the YES side is byte-identical to B110. CA and ES Section 7 are NOT part of the v14 batch and keep their live B103 montage re-lift films and B105 Spanish fork text, exactly as before. player.js/player.css/index.html = the staging builds (B111-B116 player work + Randy fixes) in the same ship — see the top-level buildNote.",
       "insertShift": {
         "at": 52.3333,
@@ -16520,15 +16520,15 @@
           "T": 0
         },
         "files": {
-          "Y-S": "portrait/s07-portrait-v14-var-y-s-20261218.mp4",
-          "Y-H": "portrait/s07-portrait-v14-var-y-h-20261218.mp4",
-          "Y-L": "portrait/s07-portrait-v14-var-y-l-20261218.mp4",
-          "N-S": "portrait/s07-portrait-v14-var-n-s-20261218.mp4",
-          "N-H": "portrait/s07-portrait-v14-var-n-h-20261218.mp4",
-          "N-L": "portrait/s07-portrait-v14-var-n-l-20261218.mp4",
-          "A-S": "portrait/s07-portrait-v14-var-a-s-20261218.mp4",
-          "A-H": "portrait/s07-portrait-v14-var-a-h-20261218.mp4",
-          "A-L": "portrait/s07-portrait-v14-var-a-l-20261218.mp4"
+          "Y-S": "portrait/s07-portrait-v15-var-y-s-20261220.mp4",
+          "Y-H": "portrait/s07-portrait-v15-var-y-h-20261220.mp4",
+          "Y-L": "portrait/s07-portrait-v15-var-y-l-20261220.mp4",
+          "N-S": "portrait/s07-portrait-v15-var-n-s-20261220.mp4",
+          "N-H": "portrait/s07-portrait-v15-var-n-h-20261220.mp4",
+          "N-L": "portrait/s07-portrait-v15-var-n-l-20261220.mp4",
+          "A-S": "portrait/s07-portrait-v15-var-a-s-20261220.mp4",
+          "A-H": "portrait/s07-portrait-v15-var-a-h-20261220.mp4",
+          "A-L": "portrait/s07-portrait-v15-var-a-l-20261220.mp4"
         }
       },
       "variantsLandscape": {
@@ -16549,15 +16549,15 @@
           "T": 0
         },
         "files": {
-          "Y-S": "s07-landscape-v14-var-y-s-20261218.mp4",
-          "Y-H": "s07-landscape-v14-var-y-h-20261218.mp4",
-          "Y-L": "s07-landscape-v14-var-y-l-20261218.mp4",
-          "N-S": "s07-landscape-v14-var-n-s-20261218.mp4",
-          "N-H": "s07-landscape-v14-var-n-h-20261218.mp4",
-          "N-L": "s07-landscape-v14-var-n-l-20261218.mp4",
-          "A-S": "s07-landscape-v14-var-a-s-20261218.mp4",
-          "A-H": "s07-landscape-v14-var-a-h-20261218.mp4",
-          "A-L": "s07-landscape-v14-var-a-l-20261218.mp4"
+          "Y-S": "s07-landscape-v15-var-y-s-20261220.mp4",
+          "Y-H": "s07-landscape-v15-var-y-h-20261220.mp4",
+          "Y-L": "s07-landscape-v15-var-y-l-20261220.mp4",
+          "N-S": "s07-landscape-v15-var-n-s-20261220.mp4",
+          "N-H": "s07-landscape-v15-var-n-h-20261220.mp4",
+          "N-L": "s07-landscape-v15-var-n-l-20261220.mp4",
+          "A-S": "s07-landscape-v15-var-a-s-20261220.mp4",
+          "A-H": "s07-landscape-v15-var-a-h-20261220.mp4",
+          "A-L": "s07-landscape-v15-var-a-l-20261220.mp4"
         }
       }
     }
