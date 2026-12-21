@@ -11295,6 +11295,24 @@
       if (!cat.entries || !cat.entries.length) return;  // a category with no built video stays hidden
       var block = el("div", "faq-cat");
       block.appendChild(el("div", "faq-cat-title", cat.id + ". " + cat.title));
+      /* FAQ restructure (20 Dec 2026, Rob's ruling): a category may carry
+         a highlight card at its head — the Economic Realities category
+         (last in the library) points at the Occupation Calculator, the
+         tool its films keep referencing. Manifest-driven (cat.highlight:
+         title, text, buttonLabel, href); renders only when present, and
+         opens in a new tab so the library stays where the viewer left it. */
+      if (cat.highlight && cat.highlight.href) {
+        var hlCard = el("a", "faq-entry faq-highlight");
+        hlCard.href = cat.highlight.href;
+        hlCard.target = "_blank";
+        hlCard.rel = "noopener";
+        var hlMain = el("span", "faq-entry-main");
+        hlMain.appendChild(el("span", "faq-entry-title", cat.highlight.title || "Occupation Calculator"));
+        if (cat.highlight.text) hlMain.appendChild(el("span", "faq-entry-note", cat.highlight.text));
+        hlCard.appendChild(hlMain);
+        hlCard.appendChild(el("span", "faq-highlight-btn", cat.highlight.buttonLabel || "Open"));
+        block.appendChild(hlCard);
+      }
       cat.entries.forEach(function (e) {
         var row = el("button", "faq-entry");
         row.appendChild(el("span", "faq-play", "\u25B6"));
