@@ -1,6 +1,6 @@
 {
   "manifestVersion": 2,
-  "buildNote": "B120 (20 Dec 2026): STAGED-BATCH LIVE SHIP — Rob watched the staging player (B116 + B119 state) and ruled it ready: 'I think it's ready to ship there's a few small edits but nothing structurally so let's ship what we have.' Promoted from staging as a deliberate merge onto the B118 live manifest (NOT a staging-manifest copy — staging sits on a stale base): (1) player.js = the staging build, MD5 8e2a498b9e65d07f22e67a60cb21bd4e — B111 landscape S7 variants + Dream Board generic lead-in, B112 NO-path close redesign, B113 Dream Board chain on the spoken element with per-clip retry, B114 first-start standby prime, B115 gate guard + frame-settled swaps + insertShift beat translation, B116 frame-gated un-mute and Dream Board canplay gating, the Randy Go Leader name-chip fix (portrait fs 2.05 / maxChars 4), and the SPOKEN_OVERRIDES block exactly as staged (Orrin's Aria lead_belief / lead_faq / lead_recap served from this player's own clips/ assets; the bank-wide Aria conversion of those three clip types remains a separate, unshipped decision). (2) player.css = the staging build (adds the Randy portrait RLAA scale fix only). (3) index.html = the staging build (adds the muted attribute on #video-main, the B114 cold-start fix). (4) Section 7 = the v14 batch (see sections[6] buildNote): EN v14 base + 9 portrait + 9 landscape variant films, insertShift declared, B112 fork NO-path redesign; CA/ES S7 films and Spanish fork text UNCHANGED (live B103/B105 state). (5) Section 4 = the Randy Brady-caption films (s04-listeningfix-20261219.mp4 + portrait): the burned caption now reads 'THAT LISTENING TO' — Brady says 'listening' (Rob's 19 Dec ruling); same cut, audio bit-identical, only the caption window re-rendered. NOTE: the current staging manifest had lost these pointers in a 19 Dec manifest overwrite (the same reversion that dropped the Go Leader chip fix, which was restored in player.js only); the fixed films were verified in R2 by MD5 and frame check and are promoted per the batch scope. CA watches the EN S4 film, so Canada inherits the caption fix. (6) Section 3 portrait = the B119 bitrate-capped re-encode of the v5 cut (portrait/s03-portrait-v5-capped-20261220.mp4, peak 8.1 Mbps, audio bit-identical to v5): the v5 encode's 43 Mbps spike at the cash beat froze Rob's staging watch and looped the stall recovery; content verified the same cut as the live B88 portrait (SSIM >= 0.996 every second, durations 200.978 vs 200.981). Landscape S3 keeps the live B88 film. (7) Calculator read (I-09) is now one Aria voice end to end: assets/audio/i09-opener.mp3 and i09-readback-bridge.mp3 on the media worker replaced with the staged Aria re-renders (the calc/board fix, 19 Dec); the manifest's worker URLs are unchanged. (8) New player assets added: assets/audio/board-open-intro.mp3 and assets/audio/lead-dreamboard-generic.mp3 (Dream Board introduction chain), clips/names/orrin/lead_{belief,faq,recap}.mp3. PRESERVED LIVE-ONLY STATE (staging predates it): FAQ i1 EN v12 (B118) and CA v5 (B117); Section 1 counter films (B95/B105); Section 2 and Section 5 films (live B88 / orrinfreeze are newer than staging's copies); S7 CA/ES films; all hook/personalization content. The YES-card card-free S7 films are NOT in this ship (separate gate, still pending Rob's go). Rollback: restore the B118 manifest + fallback and the B118 player.js/player.css/index.html from the repo history, and the two original i09 clips (saved in the ship work folder); every film object referenced by the old manifest is untouched in R2.",
+  "buildNote": "FAQ RESTRUCTURE (20 Dec 2026): Rob's ruling — the FAQ library opens on 'Is This Legit?' (the Pyramid film first); the former first category 'Why the Old Plan Stopped Working' moves last, retitled 'Economic Realities', with the Occupation Calculator highlighted at its head (46 careers vs the $133,000 line). Category letters reassigned to position. No film changes. Prior: B120 (20 Dec 2026): STAGED-BATCH LIVE SHIP — Rob watched the staging player (B116 + B119 state) and ruled it ready: 'I think it's ready to ship there's a few small edits but nothing structurally so let's ship what we have.' Promoted from staging as a deliberate merge onto the B118 live manifest (NOT a staging-manifest copy — staging sits on a stale base): (1) player.js = the staging build, MD5 8e2a498b9e65d07f22e67a60cb21bd4e — B111 landscape S7 variants + Dream Board generic lead-in, B112 NO-path close redesign, B113 Dream Board chain on the spoken element with per-clip retry, B114 first-start standby prime, B115 gate guard + frame-settled swaps + insertShift beat translation, B116 frame-gated un-mute and Dream Board canplay gating, the Randy Go Leader name-chip fix (portrait fs 2.05 / maxChars 4), and the SPOKEN_OVERRIDES block exactly as staged (Orrin's Aria lead_belief / lead_faq / lead_recap served from this player's own clips/ assets; the bank-wide Aria conversion of those three clip types remains a separate, unshipped decision). (2) player.css = the staging build (adds the Randy portrait RLAA scale fix only). (3) index.html = the staging build (adds the muted attribute on #video-main, the B114 cold-start fix). (4) Section 7 = the v14 batch (see sections[6] buildNote): EN v14 base + 9 portrait + 9 landscape variant films, insertShift declared, B112 fork NO-path redesign; CA/ES S7 films and Spanish fork text UNCHANGED (live B103/B105 state). (5) Section 4 = the Randy Brady-caption films (s04-listeningfix-20261219.mp4 + portrait): the burned caption now reads 'THAT LISTENING TO' — Brady says 'listening' (Rob's 19 Dec ruling); same cut, audio bit-identical, only the caption window re-rendered. NOTE: the current staging manifest had lost these pointers in a 19 Dec manifest overwrite (the same reversion that dropped the Go Leader chip fix, which was restored in player.js only); the fixed films were verified in R2 by MD5 and frame check and are promoted per the batch scope. CA watches the EN S4 film, so Canada inherits the caption fix. (6) Section 3 portrait = the B119 bitrate-capped re-encode of the v5 cut (portrait/s03-portrait-v5-capped-20261220.mp4, peak 8.1 Mbps, audio bit-identical to v5): the v5 encode's 43 Mbps spike at the cash beat froze Rob's staging watch and looped the stall recovery; content verified the same cut as the live B88 portrait (SSIM >= 0.996 every second, durations 200.978 vs 200.981). Landscape S3 keeps the live B88 film. (7) Calculator read (I-09) is now one Aria voice end to end: assets/audio/i09-opener.mp3 and i09-readback-bridge.mp3 on the media worker replaced with the staged Aria re-renders (the calc/board fix, 19 Dec); the manifest's worker URLs are unchanged. (8) New player assets added: assets/audio/board-open-intro.mp3 and assets/audio/lead-dreamboard-generic.mp3 (Dream Board introduction chain), clips/names/orrin/lead_{belief,faq,recap}.mp3. PRESERVED LIVE-ONLY STATE (staging predates it): FAQ i1 EN v12 (B118) and CA v5 (B117); Section 1 counter films (B95/B105); Section 2 and Section 5 films (live B88 / orrinfreeze are newer than staging's copies); S7 CA/ES films; all hook/personalization content. The YES-card card-free S7 films are NOT in this ship (separate gate, still pending Rob's go). Rollback: restore the B118 manifest + fallback and the B118 player.js/player.css/index.html from the repo history, and the two original i09 clips (saved in the ship work folder); every film object referenced by the old manifest is untouched in R2.",
   "presentation": {
     "brand": {
       "iconWhite": "assets/brand/starfish-icon-white.png",
@@ -16742,37 +16742,6 @@
     "categories": [
       {
         "id": "A",
-        "title": "Why the Old Plan Stopped Working",
-        "entries": [
-          {
-            "id": "d1",
-            "title": "Born in Debt — how much debt is every American born into?",
-            "titleCA": "Born in Debt — how much debt is every baby born into?",
-            "file": "faq/faq-d1-born-in-debt-v4-20261207.mp4",
-            "duration": 101.4
-          },
-          {
-            "id": "d2",
-            "title": "The Printing Press — what happens when they print the money?",
-            "file": "faq/faq-d2-printing-press-v4-20261207.mp4",
-            "duration": 122.9
-          },
-          {
-            "id": "d34",
-            "title": "Two Degrees, Still Short",
-            "file": "faq/faq-d34-two-degrees-v4-20261209.mp4",
-            "duration": 217.8
-          },
-          {
-            "id": "d5",
-            "title": "The $5 Million Question",
-            "file": "faq/faq-d5-five-million-question-v5-20261209.mp4",
-            "duration": 134.1
-          }
-        ]
-      },
-      {
-        "id": "B",
         "title": "Is This Legit?",
         "entries": [
           {
@@ -16853,7 +16822,7 @@
         ]
       },
       {
-        "id": "C",
+        "id": "B",
         "title": "How Starfish Works",
         "entries": [
           {
@@ -16885,7 +16854,7 @@
         ]
       },
       {
-        "id": "D",
+        "id": "C",
         "title": "Could I Actually Do This?",
         "entries": [
           {
@@ -17003,9 +16972,46 @@
             "duration": 177.7
           }
         ]
+      },
+      {
+        "id": "D",
+        "title": "Economic Realities",
+        "highlight": {
+          "title": "Run the Math Yourself — The Occupation Calculator",
+          "text": "Are the numbers in the presentation real, or exaggerated? Don't take our word for it — run them. Pick from 46 occupations — college careers, trades, and everyday jobs — and see what each one costs to attain in time and money, what it actually pays, and whether it ever reaches the $133,000 a year a basic middle-class family life costs. Only four of the forty-six medians ever clear that line.",
+          "buttonLabel": "Open the Calculator",
+          "href": "https://muse.ai/s/occupation-calculator-hv78wxgxzxamxaxh/LdV9YMUcelq_uhgCNMLuno8vzAdck6u6dzWH9ezegP4"
+        },
+        "entries": [
+          {
+            "id": "d1",
+            "title": "Born in Debt — how much debt is every American born into?",
+            "titleCA": "Born in Debt — how much debt is every baby born into?",
+            "file": "faq/faq-d1-born-in-debt-v4-20261207.mp4",
+            "duration": 101.4
+          },
+          {
+            "id": "d2",
+            "title": "The Printing Press — what happens when they print the money?",
+            "file": "faq/faq-d2-printing-press-v4-20261207.mp4",
+            "duration": 122.9
+          },
+          {
+            "id": "d34",
+            "title": "Two Degrees, Still Short",
+            "file": "faq/faq-d34-two-degrees-v4-20261209.mp4",
+            "duration": 217.8
+          },
+          {
+            "id": "d5",
+            "title": "The $5 Million Question",
+            "file": "faq/faq-d5-five-million-question-v5-20261209.mp4",
+            "duration": 134.1
+          }
+        ]
       }
     ],
-    "categoryNote": "Categories reorganized 7 Dec 2026 (Rob's four, by each question's primary frame): A = Why the Old Plan Stopped Working, B = Is This Legit?, C = How Starfish Works, D = Could I Actually Do This? Every entry sits in exactly one category. Only entries with built videos appear. The Orrin entry uses a web re-encode (the 115 MB master exceeded GitHub's 100 MB file limit)."
+    "categoryNote": "Categories reorganized 7 Dec 2026 (Rob's four, by each question's primary frame): A = Why the Old Plan Stopped Working, B = Is This Legit?, C = How Starfish Works, D = Could I Actually Do This? Every entry sits in exactly one category. Only entries with built videos appear. The Orrin entry uses a web re-encode (the 115 MB master exceeded GitHub's 100 MB file limit). Reorganized 20 Dec 2026 (Rob's ruling): 'Is This Legit?' now leads the library (the Pyramid film opens it), then 'How Starfish Works', then 'Could I Actually Do This?', and the former first category sits last, retitled 'Economic Realities', with the Occupation Calculator highlighted at its head. Letters follow position: A = Is This Legit?, B = How Starfish Works, C = Could I Actually Do This?, D = Economic Realities."
   },
   "signposts": {
     "note": "Signposting (final film, 5 Dec 2026): five parts over the 7-section Aria film. A ~2s full-screen marker card shows at each part's start - the film PAUSES under the card. Problem s01+s02 4:52 / Step 1 Wealth Savings s03 3:20 / Step 2 Wealth Thinking s04 2:31 / Step 3 Wealth Building s05+s06 5:38 / Taking Action s07 4:29.",
