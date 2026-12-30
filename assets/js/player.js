@@ -3164,7 +3164,11 @@
          behavior: no board of their own, no collage. */
       var board = null;
       if (viewerHasBoardPicks()) board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
-      else if (typicalOk) board = TYPICAL_BOARD;
+      /* ES skip (Kevin, 29 Dec 2026): the typical board's captions
+         exist only in English — on a Spanish link the collage step
+         stays dark for a viewer with no board of their own. A real
+         board renders as picked, in the board's own words. */
+      else if (typicalOk && !langES()) board = TYPICAL_BOARD;
       if (!board) return;
       var col = savedCollageEl(board);
       if (col) { cc.node.appendChild(col); cc.populated = true; ok = true; }
