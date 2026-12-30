@@ -7745,7 +7745,7 @@ window.PLAYER_MANIFEST = {
       "titleES": "Segmento 1 — El sueño norteamericano",
       "file": "s01-counter-20261215.mp4",
       "fileCA": "s01-ca-counter-20261215.mp4",
-      "fileES": "es/s01-es-counter-nopoint-20261217.mp4",
+      "fileES": "es/s01-es-counter-nopoint-20261229.mp4",
       "filePortrait": "portrait/s01-portrait-counter-20261215.mp4",
       "filmRange": "0:00.0-1:38.3",
       "interactions": [
@@ -8212,7 +8212,7 @@ window.PLAYER_MANIFEST = {
       "title": "Step 2 — Wealth Thinking",
       "titleES": "Paso 2 — Pensamiento de Riqueza",
       "file": "s04-listeningfix-20261219.mp4",
-      "fileES": "es/s04-v7-20261209.mp4",
+      "fileES": "es/s04-v7-20261229.mp4",
       "filmRange": "8:13.2-10:44.4",
       "interactions": [
         {
@@ -16429,8 +16429,8 @@ window.PLAYER_MANIFEST = {
       "title": "The Choice",
       "titleES": "La elección",
       "file": "s07-landscape-v15-brollpass-20261220.mp4",
-      "fileCA": "s07-ca-montagerelift-20261217.mp4",
-      "fileES": "es/s07-es-montagerelift-20261217.mp4",
+      "fileCA": "s07-ca-montagerelift-20261229.mp4",
+      "fileES": "es/s07-es-montagerelift-20261229.mp4",
       "filmRange": "16:22.5-20:52.0",
       "interactions": [
         {
