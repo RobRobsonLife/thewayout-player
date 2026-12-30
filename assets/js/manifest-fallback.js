@@ -16749,8 +16749,10 @@ window.PLAYER_MANIFEST = {
             "title": "Is this a pyramid scheme?",
             "file": "faq/faq-i1-pyramid-with-endorsements-v12-20261220.mp4",
             "fileCA": "faq/faq-i1-ca-v5-20261220.mp4",
+            "fileES": "faq/faq-i1-es-v1-20261230.mp4",
             "duration": 885.3,
             "durationCA": 920.4,
+            "durationES": 1044.6,
             "note": "The full validation — the model, what's wrong with the industry, and the fix."
           },
           {
