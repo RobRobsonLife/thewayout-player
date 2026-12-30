@@ -851,6 +851,49 @@
     } catch (e) { /* fire-and-forget: tracking never breaks playback */ }
   }
 
+  /* App events for the inviter-side listener (Kevin's list, 29 Dec
+     2026): play_started fires ONCE per session at the first actual
+     play — the viewer's Play press, beside session_started in
+     playVideo(). playback_problem fires when a viewing genuinely
+     fails — a media error, a terminal stall, or a start gate that
+     never released — carrying the section, what went wrong, the
+     seconds in, and the device and browser. Both ride every channel
+     the player already reports on (the CRM event POST, the spec §3
+     outbox, and the on-device ledger), so the listening app hears
+     them wherever it listens for the existing section events. */
+  var playStartedSent = false;
+  function eventDevice() {
+    var ua = "";
+    try { ua = navigator.userAgent || ""; } catch (e) { ua = ""; }
+    return { device: uaClass(), browser: ua };
+  }
+  function firePlayStarted() {
+    if (playStartedSent) return;
+    playStartedSent = true;
+    var sec = null;
+    try { sec = currentSection(); } catch (e) { sec = null; }
+    var d = eventDevice();
+    var detail = { section: sec ? sec.id : null, device: d.device, browser: d.browser };
+    ltEvent("play_started", detail);
+    emitEvent("play_started", detail);
+    logEvent("play_started", detail);
+  }
+  function firePlaybackProblem(problem) {
+    var sec = null;
+    try { sec = currentSection(); } catch (e) { sec = null; }
+    var d = eventDevice();
+    var detail = {
+      section: sec ? sec.id : null,
+      problem: String(problem || "unknown"),
+      at: video ? Math.round(video.currentTime || 0) : 0,
+      device: d.device,
+      browser: d.browser
+    };
+    ltEvent("playback_problem", detail);
+    emitEvent("playback_problem", detail);
+    logEvent("playback_problem", detail);
+  }
+
   /* ---------------- event emission (spec §3) ----------------
    * The nine player events of the CRM <-> GHL integration spec §3. Every
    * event is queued in a local outbox (localStorage) carrying the spec's
@@ -1292,6 +1335,7 @@
     var note = $("controls-note");
     var text = S.manifest && S.manifest.presentation && S.manifest.presentation.forwardLimitNote;
     if (!note || !text) return;
+    if (langES()) return;  /* ES skip (Kevin, 29 Dec 2026): the note exists only in English */
     note.textContent = text;
     note.hidden = false;
     if (fwdNoteTimer) clearTimeout(fwdNoteTimer);
@@ -2901,6 +2945,15 @@
   }
   function refreshDynBeat(b) {
     if (!b.dynList) return true;
+    /* ES skip (Kevin, 29 Dec 2026): the Section 7 figure chips are
+       English lines laid over the film — on a Spanish link the chip
+       layer stays dark; the Spanish film carries its own card. */
+    if (langES()) {
+      b.dynList.forEach(function (dc) {
+        if (dc.node) { dc.node.textContent = ""; dc.node.style.display = "none"; }
+      });
+      return false;
+    }
     var real = calcResultMonthly();
     var typical = real == null;
     var mo = typical ? CALC_AVERAGE_MONTHLY : real;
@@ -4389,7 +4442,7 @@
     if (!snapped) {
       var sec = null;
       try { sec = currentSection(); } catch (e) { sec = null; }
-      holdTitleEl.textContent = sec ? ("Section " + sec.n + " of 7" + (sec.title ? " — " + sec.title : "")) : "";
+      holdTitleEl.textContent = sec ? (langES() ? ("Sección " + sec.n + " de 7" + (secTitle(sec) ? " — " + secTitle(sec) : "")) : ("Section " + sec.n + " of 7" + (sec.title ? " — " + sec.title : ""))) : "";
     }
     hc.style.display = "block";
   }
@@ -4445,6 +4498,7 @@
     playIntent = false;
     setPlayUI(false);
     try { logEvent("stall_watchdog_terminal", { section: currentSection() ? currentSection().id : "" }); } catch (e) { /* shim */ }
+    try { firePlaybackProblem("stall_terminal"); } catch (e) { /* shim */ }
     swReset();
   }
   function stallWatchTick() {
@@ -4486,6 +4540,7 @@
         showHoldCard(); hideSpinner();
         playIntent = false; setPlayUI(false);
         try { logEvent("stall_watchdog_gate_terminal", { section: S.manifest.sections[gi] ? S.manifest.sections[gi].id : "" }); } catch (e) { /* shim */ }
+        try { firePlaybackProblem("start_gate_timeout"); } catch (e) { /* shim */ }
         swReset();
       }
       return;
@@ -4715,6 +4770,7 @@
     el.addEventListener("error", function () {
       if (el !== video) return;
       logEvent("playback_error", { section: S.manifest ? currentSection().id : null });
+      firePlaybackProblem("media_error" + (el.error && el.error.code ? " code " + el.error.code : ""));
       wdStallTicks = Math.max(wdStallTicks, 3);
     });
   }
@@ -4731,7 +4787,9 @@
     var sec = currentSection();
     var total = S.manifest.sections.length;
     var lbl = $("section-label");
-    if (lbl && sec) lbl.textContent = "Section " + sec.n + " of " + total + " — " + secTitle(sec);
+    if (lbl && sec) lbl.textContent = langES()
+      ? "Sección " + sec.n + " de " + total + " — " + secTitle(sec)
+      : "Section " + sec.n + " of " + total + " — " + secTitle(sec);
     updateProgress();
   }
 
@@ -5120,6 +5178,8 @@
     applySpeed();
     /* B31 (6b): session_started fires once, on the first actual play. */
     if (!ltSessionStarted) { ltSessionStarted = true; ltEvent("session_started", {}); }
+    /* Kevin (29 Dec 2026): play_started rides the same first play. */
+    if (!playStartedSent) firePlayStarted();
     filmHasPlayed = true;
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* autoplay policy — user can tap play */ });
@@ -5741,7 +5801,7 @@
        the name is not banked, the Dream Board lead-in still speaks — a
        generic render of the same line without the name — instead of
        the card opening in silence (diagnosis 18 Dec 2026, cause 3). */
-    if (!leadUrl && it.id === "I-10") leadUrl = "assets/audio/lead-dreamboard-generic.mp3";
+    if (!leadUrl && it.id === "I-10" && !langES()) leadUrl = "assets/audio/lead-dreamboard-generic.mp3";
     if (leadUrl) {
       playSpokenClip(leadUrl, function () { if (S.pendingInteraction === it) renderInteraction(it); });
       return;
@@ -6123,6 +6183,13 @@
       return (ik && spoken.inviters && spoken.inviters.indexOf(ik) >= 0)
         ? base + "inviters/" + encodeURIComponent(ik) + "/welcome_sent.mp3" : null;
     }
+    /* ES skip (Kevin, 29 Dec 2026): the personalized name clips exist
+       only in English — on a Spanish link they are skipped outright
+       rather than spoken in English. The welcome pair above is not a
+       name clip and keeps its established behavior. */
+    if (langES() && (kind === "lead_belief" || kind === "lead_lids" || kind === "lead_calculator" ||
+        kind === "lead_dreamboard" || kind === "lead_board_open" || kind === "lead_faq" ||
+        kind === "lead_recap")) return null;
     var nk = spokenNameKey();
     if (!nk || !spoken.names || spoken.names.indexOf(nk) < 0) return null;
     var ovr = SPOKEN_OVERRIDES[nk + "/" + kind];
@@ -8862,6 +8929,11 @@
          rides inside the walkthrough, so Calendar has no arrival
          line. */
       function playBoardIntro() {
+        /* ES skip (Kevin, 29 Dec 2026): the board's spoken opening
+           exists only in English — on a Spanish link the whole opening
+           sequence is skipped; the board's written layer is already
+           Spanish. */
+        if (langES()) return;
         var howto = "assets/audio/board-open-howto.mp3";
         var nameUrl = null;
         try { nameUrl = spokenUrl("lead_board_open"); } catch (e) { nameUrl = null; }
@@ -10724,6 +10796,7 @@
                to Continue's behavior. The primary look is therefore
                inlined from the .btn-primary rule instead. */
             var faqBtn = el("button", "btn btn-big fork-faq-btn", tx("Check out our FAQ section"));
+            if (langES()) faqBtn.style.display = "none";  /* ES skip (Kevin, 29 Dec 2026): GO DEEPER hidden until Spanish FAQ films exist */
             faqBtn.style.marginTop = "14px";
             faqBtn.style.background = "var(--blue-grad)";
             faqBtn.style.boxShadow = "0 8px 24px rgba(36, 86, 216, .45)";
@@ -11426,6 +11499,10 @@
     if (d > 0 && (t >= d - 15 || t >= d * 0.92)) markFaqWatched();
   }
   function openFaq() {
+    /* ES skip (Kevin, 29 Dec 2026): the FAQ films are English-only —
+       the library never opens on a Spanish link until Spanish
+       versions exist. */
+    if (langES()) return;
     renderFaq();
     logEvent("faq_opened", {});
     showScreen("screen-faq");
@@ -11552,6 +11629,14 @@
       if (bh) bh.textContent = "Tu tablero de sueños";
       var bn = document.querySelector(".board-view-note");
       if (bn) bn.textContent = "Este es el tablero que guardaste: la vida que imaginaste.";
+      /* ES skips (Kevin, 29 Dec 2026): the start screen's runtime line
+         ("About 21 minutes · Sound on") and the GO DEEPER entry point
+         exist only in English — hidden on a Spanish link until
+         Spanish versions exist. */
+      var sn = document.querySelector(".start-note");
+      if (sn) sn.style.display = "none";
+      var bf = $("btn-faq");
+      if (bf) bf.style.display = "none";
     }
     if (viewer.name) {
       var g = $("greeting");
@@ -12038,7 +12123,7 @@
     // separate objects and keep the normal rules), the film is NOT
     // started, and the CRM hears faq_opened with the link token so
     // the sponsor's follow-up can show the questions page was opened.
-    if (faqDoorEntry) {
+    if (faqDoorEntry && !langES()) {
       faqDoorSession = true;
       openFaq();
       ltEvent("faq_opened", { via: "faq_link" });
@@ -12047,7 +12132,7 @@
     // lands straight on the FAQ library instead of the start screen.
     // Normal prospect links never carry the parameter, so the standard
     // flow (film -> fork -> blue -> GO DEEPER) is unchanged.
-    else if (params.get("faq") === "1") openFaq();
+    else if (params.get("faq") === "1" && !langES()) openFaq();
     // STAGING-ONLY section door (15 Dec 2026): ?section=N lands
     // directly on section N with the exact landing the start button
     // gives Section 1 — player screen, the section loaded and held,
