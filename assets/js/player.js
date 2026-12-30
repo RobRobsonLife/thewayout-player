@@ -3076,6 +3076,11 @@
   }
   function refreshPickBeat(b) {
     if (!b.pickList) return true;
+    /* ES skip (Kevin, 29 Dec 2026): the recap pick captions ("THE
+       {label}" over the viewer's Dream Board picks) and the
+       skipped-board note exist only in English — on a Spanish link
+       these beats stay dark; the Spanish film carries its own card. */
+    if (langES()) return false;
     var board = (S.answers && S.answers.dream_board && S.answers.dream_board.board) || {};
     var noPicks = !viewerHasBoardPicks();
     var notes = [];
