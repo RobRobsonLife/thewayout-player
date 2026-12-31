@@ -100,9 +100,10 @@
      very start — their page's form tap, then this player's own Watch
      button, then the B67 porch start state is three taps before
      anything moves. Rob's ruling: Kevin's option 2, a LINK SETTING.
-     A link carrying quickstart=1 skips the two-step start (see
-     quickstartBegin below); every link without it — Rob's own teams'
-     links included — sees the start exactly as before. */
+     A link carrying quickstart=1 makes the start screen's Watch tap
+     itself start the opening with sound (see the btn-start handler);
+     every link without it — Rob's own teams' links included — sees
+     the start exactly as before. */
   var quickstart = params.get("quickstart") === "1";
 
   /* STAGING-ONLY deep link (15 Dec 2026, Rob's section reviews): the
@@ -5166,44 +5167,87 @@
     if (to) { to.classList.add("start"); to.classList.add("on"); }
   }
 
-  /* Quickstart (30 Dec 2026): the one-tap start for links carrying
-     quickstart=1. Runs the EXACT sequence the start screen's Watch
-     tap runs — started event, player screen, Section 1 load — then
-     beginPlayback() (hook / welcome stitch / play) instead of the
-     B67 start state, so the opening begins in the same flow. The
-     fallback watchdog below covers the browser refusing the early
-     play: if nothing has genuinely taken — no film playing, no hook
-     chain live, no card up, no start gate driving — the B67 start
-     state is armed, so the viewer lands on the big Play, never on a
-     frozen still with no way to start. While the B95 gate drives
-     (playIntent set, buffer building) the watchdog waits it out on
-     the gate's own failsafe horizon rather than arming under it. */
-  function quickstartBegin() {
-    logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id, quickstart: true });
-    showScreen("screen-player");
-    loadSection(0);
-    beginPlayback();
-    armQuickstartFallback();
-  }
+  /* Quickstart (30 Dec 2026; corrected the same day after Kevin's
+     team test): the one-tap start for links carrying quickstart=1.
+     The first build ALSO started the opening on page arrival
+     (quickstartBegin); Kevin's test — iPhone and Pixel sizes,
+     English and Spanish, reproduced every time — showed what that
+     does on a real browser: play() without a tap is refused, the
+     hook chain's rejection-advance burned the welcome stitch and
+     the spoken question SILENTLY (each refused clip just advances),
+     and the viewer landed on the question card having heard nothing;
+     the old fallback never fired because the rendered card counted
+     as owning the stage. So there is NO arrival start: the start
+     screen's Watch button stays the entry point, and its tap runs
+     beginPlayback() inside the gesture (see the btn-start handler)
+     — welcome stitch / hook / film, with sound, skipping the B67
+     porch start state and any second Play tap.
+     The watchdog below is the net for the tap itself being refused
+     sound. It listens for AUDIBLE progress — the film playing, or
+     an opening voice clip actually advancing (a rejected play()
+     leaves its element paused at 0) — instead of the old stage-
+     ownership test. If nothing has sounded and nothing is still in
+     flight, it recovers to the B67 start state, first clearing and
+     re-arming a hook card that rendered over a voice that never
+     played (the escapeCardBack pattern), so the big Play re-runs
+     the whole opening inside a fresh tap. While the B95 gate drives
+     (playIntent set, buffer building) it waits on the gate's own
+     failsafe horizon rather than recovering under it. */
   function armQuickstartFallback() {
-    var waited = 0;
+    var waited = 0, heard = false;
     var t = setInterval(function () {
       waited += 500;
-      var ov = $("overlay");
-      var ownsStage = !!hookChainState || !!S.pendingInteraction ||
-        (ov && !ov.hidden) || !!S.finished;
-      var playing = !!(video && !video.paused && !video.ended);
-      if (playing || ownsStage) { clearInterval(t); return; }
-      var limit = (gateHold && playIntent) ? 100000 : 9000;
-      if (waited >= limit) {
-        clearInterval(t);
-        if (!startArmed) {
-          enterStartState();
-          try { logEvent("quickstart_fallback", { section: "s01" }); } catch (e) { /* shim */ }
-        }
+      var sounding = !!(video && !video.paused && !video.ended) ||
+        !!(hookAudio && !hookAudio.paused && hookAudio.currentTime > 0.03) ||
+        !!(spokenAudio && !spokenAudio.paused && spokenAudio.currentTime > 0.03);
+      if (sounding) heard = true;
+      if (heard) { clearInterval(t); return; }
+      if (gateHold && playIntent) {
+        if (waited >= 100000) { clearInterval(t); quickstartRecover(); }
+        return;
       }
+      /* A voice chain still in flight gets its room: the hook chain
+         caps itself at 120s, and a clip still loading or sounding
+         its leash is a chain still trying. The silent burn this
+         guards against is finished in about a second, so once
+         nothing is live and nothing has sounded, a short grace for
+         the film's first play to register is all that remains. */
+      if (hookChainState || (spokenAudio && !spokenAudio.paused)) {
+        if (waited >= 125000) { clearInterval(t); quickstartRecover(); }
+        return;
+      }
+      if (waited >= 2500) { clearInterval(t); quickstartRecover(); }
     }, 500);
     if (t && typeof t.unref === "function") t.unref(); // Node test rigs: never hold the process open
+  }
+  function quickstartRecover() {
+    /* A hook card already rendered over the silent burn is cleared
+       and re-armed — otherwise beginPlayback would skip the hook as
+       already fired and the viewer would never hear the question.
+       A card mid-validation — its box unhidden with the Continue
+       button up, the player's own card-safety test — is the viewer's
+       own tap-driven flow (their taps carry activation and the film
+       start on its close will sound): it is left exactly as it
+       stands. (The unanswered card carries an EMPTY hidden
+       validation box in its DOM; presence alone is not validation.) */
+    var hit = hookIt();
+    var ov = $("overlay");
+    if (hit && S.fired[hit.id] && !S.pendingInteraction && ov && !ov.hidden) {
+      var vbox = ov.querySelector(".validation");
+      if (vbox && !vbox.hidden && vbox.querySelector("button.btn-primary")) return;
+      stopNarration();
+      stopHookChain();
+      stopSpokenAudio();
+      hideHookStage();
+      ov.hidden = true;
+      ov.replaceChildren();
+      S.currentCard = null;
+      delete S.fired[hit.id];
+    }
+    if (!startArmed) {
+      enterStartState();
+      try { logEvent("quickstart_fallback", { section: "s01" }); } catch (e) { /* shim */ }
+    }
   }
 
   function playVideo() {
@@ -11774,11 +11818,15 @@
       logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
       showScreen("screen-player");
       loadSection(0);
-      /* Quickstart links (30 Dec 2026): the Watch tap itself starts
-         the opening — beginPlayback() runs in this same gesture and
-         the fallback watchdog arms the start state if the browser
-         still refuses. Non-quickstart links keep the B67 behaviour
-         below, byte for byte. */
+      /* Quickstart links (30 Dec 2026): this Watch tap is the start.
+         beginPlayback() runs in this same gesture, so the welcome
+         stitch / hook / film play WITH sound, skipping the B67 start
+         state below; the fallback watchdog covers the tap itself
+         being refused sound. (The first build also auto-started on
+         arrival — removed the same day after Kevin's test showed
+         the ungesteured start burning the spoken opening silently.)
+         Non-quickstart links keep the B67 behaviour below, byte for
+         byte. */
       if (quickstart) { beginPlayback(); armQuickstartFallback(); return; }
       /* B67 (Rob, 11 Dec 2026): the film no longer starts on this
          tap. The player lands on the on-video start state — the
@@ -12212,16 +12260,14 @@
       loadSection(sectionDoorIndex());
       enterStartState();
     }
-    /* Quickstart door (30 Dec 2026): a quickstart=1 link with a fresh
-       viewer (no resume offer to honour, no completed-viewing unlock,
-       no board arrival claiming the load — the FAQ doors above keep
-       their precedence) starts the opening on arrival: the viewer
-       already tapped Watch on the sender's page, so this page does
-       not ask for the tap again. Where the browser refuses the early
-       play, quickstartBegin's fallback arms the B67 start state. */
-    else if (quickstart && !resumeOffer && !seekUnlocked && !boardParam) {
-      quickstartBegin();
-    }
+    /* Quickstart links (30 Dec 2026, corrected after Kevin's test):
+       NO door here, on purpose. The first build started the opening
+       on arrival; browsers refuse sound without a tap, the spoken
+       chain burned silently, and the viewer landed on the question
+       card having heard nothing. A quickstart link therefore falls
+       through to the start screen exactly like every other link,
+       and the start screen's Watch tap is the start (see the
+       btn-start handler). */
   }
 
   /* Test/automation hook — drives the exact same handlers the buttons call. */
