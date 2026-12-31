@@ -95,6 +95,16 @@
      library for a door arrival; see the boot tail and renderFaq. */
   var faqDoorEntry = params.get("view") === "faq" && !!ltToken;
 
+  /* Quickstart link setting (30 Dec 2026): Kevin Conover's team data
+     showed most opens never finish Section 1, with the drop at the
+     very start — their page's form tap, then this player's own Watch
+     button, then the B67 porch start state is three taps before
+     anything moves. Rob's ruling: Kevin's option 2, a LINK SETTING.
+     A link carrying quickstart=1 skips the two-step start (see
+     quickstartBegin below); every link without it — Rob's own teams'
+     links included — sees the start exactly as before. */
+  var quickstart = params.get("quickstart") === "1";
+
   /* STAGING-ONLY deep link (15 Dec 2026, Rob's section reviews): the
      target of a ?section=N link, N counted the way a viewer counts
      (Section 7 -> 7). -1 when the parameter is absent or out of range.
@@ -5154,6 +5164,46 @@
     startArmed = true;
     var to = $("transport-overlay");
     if (to) { to.classList.add("start"); to.classList.add("on"); }
+  }
+
+  /* Quickstart (30 Dec 2026): the one-tap start for links carrying
+     quickstart=1. Runs the EXACT sequence the start screen's Watch
+     tap runs — started event, player screen, Section 1 load — then
+     beginPlayback() (hook / welcome stitch / play) instead of the
+     B67 start state, so the opening begins in the same flow. The
+     fallback watchdog below covers the browser refusing the early
+     play: if nothing has genuinely taken — no film playing, no hook
+     chain live, no card up, no start gate driving — the B67 start
+     state is armed, so the viewer lands on the big Play, never on a
+     frozen still with no way to start. While the B95 gate drives
+     (playIntent set, buffer building) the watchdog waits it out on
+     the gate's own failsafe horizon rather than arming under it. */
+  function quickstartBegin() {
+    logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id, quickstart: true });
+    showScreen("screen-player");
+    loadSection(0);
+    beginPlayback();
+    armQuickstartFallback();
+  }
+  function armQuickstartFallback() {
+    var waited = 0;
+    var t = setInterval(function () {
+      waited += 500;
+      var ov = $("overlay");
+      var ownsStage = !!hookChainState || !!S.pendingInteraction ||
+        (ov && !ov.hidden) || !!S.finished;
+      var playing = !!(video && !video.paused && !video.ended);
+      if (playing || ownsStage) { clearInterval(t); return; }
+      var limit = (gateHold && playIntent) ? 100000 : 9000;
+      if (waited >= limit) {
+        clearInterval(t);
+        if (!startArmed) {
+          enterStartState();
+          try { logEvent("quickstart_fallback", { section: "s01" }); } catch (e) { /* shim */ }
+        }
+      }
+    }, 500);
+    if (t && typeof t.unref === "function") t.unref(); // Node test rigs: never hold the process open
   }
 
   function playVideo() {
@@ -11724,6 +11774,12 @@
       logEvent("started", { viewer: viewer, presentation: S.manifest.presentation.id });
       showScreen("screen-player");
       loadSection(0);
+      /* Quickstart links (30 Dec 2026): the Watch tap itself starts
+         the opening — beginPlayback() runs in this same gesture and
+         the fallback watchdog arms the start state if the browser
+         still refuses. Non-quickstart links keep the B67 behaviour
+         below, byte for byte. */
+      if (quickstart) { beginPlayback(); armQuickstartFallback(); return; }
       /* B67 (Rob, 11 Dec 2026): the film no longer starts on this
          tap. The player lands on the on-video start state — the
          transport overlay's big Play over Section 1's held first
@@ -12155,6 +12211,16 @@
       showScreen("screen-player");
       loadSection(sectionDoorIndex());
       enterStartState();
+    }
+    /* Quickstart door (30 Dec 2026): a quickstart=1 link with a fresh
+       viewer (no resume offer to honour, no completed-viewing unlock,
+       no board arrival claiming the load — the FAQ doors above keep
+       their precedence) starts the opening on arrival: the viewer
+       already tapped Watch on the sender's page, so this page does
+       not ask for the tap again. Where the browser refuses the early
+       play, quickstartBegin's fallback arms the B67 start state. */
+    else if (quickstart && !resumeOffer && !seekUnlocked && !boardParam) {
+      quickstartBegin();
     }
   }
 
